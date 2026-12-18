@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/duckdb-derivations/notes/duckdb-derivations-plan.md",
+    "sha256": "0d5cac3021e9359223bfc64249dedc228f816bc0ab91fe87e1287763332526a2",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/duckdb-derivations/evidence/close/results-r6.md",
+    "sha256": "302caf463e8b864f1fb5b68ae7bdfe559f7dba99eec431c8d0de2dc928519a79",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/duckdb-derivations/notes/close-delta-r6.md",
+    "sha256": "ee87ca1226f9912413c1aa525fa024c272bd351e70507d91c6b9bbfc644b286b",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "duckdb-derivations close",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Assess the implementation claims, differential cases, cost bounds, unresolved findings, measurement populations and residual risks against the repaired candidate evidence. Test each new special case against a legal alternative. Distinguish missing evidence from a reproduced failure. Cite the named artifacts using exact evidence.",
+      "Follow the requested JSON Lines schema exactly. Emit one head and then one object per concern. Use no prose outside the JSON objects."
+    ]
+  }
+}

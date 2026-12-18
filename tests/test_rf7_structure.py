@@ -20,6 +20,7 @@ def assert_routing(sources):
     inventory = json.loads((ROOT / '.gnd-planning/milestones/code-refactoring/evidence/RF7/json-routing.json').read_text())
     expected = set(inventory if isinstance(inventory, list) else inventory['files'])
     assert expected <= set(sources)
+    worker_reads = 0
     for path, source in sources.items():
         if path in {
             'src/gnd/skills/gnd-adopt/scripts/verify_migration.py',
@@ -29,22 +30,37 @@ def assert_routing(sources):
         }:
             continue  # Standalone skill executables, outside GND module readers.
         tree = ast.parse(source)
+        parents = {child: parent for parent in ast.walk(tree)
+                   for child in ast.iter_child_nodes(parent)}
         for node in ast.walk(tree):
             if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
                     and isinstance(node.func.value, ast.Name) and node.func.value.id == 'json'
                     and node.func.attr in ('loads', 'load', 'JSONDecoder')):
+                owner = node
+                while owner in parents and not isinstance(owner, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    owner = parents[owner]
+                if path == 'src/gnd/derivation_backend_pyrel_worker.py' and (
+                    node.func.attr == 'loads' and getattr(owner, 'name', None) == '_read'
+                ):
+                    worker_reads += 1
+                    continue  # Standalone -I worker; _read caps bytes and rejects duplicate keys.
                 assert path == 'src/gnd/export/souffle_runtime.py' and node.func.attr == 'JSONDecoder', path
+    assert worker_reads == 1
 
 
 def test_complete_routing_and_dirty_controls():
     sources = parser_sources()
     assert_routing(sources)
-    for changed in ('missing', 'unrouted'):
+    for changed in ('missing', 'unrouted', 'second-worker-read'):
         dirty = dict(sources)
         if changed == 'missing':
             del dirty['src/gnd/population.py']
-        else:
+        elif changed == 'unrouted':
             dirty['src/gnd/new_reader.py'] = 'import json\ndef read(raw):\n    return json.loads(raw)\n'
+        else:
+            dirty['src/gnd/derivation_backend_pyrel_worker.py'] += (
+                '\ndef other_read(raw):\n    return json.loads(raw)\n'
+            )
         with pytest.raises(AssertionError):
             assert_routing(dirty)
 

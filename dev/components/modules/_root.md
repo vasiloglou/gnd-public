@@ -491,13 +491,82 @@ Caller-selected command and one-turn OpenAI-compatible adapters.
 | `apply_candidate_bundle(content, *, candidate_root) -> None` | function | 155 | Validate a complete semantic bundle, then atomically replace each leaf. |
 | `invoke_declared_adapter(policy, *, prompt, cwd, timeout_seconds, feedback_bytes, feedback_sha256) -…` | async function | 640 | Invoke exactly one locally declared adapter under one attempt deadline. |
 
+## gnd.derivation_backend_duckdb — `src/gnd/derivation_backend_duckdb.py`
+Components: check.derivation_duckdb
+Private DuckDB SQL implementation for the bounded nonrecursive derivation fragment.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `DuckDBAdapter` | class | 106 | Explicitly injected adapter. Importing this module never opens DuckDB. |
+| `DuckDBAdapter.runtime_available(self)` | method | 112 | (no docstring) |
+| `DuckDBAdapter.supports_plan(self, plan)` | method | 119 | Validate every selected clause before any candidate SQL executes. |
+| `DuckDBAdapter.supports(self, kind, clause)` | method | 192 | (no docstring) |
+| `DuckDBAdapter.prepare(self, base, derived)` | method | 216 | (no docstring) |
+
+## gnd.derivation_backend_duckdb_numeric — `src/gnd/derivation_backend_duckdb_numeric.py`
+Components: check.derivation_duckdb
+Exact numeric policy for the private DuckDB derivation worker.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `cell_reason(value, primitive)` | function | 34 | (no docstring) |
+| `decode(value, primitive)` | function | 54 | Decode only canonical, declared exact wire values. |
+| `allowed_term(term, *, final)` | function | 65 | Total bounded admission for the scalar syntax used by this adapter. |
+| `allowed_projection(rule, roles)` | function | 103 | (no docstring) |
+| `fold(function, primitive, values)` | function | 125 | Fold canonical SQL DISTINCT contributions in the reference token order. |
+| `filter_binding(rule, binding)` | function | 212 | Evaluate ordered typed filters, including every required width check. |
+| `project_head(rule, roles, binding)` | function | 237 | Materialize a head after its ordered filters have passed. |
+| `project(rule, roles, binding)` | function | 258 | Apply post-aggregate filters, then materialize the declared head. |
+| `native_fold(connection, function, primitive, values)` | function | 266 | Prove a scaled HUGEINT aggregation, then obtain its value from DuckDB. |
+
+## gnd.derivation_backend_duckdb_recursive — `src/gnd/derivation_backend_duckdb_recursive.py`
+Components: check.derivation_duckdb
+Bounded SQL fixpoint for one binary linear transitive closure.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `qualified_shape(component, roles, base)` | function | 26 | Accept only one binary linear closure over one binary asserted edge. |
+| `execute_recursive(session, component, roles, work, sql_types, column)` | function | 98 | Grow deltas in SQL and publish only after a complete fixpoint. |
+
 ## gnd.derivation_backend_process — `src/gnd/derivation_backend_process.py`
 Components: check.prepared_derivations
 Interruptible process boundary for privately registered derivation adapters.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `execute(adapter, plan, documents, backend, *, deadline)` | function | 160 | Run compile, execute and close within one deadline; always reap the worker. |
+| `execute(adapter, plan, documents, backend, *, deadline)` | function | 308 | Run compile, execute and close within one deadline; always reap the worker. |
+| `SnapshotSession` | class | 450 | One worker per snapshot, started only for the first eligible request. |
+| `SnapshotSession.execute(self, adapter, plan, base, derived, backend, max_rows, *, deadline)` | method | 478 | (no docstring) |
+| `SnapshotSession.close(self)` | method | 531 | (no docstring) |
+
+## gnd.derivation_backend_pyrel — `src/gnd/derivation_backend_pyrel.py`
+Components: check.derivation_pyrel
+Private, local PyRel projection of validated derivation plans.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Projection` | class | 72 | (no docstring) |
+| `compile_projection(plan, documents, *, limits) -> Projection` | function | 326 | Lower only selected, closed heads through the established rule builders. |
+| `execute_projection(program, snapshot, *, interpreter, limits, event_path, deadline) -> dict[str, An…` | function | 645 | Run one isolated interpreter; validate the complete bounded wire result. |
+| `PyRelAdapter` | class | 791 | Opt-in adapter for the existing private registry. |
+| `PyRelAdapter.runtime_available(self) -> bool` | method | 801 | (no docstring) |
+| `PyRelAdapter.supports(self, kind, clause) -> bool` | method | 804 | (no docstring) |
+| `PyRelAdapter.compile(self, plan, documents) -> Projection` | method | 817 | (no docstring) |
+| `PyRelAdapter.execute_compiled_projection(self, fields, plan, *, deadline) -> dict[str, Any]` | method | 821 | Restore the private compiler value and run it under the shared deadline. |
+| `PyRelAdapter.execute(self, program, base, *, deadline) -> dict[str, Any]` | method | 838 | (no docstring) |
+| `PyRelAdapter.close(self) -> None` | method | 849 | (no docstring) |
+
+## gnd.derivation_backend_pyrel_worker — `src/gnd/derivation_backend_pyrel_worker.py`
+Components: check.derivation_pyrel
+Standalone isolated PyRel worker. No GND import or hosted connection.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `ResourceLimit` | class(Exception) | 18 | The bounded worker cannot emit the requested complete result. |
+| `MalformedResult` | class(Exception) | 22 | The computed relation does not match its declared typed shape. |
+| `MissingRuntime` | class(Exception) | 26 | The pinned local runtime pair is absent. |
+| `run(request, *, trace)` | function | 71 | (no docstring) |
+| `main()` | function | 152 | (no docstring) |
 
 ## gnd.derivation_backend_souffle — `src/gnd/derivation_backend_souffle.py`
 Components: check.derivation_souffle
@@ -538,13 +607,13 @@ Closed derivation backend selection, typed plans and result validation.
 | `Clause` | class | 38 | (no docstring) |
 | `Component` | class | 47 | (no docstring) |
 | `Plan` | class | 53 | (no docstring) |
-| `PythonAdapter` | class | 60 | Dispatch the existing reference calculator without optional process limits. |
-| `PythonAdapter.execute(self, model, base, heads, calculator)` | method | 63 | (no docstring) |
-| `resolve(backend) -> Any` | function | 70 | (no docstring) |
-| `build_plan(model, index, dependencies, heads, base, backend) -> Plan` | function | 100 | Select complete SCCs in dependency order and retain every original clause. |
-| `check_support(adapter, plan, backend) -> None` | function | 125 | (no docstring) |
-| `check_compile_budget(plan, backend) -> None` | function | 144 | (no docstring) |
-| `validate_output(payload, plan, backend) -> dict[str, _TypedRelation]` | function | 162 | Validate the entire private output before any public projection. |
+| `PythonAdapter` | class | 61 | Dispatch the existing reference calculator without optional process limits. |
+| `PythonAdapter.execute(self, model, base, heads, calculator)` | method | 64 | (no docstring) |
+| `resolve(backend) -> Any` | function | 71 | (no docstring) |
+| `build_plan(model, index, dependencies, heads, base, backend) -> Plan` | function | 101 | Select complete SCCs in dependency order and retain every original clause. |
+| `check_support(adapter, plan, backend) -> None` | function | 126 | (no docstring) |
+| `check_compile_budget(plan, backend) -> None` | function | 154 | (no docstring) |
+| `validate_output(payload, plan, backend) -> dict[str, _TypedRelation]` | function | 172 | Validate the entire private output before any public projection. |
 
 ## gnd.diff — `src/gnd/diff.py`
 Components: model.diff
@@ -1060,12 +1129,12 @@ One privately owned model and population evaluation snapshot.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator)` | function | 28 | Execute the selected adapter after its applicable preflight checks. |
-| `PreparedDerivations` | class | 44 | Evaluate structured heads against one validated, exclusively owned snapshot. |
-| `PreparedDerivations.close(self)` | method | 75 | Idempotently release the snapshot; a concurrent evaluation refuses. |
-| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 111 | Return legacy ordered items, raising a safe exception on refusal. |
-| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 119 | Return an envelope with ordered items or an empty, safe refusal. |
-| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 192 | Open two paths once. The population bound never raises the model cap. |
+| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator, *, se…` | function | 29 | Execute the selected adapter after its applicable preflight checks. |
+| `PreparedDerivations` | class | 52 | Evaluate structured heads against one validated, exclusively owned snapshot. |
+| `PreparedDerivations.close(self)` | method | 93 | Idempotently release the snapshot; a concurrent evaluation refuses. |
+| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 133 | Return legacy ordered items, raising a safe exception on refusal. |
+| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 141 | Return an envelope with ordered items or an empty, safe refusal. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 217 | Open two paths once. The population bound never raises the model cap. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process

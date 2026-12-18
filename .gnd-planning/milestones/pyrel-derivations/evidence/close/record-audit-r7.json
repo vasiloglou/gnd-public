@@ -1,0 +1,124 @@
+[
+  {
+    "record": ".gnd-planning/milestones/pyrel-derivations/001-plan-gate.md",
+    "commit": "314f949759e7e71d048242f5a4a84c7356b8769f",
+    "sha256": "8aa53d1076fd004dd94c6cf94a3839f46742da8f0503ba20827e52841b6c8b0f",
+    "bound": 8,
+    "later_changed": [
+      ".gnd-planning/milestones/pyrel-derivations/notes/pyrel-derivations-plan.md"
+    ],
+    "questions": [
+      "Record measured capabilities and omissions at close. Preserve the series open questions and the shared writer constraint."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/pyrel-derivations/002-phase-1.md",
+    "commit": "4298fe42a75c4098d680fccf07dced2671665224",
+    "sha256": "9f759a35ac1124e29ba267fb5de4f3cbf61da2db296e4ae2648c75ed65c17fdb",
+    "bound": 37,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/graph.md",
+      "dev/components/modules/_root.md",
+      "docs/reference/pyrel-derivations.md",
+      "src/gnd/derivation_backend_pyrel.py",
+      "src/gnd/derivation_backend_pyrel_worker.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_pyrel_derivations.py",
+      ".gnd-planning/milestones/pyrel-derivations/notes/pyrel-derivations-plan.md"
+    ],
+    "questions": [
+      "C2 owns the full capability matrix and benchmark. Four valid reviews remain mandatory at close."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/pyrel-derivations/003-phase-2.md",
+    "commit": "d975034a5ea277739f0f83665e10a65d58a6eded",
+    "sha256": "e80c13b7845cdef9a6d50395f0fe55a74e560de72dd18722bd6db5531e32d54b",
+    "bound": 40,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/modules/_root.md",
+      "dev/components/modules/tools.md",
+      "docs/reference/pyrel-derivations.md",
+      "src/gnd/derivation_backend_process.py",
+      "src/gnd/derivation_backend_pyrel.py",
+      "src/gnd/derivation_backend_pyrel_worker.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_pyrel_derivations.py",
+      "tools/measure_pyrel_derivations.py",
+      ".gnd-planning/milestones/pyrel-derivations/notes/pyrel-derivations-plan.md"
+    ],
+    "questions": [
+      "Cold-start sensitivity remains a deployment limitation. Keep one isolated worker per batch and require four valid reviewers for closure."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/pyrel-derivations/004-phase-3.md",
+    "commit": "ae3bd4104f155a2e2bd3f5f4c60a8c72f8581381",
+    "sha256": "c2d31dc9d0f0b680ee6652818c9cc8b25a6ed6aed19decf1165a868a6bcfaf38",
+    "bound": 36,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/modules/_root.md",
+      "dev/components/modules/tools.md",
+      "docs/reference/pyrel-derivations.md",
+      "src/gnd/derivation_backend_pyrel.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_pyrel_derivations.py",
+      "tools/measure_pyrel_derivations.py",
+      ".gnd-planning/milestones/pyrel-derivations/notes/pyrel-derivations-plan.md"
+    ],
+    "questions": [
+      "The milestone maintainer retains integrated parity and private registration under #443. Reconcile the phase evidence and reviewer dispositions before the separate close decision."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/pyrel-derivations/005-phase-4.md",
+    "commit": "759d4bd607619d2c460a430eda2595a37c8516d9",
+    "sha256": "fce7e55f7690b2e3a28aff7bdd8091f6dff571f119a89c9f35847c789328dcf0",
+    "bound": 36,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/modules/_root.md",
+      "docs/reference/pyrel-derivations.md",
+      "src/gnd/derivation_backend_pyrel.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_pyrel_derivations.py",
+      "tools/measure_pyrel_derivations.py",
+      ".gnd-planning/milestones/pyrel-derivations/notes/pyrel-derivations-plan.md"
+    ],
+    "questions": [
+      "The milestone maintainer retains integrated parity and private registration under #443. Reconcile the phase evidence and reviewer dispositions before the separate close decision."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/pyrel-derivations/006-phase-5.md",
+    "commit": "90d42920c526a32d735bd40795e560b0987eb9b5",
+    "sha256": "8e53a6faa570d05345045d454089e6109f442de203b86bc7bf5b0b2be71a25d6",
+    "bound": 35,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/modules/_root.md",
+      "docs/reference/pyrel-derivations.md",
+      "src/gnd/derivation_backend_pyrel.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_pyrel_derivations.py",
+      "tools/measure_pyrel_derivations.py",
+      ".gnd-planning/milestones/pyrel-derivations/notes/pyrel-derivations-plan.md"
+    ],
+    "questions": [
+      "The milestone maintainer retains integrated parity and private registration under #443. Reconcile the phase evidence and reviewer dispositions before the separate close decision."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/pyrel-derivations/007-phase-6.md",
+    "commit": "df9cb656815d2accfca7550ce28b3183fd0a245f",
+    "sha256": "5a8254c37631fd7d969ebe9b34d6c82ae3112523ad0ab966f3d437fd04a6d8f5",
+    "bound": 35,
+    "later_changed": [],
+    "questions": [
+      "The integration maintainer owns shared dispatch and registration under #443. Retain the timing limits and review the phase dispositions before close."
+    ]
+  }
+]

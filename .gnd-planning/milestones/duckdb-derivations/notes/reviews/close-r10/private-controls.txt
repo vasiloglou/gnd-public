@@ -1,0 +1,31 @@
+('avg', 'Rational', 0) True payload {'relations': {'result': []}, 'intermediate_rows': 0, 'unavailable': {}} validated ('result',)
+public avg Rational 0 python ModelValidationError model validation failed: $.fact_types[1].derivation_rule.aggregate: aggregate is invalid: semantic:aggregate-head-needs-round; $.fact_types[1].derivation_rule.head[n]
+public avg Rational 0 duckdb ModelValidationError model validation failed: $.fact_types[1].derivation_rule.aggregate: aggregate is invalid: semantic:aggregate-head-needs-round; $.fact_types[1].derivation_rule.head[n]
+('constant', 'Decimal', 0) True payload {'relations': {'result': []}, 'intermediate_rows': 0, 'unavailable': {}} validated ('result',)
+public constant Decimal 0 python ModelValidationError model validation failed: $.fact_types[1].derivation_rule.head[n]: head term has primitive 'String', incompatible with role primitive 'Decimal'; $.fact_types[1].deriva
+public constant Decimal 0 duckdb ModelValidationError model validation failed: $.fact_types[1].derivation_rule.head[n]: head term has primitive 'String', incompatible with role primitive 'Decimal'; $.fact_types[1].deriva
+('rational', 'Rational', 0) True payload {'relations': {'result': []}, 'intermediate_rows': 0, 'unavailable': {}} validated ('result',)
+public rational Rational 0 python ModelValidationError model validation failed: $.fact_types[1].derivation_rule.head[n]: head term has primitive 'String', incompatible with role primitive 'Rational'; $.fact_types[1].deriv
+public rational Rational 0 duckdb ModelValidationError model validation failed: $.fact_types[1].derivation_rule.head[n]: head term has primitive 'String', incompatible with role primitive 'Rational'; $.fact_types[1].deriv
+('copy', 'Integer', 0) True payload {'relations': {'result': []}, 'intermediate_rows': 0, 'unavailable': {}} validated ('result',)
+public copy Integer 0 python {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'result', 'status': 'complete', 'rows': []}]}
+public copy Integer 0 duckdb {'backend': 'duckdb', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'result', 'status': 'complete', 'rows': []}]}
+('avg', 'Rational', 2) True payload {'relations': {'result': []}, 'intermediate_rows': 2, 'unavailable': {'result': 'term:head-non-integral'}} validated ('result',)
+public avg Rational 2 python ModelValidationError model validation failed: $.fact_types[1].derivation_rule.aggregate: aggregate is invalid: semantic:aggregate-head-needs-round; $.fact_types[1].derivation_rule.head[n]
+public avg Rational 2 duckdb ModelValidationError model validation failed: $.fact_types[1].derivation_rule.aggregate: aggregate is invalid: semantic:aggregate-head-needs-round; $.fact_types[1].derivation_rule.head[n]
+('constant', 'Decimal', 2) True payload {'relations': {'result': [['1.5']]}, 'intermediate_rows': 2, 'unavailable': {}} validated ('result',)
+public constant Decimal 2 python ModelValidationError model validation failed: $.fact_types[1].derivation_rule.head[n]: head term has primitive 'String', incompatible with role primitive 'Decimal'; $.fact_types[1].deriva
+public constant Decimal 2 duckdb ModelValidationError model validation failed: $.fact_types[1].derivation_rule.head[n]: head term has primitive 'String', incompatible with role primitive 'Decimal'; $.fact_types[1].deriva
+('rational', 'Rational', 2) True payload {'relations': {'result': [['3/2']]}, 'intermediate_rows': 2, 'unavailable': {}} validated ('result',)
+public rational Rational 2 python ModelValidationError model validation failed: $.fact_types[1].derivation_rule.head[n]: head term has primitive 'String', incompatible with role primitive 'Rational'; $.fact_types[1].deriv
+public rational Rational 2 duckdb ModelValidationError model validation failed: $.fact_types[1].derivation_rule.head[n]: head term has primitive 'String', incompatible with role primitive 'Rational'; $.fact_types[1].deriv
+('copy', 'Integer', 2) True payload {'relations': {'result': [[1], [2]]}, 'intermediate_rows': 2, 'unavailable': {}} validated ('result',)
+public copy Integer 2 python {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'result', 'status': 'complete', 'rows': [{'n': 1}, {'n': 2}]}]}
+public copy Integer 2 duckdb {'backend': 'duckdb', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'result', 'status': 'complete', 'rows': [{'n': 1}, {'n': 2}]}]}
+('missing', None) True BackendRefused malformed-result
+('missing', ('result',)) False BackendRefused unsupported-feature
+('requests', ()) True BackendRefused unsupported-feature
+('requests', ('result', 'result')) True BackendRefused unsupported-feature
+('requests', ('bad',)) True BackendRefused unsupported-feature
+('foreign', None) True BackendRefused unsupported-feature
+('foreign', ('result',)) False BackendRefused unsupported-feature

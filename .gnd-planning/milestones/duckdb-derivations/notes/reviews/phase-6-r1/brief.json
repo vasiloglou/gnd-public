@@ -1,0 +1,77 @@
+{
+  "base": "8bce65d623e4c7f61afb55c9bb438b89e943e0b9",
+  "base_commit": "8bce65d623e4c7f61afb55c9bb438b89e943e0b9",
+  "claims": [
+    "Try to refute the repair. For each added branch, regex, split or slice consider a legal missing input. Return concise numbered findings with severity, path and line, input, expected and actual or predicted result. Mark evidence limits. Stay under 550 words and finish with exactly one required VERDICT line."
+  ],
+  "created": "2026-12-17T14:06:09.701937+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/reviews/phase-6-r1/diff.patch",
+      "sha256": "6877cfe3ac82f7d978c361ed83e6129e822eee26d53a6e7debedeb462a61ef37"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/evidence/phase-6/repair/results.md",
+      "sha256": "881a9e9ebadf704039f80c48321a0a676055a5d3fac72022d9a8cd8803a10f9a"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/phase-6-gate.md",
+      "sha256": "6f9392cf61f66ea1476c501657d800909f67a0fc835c8d341679b93d579c62ff"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/phase-6-spec.md",
+      "sha256": "bd4750a8b33582ed61fd9d941f3fede8785fe1ffa41c8cea606ba7a6cde24336"
+    },
+    {
+      "path": "docs/reference/duckdb-derivations.md",
+      "sha256": "8f21bd19a826d155da12bc57be20ea9b465964218c0c80c5dbd4e6c6e1c969ab"
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb.py",
+      "sha256": "2e1d2ae3746986b67a239748f6a0f4e7eda26cc4efcd760ca847b7f1d2353c9a"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/duckdb/phase-6/dynamic-query-successor.json",
+      "sha256": "527a8fd574269a9225fddb859b4247dc31fae884615b8ff99e48e0b549318ebd"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "ca07666e9ee914332328b2cc6d2dc3128ca93c3bac2823967d64ce2caaefbf0d"
+    },
+    {
+      "path": "tests/test_duckdb_derivations.py",
+      "sha256": "fb393f0aeec3c8026a8242ae1d6876ffe22cbf12b02441e7a870e6997a1e56e8"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/duckdb-derivations-plan.md",
+      "sha256": "0d5cac3021e9359223bfc64249dedc228f816bc0ab91fe87e1287763332526a2"
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "sha256": "6548ea35e8c768cf1d808a0de6e53978d84926992cdf1b9ad531fe1905530946"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "5eb53f4951f8949146a83d18bfbc9f43aa2ed8de90c1d646e2ca6dccf791d8f6"
+    },
+    {
+      "path": "src/gnd/derivation_backend_process.py",
+      "sha256": "ba351ac6aab3581e4db65e0122c7899ceeed6ba190affdbc87bfc84dc765152b"
+    }
+  ],
+  "head": "70212aa4b4c322a159c553f62b14f70c56cda134",
+  "left_out": [],
+  "notes": [
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-6/repair/large.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-6/repair/small.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-6/repair/verification.json is a measurement or verification ledger. See the committed results summary.",
+    "dev/components/COMPONENTS.md is provided as the generated inventory diff.",
+    "dev/components/modules/_root.md is provided as the generated inventory diff."
+  ],
+  "pr": null,
+  "question": "Does DuckDB phase 6 repair duplicate projection across strata, work accounting, the public deadline, Float isolation and bounded predicate pruning? Check precision and failure ordering, parameters, typed identity and snapshot reuse. Review code and tests statically. Do not execute commands. Performance measurements are historical observations. The close panel is separate.",
+  "subject": "phase",
+  "version": 1
+}

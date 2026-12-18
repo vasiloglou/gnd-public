@@ -1,0 +1,3 @@
+{"case": "q_filter_00", "rows": 6200, "samples": [{"launch": 1, "total_seconds": 1.2440614169463515, "preparation_seconds": 0.029278792440891266, "evaluation_and_cleanup_seconds": 1.2147826245054603}, {"launch": 2, "total_seconds": 1.1790192071348429, "preparation_seconds": 0.028930624946951866, "evaluation_and_cleanup_seconds": 1.150088582187891}]}
+.
+1 passed in 2.52s

@@ -1,0 +1,323 @@
+{
+  "schema_version": 1,
+  "run_sha256": "5cf45f76de595087ac30d8c7f566832605a5d11c54762c5bbe5f3f3532d24e5a",
+  "summary": "Three complete reviews. Claude, Gemini and GLM exited nonzero. The project threshold is four. Resolve the listed concerns before admission.",
+  "agreed_concerns": [
+    {
+      "title": "C2 measurement evidence is bound to an undefined \"C4 workload\"",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-plan-c4-workload-undefined"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pyrel-plan-c4-workload-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "G1",
+      "severity": "high",
+      "summary": "Freeze the measurement population, heads and recursion depth."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "codex",
+      "concern_id": "native-gate"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "intermediate-work-bound"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "pyrel-plan-mandatory-ops-carrier"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "pyrel-plan-warm-cold-undefined"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "pyrel-plan-oversized-cap-missing"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "pyrel-plan-component-ids-dangling"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "pyrel-plan-recursive-fragment-undefined"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "pyrel-plan-integer-overflow-unbounded-parity"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "pyrel-plan-deadline-breach-no-exit-rule"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "pyrel-plan-empty-run-not-per-construct"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Closure command can pass without native PyRel execution",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "native-gate"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "fix_id": "F1",
+      "rank": 1,
+      "action": "Require a pinned isolated native run with no required skips.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "native-gate",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Deadline and output limits do not bound intermediate joins",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "intermediate-work-bound"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "fix_id": "F2",
+      "rank": 2,
+      "action": "Bound join expansion before executing and check a high fan-out case.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "intermediate-work-bound",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "C2 measurement evidence is bound to an undefined \"C4 workload\"",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-plan-c4-workload-undefined"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pyrel-plan-c4-workload-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi"
+      ],
+      "fix_id": "F3",
+      "rank": 3,
+      "action": "Freeze the measurement population, heads and recursion depth.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-plan-c4-workload-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pyrel-plan-c4-workload-undefined",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "No pinned request carrier for the mandatory grouped count and negation",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-plan-mandatory-ops-carrier"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "fix_id": "F4",
+      "rank": 4,
+      "action": "Carry negation and count via typed source clauses.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-plan-mandatory-ops-carrier",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Warm/cold sampling is undefined under one-process-per-batch",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-plan-warm-cold-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "fix_id": "F5",
+      "rank": 5,
+      "action": "Distinguish first and subsequent fresh process samples.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-plan-warm-cold-undefined",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "\"Oversized output\" refusal has no pinned threshold",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-plan-oversized-cap-missing"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "fix_id": "F6",
+      "rank": 6,
+      "action": "Pin work and output ceilings and exercise one-over cases.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-plan-oversized-cap-missing",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Dangling reference to component IDs not present in the plan",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-plan-component-ids-dangling"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "fix_id": "F7",
+      "rank": 7,
+      "action": "Remove the dangling component reference.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-plan-component-ids-dangling",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Supported recursive fragment is undefined, so the frozen case/refusal matrix cannot be frozen as the plan claims",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pyrel-plan-recursive-fragment-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F8",
+      "rank": 8,
+      "action": "Define exactly which recursive components qualify.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pyrel-plan-recursive-fragment-undefined",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Integer arithmetic parity with Python has no representable-range bound and overflow is not covered by the narrowing guard",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pyrel-plan-integer-overflow-unbounded-parity"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F9",
+      "rank": 9,
+      "action": "Guard signed integers throughout and test overflow.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pyrel-plan-integer-overflow-unbounded-parity",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Cold-start breach of the shared five-second deadline has no defined pass/fail outcome",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pyrel-plan-deadline-breach-no-exit-rule"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F10",
+      "rank": 10,
+      "action": "Fail qualification if a required batch exceeds five seconds.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pyrel-plan-deadline-breach-no-exit-rule",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Empty-population verification is not required per construct, leaving grouped-count and recursion empty-input semantics unchecked",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pyrel-plan-empty-run-not-per-construct"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F11",
+      "rank": 11,
+      "action": "Exercise each mandatory construct on empty data.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pyrel-plan-empty-run-not-per-construct",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

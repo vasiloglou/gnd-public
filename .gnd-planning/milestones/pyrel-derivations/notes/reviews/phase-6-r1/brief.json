@@ -1,0 +1,82 @@
+{
+  "base": "01fbebf1ba797419d70ecb37183062af57f7ced2",
+  "base_commit": "01fbebf1ba797419d70ecb37183062af57f7ced2",
+  "claims": [
+    "Try to refute the repair. For each added branch, regex, split or slice consider a legal missing input. Return concise numbered findings with severity, path and line, input, expected and actual or predicted result. Mark evidence limits. Stay under 550 words and finish with exactly one required VERDICT line."
+  ],
+  "created": "2026-12-17T15:26:10.141294+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/reviews/phase-6-r1/diff.patch",
+      "sha256": "043076d19062eb323a41171851ecd3c39a9869e7b829c978aff8b3c779a70d6c"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/evidence/phase-6/repair/results.md",
+      "sha256": "b7a97469ae91a6992668b880054f58cbd5c79aab83fd83467aea1a854a4821bd"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/phase-6-gate.md",
+      "sha256": "ca7d83f146a5d4f95e7863a9900f303d04b98a7ddf97f62d5a506db5c94d63b5"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/phase-6-spec.md",
+      "sha256": "df6e51c8d446a8fcd2e8b54016adb54e93a61697f8aa7686aaee607e4524d3c7"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/pyrel-derivations-plan.md",
+      "sha256": "760d46e45fc2a1c88530b304c64a62a82d1e2b75ccb1343b9221414fcc87c219"
+    },
+    {
+      "path": "docs/reference/pyrel-derivations.md",
+      "sha256": "aefed2f859d4366b90c62e0dda795bc44bb29ea25b9cf7b0d105bd6407c3563f"
+    },
+    {
+      "path": "src/gnd/derivation_backend_pyrel.py",
+      "sha256": "b1bf56933fb5ffe0db1b5f207a05e8bae4dee955e97563847db4e18104a6c82a"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/pyrel/phase-6/dynamic-query-successor.json",
+      "sha256": "a8044d0bad516bf22bbc35a663ab41133958989c14c5e327316064c950a209cf"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "743f1eaa69d773a6eba3b8a8e2a91c49f2079c3f8287576773bd6e982be69e55"
+    },
+    {
+      "path": "tests/test_pyrel_derivations.py",
+      "sha256": "6c2595721f2524c31bba39d923ea505dad43aff533ea9d09e65ce618d850de91"
+    },
+    {
+      "path": "tools/measure_pyrel_derivations.py",
+      "sha256": "bb97954aa836f08deb5fe66d0d31d345f27e9006950e2e5f8b1ab6bf1b9c09e0"
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "sha256": "f1df2112d105a268156e8d891a19e5200f5675356bc4be40b9538ae70fa96ce2"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "8488ac4f85c502c4efdb336b2550116e997ad2644d83e9ec163e133b8baa95de"
+    },
+    {
+      "path": "src/gnd/derivation_backend_process.py",
+      "sha256": "d31e17c5d7e42d20478a4fd3de485184e3592cd26f1d35c723066c6f33f6eec7"
+    }
+  ],
+  "head": "02130b1d028f13b3d57a092d8c0f9821eba53f52",
+  "left_out": [],
+  "notes": [
+    ".gnd-planning/milestones/pyrel-derivations/evidence/phase-6/repair/large.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/pyrel-derivations/evidence/phase-6/repair/small.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/pyrel-derivations/evidence/phase-6/repair/verification.json is a measurement or verification ledger. See the committed results summary.",
+    "dev/components/COMPONENTS.md is provided as the generated inventory diff.",
+    "dev/components/modules/_root.md is provided as the generated inventory diff.",
+    "dev/components/modules/tools.md is provided as the generated inventory diff."
+  ],
+  "pr": null,
+  "question": "Check the phase 6 PyRel private repair against its spec, the amended 2.5.0 target and phase 5 carryovers. Can a derived, semiderived or copied edge bypass the recursive work bound? Does range analysis reject empty Integer intersections before term arithmetic or aggregate evaluation while retaining valid touching endpoints? Assess checks, timing claims, omitted cases, and test/benchmark instrumentation. Review code and tests statically. Do not execute commands. Performance measurements are historical observations. The close panel is separate.",
+  "subject": "phase",
+  "version": 1
+}

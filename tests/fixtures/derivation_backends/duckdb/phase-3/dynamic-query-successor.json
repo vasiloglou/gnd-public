@@ -1,0 +1,53 @@
+{
+ "schema_version": 1,
+ "reason": "Phase 3 duckdb adapter typed projection and clause metadata. No change to query ceilings.",
+ "predecessor": "tests/fixtures/derivation_backends/duckdb/phase-2/dynamic-query-successor.json",
+ "predecessor_sha256": "3c58f93d19a54f5f30cf015a3bb0ba0394757982ccbff6f1fd50d70e2f45c4f9",
+ "added": [
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "supports_plan",
+   "plan.roles[component.heads[0]]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb_recursive.py",
+   "_atom_pair",
+   "bindings[name]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb_recursive.py",
+   "execute_recursive",
+   "delta[active]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb_recursive.py",
+   "execute_recursive",
+   "delta[other]",
+   4
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb_recursive.py",
+   "execute_recursive",
+   "sql_types[primitive]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb_recursive.py",
+   "qualified_shape",
+   "base.get(edge)",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb_recursive.py",
+   "qualified_shape",
+   "rule['head'][name]",
+   1
+  ]
+ ],
+ "removed": [],
+ "result_occurrences": 12408,
+ "result_distinct_rows": 10021
+}

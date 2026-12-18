@@ -1,0 +1,90 @@
+{
+ "schema_version": 1,
+ "reason": "Count projection and filter bindings, dependency and role checks, and chunked materialization in the DuckDB adapter. These read typed plans and previously checked clause operands.",
+ "predecessor": "tests/fixtures/derivation_backends/duckdb/phase-5/dynamic-query-successor.json",
+ "predecessor_sha256": "712a2c5b50d2f03f5804672aa1d6a079d5606fcf59f46af9cd8e4ec59914af09",
+ "removed": [
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_terms",
+   "variable_types[left]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_terms",
+   "variable_types[right]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_terms",
+   "variables[left]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_terms",
+   "variables[right]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_terms",
+   "comparison[side]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_dependencies",
+   "rule.get(section, ())",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_pruning_operand",
+   "term[primitive.lower()]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_pruning_operand",
+   "variable_types.get(variable)",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_pruning_operand",
+   "variables[variable]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_term_rows",
+   "binding[name]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_term_rows",
+   "comparison[side]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "run",
+   "rows[start:start + 10000]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "supports_plan",
+   "plan.roles[name]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10033,
+ "result_occurrences": 12427
+}

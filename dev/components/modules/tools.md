@@ -304,6 +304,17 @@ Measure loaded approvals checks. Run one process per API, mode and batch.
 | `validate_row(row, route, mode, count, profile, candidate)` | function | 118 | Check both the child's own observations and each job received by replay. |
 | `main(argv)` | function | 164 | (no docstring) |
 
+## tools.measure_duckdb_derivations — `tools/measure_duckdb_derivations.py`
+Components: unassigned
+Native DuckDB comparison against the frozen prepared-derivations corpus.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `registered()` | function | 28 | (no docstring) |
+| `driver_invocation(scale, output)` | function | 258 | Record the exact full-run command and destination for its ledger. |
+| `run(scale, output)` | function | 266 | (no docstring) |
+| `main(argv)` | function | 429 | (no docstring) |
+
 ## tools.measure_evaluation_sessions — `tools/measure_evaluation_sessions.py`
 Components: unassigned
 Bounded IE5 integrated parity/work/timing evidence; no provider or native lane.
@@ -402,6 +413,15 @@ Execute the frozen application corpus through public standalone PyRel exports.
 | `agreement(records, answers, approved) -> dict` | function | 121 | Finite row agreement; no unlisted mismatch can shrink the denominator. |
 | `measure(mode, python, stage) -> dict` | function | 173 | (no docstring) |
 | `main() -> int` | function | 266 | (no docstring) |
+
+## tools.measure_pyrel_derivations — `tools/measure_pyrel_derivations.py`
+Components: unassigned
+Explicit PyRel derivation measurement on the frozen prepared corpus.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `run(scale, output)` | function | 169 | (no docstring) |
+| `main(argv)` | function | 431 | (no docstring) |
 
 ## tools.measure_souffle_derivations — `tools/measure_souffle_derivations.py`
 Components: unassigned

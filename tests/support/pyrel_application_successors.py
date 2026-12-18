@@ -26,9 +26,8 @@ QUERY_SUCCESSORS = [
     ROOT / '.gnd-planning/maintenance/2026-12-02-linux-ci/admission-query-successor.json',
     ROOT / 'tests/fixtures/ontology-from-questions/successors/query-successor.json',
     ROOT / 'tests/fixtures/questions-feedback/phase-4/query-successor.json',
-    ROOT / 'tests/fixtures/derivation_backends/souffle/phase-1/query-successor.json',
-    ROOT / 'tests/fixtures/derivation_backends/souffle/phase-2/query-successor.json',
-    ROOT / 'tests/fixtures/derivation_backends/souffle/phase-3/query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/pyrel/phase-1/query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/integration/souffle-query-successor.json',
 ]
 
 
@@ -244,13 +243,15 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/prepared_derivations/phase-2/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/prepared_derivations/phase-3/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/phase-2/dynamic-query-successor.json',
-    ROOT / 'tests/fixtures/derivation_backends/souffle/phase-1/dynamic-query-successor.json',
-    ROOT / 'tests/fixtures/derivation_backends/souffle/phase-2/dynamic-query-successor.json',
-    ROOT / 'tests/fixtures/derivation_backends/souffle/phase-3/dynamic-query-successor.json',
-    ROOT / 'tests/fixtures/derivation_backends/souffle/phase-4/dynamic-query-successor.json',
-    ROOT / 'tests/fixtures/derivation_backends/souffle/phase-5/dynamic-query-successor.json',
-    ROOT / 'tests/fixtures/derivation_backends/souffle/phase-6/dynamic-query-successor.json',
-    ROOT / 'tests/fixtures/derivation_backends/souffle/phase-7/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-1/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-2/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-3/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-4/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-5/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-6/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-7/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/integration/pyrel-dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/integration/souffle-dynamic-query-successor.json',
 ]
 
 

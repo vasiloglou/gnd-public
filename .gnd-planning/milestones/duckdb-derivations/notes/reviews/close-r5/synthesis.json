@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "run_sha256": "bda6f75da83cf77043f06b526cc95d3e07067bc914d725390261d4b423edb006",
+  "summary": "Four valid independent reviews requested revisions. All 12 concerns were retained and anchored. Claude reported a usage limit and Kimi failed. The four-review threshold is met. The candidate still requires repair.",
+  "agreed_concerns": [
+    {
+      "title": "Mixed refusal precedence",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "mixed-failure-precedence"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "deferred-capability-checks-invert-mixed-refusal-precedence"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-mixed-failure-ordering-unverified"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "gemini",
+        "glm"
+      ],
+      "severity": "medium",
+      "group_id": "G1",
+      "summary": "Exercise multiple simultaneous refusal causes before any SQL work and compare the returned reason to the shared contract."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "base-ingest-row-cap-and-large-scale-claim"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "unbounded-exact-term-and-filter-intermediates"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "missing-c2-c3-exhaustion-and-differential-evidence"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "session-invalidation-and-partial-table-leak-on-refusal"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "dict-check-rejects-variable-exact-numeric-comparisons"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "measurement-requirement-runs-smoke-only"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "post-reset-rss-sample-misses-worker-peak-memory"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "gnd-string-join-refusal-no-regression-link"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "gnd-lint-baseline-waiver-narrow"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Snapshot ingest rejects large inputs",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "base-ingest-row-cap-and-large-scale-claim"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Separate input storage from intermediate work limits and test a selective filter over more than 100,000 rows.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "base-ingest-row-cap-and-large-scale-claim",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Mixed refusal precedence",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "mixed-failure-precedence"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "deferred-capability-checks-invert-mixed-refusal-precedence"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-mixed-failure-ordering-unverified"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "gemini",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "F2",
+      "action": "Exercise multiple simultaneous refusal causes before any SQL work and compare the returned reason to the shared contract.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "mixed-failure-precedence",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "deferred-capability-checks-invert-mixed-refusal-precedence",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-mixed-failure-ordering-unverified",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Exact intermediate width",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "unbounded-exact-term-and-filter-intermediates"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 3,
+      "fix_id": "F3",
+      "action": "Prove intermediate bounds through cancellation and comparisons or narrow the stated precision guarantee.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "unbounded-exact-term-and-filter-intermediates",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Native limit and parity controls",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-c2-c3-exhaustion-and-differential-evidence"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 4,
+      "fix_id": "F4",
+      "action": "Demonstrate the equality and overflow cases, memory cleanup and Python differential controls required by C2 and C3.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-c2-c3-exhaustion-and-differential-evidence",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Session reuse and cleanup",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "session-invalidation-and-partial-table-leak-on-refusal"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 5,
+      "fix_id": "F5",
+      "action": "Test successful reuse after ordinary refusal and release every temporary table on failure.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "session-invalidation-and-partial-table-leak-on-refusal",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Scalar comparison coverage",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "dict-check-rejects-variable-exact-numeric-comparisons"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 6,
+      "fix_id": "F6",
+      "action": "Exercise legal nonaggregate filters across declared types and enforce the supported subset consistently.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "dict-check-rejects-variable-exact-numeric-comparisons",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Measurement provenance",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "measurement-requirement-runs-smoke-only"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 7,
+      "fix_id": "F7",
+      "action": "Tie the full driver invocations and ledgers to the measurement requirement separately from smoke checks.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "measurement-requirement-runs-smoke-only",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Memory and process accounting",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "post-reset-rss-sample-misses-worker-peak-memory"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 8,
+      "fix_id": "F8",
+      "action": "Report worker peak memory and process counts with sampling limitations.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "post-reset-rss-sample-misses-worker-peak-memory",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "String comparison regression",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-string-join-refusal-no-regression-link"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 9,
+      "fix_id": "F9",
+      "action": "Link the earlier join refusals to their repair and regression control.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-string-join-refusal-no-regression-link",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Lint exception",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-lint-baseline-waiver-narrow"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 10,
+      "fix_id": "F10",
+      "action": "Retain the approved byte comparison and recheck the baseline on each revision.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-lint-baseline-waiver-narrow",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

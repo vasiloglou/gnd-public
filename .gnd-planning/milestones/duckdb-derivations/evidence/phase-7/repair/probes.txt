@@ -1,0 +1,37 @@
+--- budget_t2
+registration unqualified-backend
+1000 {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'a': 1}]}]}
+10000 {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'a': 1}]}]}
+1000 {'backend': 'duckdb', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'a': 1}]}]}
+10000 {'backend': 'duckdb', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'a': 1}]}]}
+--- count_t2
+registration unqualified-backend
+1000 {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'b': 1, 'a': 20000}]}]}
+10000 {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'b': 1, 'a': 20000}]}]}
+1000 {'backend': 'duckdb', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'b': 1, 'a': 20000}]}]}
+10000 {'backend': 'duckdb', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'b': 1, 'a': 20000}]}]}
+--- wide_order_1
+registration unqualified-backend
+python 0 ['single', 'first'] ok None [('single', 'output-limit', 0), ('first', 'output-limit', 0)]
+python 9999 ['first', 'single'] ok None [('first', 'output-limit', 0), ('single', 'complete', 1)]
+python 10000 ['single', 'second'] ok None [('single', 'complete', 1), ('second', 'output-limit', 0)]
+python 10000 ['first', 'single'] ok None [('first', 'complete', 10000), ('single', 'output-limit', 0)]
+python 1 ['second', 'single'] ok None [('second', 'output-limit', 0), ('single', 'complete', 1)]
+duckdb 0 ['single', 'first'] ok None [('single', 'output-limit', 0), ('first', 'output-limit', 0)]
+duckdb 9999 ['first', 'single'] ok None [('first', 'output-limit', 0), ('single', 'complete', 1)]
+duckdb 10000 ['single', 'second'] ok None [('single', 'complete', 1), ('second', 'output-limit', 0)]
+duckdb 10000 ['first', 'single'] refused resource-limit []
+duckdb 1 ['second', 'single'] ok None [('second', 'output-limit', 0), ('single', 'complete', 1)]
+--- types_t2
+0 sum-text supports False BackendRefused unsupported-feature
+0 bad-projection supports False BackendRefused unsupported-feature
+0 post-string-lt supports False BackendRefused unsupported-feature
+1 sum-text supports False BackendRefused unsupported-feature
+1 bad-projection supports False BackendRefused unsupported-feature
+1 post-string-lt supports False BackendRefused unsupported-feature
+malformed-head False
+BackendRefused unsupported-feature
+--- missing_component
+False BackendRefused unsupported-feature
+False BackendRefused unsupported-feature
+False BackendRefused unsupported-feature

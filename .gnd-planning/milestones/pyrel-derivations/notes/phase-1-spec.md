@@ -1,10 +1,10 @@
 # Phase 1 · Retrieve computed PyRel relations
 
-Blocked draft · r1 · Requires the shared protocol and corpus, a selected isolated runtime pair and permission for the native lane. No implementation authorized.
+Phase specification r2 · December 16, 2026 · [Plan decision](../001-plan-gate.md).
 
 ## 2. Provenance
 
-[Plan r1](pyrel-derivations-plan.md) §§0–10 · December 15, 2026 · [#443](https://github.com/vasiloglou/gnd-public/issues/443) · source `a0c606c2`. No earlier phase, review opinion or decision in this milestone. The [rule exporter](../../../../src/gnd/export/pyrel_rules.py) already emits definitions. [EP2](../../input-and-evidence-portability/notes/EP2-reader-inventory.md) identifies a separate generated application intake limitation.
+[Plan r3](pyrel-derivations-plan.md) §§0–10 · December 15, 2026 · [#443](https://github.com/vasiloglou/gnd-public/issues/443) · source `a0c606c2`. Apply the plan ruling and panel dispositions. The [rule exporter](../../../../src/gnd/export/pyrel_rules.py) already emits definitions. [EP2](../../input-and-evidence-portability/notes/EP2-reader-inventory.md) identifies a separate generated application intake limitation.
 
 ## 3. Obligations
 
@@ -37,7 +37,7 @@ One real PyRel worker returns two requested typed relations for a single staged 
 | Isolated process | `bounded process`, `pyrel runtime` → `infra.bounded_process`, `export.pyrel_runtime`. | Reuse the bounded runner and isolated interpreter pattern. Do not run a user-supplied program. |
 | Independent controls | `derivation parity`, `backend` and source search of `tests/support/public_pyrel_derivation_isolation.py`. | Reuse the test-side isolation checks with the new fixture. No oracle imports into the service. |
 
-Propose `src/gnd/derivation_backends/pyrel.py` (160–230 lines) with private `compile_projection(plan, *, limits)` and `execute_projection(program, snapshot, *, interpreter, limits)`. Adapt `src/gnd/export/pyrel_rules.py` (50–100 lines) for structured selection. Final types depend on the shared interface. Keep existing `render` reports stable. The current computed-result capture is conditional on head mode. Explicitly select ordinary derived heads as well as any admitted semiderived heads. Never read back violation prose.
+Propose `src/gnd/derivation_backend_pyrel.py` (160–230 lines) with private `compile_projection(plan, *, limits)` and `execute_projection(program, snapshot, *, interpreter, limits)`. Adapt `src/gnd/export/pyrel_rules.py` (50–100 lines) for structured selection. Final types depend on the shared interface. Keep existing `render` reports stable. The current computed-result capture is conditional on head mode. Explicitly select ordinary derived heads as well as any admitted semiderived heads. Never read back violation prose.
 
 Use local isolated Python, check distribution names relationalai and duckdb and versions inside the worker, then define staged typed inputs and emit only approved PyRel nodes. Preserve inert data as data, including model labels, readings and literals with line breaks. Share no model-specific ambient configuration. One invocation per batch. Require a bounded structured result bound to the request, containing version, runtime pair, head IDs, declared roles and typed rows. Pin literal fields and schema with the shared contract before approval. Reject duplicate keys, extra data, truncation and invalid type conversion. Proposed first ceilings of 30 s per batch and 10 MiB result bytes are subordinate to stricter common limits. Close the interpreter and discard temporary data on all exits.
 
@@ -71,7 +71,7 @@ Add `tests/test_pyrel_derivations.py`. Each C1 case below must pass under pytest
 | Index and lint · run | `python3 scripts/components_index.py changed --base main --strict` and `uv run ruff check` → 0 | Refresh for base, source or configuration changes. Compare to untouched base if red. |
 | Historical · cadence | `uv run pytest -q -m "evidence or census"` only when selected | No inherited historical, certification or native result. Reassess if pinned bytes or replay scope change. Main push owns the default suite. |
 
-Proposed opt-in run `uv run pytest -q -m pyrel_oracle tests/test_pyrel_derivations.py --tb=short` → 0 with no skipped native cases. Final interpreter selection and approved input budgets are unresolved. Requalify on runtime, dependency, worker, fixture or generated-source changes.
+Native run selected. Use tutorials/runtimes/.venv/bin/python -I with relationalai 1.30.1 and DuckDB 1.5.5. Run `uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short` with exit 0, at least one native execution and zero required skips. Requalify on tool, input, policy or implementation changes.
 
 dvt-verification {"driver":"codex","slow":{"command":"uv run pytest -q -m \"evidence or census\"","trigger":"Separate owner selection for historical or census claims","reason":"Focused checks cover the changed runtime and consumers"}}
 
@@ -85,4 +85,8 @@ Estimate 210–330 runtime lines plus 180–280 tests. Re-estimate if the emitte
 
 ## 11. Approval instrument
 
-Propose corpus-first with worker transport cases under `tests/fixtures/derivation_backends/pyrel/` and separate expected rows and refusals. The approved upstream schema is pending. Resolve every open row and any requested spec review at the separate gate after plan review and approval. Confirm driver, commands and slow selection then. Require private capture with live and completed checks, independent diff and refactoring reviews and a numbered phase record under the [series gates](../../prepared-derivations/README.md#gates-for-every-phase).
+Adopt D1 and D2 and the complete r3 C1 obligations. The following controls supersede provisional choices in the draft. Use an isolated interpreter and deterministic local definitions. Bind request digest, exact version pair and ordered typed columns to a strict response. Preserve the generated application contract. Verify two launches on distinct inputs and preflight the work bound.
+
+Use the #27 Plan, typed relations and private registration only. Preserve the public reserved name. Freeze case groups C1.1 through C1.4 in §8 in order, including every listed variation. Use the #27 hand answers where applicable and independent literals for additional examples. Keep complete empty rows distinct from incomplete-coverage. Unsupported constructs yield unsupported-feature, excess work resource-limit, malformed results malformed-result and hung execution timeout. Keep existing distinct public refusal codes. Require the plan MVP test_first_query and separate native lane. All success cases must match roles and rows exactly without fallback.
+
+Apply 256 heads, 1,024 clauses, 100,000 intermediate rows and returned cells each, 8 MiB encoded output, 1,000 default rows per head and five seconds total with one second cleanup. Preserve tighter engine ceilings. The default verification selection includes the current plan exit command. Apply the approved identical baseline and manual staged check for this phase. Shared files are serialized by the supervisor. Estimate up to 1,800 changed source and test lines for the lifecycle, protocol and fault controls. Record actual growth separately.

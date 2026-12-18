@@ -1,0 +1,60 @@
+{
+ "schema_version": 1,
+ "reason": "Count typed column lookups for proved equality pruning and move existing term access counts into separate filter and head evaluators.",
+ "predecessor": "tests/fixtures/derivation_backends/duckdb/phase-4/dynamic-query-successor.json",
+ "predecessor_sha256": "4fb3c7bd9e05c655eacc83f7b6a3f3cad118c3942567ed042d6a8088d3e0115f",
+ "removed": [
+  [
+   "src/gnd/derivation_backend_duckdb_numeric.py",
+   "project",
+   "comparison[side]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb_numeric.py",
+   "project",
+   "rule['head'][name]",
+   2
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_terms",
+   "variable_types[left]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_terms",
+   "variable_types[right]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_terms",
+   "variables[left]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_terms",
+   "variables[right]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb_numeric.py",
+   "filter_binding",
+   "comparison[side]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb_numeric.py",
+   "project_head",
+   "rule['head'][name]",
+   2
+  ]
+ ],
+ "result_distinct_rows": 10029,
+ "result_occurrences": 12420
+}

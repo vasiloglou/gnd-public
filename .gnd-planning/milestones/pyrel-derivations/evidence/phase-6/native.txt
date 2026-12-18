@@ -1,0 +1,3 @@
+......................{"case": "q_filter_00", "rows": 6200, "samples": [{"launch": 1, "total_seconds": 1.1874673329293728, "preparation_seconds": 0.04031512513756752, "evaluation_and_cleanup_seconds": 1.1471522077918053}, {"launch": 2, "total_seconds": 1.2267336249351501, "preparation_seconds": 0.027774916030466557, "evaluation_and_cleanup_seconds": 1.1989587089046836}]}
+..                                                 [100%]
+24 passed, 102 deselected in 33.12s

@@ -1,0 +1,155 @@
+{
+ "schema_version": 1,
+ "reason": "Phase one pyrel-derivations adapter typed clause and result lookups",
+ "predecessor": "tests/fixtures/derivation_backends/phase-2/dynamic-query-successor.json",
+ "predecessor_sha256": "abb9460644384a31716f5f507391980be77966d2d917cb889bdd4bd4a04d0b19",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "Projection",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "Projection",
+   "dict[str, list[list[Any]]]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "Projection",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "Projection",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "Projection",
+   "list[list[Any]]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "__init__",
+   "os.PathLike[str]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_run_worker",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_run_worker",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_work_bound",
+   "dict[str, int]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_work_bound",
+   "sizes[name]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_work_bound",
+   "tuple[int, dict[str, int]]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "compile",
+   "dict[str, bytes]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "compile_projection",
+   "dict[str, bytes]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "compile_projection",
+   "normalized[clause.index]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "compile_projection",
+   "plan.base[name]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "compile_projection",
+   "plan.roles[head]",
+   4
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "compile_projection",
+   "plan.roles[name]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "compile_projection",
+   "size_bounds[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "execute",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "execute_projection",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "execute_projection",
+   "os.PathLike[str]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "execute_projection",
+   "snapshot.roles[actual['id']]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "supports",
+   "pyrel_rules.normalize_derivation_clauses(clause.source_rule)[clause.index]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel_worker.py",
+   "run",
+   "result[head_id]",
+   2
+  ]
+ ],
+ "result_distinct_rows": 10003,
+ "result_occurrences": 12387
+}

@@ -1,0 +1,8 @@
+['Boolean'] < python {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'a': False}]}]}
+['Boolean'] < duckdb {'backend': 'duckdb', 'status': 'refused', 'reason': 'unsupported-feature', 'extensions': []}
+['Boolean'] = python {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'a': True}]}]}
+['Boolean'] = duckdb {'backend': 'duckdb', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'a': True}]}]}
+['Decimal', 'Rational'] = python ModelValidationError model validation failed: $.fact_types[1].derivation_rule.where[0]: where operands have incompatible types 'Decimal' and 'Rational'
+['Decimal', 'Rational'] = duckdb ModelValidationError model validation failed: $.fact_types[1].derivation_rule.where[0]: where operands have incompatible types 'Decimal' and 'Rational'
+['Decimal', 'Decimal'] = python {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'a': '0.5'}]}]}
+['Decimal', 'Decimal'] = duckdb {'backend': 'duckdb', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'a': '0.5'}]}]}

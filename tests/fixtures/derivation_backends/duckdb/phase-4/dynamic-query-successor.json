@@ -1,0 +1,60 @@
+{
+ "schema_version": 1,
+ "reason": "Count plan role, filter operand, storage type and bounded scalar accesses in the private DuckDB adapter.",
+ "predecessor": "tests/fixtures/derivation_backends/duckdb/phase-3/dynamic-query-successor.json",
+ "predecessor_sha256": "ee8e0e9acba2b3d2eec570b04e2b2a42f133d0100261255f606d1ba97dc58a09",
+ "removed": [
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "supports_plan",
+   "plan.roles[component.heads[0]]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_clause",
+   "item.get(side)",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_clause",
+   "variable_types.get(_variable(item.get(side)))",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_terms",
+   "comparison[side]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_insert_chunk",
+   "_TYPES[primitive]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "supports_plan",
+   "plan.roles[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb_numeric.py",
+   "project",
+   "comparison[side]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb_numeric.py",
+   "project",
+   "rule['head'][name]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10025,
+ "result_occurrences": 12415
+}

@@ -1,10 +1,10 @@
 # Phase 1 · A prepared SQL join and anti-join
 
-Blocked draft · r1 · Requires the common adapter types, approved corpus, execution budgets and a selected real DuckDB run. No implementation authorized.
+Phase specification r2 · December 16, 2026 · [Plan decision](../001-plan-gate.md).
 
 ## 2. Provenance
 
-[Plan r1](duckdb-derivations-plan.md) §§0–10 · December 15, 2026 · [#443](https://github.com/vasiloglou/gnd-public/issues/443) · source `a0c606c2`. No earlier phase, review opinion or decision in this milestone. Use [DB3](../../duckdb-rule-checking/006-phase-DB3.md) for isolation and [the existing SQL oracle](../../../../tests/test_public_derivation_parity_corpus.py) for independent checks.
+[Plan r3](duckdb-derivations-plan.md) §§0–10 · December 15, 2026 · [#443](https://github.com/vasiloglou/gnd-public/issues/443) · source `a0c606c2`. Apply the plan ruling and panel dispositions. Use [DB3](../../duckdb-rule-checking/006-phase-DB3.md) for isolation and [the existing SQL oracle](../../../../tests/test_public_derivation_parity_corpus.py) for independent checks.
 
 ## 3. Obligations
 
@@ -37,9 +37,9 @@ A real DuckDB session produces exactly the requested typed rows for a legal mult
 | Join and closure | `derivation_dependencies`, `stratified` → `model.validation`, `semantics.extensions`. | Consume the upstream plan. Implement SQL emission separately from tests. |
 | Version and parity | `backend`, `derivation parity` and source search for `_duckdb_extensions` in tests. | Keep the test SQL independent. Reuse the new shared comparison and admission rules. |
 
-Propose `src/gnd/derivation_backends/duckdb.py` (260–400 lines), with private `prepare(snapshot, *, limits)`, `compile_query(plan, *, limits)`, `execute(session, query, *, limits)` and `close(session)`. Reconcile names and types with milestone 2 before approval. No global connection, no eager optional import and no public enablement in this phase.
+Propose `src/gnd/derivation_backend_duckdb.py` (260–400 lines), with private `prepare(snapshot, *, limits)`, `compile_query(plan, *, limits)`, `execute(session, query, *, limits)` and `close(session)`. Reconcile names and types with milestone 2 before approval. No global connection, no eager optional import and no public enablement in this phase.
 
-Start with the pinned local engine. Apply one thread, 256 MB memory, zero spill, disabled external access and auto extensions, proposed 30 s request deadline including fetch. Enforce an interrupt plus a bounded worker when the in-process driver cannot guarantee shutdown. Solve memory limits on transfer as well as inside the engine. Keep one bulk load per base relation per session. Use generated ordinal aliases exclusively, parameterized constants and physical input column types String, Boolean and signed 64-bit Integer. Require round-trip checks. Reject values outside that fragment before the first narrowing conversion.
+Start with the pinned local engine. Apply one thread, 256 MB memory, zero spill, disabled external access and auto extensions, five-second request deadline including fetch. Enforce an interrupt plus a bounded worker when the in-process driver cannot guarantee shutdown. Solve memory limits on transfer as well as inside the engine. Keep one bulk load per base relation per session. Use generated ordinal aliases exclusively, parameterized constants and physical input column types String, Boolean and signed 64-bit Integer. Require round-trip checks. Reject values outside that fragment before the first narrowing conversion.
 
 For each admitted clause, collect equalities from every variable occurrence. Produce ordered role columns via projection over joins. Use binary comparison for strings, NOT EXISTS for each covered negative atom, and a set union over clauses. Apply DISTINCT to single-clause results too. For now allow simple Integer comparisons only, with no terms that can fail. Read at most the approved result budget plus a sentinel. Discard a failed request and drop its temporary objects. Prove subsequent requests are clean or explicitly close the session.
 
@@ -71,7 +71,7 @@ Add `tests/test_duckdb_derivations.py`. Each C1 case below must pass under pytes
 | Index and lint · run | `python3 scripts/components_index.py changed --base main --strict` and `uv run ruff check` → 0 | Refresh for base, source or configuration changes. Compare to untouched base if red. |
 | Historical · cadence | `uv run pytest -q -m "evidence or census"` only when selected | No inherited historical, certification or native result. Reassess if pinned bytes or replay scope change. Main push owns the default suite. |
 
-Native run pending selection. Proposed `uv run pytest -q -m derivation_oracle tests/test_duckdb_derivations.py --tb=short` → 0 with real cases executed and none skipped. A missing pin, driver change, resource configuration or different corpus invalidates the comparison. The ordinary lane uses compiler and fault controls.
+Native run selected. Use DuckDB 1.5.5 in the project venv. Run `uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short` with exit 0, at least one native execution and zero required skips. Requalify on tool, input, policy or implementation changes.
 
 dvt-verification {"driver":"codex","slow":{"command":"uv run pytest -q -m \"evidence or census\"","trigger":"Separate owner selection for historical or census claims","reason":"Focused checks cover the changed runtime and consumers"}}
 
@@ -85,4 +85,8 @@ Estimate 260–400 runtime lines, 180–280 tests and 20–35 inventory lines. R
 
 ## 11. Approval instrument
 
-Propose the common corpus plus the SQL cases under `tests/fixtures/derivation_backends/duckdb/`, with separate expected rows. The approved engine protocol and final case list remain prerequisites. Resolve every open row and any requested spec review at the separate gate after plan review and approval. Confirm driver, commands and slow selection then. Require private capture with live and completed checks, independent diff and refactoring reviews and a numbered phase record under the [series gates](../../prepared-derivations/README.md#gates-for-every-phase).
+Adopt D1 and D2 and the complete r3 C1 obligations. The following controls supersede provisional choices in the draft. Use the private snapshot session and supported types in r3. The shared worker owner also handles deadline, caller limits and allowlisted worker refusals. Verify a hung compiler, load counts and separate snapshots. Repair the retained #27 close packet origin in the existing scaffold inventory without changing reviewed bytes.
+
+Use the #27 Plan, typed relations and private registration only. Preserve the public reserved name. Freeze case groups C1.1 through C1.4 in §8 in order, including every listed variation. Use the #27 hand answers where applicable and independent literals for additional examples. Keep complete empty rows distinct from incomplete-coverage. Unsupported constructs yield unsupported-feature, excess work resource-limit, malformed results malformed-result and hung execution timeout. Keep existing distinct public refusal codes. Require the plan MVP test_first_query and separate native lane. All success cases must match roles and rows exactly without fallback.
+
+Apply 256 heads, 1,024 clauses, 100,000 intermediate rows and returned cells each, 8 MiB encoded output, 1,000 default rows per head and five seconds total with one second cleanup. Preserve tighter engine ceilings. The default verification selection includes the current plan exit command. Apply the approved identical baseline and manual staged check for this phase. Shared files are serialized by the supervisor. Estimate up to 1,800 changed source and test lines for the lifecycle, protocol and fault controls. Record actual growth separately.

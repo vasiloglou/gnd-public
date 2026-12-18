@@ -1,0 +1,62 @@
+[
+  {
+    "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+    "exit": 0,
+    "output": "53 passed, 8 deselected in 10.92s"
+  },
+  {
+    "command": "uv run pytest -q -s -m derivation_oracle tests/test_duckdb_derivations.py::test_benchmark --tb=short",
+    "exit": 0,
+    "output": "1 passed in 0.29s"
+  },
+  {
+    "command": "uv run pytest -q tests/test_duckdb_derivations.py tests/test_duckdb_bindings.py tests/test_duckdb_backend_parity.py tests/test_public_derivation_parity_local.py tests/test_exact_numeric_aggregates_phase2.py tests/test_prepared_derivations.py tests/test_derivation_backend.py tests/test_derivation_backend_api.py --tb=short",
+    "exit": 0,
+    "output": "158 passed, 53 deselected in 30.73s"
+  },
+  {
+    "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+    "exit": 0,
+    "output": "78 passed in 11.27s"
+  },
+  {
+    "command": "uv run python scripts/test_affected.py",
+    "exit": 0,
+    "output": "455 passed, 54 deselected in 105.67s (0:01:45)"
+  },
+  {
+    "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+    "exit": 0,
+    "output": "940 passed, 2 deselected in 299.42s (0:04:59)"
+  },
+  {
+    "command": "uv run ruff check",
+    "exit": 1,
+    "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+  },
+  {
+    "command": "python3 scripts/components_index.py changed --base main --strict",
+    "exit": 0,
+    "output": "changed against origin/main (b6a9f88): 136 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+  },
+  {
+    "command": "python3 scripts/components_index.py changed --base a94caee670f46af973353b169dba19a56a0c05da --strict",
+    "exit": 0,
+    "output": "changed against a94caee670f46af973353b169dba19a56a0c05da (a94caee): 13 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+  },
+  {
+    "command": "python3 scripts/components_index.py --check --strict",
+    "exit": 0,
+    "output": "(no output)"
+  },
+  {
+    "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+    "exit": 0,
+    "output": "204 passed, 1 deselected in 115.29s (0:01:55)"
+  },
+  {
+    "command": "uv run pytest -q tests/test_public_derivation_parity_corpus.py --tb=short",
+    "exit": 0,
+    "output": "78 passed in 5.41s"
+  }
+]

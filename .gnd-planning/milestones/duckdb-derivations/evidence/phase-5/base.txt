@@ -1,0 +1,3 @@
+capability: src/gnd/derivation_backend_duckdb_numeric.py:filter_binding matches check.needs_round_trip / src/gnd/needs.py:check_need (binding, check, evaluate). Record reuse/adapt/reject.
+capability: src/gnd/derivation_backend_duckdb_numeric.py:project_head matches check.derivation_duckdb / src/gnd/derivation_backend_duckdb_numeric.py:project (filter, head, materialize, project). Record reuse/adapt/reject.
+changed against beacd3f191e36d20569a90b36e055a5adddb6ac4 (beacd3f): 10 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

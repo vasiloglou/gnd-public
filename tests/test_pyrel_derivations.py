@@ -1448,7 +1448,8 @@ def test_recursive_copy_refused_before_native(
         compile_projection(plan, {"model": model.read_bytes()})
     assert caught.value.reason == "unsupported-feature"
 
-    monkeypatch.setitem(backends._REGISTERED, "pyrel", PyRelAdapter(NATIVE))
+    # This refusal test must run without the optional PyRel environment.
+    monkeypatch.setitem(backends._REGISTERED, "pyrel", PyRelAdapter(sys.executable))
 
     def unexpected_native(_adapter, _fields, _plan, **_kwargs):
         pytest.fail("native worker launch reached")
@@ -1824,7 +1825,8 @@ def test_static_refusal_precedes_controller_start(tmp_path, monkeypatch, change)
         model.write_text(json.dumps(document))
         head = "reach"
         max_input_bytes = None
-    monkeypatch.setitem(backends._REGISTERED, "pyrel", PyRelAdapter(NATIVE))
+    # This refusal test must run without the optional PyRel environment.
+    monkeypatch.setitem(backends._REGISTERED, "pyrel", PyRelAdapter(sys.executable))
     monkeypatch.setattr(
         "gnd.derivation_backend_process.execute",
         lambda *_args, **_kwargs: pytest.fail("controller launched"),

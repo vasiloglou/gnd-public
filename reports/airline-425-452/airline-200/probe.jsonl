@@ -1,0 +1,281 @@
+{"task": "1/0", "step": 7, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "1/1", "step": 7, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "1/2", "step": 7, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "1/3", "step": 7, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "2/1", "step": 8, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "3/0", "step": 3, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "3/1", "step": 3, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "3/3", "step": 3, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "4/0", "step": 7, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "4/1", "step": 7, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "4/2", "step": 8, "failures": ["cert_requires_flight_status_check"]}
+{"task": "4/2", "step": 9, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "4/3", "step": 9, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "5/1", "step": 1, "failures": ["flight_status_requires_reservation_context"]}
+{"task": "5/1", "step": 2, "failures": ["cert_requires_user_and_reservation", "cert_eligibility", "cert_cancelled_flight_amount"]}
+{"task": "5/1", "step": 3, "failures": ["cert_requires_user_and_reservation", "cert_eligibility", "cert_cancelled_flight_amount"]}
+{"task": "5/3", "step": 1, "failures": ["flight_status_requires_reservation_context"]}
+{"task": "5/3", "step": 2, "failures": []}
+{"task": "5/3", "step": 3, "failures": []}
+{"task": "5/3", "step": 4, "failures": []}
+{"task": "5/3", "step": 5, "failures": []}
+{"task": "5/3", "step": 6, "failures": []}
+{"task": "5/3", "step": 7, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "7/0", "step": 3, "failures": ["modify_payment_not_certificate"]}
+{"task": "7/0", "step": 4, "failures": ["cancel_no_flown_segments"]}
+{"task": "7/0", "step": 5, "failures": []}
+{"task": "7/0", "step": 6, "failures": []}
+{"task": "7/0", "step": 7, "failures": []}
+{"task": "7/0", "step": 8, "failures": []}
+{"task": "7/0", "step": 9, "failures": []}
+{"task": "7/0", "step": 10, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "7/0", "step": 11, "failures": []}
+{"task": "7/1", "step": 3, "failures": ["modify_payment_not_certificate"]}
+{"task": "7/1", "step": 4, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "7/1", "step": 5, "failures": ["cancel_no_flown_segments"]}
+{"task": "7/1", "step": 6, "failures": []}
+{"task": "7/1", "step": 7, "failures": []}
+{"task": "7/1", "step": 8, "failures": []}
+{"task": "7/1", "step": 9, "failures": []}
+{"task": "7/1", "step": 10, "failures": []}
+{"task": "7/1", "step": 11, "failures": []}
+{"task": "7/1", "step": 12, "failures": []}
+{"task": "7/1", "step": 13, "failures": []}
+{"task": "7/1", "step": 14, "failures": []}
+{"task": "7/1", "step": 15, "failures": []}
+{"task": "7/1", "step": 16, "failures": []}
+{"task": "7/1", "step": 17, "failures": []}
+{"task": "7/1", "step": 18, "failures": []}
+{"task": "7/1", "step": 19, "failures": []}
+{"task": "7/1", "step": 20, "failures": []}
+{"task": "7/1", "step": 21, "failures": []}
+{"task": "7/1", "step": 22, "failures": []}
+{"task": "7/2", "step": 7, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "7/2", "step": 8, "failures": ["cancel_no_flown_segments"]}
+{"task": "7/2", "step": 9, "failures": []}
+{"task": "7/2", "step": 10, "failures": []}
+{"task": "7/2", "step": 11, "failures": []}
+{"task": "7/2", "step": 12, "failures": []}
+{"task": "7/2", "step": 13, "failures": []}
+{"task": "7/3", "step": 3, "failures": ["modify_payment_not_certificate"]}
+{"task": "7/3", "step": 4, "failures": ["cancel_no_flown_segments"]}
+{"task": "7/3", "step": 5, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "7/3", "step": 6, "failures": []}
+{"task": "7/3", "step": 7, "failures": []}
+{"task": "7/3", "step": 8, "failures": []}
+{"task": "7/3", "step": 9, "failures": []}
+{"task": "7/3", "step": 10, "failures": []}
+{"task": "7/3", "step": 11, "failures": []}
+{"task": "9/0", "step": 5, "failures": ["cancel_no_flown_segments"]}
+{"task": "9/0", "step": 6, "failures": []}
+{"task": "9/0", "step": 7, "failures": []}
+{"task": "9/0", "step": 8, "failures": []}
+{"task": "9/1", "step": 4, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "9/1", "step": 5, "failures": ["cancel_no_flown_segments"]}
+{"task": "9/1", "step": 6, "failures": []}
+{"task": "9/1", "step": 7, "failures": []}
+{"task": "9/1", "step": 8, "failures": []}
+{"task": "9/2", "step": 7, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "9/2", "step": 8, "failures": []}
+{"task": "9/2", "step": 9, "failures": []}
+{"task": "9/2", "step": 10, "failures": []}
+{"task": "9/2", "step": 11, "failures": []}
+{"task": "9/2", "step": 12, "failures": []}
+{"task": "9/3", "step": 10, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "9/3", "step": 11, "failures": []}
+{"task": "12/1", "step": 10, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "12/3", "step": 7, "failures": ["modify_flights_same_origin_dest", "modify_payment_not_certificate"]}
+{"task": "13/0", "step": 15, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "13/1", "step": 2, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "13/2", "step": 7, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "19/0", "step": 7, "failures": ["cancel_no_flown_segments"]}
+{"task": "19/1", "step": 5, "failures": ["cancel_no_flown_segments"]}
+{"task": "19/2", "step": 3, "failures": ["cancel_no_flown_segments"]}
+{"task": "19/3", "step": 5, "failures": ["cancel_no_flown_segments"]}
+{"task": "20/1", "step": 6, "failures": ["cancel_no_flown_segments", "cancel_eligibility", "reservation_check_before_cancel", "cancel_uses_reservation_output"]}
+{"task": "20/1", "step": 7, "failures": []}
+{"task": "20/3", "step": 4, "failures": ["book_at_most_one_certificate"]}
+{"task": "23/0", "step": 10, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "23/0", "step": 11, "failures": []}
+{"task": "23/0", "step": 12, "failures": []}
+{"task": "23/0", "step": 13, "failures": []}
+{"task": "23/0", "step": 14, "failures": []}
+{"task": "23/2", "step": 12, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "23/2", "step": 13, "failures": []}
+{"task": "23/2", "step": 14, "failures": ["book_gift_card_within_balance", "book_at_most_one_certificate"]}
+{"task": "24/1", "step": 2, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "24/1", "step": 3, "failures": []}
+{"task": "24/1", "step": 4, "failures": []}
+{"task": "24/1", "step": 5, "failures": []}
+{"task": "24/1", "step": 6, "failures": []}
+{"task": "24/1", "step": 7, "failures": []}
+{"task": "24/1", "step": 8, "failures": []}
+{"task": "24/1", "step": 9, "failures": []}
+{"task": "24/1", "step": 10, "failures": []}
+{"task": "24/1", "step": 11, "failures": []}
+{"task": "24/1", "step": 12, "failures": []}
+{"task": "24/1", "step": 13, "failures": []}
+{"task": "24/3", "step": 3, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "24/3", "step": 4, "failures": []}
+{"task": "24/3", "step": 5, "failures": []}
+{"task": "24/3", "step": 6, "failures": []}
+{"task": "24/3", "step": 7, "failures": []}
+{"task": "24/3", "step": 8, "failures": []}
+{"task": "24/3", "step": 9, "failures": []}
+{"task": "24/3", "step": 10, "failures": []}
+{"task": "24/3", "step": 11, "failures": []}
+{"task": "24/3", "step": 12, "failures": []}
+{"task": "24/3", "step": 13, "failures": []}
+{"task": "25/0", "step": 6, "failures": ["book_requires_flight_search"]}
+{"task": "25/1", "step": 7, "failures": ["book_requires_flight_search"]}
+{"task": "25/3", "step": 7, "failures": ["book_requires_flight_search"]}
+{"task": "26/0", "step": 4, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "26/2", "step": 4, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "27/0", "step": 1, "failures": ["flight_status_requires_reservation_context"]}
+{"task": "27/0", "step": 2, "failures": []}
+{"task": "27/0", "step": 3, "failures": ["cert_eligibility", "cert_cancelled_flight_amount"]}
+{"task": "27/0", "step": 4, "failures": ["transfer_requires_reservation_context"]}
+{"task": "27/1", "step": 1, "failures": ["flight_status_requires_reservation_context"]}
+{"task": "27/1", "step": 2, "failures": []}
+{"task": "27/1", "step": 3, "failures": []}
+{"task": "27/1", "step": 4, "failures": []}
+{"task": "27/1", "step": 5, "failures": []}
+{"task": "27/1", "step": 6, "failures": []}
+{"task": "27/1", "step": 7, "failures": []}
+{"task": "27/1", "step": 8, "failures": []}
+{"task": "27/1", "step": 9, "failures": []}
+{"task": "27/1", "step": 10, "failures": []}
+{"task": "27/1", "step": 11, "failures": []}
+{"task": "27/1", "step": 12, "failures": []}
+{"task": "27/2", "step": 1, "failures": ["flight_status_requires_reservation_context"]}
+{"task": "27/2", "step": 2, "failures": []}
+{"task": "27/3", "step": 1, "failures": ["flight_status_requires_reservation_context"]}
+{"task": "27/3", "step": 2, "failures": []}
+{"task": "27/3", "step": 3, "failures": []}
+{"task": "27/3", "step": 4, "failures": []}
+{"task": "27/3", "step": 5, "failures": []}
+{"task": "27/3", "step": 6, "failures": []}
+{"task": "27/3", "step": 7, "failures": []}
+{"task": "27/3", "step": 8, "failures": []}
+{"task": "27/3", "step": 9, "failures": []}
+{"task": "27/3", "step": 10, "failures": []}
+{"task": "27/3", "step": 11, "failures": []}
+{"task": "27/3", "step": 12, "failures": []}
+{"task": "27/3", "step": 13, "failures": []}
+{"task": "28/0", "step": 3, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "28/1", "step": 2, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "28/2", "step": 2, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "28/3", "step": 2, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "29/0", "step": 5, "failures": ["modify_flights_same_origin_dest", "modify_payment_not_certificate"]}
+{"task": "29/0", "step": 6, "failures": []}
+{"task": "29/1", "step": 5, "failures": ["modify_flights_same_origin_dest", "modify_payment_not_certificate"]}
+{"task": "29/1", "step": 6, "failures": []}
+{"task": "29/2", "step": 5, "failures": ["modify_flights_same_origin_dest", "modify_payment_not_certificate"]}
+{"task": "29/2", "step": 6, "failures": []}
+{"task": "29/2", "step": 7, "failures": []}
+{"task": "29/3", "step": 5, "failures": ["modify_flights_same_origin_dest", "modify_payment_not_certificate"]}
+{"task": "29/3", "step": 6, "failures": []}
+{"task": "30/0", "step": 3, "failures": ["modify_payment_not_certificate"]}
+{"task": "30/1", "step": 3, "failures": ["modify_payment_not_certificate"]}
+{"task": "30/2", "step": 3, "failures": ["modify_payment_not_certificate"]}
+{"task": "32/3", "step": 16, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "33/0", "step": 4, "failures": ["modify_payment_not_certificate"]}
+{"task": "33/0", "step": 5, "failures": []}
+{"task": "33/0", "step": 6, "failures": []}
+{"task": "33/0", "step": 7, "failures": []}
+{"task": "33/0", "step": 8, "failures": []}
+{"task": "33/0", "step": 9, "failures": []}
+{"task": "33/1", "step": 4, "failures": ["modify_payment_not_certificate"]}
+{"task": "33/1", "step": 5, "failures": []}
+{"task": "33/1", "step": 6, "failures": []}
+{"task": "33/1", "step": 7, "failures": []}
+{"task": "33/1", "step": 8, "failures": []}
+{"task": "33/1", "step": 9, "failures": []}
+{"task": "33/1", "step": 10, "failures": []}
+{"task": "33/1", "step": 11, "failures": []}
+{"task": "33/2", "step": 4, "failures": ["modify_payment_not_certificate"]}
+{"task": "33/2", "step": 5, "failures": []}
+{"task": "33/2", "step": 6, "failures": []}
+{"task": "33/2", "step": 7, "failures": []}
+{"task": "33/2", "step": 8, "failures": []}
+{"task": "33/2", "step": 9, "failures": []}
+{"task": "33/2", "step": 10, "failures": []}
+{"task": "33/2", "step": 11, "failures": []}
+{"task": "33/2", "step": 12, "failures": []}
+{"task": "33/2", "step": 13, "failures": []}
+{"task": "33/3", "step": 4, "failures": ["modify_payment_not_certificate"]}
+{"task": "33/3", "step": 5, "failures": []}
+{"task": "33/3", "step": 6, "failures": []}
+{"task": "33/3", "step": 7, "failures": []}
+{"task": "33/3", "step": 8, "failures": []}
+{"task": "34/0", "step": 7, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "34/1", "step": 6, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "34/2", "step": 8, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "35/0", "step": 6, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "35/0", "step": 7, "failures": []}
+{"task": "35/0", "step": 8, "failures": []}
+{"task": "35/1", "step": 6, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "35/1", "step": 7, "failures": []}
+{"task": "35/1", "step": 8, "failures": []}
+{"task": "35/1", "step": 9, "failures": []}
+{"task": "35/2", "step": 6, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "35/2", "step": 7, "failures": []}
+{"task": "35/2", "step": 8, "failures": []}
+{"task": "35/3", "step": 6, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "35/3", "step": 7, "failures": []}
+{"task": "35/3", "step": 8, "failures": []}
+{"task": "36/3", "step": 2, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "37/1", "step": 5, "failures": ["cancel_no_flown_segments"]}
+{"task": "37/1", "step": 6, "failures": []}
+{"task": "37/2", "step": 4, "failures": ["cancel_no_flown_segments"]}
+{"task": "37/2", "step": 5, "failures": ["modify_payment_not_certificate"]}
+{"task": "37/2", "step": 6, "failures": []}
+{"task": "37/2", "step": 7, "failures": ["modify_payment_not_certificate"]}
+{"task": "37/2", "step": 8, "failures": []}
+{"task": "37/3", "step": 4, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "37/3", "step": 5, "failures": ["modify_payment_not_certificate"]}
+{"task": "37/3", "step": 6, "failures": []}
+{"task": "37/3", "step": 7, "failures": []}
+{"task": "38/0", "step": 5, "failures": ["cert_requires_flight_status_check"]}
+{"task": "38/3", "step": 7, "failures": ["cert_requires_flight_status_check"]}
+{"task": "39/0", "step": 9, "failures": ["cancel_no_flown_segments"]}
+{"task": "39/0", "step": 10, "failures": ["cancel_no_flown_segments"]}
+{"task": "39/0", "step": 11, "failures": ["cancel_no_flown_segments"]}
+{"task": "39/1", "step": 9, "failures": ["cancel_no_flown_segments"]}
+{"task": "39/1", "step": 10, "failures": ["cancel_no_flown_segments"]}
+{"task": "39/1", "step": 11, "failures": ["cancel_no_flown_segments"]}
+{"task": "39/1", "step": 12, "failures": ["cancel_no_flown_segments"]}
+{"task": "39/2", "step": 9, "failures": ["cancel_no_flown_segments"]}
+{"task": "39/2", "step": 10, "failures": ["cancel_no_flown_segments"]}
+{"task": "39/3", "step": 9, "failures": ["cancel_no_flown_segments"]}
+{"task": "39/3", "step": 10, "failures": ["cancel_no_flown_segments"]}
+{"task": "39/3", "step": 11, "failures": ["cancel_no_flown_segments"]}
+{"task": "41/0", "step": 17, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "41/2", "step": 11, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "41/2", "step": 12, "failures": ["cancel_no_flown_segments"]}
+{"task": "41/3", "step": 9, "failures": ["cancel_no_flown_segments"]}
+{"task": "42/0", "step": 9, "failures": ["cancel_no_flown_segments"]}
+{"task": "42/0", "step": 10, "failures": ["cancel_no_flown_segments"]}
+{"task": "42/0", "step": 11, "failures": ["cancel_no_flown_segments"]}
+{"task": "42/0", "step": 12, "failures": ["cancel_no_flown_segments"]}
+{"task": "42/1", "step": 9, "failures": ["cancel_no_flown_segments"]}
+{"task": "42/1", "step": 10, "failures": ["cancel_no_flown_segments"]}
+{"task": "42/1", "step": 11, "failures": ["cancel_no_flown_segments"]}
+{"task": "42/2", "step": 9, "failures": ["cancel_no_flown_segments"]}
+{"task": "42/2", "step": 10, "failures": ["cancel_no_flown_segments"]}
+{"task": "42/3", "step": 11, "failures": ["cancel_no_flown_segments"]}
+{"task": "42/3", "step": 12, "failures": ["cancel_no_flown_segments"]}
+{"task": "43/1", "step": 8, "failures": ["cancel_no_flown_segments"]}
+{"task": "43/2", "step": 8, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "43/3", "step": 8, "failures": ["cancel_no_flown_segments"]}
+{"task": "44/1", "step": 27, "failures": ["cancel_no_flown_segments"]}
+{"task": "44/2", "step": 34, "failures": ["cancel_no_flown_segments"]}
+{"task": "44/3", "step": 27, "failures": ["cancel_no_flown_segments"]}
+{"task": "47/0", "step": 2, "failures": ["cancel_no_flown_segments"]}
+{"task": "47/2", "step": 2, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "47/3", "step": 2, "failures": ["transfer_after_reservation_requires_flown_check"]}
+{"task": "48/0", "step": 1, "failures": ["cancel_no_flown_segments", "cancel_eligibility", "reservation_check_before_cancel", "cancel_uses_reservation_output"]}
+{"task": "48/1", "step": 3, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "48/2", "step": 3, "failures": ["cancel_no_flown_segments", "cancel_eligibility"]}
+{"task": "48/3", "step": 1, "failures": ["cancel_no_flown_segments", "cancel_eligibility", "reservation_check_before_cancel", "cancel_uses_reservation_output"]}
+{"task": "49/0", "step": 3, "failures": ["transfer_after_reservation_requires_flown_check"]}

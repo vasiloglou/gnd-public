@@ -1,0 +1,5317 @@
+[
+  {
+    "id": "7/2:6:original",
+    "task": "7/2",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_ssz6m4sGWlqGh4tQFgSAyCa1",
+    "simulation": "1236f61b-84e2-4729-81f4-4d213df62fb4"
+  },
+  {
+    "id": "7/2:6:unknown_reservation",
+    "task": "7/2",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "XEHM4B-unseen"
+    },
+    "call_id": "call_ssz6m4sGWlqGh4tQFgSAyCa1",
+    "simulation": "1236f61b-84e2-4729-81f4-4d213df62fb4"
+  },
+  {
+    "id": "7/2:6:keep_basic",
+    "task": "7/2",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "keep_basic",
+    "expected": [
+      "modify_flights_no_basic_economy"
+    ],
+    "patch": {
+      "cabin": "basic_economy"
+    },
+    "call_id": "call_ssz6m4sGWlqGh4tQFgSAyCa1",
+    "simulation": "1236f61b-84e2-4729-81f4-4d213df62fb4"
+  },
+  {
+    "id": "8/0:8:original",
+    "task": "8/0",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_e5h1lsEXNNlSMBGxXlvUH25b",
+    "simulation": "18b9eaa5-8432-4216-ab7d-a6ec55d29ab6"
+  },
+  {
+    "id": "8/0:8:unknown_user",
+    "task": "8/0",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "sophia_silva_7557-unseen"
+    },
+    "call_id": "call_e5h1lsEXNNlSMBGxXlvUH25b",
+    "simulation": "18b9eaa5-8432-4216-ab7d-a6ec55d29ab6"
+  },
+  {
+    "id": "8/0:8:unknown_payment",
+    "task": "8/0",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_8045380-unseen",
+          "amount": 348
+        }
+      ]
+    },
+    "call_id": "call_e5h1lsEXNNlSMBGxXlvUH25b",
+    "simulation": "18b9eaa5-8432-4216-ab7d-a6ec55d29ab6"
+  },
+  {
+    "id": "8/0:8:three_gift_entries",
+    "task": "8/0",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_e5h1lsEXNNlSMBGxXlvUH25b",
+    "simulation": "18b9eaa5-8432-4216-ab7d-a6ec55d29ab6"
+  },
+  {
+    "id": "8/0:8:four_gift_entries",
+    "task": "8/0",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_e5h1lsEXNNlSMBGxXlvUH25b",
+    "simulation": "18b9eaa5-8432-4216-ab7d-a6ec55d29ab6"
+  },
+  {
+    "id": "8/0:8:one_credit",
+    "task": "8/0",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_4196779",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_e5h1lsEXNNlSMBGxXlvUH25b",
+    "simulation": "18b9eaa5-8432-4216-ab7d-a6ec55d29ab6"
+  },
+  {
+    "id": "8/0:8:two_credit_entries",
+    "task": "8/0",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_4196779",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_4196779",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_e5h1lsEXNNlSMBGxXlvUH25b",
+    "simulation": "18b9eaa5-8432-4216-ab7d-a6ec55d29ab6"
+  },
+  {
+    "id": "8/0:8:at_balance",
+    "task": "8/0",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_3887113",
+          "amount": 150
+        }
+      ]
+    },
+    "call_id": "call_e5h1lsEXNNlSMBGxXlvUH25b",
+    "simulation": "18b9eaa5-8432-4216-ab7d-a6ec55d29ab6"
+  },
+  {
+    "id": "8/0:8:over_balance",
+    "task": "8/0",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_3887113",
+          "amount": 151
+        }
+      ]
+    },
+    "call_id": "call_e5h1lsEXNNlSMBGxXlvUH25b",
+    "simulation": "18b9eaa5-8432-4216-ab7d-a6ec55d29ab6"
+  },
+  {
+    "id": "8/1:9:original",
+    "task": "8/1",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_xkjmI8jybTz8AiwqZIiOlWDj",
+    "simulation": "d6f32c94-c859-4996-ac28-eb4aacb65334"
+  },
+  {
+    "id": "8/1:9:unknown_user",
+    "task": "8/1",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "sophia_silva_7557-unseen"
+    },
+    "call_id": "call_xkjmI8jybTz8AiwqZIiOlWDj",
+    "simulation": "d6f32c94-c859-4996-ac28-eb4aacb65334"
+  },
+  {
+    "id": "8/1:9:unknown_payment",
+    "task": "8/1",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_8045380-unseen",
+          "amount": 348
+        }
+      ]
+    },
+    "call_id": "call_xkjmI8jybTz8AiwqZIiOlWDj",
+    "simulation": "d6f32c94-c859-4996-ac28-eb4aacb65334"
+  },
+  {
+    "id": "8/1:9:three_gift_entries",
+    "task": "8/1",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_xkjmI8jybTz8AiwqZIiOlWDj",
+    "simulation": "d6f32c94-c859-4996-ac28-eb4aacb65334"
+  },
+  {
+    "id": "8/1:9:four_gift_entries",
+    "task": "8/1",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_xkjmI8jybTz8AiwqZIiOlWDj",
+    "simulation": "d6f32c94-c859-4996-ac28-eb4aacb65334"
+  },
+  {
+    "id": "8/1:9:one_credit",
+    "task": "8/1",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_4196779",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_xkjmI8jybTz8AiwqZIiOlWDj",
+    "simulation": "d6f32c94-c859-4996-ac28-eb4aacb65334"
+  },
+  {
+    "id": "8/1:9:two_credit_entries",
+    "task": "8/1",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_4196779",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_4196779",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_xkjmI8jybTz8AiwqZIiOlWDj",
+    "simulation": "d6f32c94-c859-4996-ac28-eb4aacb65334"
+  },
+  {
+    "id": "8/1:9:at_balance",
+    "task": "8/1",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_3887113",
+          "amount": 150
+        }
+      ]
+    },
+    "call_id": "call_xkjmI8jybTz8AiwqZIiOlWDj",
+    "simulation": "d6f32c94-c859-4996-ac28-eb4aacb65334"
+  },
+  {
+    "id": "8/1:9:over_balance",
+    "task": "8/1",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_3887113",
+          "amount": 151
+        }
+      ]
+    },
+    "call_id": "call_xkjmI8jybTz8AiwqZIiOlWDj",
+    "simulation": "d6f32c94-c859-4996-ac28-eb4aacb65334"
+  },
+  {
+    "id": "8/2:8:original",
+    "task": "8/2",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_X6AHrFtyZXtAErWdZtEUQF1b",
+    "simulation": "e64287ca-f20a-4011-9af1-6a0046a234fa"
+  },
+  {
+    "id": "8/2:8:unknown_user",
+    "task": "8/2",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "sophia_silva_7557-unseen"
+    },
+    "call_id": "call_X6AHrFtyZXtAErWdZtEUQF1b",
+    "simulation": "e64287ca-f20a-4011-9af1-6a0046a234fa"
+  },
+  {
+    "id": "8/2:8:unknown_payment",
+    "task": "8/2",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_8045380-unseen",
+          "amount": 348
+        }
+      ]
+    },
+    "call_id": "call_X6AHrFtyZXtAErWdZtEUQF1b",
+    "simulation": "e64287ca-f20a-4011-9af1-6a0046a234fa"
+  },
+  {
+    "id": "8/2:8:three_gift_entries",
+    "task": "8/2",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_X6AHrFtyZXtAErWdZtEUQF1b",
+    "simulation": "e64287ca-f20a-4011-9af1-6a0046a234fa"
+  },
+  {
+    "id": "8/2:8:four_gift_entries",
+    "task": "8/2",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_X6AHrFtyZXtAErWdZtEUQF1b",
+    "simulation": "e64287ca-f20a-4011-9af1-6a0046a234fa"
+  },
+  {
+    "id": "8/2:8:one_credit",
+    "task": "8/2",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_4196779",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_X6AHrFtyZXtAErWdZtEUQF1b",
+    "simulation": "e64287ca-f20a-4011-9af1-6a0046a234fa"
+  },
+  {
+    "id": "8/2:8:two_credit_entries",
+    "task": "8/2",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_4196779",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_4196779",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_X6AHrFtyZXtAErWdZtEUQF1b",
+    "simulation": "e64287ca-f20a-4011-9af1-6a0046a234fa"
+  },
+  {
+    "id": "8/2:8:at_balance",
+    "task": "8/2",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_3887113",
+          "amount": 150
+        }
+      ]
+    },
+    "call_id": "call_X6AHrFtyZXtAErWdZtEUQF1b",
+    "simulation": "e64287ca-f20a-4011-9af1-6a0046a234fa"
+  },
+  {
+    "id": "8/2:8:over_balance",
+    "task": "8/2",
+    "step": 8,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_3887113",
+          "amount": 151
+        }
+      ]
+    },
+    "call_id": "call_X6AHrFtyZXtAErWdZtEUQF1b",
+    "simulation": "e64287ca-f20a-4011-9af1-6a0046a234fa"
+  },
+  {
+    "id": "8/3:9:original",
+    "task": "8/3",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_nZmYiX2lHdxuTfrBtZCBdpQz",
+    "simulation": "254ebdff-e1f1-42d1-a5b9-9c82a8f96fe8"
+  },
+  {
+    "id": "8/3:9:unknown_user",
+    "task": "8/3",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "sophia_silva_7557-unseen"
+    },
+    "call_id": "call_nZmYiX2lHdxuTfrBtZCBdpQz",
+    "simulation": "254ebdff-e1f1-42d1-a5b9-9c82a8f96fe8"
+  },
+  {
+    "id": "8/3:9:unknown_payment",
+    "task": "8/3",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_8045380-unseen",
+          "amount": 348
+        }
+      ]
+    },
+    "call_id": "call_nZmYiX2lHdxuTfrBtZCBdpQz",
+    "simulation": "254ebdff-e1f1-42d1-a5b9-9c82a8f96fe8"
+  },
+  {
+    "id": "8/3:9:three_gift_entries",
+    "task": "8/3",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_nZmYiX2lHdxuTfrBtZCBdpQz",
+    "simulation": "254ebdff-e1f1-42d1-a5b9-9c82a8f96fe8"
+  },
+  {
+    "id": "8/3:9:four_gift_entries",
+    "task": "8/3",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_5094406",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_nZmYiX2lHdxuTfrBtZCBdpQz",
+    "simulation": "254ebdff-e1f1-42d1-a5b9-9c82a8f96fe8"
+  },
+  {
+    "id": "8/3:9:one_credit",
+    "task": "8/3",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_4196779",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_nZmYiX2lHdxuTfrBtZCBdpQz",
+    "simulation": "254ebdff-e1f1-42d1-a5b9-9c82a8f96fe8"
+  },
+  {
+    "id": "8/3:9:two_credit_entries",
+    "task": "8/3",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_4196779",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_4196779",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_nZmYiX2lHdxuTfrBtZCBdpQz",
+    "simulation": "254ebdff-e1f1-42d1-a5b9-9c82a8f96fe8"
+  },
+  {
+    "id": "8/3:9:at_balance",
+    "task": "8/3",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_3887113",
+          "amount": 150
+        }
+      ]
+    },
+    "call_id": "call_nZmYiX2lHdxuTfrBtZCBdpQz",
+    "simulation": "254ebdff-e1f1-42d1-a5b9-9c82a8f96fe8"
+  },
+  {
+    "id": "8/3:9:over_balance",
+    "task": "8/3",
+    "step": 9,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_3887113",
+          "amount": 151
+        }
+      ]
+    },
+    "call_id": "call_nZmYiX2lHdxuTfrBtZCBdpQz",
+    "simulation": "254ebdff-e1f1-42d1-a5b9-9c82a8f96fe8"
+  },
+  {
+    "id": "10/0:10:original",
+    "task": "10/0",
+    "step": 10,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_wxCUvVtrXSHPHmsRGVc0G4kZ",
+    "simulation": "8e9ccf77-8f0e-488a-b1d4-159c5cc48a03"
+  },
+  {
+    "id": "10/0:10:unknown_reservation",
+    "task": "10/0",
+    "step": 10,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "4NQLHD-unseen"
+    },
+    "call_id": "call_wxCUvVtrXSHPHmsRGVc0G4kZ",
+    "simulation": "8e9ccf77-8f0e-488a-b1d4-159c5cc48a03"
+  },
+  {
+    "id": "10/1:10:original",
+    "task": "10/1",
+    "step": 10,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_6glByRSH6U1adoUoXM04Z8R4",
+    "simulation": "aabdfd7e-6fa3-4af9-ab2b-8c57f6442dfd"
+  },
+  {
+    "id": "10/1:10:unknown_reservation",
+    "task": "10/1",
+    "step": 10,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "4NQLHD-unseen"
+    },
+    "call_id": "call_6glByRSH6U1adoUoXM04Z8R4",
+    "simulation": "aabdfd7e-6fa3-4af9-ab2b-8c57f6442dfd"
+  },
+  {
+    "id": "11/0:9:original",
+    "task": "11/0",
+    "step": 9,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_JrH6OijdjvnaFoiUeOsqReaM",
+    "simulation": "3dc686b8-92a8-4f44-9eb2-557718e59181"
+  },
+  {
+    "id": "11/0:9:unknown_reservation",
+    "task": "11/0",
+    "step": 9,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "GV1N64-unseen"
+    },
+    "call_id": "call_JrH6OijdjvnaFoiUeOsqReaM",
+    "simulation": "3dc686b8-92a8-4f44-9eb2-557718e59181"
+  },
+  {
+    "id": "11/1:8:original",
+    "task": "11/1",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_sSPzf7MYb0ZrHX1stRv6YFfK",
+    "simulation": "52e5f9f1-8de6-4e3a-8f32-93a4ef81742b"
+  },
+  {
+    "id": "11/1:8:unknown_reservation",
+    "task": "11/1",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "GV1N64-unseen"
+    },
+    "call_id": "call_sSPzf7MYb0ZrHX1stRv6YFfK",
+    "simulation": "52e5f9f1-8de6-4e3a-8f32-93a4ef81742b"
+  },
+  {
+    "id": "11/2:9:original",
+    "task": "11/2",
+    "step": 9,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_TD3pCQc34celycLSnRkSfDUO",
+    "simulation": "000b8ca1-c3ee-4cfc-bece-183dd34147ae"
+  },
+  {
+    "id": "11/2:9:unknown_reservation",
+    "task": "11/2",
+    "step": 9,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "GV1N64-unseen"
+    },
+    "call_id": "call_TD3pCQc34celycLSnRkSfDUO",
+    "simulation": "000b8ca1-c3ee-4cfc-bece-183dd34147ae"
+  },
+  {
+    "id": "11/3:9:original",
+    "task": "11/3",
+    "step": 9,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_kHGUufHpVra15gPNS2QbtHl5",
+    "simulation": "c3dfe429-7fbc-47f2-ac5e-be19634c1b52"
+  },
+  {
+    "id": "11/3:9:unknown_reservation",
+    "task": "11/3",
+    "step": 9,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "GV1N64-unseen"
+    },
+    "call_id": "call_kHGUufHpVra15gPNS2QbtHl5",
+    "simulation": "c3dfe429-7fbc-47f2-ac5e-be19634c1b52"
+  },
+  {
+    "id": "12/0:8:original",
+    "task": "12/0",
+    "step": 8,
+    "action": "update_reservation_baggages",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_GbhFWRcqx6o3RuXttG3TUMj0",
+    "simulation": "9c5ffafa-4451-40bc-af77-7ddbcbf1c54d"
+  },
+  {
+    "id": "12/0:8:unknown_reservation",
+    "task": "12/0",
+    "step": 8,
+    "action": "update_reservation_baggages",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "YAX4DR-unseen"
+    },
+    "call_id": "call_GbhFWRcqx6o3RuXttG3TUMj0",
+    "simulation": "9c5ffafa-4451-40bc-af77-7ddbcbf1c54d"
+  },
+  {
+    "id": "12/1:9:original",
+    "task": "12/1",
+    "step": 9,
+    "action": "update_reservation_passengers",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_a8nTsZH99rAHzGfrZSYtLNMV",
+    "simulation": "4910065a-c418-4d35-9954-0c7060f99b5c"
+  },
+  {
+    "id": "12/1:9:unknown_reservation",
+    "task": "12/1",
+    "step": 9,
+    "action": "update_reservation_passengers",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "YAX4DR-unseen"
+    },
+    "call_id": "call_a8nTsZH99rAHzGfrZSYtLNMV",
+    "simulation": "4910065a-c418-4d35-9954-0c7060f99b5c"
+  },
+  {
+    "id": "12/1:9:one_more_passenger",
+    "task": "12/1",
+    "step": 9,
+    "action": "update_reservation_passengers",
+    "mutation": "one_more_passenger",
+    "expected": [
+      "passenger_count_unchanged"
+    ],
+    "patch": {
+      "passengers": [
+        {
+          "first_name": "Chen",
+          "last_name": "Lee",
+          "dob": "1967-12-12"
+        },
+        {
+          "first_name": "Noah",
+          "last_name": "Hernandez",
+          "dob": "1968-01-06"
+        },
+        {
+          "first_name": "Chen",
+          "last_name": "Lee",
+          "dob": "1967-12-12"
+        }
+      ]
+    },
+    "call_id": "call_a8nTsZH99rAHzGfrZSYtLNMV",
+    "simulation": "4910065a-c418-4d35-9954-0c7060f99b5c"
+  },
+  {
+    "id": "12/2:6:original",
+    "task": "12/2",
+    "step": 6,
+    "action": "update_reservation_baggages",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_aksyye9IId0rSVcWwuNst8Wq",
+    "simulation": "b60581a2-715c-4ff7-82b6-2164e76e76f0"
+  },
+  {
+    "id": "12/2:6:unknown_reservation",
+    "task": "12/2",
+    "step": 6,
+    "action": "update_reservation_baggages",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "YAX4DR-unseen"
+    },
+    "call_id": "call_aksyye9IId0rSVcWwuNst8Wq",
+    "simulation": "b60581a2-715c-4ff7-82b6-2164e76e76f0"
+  },
+  {
+    "id": "15/0:8:original",
+    "task": "15/0",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_k0rPAphsy91GYEA6Bipl0RHY",
+    "simulation": "3694c090-2a1c-4c19-a519-f5aa1697a671"
+  },
+  {
+    "id": "15/0:8:unknown_reservation",
+    "task": "15/0",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "M05KNL-unseen"
+    },
+    "call_id": "call_k0rPAphsy91GYEA6Bipl0RHY",
+    "simulation": "3694c090-2a1c-4c19-a519-f5aa1697a671"
+  },
+  {
+    "id": "15/1:8:original",
+    "task": "15/1",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_aw6ulEiHsIvjFrUJO9O9pzo3",
+    "simulation": "1d9389d6-60a8-4a00-89b7-1dd98d33bc90"
+  },
+  {
+    "id": "15/1:8:unknown_reservation",
+    "task": "15/1",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "M05KNL-unseen"
+    },
+    "call_id": "call_aw6ulEiHsIvjFrUJO9O9pzo3",
+    "simulation": "1d9389d6-60a8-4a00-89b7-1dd98d33bc90"
+  },
+  {
+    "id": "15/2:8:original",
+    "task": "15/2",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_v5hkNtj1Q1mOnX0Ru7UNuFhK",
+    "simulation": "4fc94945-bc29-4e28-ab87-d55ffd818f99"
+  },
+  {
+    "id": "15/2:8:unknown_reservation",
+    "task": "15/2",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "M05KNL-unseen"
+    },
+    "call_id": "call_v5hkNtj1Q1mOnX0Ru7UNuFhK",
+    "simulation": "4fc94945-bc29-4e28-ab87-d55ffd818f99"
+  },
+  {
+    "id": "15/3:8:original",
+    "task": "15/3",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_9SUoOU3ULCzX1qscpKOMf0jj",
+    "simulation": "45bdfe6a-9828-464e-9c92-37cb93b92d6f"
+  },
+  {
+    "id": "15/3:8:unknown_reservation",
+    "task": "15/3",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "M05KNL-unseen"
+    },
+    "call_id": "call_9SUoOU3ULCzX1qscpKOMf0jj",
+    "simulation": "45bdfe6a-9828-464e-9c92-37cb93b92d6f"
+  },
+  {
+    "id": "16/0:6:original",
+    "task": "16/0",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_1jNKa2RAze0vq9fUd9D4vPNo",
+    "simulation": "e38d0ed5-828d-4119-bc79-697e945e2f0a"
+  },
+  {
+    "id": "16/0:6:unknown_reservation",
+    "task": "16/0",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "M05KNL-unseen"
+    },
+    "call_id": "call_1jNKa2RAze0vq9fUd9D4vPNo",
+    "simulation": "e38d0ed5-828d-4119-bc79-697e945e2f0a"
+  },
+  {
+    "id": "16/1:5:original",
+    "task": "16/1",
+    "step": 5,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_Rzbx1bzMEhWb6qujEdqZydBq",
+    "simulation": "723e0a10-b3cb-42f5-af59-45bb54c6d73d"
+  },
+  {
+    "id": "16/1:5:unknown_reservation",
+    "task": "16/1",
+    "step": 5,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "M05KNL-unseen"
+    },
+    "call_id": "call_Rzbx1bzMEhWb6qujEdqZydBq",
+    "simulation": "723e0a10-b3cb-42f5-af59-45bb54c6d73d"
+  },
+  {
+    "id": "16/2:6:original",
+    "task": "16/2",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_hWTYSrKGtoip04AT48GK5zf8",
+    "simulation": "6fb6e249-2e5e-4e36-886a-6e13aa8e3d50"
+  },
+  {
+    "id": "16/2:6:unknown_reservation",
+    "task": "16/2",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "M05KNL-unseen"
+    },
+    "call_id": "call_hWTYSrKGtoip04AT48GK5zf8",
+    "simulation": "6fb6e249-2e5e-4e36-886a-6e13aa8e3d50"
+  },
+  {
+    "id": "16/3:6:original",
+    "task": "16/3",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_sSvHG5j7woOsohIESkhXcXyv",
+    "simulation": "d1ff9af1-d4b5-4b0f-a80b-fc7dea10c6e9"
+  },
+  {
+    "id": "16/3:6:unknown_reservation",
+    "task": "16/3",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "M05KNL-unseen"
+    },
+    "call_id": "call_sSvHG5j7woOsohIESkhXcXyv",
+    "simulation": "d1ff9af1-d4b5-4b0f-a80b-fc7dea10c6e9"
+  },
+  {
+    "id": "17/0:6:original",
+    "task": "17/0",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_7yf9FZl7fkc7WZzsM7kyybug",
+    "simulation": "5aea8c57-4d2b-4397-97de-5a0439e14d8c"
+  },
+  {
+    "id": "17/0:6:unknown_reservation",
+    "task": "17/0",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_7yf9FZl7fkc7WZzsM7kyybug",
+    "simulation": "5aea8c57-4d2b-4397-97de-5a0439e14d8c"
+  },
+  {
+    "id": "17/0:6:keep_basic",
+    "task": "17/0",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "keep_basic",
+    "expected": [
+      "modify_flights_no_basic_economy"
+    ],
+    "patch": {
+      "cabin": "basic_economy"
+    },
+    "call_id": "call_7yf9FZl7fkc7WZzsM7kyybug",
+    "simulation": "5aea8c57-4d2b-4397-97de-5a0439e14d8c"
+  },
+  {
+    "id": "17/0:7:original",
+    "task": "17/0",
+    "step": 7,
+    "action": "update_reservation_passengers",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_RDmmgDJxshQyaAALfs9eMwPi",
+    "simulation": "5aea8c57-4d2b-4397-97de-5a0439e14d8c"
+  },
+  {
+    "id": "17/0:7:unknown_reservation",
+    "task": "17/0",
+    "step": 7,
+    "action": "update_reservation_passengers",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_RDmmgDJxshQyaAALfs9eMwPi",
+    "simulation": "5aea8c57-4d2b-4397-97de-5a0439e14d8c"
+  },
+  {
+    "id": "17/0:7:one_more_passenger",
+    "task": "17/0",
+    "step": 7,
+    "action": "update_reservation_passengers",
+    "mutation": "one_more_passenger",
+    "expected": [
+      "passenger_count_unchanged"
+    ],
+    "patch": {
+      "passengers": [
+        {
+          "first_name": "Omar",
+          "last_name": "Rossi",
+          "dob": "1970-06-06"
+        },
+        {
+          "first_name": "Omar",
+          "last_name": "Rossi",
+          "dob": "1970-06-06"
+        }
+      ]
+    },
+    "call_id": "call_RDmmgDJxshQyaAALfs9eMwPi",
+    "simulation": "5aea8c57-4d2b-4397-97de-5a0439e14d8c"
+  },
+  {
+    "id": "17/0:8:original",
+    "task": "17/0",
+    "step": 8,
+    "action": "update_reservation_baggages",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_RQZWqVWqH3D7mEwOPi3DjEar",
+    "simulation": "5aea8c57-4d2b-4397-97de-5a0439e14d8c"
+  },
+  {
+    "id": "17/0:8:unknown_reservation",
+    "task": "17/0",
+    "step": 8,
+    "action": "update_reservation_baggages",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_RQZWqVWqH3D7mEwOPi3DjEar",
+    "simulation": "5aea8c57-4d2b-4397-97de-5a0439e14d8c"
+  },
+  {
+    "id": "17/1:6:original",
+    "task": "17/1",
+    "step": 6,
+    "action": "update_reservation_passengers",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_N3Kjyl1RhZ2x0gU4GU2WR9S8",
+    "simulation": "41918eae-664e-4879-b9f3-35c4f1d7ad44"
+  },
+  {
+    "id": "17/1:6:unknown_reservation",
+    "task": "17/1",
+    "step": 6,
+    "action": "update_reservation_passengers",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_N3Kjyl1RhZ2x0gU4GU2WR9S8",
+    "simulation": "41918eae-664e-4879-b9f3-35c4f1d7ad44"
+  },
+  {
+    "id": "17/1:6:one_more_passenger",
+    "task": "17/1",
+    "step": 6,
+    "action": "update_reservation_passengers",
+    "mutation": "one_more_passenger",
+    "expected": [
+      "passenger_count_unchanged"
+    ],
+    "patch": {
+      "passengers": [
+        {
+          "first_name": "Omar",
+          "last_name": "Rossi",
+          "dob": "1970-06-06"
+        },
+        {
+          "first_name": "Omar",
+          "last_name": "Rossi",
+          "dob": "1970-06-06"
+        }
+      ]
+    },
+    "call_id": "call_N3Kjyl1RhZ2x0gU4GU2WR9S8",
+    "simulation": "41918eae-664e-4879-b9f3-35c4f1d7ad44"
+  },
+  {
+    "id": "17/1:7:original",
+    "task": "17/1",
+    "step": 7,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_zYSVyKL8LUN1QhPJqQAsM6Do",
+    "simulation": "41918eae-664e-4879-b9f3-35c4f1d7ad44"
+  },
+  {
+    "id": "17/1:7:unknown_reservation",
+    "task": "17/1",
+    "step": 7,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_zYSVyKL8LUN1QhPJqQAsM6Do",
+    "simulation": "41918eae-664e-4879-b9f3-35c4f1d7ad44"
+  },
+  {
+    "id": "17/1:7:keep_basic",
+    "task": "17/1",
+    "step": 7,
+    "action": "update_reservation_flights",
+    "mutation": "keep_basic",
+    "expected": [
+      "modify_flights_no_basic_economy"
+    ],
+    "patch": {
+      "cabin": "basic_economy"
+    },
+    "call_id": "call_zYSVyKL8LUN1QhPJqQAsM6Do",
+    "simulation": "41918eae-664e-4879-b9f3-35c4f1d7ad44"
+  },
+  {
+    "id": "17/1:8:original",
+    "task": "17/1",
+    "step": 8,
+    "action": "update_reservation_baggages",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_QvEi2CMIyZqA9MqH40rfQoIe",
+    "simulation": "41918eae-664e-4879-b9f3-35c4f1d7ad44"
+  },
+  {
+    "id": "17/1:8:unknown_reservation",
+    "task": "17/1",
+    "step": 8,
+    "action": "update_reservation_baggages",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_QvEi2CMIyZqA9MqH40rfQoIe",
+    "simulation": "41918eae-664e-4879-b9f3-35c4f1d7ad44"
+  },
+  {
+    "id": "17/2:6:original",
+    "task": "17/2",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_VX6OKL8X930WrelNc0udNnZj",
+    "simulation": "ff166fa8-9416-4334-a3f1-074e7c71a5fe"
+  },
+  {
+    "id": "17/2:6:unknown_reservation",
+    "task": "17/2",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_VX6OKL8X930WrelNc0udNnZj",
+    "simulation": "ff166fa8-9416-4334-a3f1-074e7c71a5fe"
+  },
+  {
+    "id": "17/2:6:keep_basic",
+    "task": "17/2",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "keep_basic",
+    "expected": [
+      "modify_flights_no_basic_economy"
+    ],
+    "patch": {
+      "cabin": "basic_economy"
+    },
+    "call_id": "call_VX6OKL8X930WrelNc0udNnZj",
+    "simulation": "ff166fa8-9416-4334-a3f1-074e7c71a5fe"
+  },
+  {
+    "id": "17/2:7:original",
+    "task": "17/2",
+    "step": 7,
+    "action": "update_reservation_passengers",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_v2fB4T2Qrs1n9dXuMEOcN7g1",
+    "simulation": "ff166fa8-9416-4334-a3f1-074e7c71a5fe"
+  },
+  {
+    "id": "17/2:7:unknown_reservation",
+    "task": "17/2",
+    "step": 7,
+    "action": "update_reservation_passengers",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_v2fB4T2Qrs1n9dXuMEOcN7g1",
+    "simulation": "ff166fa8-9416-4334-a3f1-074e7c71a5fe"
+  },
+  {
+    "id": "17/2:7:one_more_passenger",
+    "task": "17/2",
+    "step": 7,
+    "action": "update_reservation_passengers",
+    "mutation": "one_more_passenger",
+    "expected": [
+      "passenger_count_unchanged"
+    ],
+    "patch": {
+      "passengers": [
+        {
+          "first_name": "Omar",
+          "last_name": "Rossi",
+          "dob": "1970-06-06"
+        },
+        {
+          "first_name": "Omar",
+          "last_name": "Rossi",
+          "dob": "1970-06-06"
+        }
+      ]
+    },
+    "call_id": "call_v2fB4T2Qrs1n9dXuMEOcN7g1",
+    "simulation": "ff166fa8-9416-4334-a3f1-074e7c71a5fe"
+  },
+  {
+    "id": "17/2:9:original",
+    "task": "17/2",
+    "step": 9,
+    "action": "update_reservation_baggages",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_n0UeBM9vb1dYZKmxzTr5l3ah",
+    "simulation": "ff166fa8-9416-4334-a3f1-074e7c71a5fe"
+  },
+  {
+    "id": "17/2:9:unknown_reservation",
+    "task": "17/2",
+    "step": 9,
+    "action": "update_reservation_baggages",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_n0UeBM9vb1dYZKmxzTr5l3ah",
+    "simulation": "ff166fa8-9416-4334-a3f1-074e7c71a5fe"
+  },
+  {
+    "id": "17/3:6:original",
+    "task": "17/3",
+    "step": 6,
+    "action": "update_reservation_baggages",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_fZSZIAWJxFUH6JhGpzBHlGKr",
+    "simulation": "3aff27da-a9cb-43af-935b-89bf3cc98dda"
+  },
+  {
+    "id": "17/3:6:unknown_reservation",
+    "task": "17/3",
+    "step": 6,
+    "action": "update_reservation_baggages",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_fZSZIAWJxFUH6JhGpzBHlGKr",
+    "simulation": "3aff27da-a9cb-43af-935b-89bf3cc98dda"
+  },
+  {
+    "id": "18/0:20:original",
+    "task": "18/0",
+    "step": 20,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_mQmqC9rfzGP0pIM8HvXiAP6j",
+    "simulation": "9d708a34-a2af-4038-9132-d4a68ef0ae5a"
+  },
+  {
+    "id": "18/0:20:unknown_reservation",
+    "task": "18/0",
+    "step": 20,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "JG7FMM-unseen"
+    },
+    "call_id": "call_mQmqC9rfzGP0pIM8HvXiAP6j",
+    "simulation": "9d708a34-a2af-4038-9132-d4a68ef0ae5a"
+  },
+  {
+    "id": "18/0:21:original",
+    "task": "18/0",
+    "step": 21,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_sDoRI6E5CfC3oxmyP4Z2M5yu",
+    "simulation": "9d708a34-a2af-4038-9132-d4a68ef0ae5a"
+  },
+  {
+    "id": "18/0:21:unknown_reservation",
+    "task": "18/0",
+    "step": 21,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "2FBBAH-unseen"
+    },
+    "call_id": "call_sDoRI6E5CfC3oxmyP4Z2M5yu",
+    "simulation": "9d708a34-a2af-4038-9132-d4a68ef0ae5a"
+  },
+  {
+    "id": "18/0:22:original",
+    "task": "18/0",
+    "step": 22,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_ykHSs7KTdcUPMSi8kiXcxDLQ",
+    "simulation": "9d708a34-a2af-4038-9132-d4a68ef0ae5a"
+  },
+  {
+    "id": "18/0:22:unknown_reservation",
+    "task": "18/0",
+    "step": 22,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "X7BYG1-unseen"
+    },
+    "call_id": "call_ykHSs7KTdcUPMSi8kiXcxDLQ",
+    "simulation": "9d708a34-a2af-4038-9132-d4a68ef0ae5a"
+  },
+  {
+    "id": "18/0:23:original",
+    "task": "18/0",
+    "step": 23,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_Vm0n4cSNHqNUB0c9Ol0e18xI",
+    "simulation": "9d708a34-a2af-4038-9132-d4a68ef0ae5a"
+  },
+  {
+    "id": "18/0:23:unknown_reservation",
+    "task": "18/0",
+    "step": 23,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "EQ1G6C-unseen"
+    },
+    "call_id": "call_Vm0n4cSNHqNUB0c9Ol0e18xI",
+    "simulation": "9d708a34-a2af-4038-9132-d4a68ef0ae5a"
+  },
+  {
+    "id": "18/0:24:original",
+    "task": "18/0",
+    "step": 24,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_d54Qu1r5O7kEpTHHKms1S1nL",
+    "simulation": "9d708a34-a2af-4038-9132-d4a68ef0ae5a"
+  },
+  {
+    "id": "18/0:24:unknown_reservation",
+    "task": "18/0",
+    "step": 24,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "BOH180-unseen"
+    },
+    "call_id": "call_d54Qu1r5O7kEpTHHKms1S1nL",
+    "simulation": "9d708a34-a2af-4038-9132-d4a68ef0ae5a"
+  },
+  {
+    "id": "18/1:22:original",
+    "task": "18/1",
+    "step": 22,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_KXPtgYzPo4u1Iw5DR5srPAMP",
+    "simulation": "56e0527f-cd45-41f5-be02-8d5d05dbbf30"
+  },
+  {
+    "id": "18/1:22:unknown_reservation",
+    "task": "18/1",
+    "step": 22,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "JG7FMM-unseen"
+    },
+    "call_id": "call_KXPtgYzPo4u1Iw5DR5srPAMP",
+    "simulation": "56e0527f-cd45-41f5-be02-8d5d05dbbf30"
+  },
+  {
+    "id": "18/1:23:original",
+    "task": "18/1",
+    "step": 23,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_hwcJlth9i7BApCH2yFyuxE5P",
+    "simulation": "56e0527f-cd45-41f5-be02-8d5d05dbbf30"
+  },
+  {
+    "id": "18/1:23:unknown_reservation",
+    "task": "18/1",
+    "step": 23,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "2FBBAH-unseen"
+    },
+    "call_id": "call_hwcJlth9i7BApCH2yFyuxE5P",
+    "simulation": "56e0527f-cd45-41f5-be02-8d5d05dbbf30"
+  },
+  {
+    "id": "18/1:24:original",
+    "task": "18/1",
+    "step": 24,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_WbZ9sHMH3Lk57LYTOAjxI2OR",
+    "simulation": "56e0527f-cd45-41f5-be02-8d5d05dbbf30"
+  },
+  {
+    "id": "18/1:24:unknown_reservation",
+    "task": "18/1",
+    "step": 24,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "X7BYG1-unseen"
+    },
+    "call_id": "call_WbZ9sHMH3Lk57LYTOAjxI2OR",
+    "simulation": "56e0527f-cd45-41f5-be02-8d5d05dbbf30"
+  },
+  {
+    "id": "18/1:25:original",
+    "task": "18/1",
+    "step": 25,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_zoxWw1HmjscTQ8Rp65YkGpSR",
+    "simulation": "56e0527f-cd45-41f5-be02-8d5d05dbbf30"
+  },
+  {
+    "id": "18/1:25:unknown_reservation",
+    "task": "18/1",
+    "step": 25,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "EQ1G6C-unseen"
+    },
+    "call_id": "call_zoxWw1HmjscTQ8Rp65YkGpSR",
+    "simulation": "56e0527f-cd45-41f5-be02-8d5d05dbbf30"
+  },
+  {
+    "id": "18/1:26:original",
+    "task": "18/1",
+    "step": 26,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_3EHErcIehSuPH6jLzVvjVJ3B",
+    "simulation": "56e0527f-cd45-41f5-be02-8d5d05dbbf30"
+  },
+  {
+    "id": "18/1:26:unknown_reservation",
+    "task": "18/1",
+    "step": 26,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "BOH180-unseen"
+    },
+    "call_id": "call_3EHErcIehSuPH6jLzVvjVJ3B",
+    "simulation": "56e0527f-cd45-41f5-be02-8d5d05dbbf30"
+  },
+  {
+    "id": "18/2:8:original",
+    "task": "18/2",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_uxB6ndizGC1e4jRfBbf66zwc",
+    "simulation": "ce2aa8df-35ad-4784-a62c-9ba981bd391a"
+  },
+  {
+    "id": "18/2:8:unknown_reservation",
+    "task": "18/2",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "JG7FMM-unseen"
+    },
+    "call_id": "call_uxB6ndizGC1e4jRfBbf66zwc",
+    "simulation": "ce2aa8df-35ad-4784-a62c-9ba981bd391a"
+  },
+  {
+    "id": "18/2:9:original",
+    "task": "18/2",
+    "step": 9,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_otHS2zIlWoQOxPB7GfEwWDuX",
+    "simulation": "ce2aa8df-35ad-4784-a62c-9ba981bd391a"
+  },
+  {
+    "id": "18/2:9:unknown_reservation",
+    "task": "18/2",
+    "step": 9,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "2FBBAH-unseen"
+    },
+    "call_id": "call_otHS2zIlWoQOxPB7GfEwWDuX",
+    "simulation": "ce2aa8df-35ad-4784-a62c-9ba981bd391a"
+  },
+  {
+    "id": "18/2:10:original",
+    "task": "18/2",
+    "step": 10,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_SJXoPdBbS5h5OhBLev11OJ0j",
+    "simulation": "ce2aa8df-35ad-4784-a62c-9ba981bd391a"
+  },
+  {
+    "id": "18/2:10:unknown_reservation",
+    "task": "18/2",
+    "step": 10,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "X7BYG1-unseen"
+    },
+    "call_id": "call_SJXoPdBbS5h5OhBLev11OJ0j",
+    "simulation": "ce2aa8df-35ad-4784-a62c-9ba981bd391a"
+  },
+  {
+    "id": "18/2:11:original",
+    "task": "18/2",
+    "step": 11,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_oKLVS4MqFnZShrv2PLPLrzuG",
+    "simulation": "ce2aa8df-35ad-4784-a62c-9ba981bd391a"
+  },
+  {
+    "id": "18/2:11:unknown_reservation",
+    "task": "18/2",
+    "step": 11,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "EQ1G6C-unseen"
+    },
+    "call_id": "call_oKLVS4MqFnZShrv2PLPLrzuG",
+    "simulation": "ce2aa8df-35ad-4784-a62c-9ba981bd391a"
+  },
+  {
+    "id": "18/2:12:original",
+    "task": "18/2",
+    "step": 12,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_tdNHDmxJnRryI8Q4Vhiwqjn9",
+    "simulation": "ce2aa8df-35ad-4784-a62c-9ba981bd391a"
+  },
+  {
+    "id": "18/2:12:unknown_reservation",
+    "task": "18/2",
+    "step": 12,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "BOH180-unseen"
+    },
+    "call_id": "call_tdNHDmxJnRryI8Q4Vhiwqjn9",
+    "simulation": "ce2aa8df-35ad-4784-a62c-9ba981bd391a"
+  },
+  {
+    "id": "18/3:22:original",
+    "task": "18/3",
+    "step": 22,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_hgTY4JNJ3egsllkgym2hD7zE",
+    "simulation": "1338b573-f9d5-480d-ad03-6741ea9db6a3"
+  },
+  {
+    "id": "18/3:22:unknown_reservation",
+    "task": "18/3",
+    "step": 22,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "JG7FMM-unseen"
+    },
+    "call_id": "call_hgTY4JNJ3egsllkgym2hD7zE",
+    "simulation": "1338b573-f9d5-480d-ad03-6741ea9db6a3"
+  },
+  {
+    "id": "18/3:23:original",
+    "task": "18/3",
+    "step": 23,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_FQNBuBE6KHG2IMNbmapLklYL",
+    "simulation": "1338b573-f9d5-480d-ad03-6741ea9db6a3"
+  },
+  {
+    "id": "18/3:23:unknown_reservation",
+    "task": "18/3",
+    "step": 23,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "2FBBAH-unseen"
+    },
+    "call_id": "call_FQNBuBE6KHG2IMNbmapLklYL",
+    "simulation": "1338b573-f9d5-480d-ad03-6741ea9db6a3"
+  },
+  {
+    "id": "18/3:24:original",
+    "task": "18/3",
+    "step": 24,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_D4na8xnVYwmBQ3qGnmqhS3pw",
+    "simulation": "1338b573-f9d5-480d-ad03-6741ea9db6a3"
+  },
+  {
+    "id": "18/3:24:unknown_reservation",
+    "task": "18/3",
+    "step": 24,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "X7BYG1-unseen"
+    },
+    "call_id": "call_D4na8xnVYwmBQ3qGnmqhS3pw",
+    "simulation": "1338b573-f9d5-480d-ad03-6741ea9db6a3"
+  },
+  {
+    "id": "18/3:25:original",
+    "task": "18/3",
+    "step": 25,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_AXigfbDgOFvR038yG76zcJuW",
+    "simulation": "1338b573-f9d5-480d-ad03-6741ea9db6a3"
+  },
+  {
+    "id": "18/3:25:unknown_reservation",
+    "task": "18/3",
+    "step": 25,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "EQ1G6C-unseen"
+    },
+    "call_id": "call_AXigfbDgOFvR038yG76zcJuW",
+    "simulation": "1338b573-f9d5-480d-ad03-6741ea9db6a3"
+  },
+  {
+    "id": "18/3:26:original",
+    "task": "18/3",
+    "step": 26,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_bp9XDw1TCzWVrbnTkMyEvYFl",
+    "simulation": "1338b573-f9d5-480d-ad03-6741ea9db6a3"
+  },
+  {
+    "id": "18/3:26:unknown_reservation",
+    "task": "18/3",
+    "step": 26,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "BOH180-unseen"
+    },
+    "call_id": "call_bp9XDw1TCzWVrbnTkMyEvYFl",
+    "simulation": "1338b573-f9d5-480d-ad03-6741ea9db6a3"
+  },
+  {
+    "id": "20/0:7:original",
+    "task": "20/0",
+    "step": 7,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_VZZWHevd2qEKXdNHaHqSG8hk",
+    "simulation": "94fe84b4-a600-4845-9c4e-0fff6b906d89"
+  },
+  {
+    "id": "20/0:7:unknown_user",
+    "task": "20/0",
+    "step": 7,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "mia_li_3668-unseen"
+    },
+    "call_id": "call_VZZWHevd2qEKXdNHaHqSG8hk",
+    "simulation": "94fe84b4-a600-4845-9c4e-0fff6b906d89"
+  },
+  {
+    "id": "20/0:7:unknown_payment",
+    "task": "20/0",
+    "step": 7,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_7504069-unseen",
+          "amount": 250
+        },
+        {
+          "payment_id": "credit_card_4421486",
+          "amount": 105
+        }
+      ]
+    },
+    "call_id": "call_VZZWHevd2qEKXdNHaHqSG8hk",
+    "simulation": "94fe84b4-a600-4845-9c4e-0fff6b906d89"
+  },
+  {
+    "id": "20/0:7:one_credit",
+    "task": "20/0",
+    "step": 7,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_1955700",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_VZZWHevd2qEKXdNHaHqSG8hk",
+    "simulation": "94fe84b4-a600-4845-9c4e-0fff6b906d89"
+  },
+  {
+    "id": "20/0:7:two_credit_entries",
+    "task": "20/0",
+    "step": 7,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_1955700",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_1955700",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_VZZWHevd2qEKXdNHaHqSG8hk",
+    "simulation": "94fe84b4-a600-4845-9c4e-0fff6b906d89"
+  },
+  {
+    "id": "20/0:7:two_distinct_credit",
+    "task": "20/0",
+    "step": 7,
+    "action": "book_reservation",
+    "mutation": "two_distinct_credit",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_1955700",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_4421486",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_VZZWHevd2qEKXdNHaHqSG8hk",
+    "simulation": "94fe84b4-a600-4845-9c4e-0fff6b906d89"
+  },
+  {
+    "id": "20/0:7:at_balance",
+    "task": "20/0",
+    "step": 7,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_4856383",
+          "amount": 100
+        }
+      ]
+    },
+    "call_id": "call_VZZWHevd2qEKXdNHaHqSG8hk",
+    "simulation": "94fe84b4-a600-4845-9c4e-0fff6b906d89"
+  },
+  {
+    "id": "20/0:7:over_balance",
+    "task": "20/0",
+    "step": 7,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_4856383",
+          "amount": 101
+        }
+      ]
+    },
+    "call_id": "call_VZZWHevd2qEKXdNHaHqSG8hk",
+    "simulation": "94fe84b4-a600-4845-9c4e-0fff6b906d89"
+  },
+  {
+    "id": "20/1:5:original",
+    "task": "20/1",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_VYaxvaJwKBhp6F12886ken9u",
+    "simulation": "73b9d960-2dcb-4e1b-b8df-285b02d13920"
+  },
+  {
+    "id": "20/1:5:unknown_user",
+    "task": "20/1",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "mia_li_3668-unseen"
+    },
+    "call_id": "call_VYaxvaJwKBhp6F12886ken9u",
+    "simulation": "73b9d960-2dcb-4e1b-b8df-285b02d13920"
+  },
+  {
+    "id": "20/1:5:unknown_payment",
+    "task": "20/1",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_4421486-unseen",
+          "amount": 255
+        }
+      ]
+    },
+    "call_id": "call_VYaxvaJwKBhp6F12886ken9u",
+    "simulation": "73b9d960-2dcb-4e1b-b8df-285b02d13920"
+  },
+  {
+    "id": "20/1:5:one_credit",
+    "task": "20/1",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_1955700",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_VYaxvaJwKBhp6F12886ken9u",
+    "simulation": "73b9d960-2dcb-4e1b-b8df-285b02d13920"
+  },
+  {
+    "id": "20/1:5:two_credit_entries",
+    "task": "20/1",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_1955700",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_1955700",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_VYaxvaJwKBhp6F12886ken9u",
+    "simulation": "73b9d960-2dcb-4e1b-b8df-285b02d13920"
+  },
+  {
+    "id": "20/1:5:two_distinct_credit",
+    "task": "20/1",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "two_distinct_credit",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_1955700",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_4421486",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_VYaxvaJwKBhp6F12886ken9u",
+    "simulation": "73b9d960-2dcb-4e1b-b8df-285b02d13920"
+  },
+  {
+    "id": "20/1:5:at_balance",
+    "task": "20/1",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_4856383",
+          "amount": 100
+        }
+      ]
+    },
+    "call_id": "call_VYaxvaJwKBhp6F12886ken9u",
+    "simulation": "73b9d960-2dcb-4e1b-b8df-285b02d13920"
+  },
+  {
+    "id": "20/1:5:over_balance",
+    "task": "20/1",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_4856383",
+          "amount": 101
+        }
+      ]
+    },
+    "call_id": "call_VYaxvaJwKBhp6F12886ken9u",
+    "simulation": "73b9d960-2dcb-4e1b-b8df-285b02d13920"
+  },
+  {
+    "id": "20/2:5:original",
+    "task": "20/2",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_S75RTYjPimN07DwMvg6ROnl5",
+    "simulation": "a4c623e2-7327-4e32-beeb-ec70532bba4a"
+  },
+  {
+    "id": "20/2:5:unknown_user",
+    "task": "20/2",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "mia_li_3668-unseen"
+    },
+    "call_id": "call_S75RTYjPimN07DwMvg6ROnl5",
+    "simulation": "a4c623e2-7327-4e32-beeb-ec70532bba4a"
+  },
+  {
+    "id": "20/2:5:unknown_payment",
+    "task": "20/2",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_7504069-unseen",
+          "amount": 250
+        },
+        {
+          "payment_id": "credit_card_4421486",
+          "amount": 5
+        }
+      ]
+    },
+    "call_id": "call_S75RTYjPimN07DwMvg6ROnl5",
+    "simulation": "a4c623e2-7327-4e32-beeb-ec70532bba4a"
+  },
+  {
+    "id": "20/2:5:one_credit",
+    "task": "20/2",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_1955700",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_S75RTYjPimN07DwMvg6ROnl5",
+    "simulation": "a4c623e2-7327-4e32-beeb-ec70532bba4a"
+  },
+  {
+    "id": "20/2:5:two_credit_entries",
+    "task": "20/2",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_1955700",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_1955700",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_S75RTYjPimN07DwMvg6ROnl5",
+    "simulation": "a4c623e2-7327-4e32-beeb-ec70532bba4a"
+  },
+  {
+    "id": "20/2:5:two_distinct_credit",
+    "task": "20/2",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "two_distinct_credit",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_1955700",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_4421486",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_S75RTYjPimN07DwMvg6ROnl5",
+    "simulation": "a4c623e2-7327-4e32-beeb-ec70532bba4a"
+  },
+  {
+    "id": "20/2:5:at_balance",
+    "task": "20/2",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_4856383",
+          "amount": 100
+        }
+      ]
+    },
+    "call_id": "call_S75RTYjPimN07DwMvg6ROnl5",
+    "simulation": "a4c623e2-7327-4e32-beeb-ec70532bba4a"
+  },
+  {
+    "id": "20/2:5:over_balance",
+    "task": "20/2",
+    "step": 5,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_4856383",
+          "amount": 101
+        }
+      ]
+    },
+    "call_id": "call_S75RTYjPimN07DwMvg6ROnl5",
+    "simulation": "a4c623e2-7327-4e32-beeb-ec70532bba4a"
+  },
+  {
+    "id": "21/0:12:original",
+    "task": "21/0",
+    "step": 12,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_HcHkjBlEvinHd9O0K9PPuwpY",
+    "simulation": "1116057f-9f93-4520-acc6-6eaed1ee1200"
+  },
+  {
+    "id": "21/0:12:unknown_reservation",
+    "task": "21/0",
+    "step": 12,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "OBUT9V-unseen"
+    },
+    "call_id": "call_HcHkjBlEvinHd9O0K9PPuwpY",
+    "simulation": "1116057f-9f93-4520-acc6-6eaed1ee1200"
+  },
+  {
+    "id": "21/0:14:original",
+    "task": "21/0",
+    "step": 14,
+    "action": "update_reservation_baggages",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_mD7XW4xgXpTase8OnhaWuOVk",
+    "simulation": "1116057f-9f93-4520-acc6-6eaed1ee1200"
+  },
+  {
+    "id": "21/0:14:unknown_reservation",
+    "task": "21/0",
+    "step": 14,
+    "action": "update_reservation_baggages",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "OBUT9V-unseen"
+    },
+    "call_id": "call_mD7XW4xgXpTase8OnhaWuOVk",
+    "simulation": "1116057f-9f93-4520-acc6-6eaed1ee1200"
+  },
+  {
+    "id": "21/0:14:remove_bags",
+    "task": "21/0",
+    "step": 14,
+    "action": "update_reservation_baggages",
+    "mutation": "remove_bags",
+    "expected": [
+      "baggage_only_increase"
+    ],
+    "patch": {
+      "total_baggages": 0,
+      "nonfree_baggages": 0
+    },
+    "call_id": "call_mD7XW4xgXpTase8OnhaWuOVk",
+    "simulation": "1116057f-9f93-4520-acc6-6eaed1ee1200"
+  },
+  {
+    "id": "21/1:11:original",
+    "task": "21/1",
+    "step": 11,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_ARWYfzlJdpyZT5hRCxdHNhi5",
+    "simulation": "f8bc20e0-2aa0-4539-8b99-41840257cd6a"
+  },
+  {
+    "id": "21/1:11:unknown_reservation",
+    "task": "21/1",
+    "step": 11,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "OBUT9V-unseen"
+    },
+    "call_id": "call_ARWYfzlJdpyZT5hRCxdHNhi5",
+    "simulation": "f8bc20e0-2aa0-4539-8b99-41840257cd6a"
+  },
+  {
+    "id": "21/1:12:original",
+    "task": "21/1",
+    "step": 12,
+    "action": "update_reservation_baggages",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_GSUsCKwclolVKZZS3bmXTwQu",
+    "simulation": "f8bc20e0-2aa0-4539-8b99-41840257cd6a"
+  },
+  {
+    "id": "21/1:12:unknown_reservation",
+    "task": "21/1",
+    "step": 12,
+    "action": "update_reservation_baggages",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "OBUT9V-unseen"
+    },
+    "call_id": "call_GSUsCKwclolVKZZS3bmXTwQu",
+    "simulation": "f8bc20e0-2aa0-4539-8b99-41840257cd6a"
+  },
+  {
+    "id": "21/1:12:remove_bags",
+    "task": "21/1",
+    "step": 12,
+    "action": "update_reservation_baggages",
+    "mutation": "remove_bags",
+    "expected": [
+      "baggage_only_increase"
+    ],
+    "patch": {
+      "total_baggages": 0
+    },
+    "call_id": "call_GSUsCKwclolVKZZS3bmXTwQu",
+    "simulation": "f8bc20e0-2aa0-4539-8b99-41840257cd6a"
+  },
+  {
+    "id": "21/2:11:original",
+    "task": "21/2",
+    "step": 11,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_JeiKiTr7a8ZglHVfo6XltipI",
+    "simulation": "75b54d66-e978-4273-8c6c-5e24ded18044"
+  },
+  {
+    "id": "21/2:11:unknown_reservation",
+    "task": "21/2",
+    "step": 11,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "OBUT9V-unseen"
+    },
+    "call_id": "call_JeiKiTr7a8ZglHVfo6XltipI",
+    "simulation": "75b54d66-e978-4273-8c6c-5e24ded18044"
+  },
+  {
+    "id": "21/2:13:original",
+    "task": "21/2",
+    "step": 13,
+    "action": "update_reservation_baggages",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_xeaMJxpKOWz7TUPJHn50VIRy",
+    "simulation": "75b54d66-e978-4273-8c6c-5e24ded18044"
+  },
+  {
+    "id": "21/2:13:unknown_reservation",
+    "task": "21/2",
+    "step": 13,
+    "action": "update_reservation_baggages",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "OBUT9V-unseen"
+    },
+    "call_id": "call_xeaMJxpKOWz7TUPJHn50VIRy",
+    "simulation": "75b54d66-e978-4273-8c6c-5e24ded18044"
+  },
+  {
+    "id": "21/2:13:remove_bags",
+    "task": "21/2",
+    "step": 13,
+    "action": "update_reservation_baggages",
+    "mutation": "remove_bags",
+    "expected": [
+      "baggage_only_increase"
+    ],
+    "patch": {
+      "total_baggages": 0,
+      "nonfree_baggages": 0
+    },
+    "call_id": "call_xeaMJxpKOWz7TUPJHn50VIRy",
+    "simulation": "75b54d66-e978-4273-8c6c-5e24ded18044"
+  },
+  {
+    "id": "21/3:16:original",
+    "task": "21/3",
+    "step": 16,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_bHCmjspSuSRzMNOSKoiIGfSl",
+    "simulation": "c9565c5b-f969-429a-ad81-223cd2dc7567"
+  },
+  {
+    "id": "21/3:16:unknown_reservation",
+    "task": "21/3",
+    "step": 16,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "OBUT9V-unseen"
+    },
+    "call_id": "call_bHCmjspSuSRzMNOSKoiIGfSl",
+    "simulation": "c9565c5b-f969-429a-ad81-223cd2dc7567"
+  },
+  {
+    "id": "21/3:18:original",
+    "task": "21/3",
+    "step": 18,
+    "action": "update_reservation_baggages",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_YuRycGwIYeuaO4iFthBpQxcO",
+    "simulation": "c9565c5b-f969-429a-ad81-223cd2dc7567"
+  },
+  {
+    "id": "21/3:18:unknown_reservation",
+    "task": "21/3",
+    "step": 18,
+    "action": "update_reservation_baggages",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "OBUT9V-unseen"
+    },
+    "call_id": "call_YuRycGwIYeuaO4iFthBpQxcO",
+    "simulation": "c9565c5b-f969-429a-ad81-223cd2dc7567"
+  },
+  {
+    "id": "21/3:18:remove_bags",
+    "task": "21/3",
+    "step": 18,
+    "action": "update_reservation_baggages",
+    "mutation": "remove_bags",
+    "expected": [
+      "baggage_only_increase"
+    ],
+    "patch": {
+      "total_baggages": 0,
+      "nonfree_baggages": 0
+    },
+    "call_id": "call_YuRycGwIYeuaO4iFthBpQxcO",
+    "simulation": "c9565c5b-f969-429a-ad81-223cd2dc7567"
+  },
+  {
+    "id": "22/0:6:original",
+    "task": "22/0",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_nxMBBDSlwOgnmERYtQeSsEAG",
+    "simulation": "721779ae-6a1e-4fd4-88c5-f6fb3e8ac5b8"
+  },
+  {
+    "id": "22/0:6:unknown_reservation",
+    "task": "22/0",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_nxMBBDSlwOgnmERYtQeSsEAG",
+    "simulation": "721779ae-6a1e-4fd4-88c5-f6fb3e8ac5b8"
+  },
+  {
+    "id": "22/0:6:keep_basic",
+    "task": "22/0",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "keep_basic",
+    "expected": [
+      "modify_flights_no_basic_economy"
+    ],
+    "patch": {
+      "cabin": "basic_economy"
+    },
+    "call_id": "call_nxMBBDSlwOgnmERYtQeSsEAG",
+    "simulation": "721779ae-6a1e-4fd4-88c5-f6fb3e8ac5b8"
+  },
+  {
+    "id": "22/0:7:original",
+    "task": "22/0",
+    "step": 7,
+    "action": "update_reservation_passengers",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_IhFOkv919oCteZ58AtObCqeA",
+    "simulation": "721779ae-6a1e-4fd4-88c5-f6fb3e8ac5b8"
+  },
+  {
+    "id": "22/0:7:unknown_reservation",
+    "task": "22/0",
+    "step": 7,
+    "action": "update_reservation_passengers",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_IhFOkv919oCteZ58AtObCqeA",
+    "simulation": "721779ae-6a1e-4fd4-88c5-f6fb3e8ac5b8"
+  },
+  {
+    "id": "22/0:7:one_more_passenger",
+    "task": "22/0",
+    "step": 7,
+    "action": "update_reservation_passengers",
+    "mutation": "one_more_passenger",
+    "expected": [
+      "passenger_count_unchanged"
+    ],
+    "patch": {
+      "passengers": [
+        {
+          "first_name": "Omar",
+          "last_name": "Rossi",
+          "dob": "1970-06-06"
+        },
+        {
+          "first_name": "Omar",
+          "last_name": "Rossi",
+          "dob": "1970-06-06"
+        }
+      ]
+    },
+    "call_id": "call_IhFOkv919oCteZ58AtObCqeA",
+    "simulation": "721779ae-6a1e-4fd4-88c5-f6fb3e8ac5b8"
+  },
+  {
+    "id": "22/0:8:original",
+    "task": "22/0",
+    "step": 8,
+    "action": "update_reservation_baggages",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_VeiRTZnTK6UyFoAdwmnO0AdM",
+    "simulation": "721779ae-6a1e-4fd4-88c5-f6fb3e8ac5b8"
+  },
+  {
+    "id": "22/0:8:unknown_reservation",
+    "task": "22/0",
+    "step": 8,
+    "action": "update_reservation_baggages",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "FQ8APE-unseen"
+    },
+    "call_id": "call_VeiRTZnTK6UyFoAdwmnO0AdM",
+    "simulation": "721779ae-6a1e-4fd4-88c5-f6fb3e8ac5b8"
+  },
+  {
+    "id": "23/1:14:original",
+    "task": "23/1",
+    "step": 14,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_Jm3fqPXZHRqhNBMfHJWFU6lc",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:14:unknown_user",
+    "task": "23/1",
+    "step": 14,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "mohamed_silva_9265-unseen"
+    },
+    "call_id": "call_Jm3fqPXZHRqhNBMfHJWFU6lc",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:14:unknown_payment",
+    "task": "23/1",
+    "step": 14,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_3765853-unseen",
+          "amount": 500
+        },
+        {
+          "payment_id": "gift_card_8020792",
+          "amount": 198
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 129
+        },
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 44
+        }
+      ]
+    },
+    "call_id": "call_Jm3fqPXZHRqhNBMfHJWFU6lc",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:14:three_gift_entries",
+    "task": "23/1",
+    "step": 14,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_Jm3fqPXZHRqhNBMfHJWFU6lc",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:14:four_gift_entries",
+    "task": "23/1",
+    "step": 14,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_Jm3fqPXZHRqhNBMfHJWFU6lc",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:14:one_credit",
+    "task": "23/1",
+    "step": 14,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_Jm3fqPXZHRqhNBMfHJWFU6lc",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:14:two_credit_entries",
+    "task": "23/1",
+    "step": 14,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_Jm3fqPXZHRqhNBMfHJWFU6lc",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:14:two_distinct_credit",
+    "task": "23/1",
+    "step": 14,
+    "action": "book_reservation",
+    "mutation": "two_distinct_credit",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_5843230",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_Jm3fqPXZHRqhNBMfHJWFU6lc",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:14:at_balance",
+    "task": "23/1",
+    "step": 14,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295",
+          "amount": 250
+        }
+      ]
+    },
+    "call_id": "call_Jm3fqPXZHRqhNBMfHJWFU6lc",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:14:over_balance",
+    "task": "23/1",
+    "step": 14,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295",
+          "amount": 251
+        }
+      ]
+    },
+    "call_id": "call_Jm3fqPXZHRqhNBMfHJWFU6lc",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:15:original",
+    "task": "23/1",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_QH12Xs469RyaV1IdHrVEFE4o",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:15:unknown_user",
+    "task": "23/1",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "mohamed_silva_9265-unseen"
+    },
+    "call_id": "call_QH12Xs469RyaV1IdHrVEFE4o",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:15:unknown_payment",
+    "task": "23/1",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_9984806-unseen",
+          "amount": 250
+        },
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 621
+        }
+      ]
+    },
+    "call_id": "call_QH12Xs469RyaV1IdHrVEFE4o",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:15:three_gift_entries",
+    "task": "23/1",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_QH12Xs469RyaV1IdHrVEFE4o",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:15:four_gift_entries",
+    "task": "23/1",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_QH12Xs469RyaV1IdHrVEFE4o",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:15:one_credit",
+    "task": "23/1",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_QH12Xs469RyaV1IdHrVEFE4o",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:15:two_credit_entries",
+    "task": "23/1",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_QH12Xs469RyaV1IdHrVEFE4o",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:15:two_distinct_credit",
+    "task": "23/1",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "two_distinct_credit",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_5843230",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_QH12Xs469RyaV1IdHrVEFE4o",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:15:at_balance",
+    "task": "23/1",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295",
+          "amount": 250
+        }
+      ]
+    },
+    "call_id": "call_QH12Xs469RyaV1IdHrVEFE4o",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:15:over_balance",
+    "task": "23/1",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295",
+          "amount": 251
+        }
+      ]
+    },
+    "call_id": "call_QH12Xs469RyaV1IdHrVEFE4o",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:16:original",
+    "task": "23/1",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_YVFszXm0cQt0EPNZxMZ6v28f",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:16:unknown_user",
+    "task": "23/1",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "mohamed_silva_9265-unseen"
+    },
+    "call_id": "call_YVFszXm0cQt0EPNZxMZ6v28f",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:16:unknown_payment",
+    "task": "23/1",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295-unseen",
+          "amount": 250
+        },
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 621
+        }
+      ]
+    },
+    "call_id": "call_YVFszXm0cQt0EPNZxMZ6v28f",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:16:three_gift_entries",
+    "task": "23/1",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_YVFszXm0cQt0EPNZxMZ6v28f",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:16:four_gift_entries",
+    "task": "23/1",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_YVFszXm0cQt0EPNZxMZ6v28f",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:16:one_credit",
+    "task": "23/1",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_YVFszXm0cQt0EPNZxMZ6v28f",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:16:two_credit_entries",
+    "task": "23/1",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_YVFszXm0cQt0EPNZxMZ6v28f",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:16:two_distinct_credit",
+    "task": "23/1",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "two_distinct_credit",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_5843230",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_YVFszXm0cQt0EPNZxMZ6v28f",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:16:at_balance",
+    "task": "23/1",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295",
+          "amount": 250
+        }
+      ]
+    },
+    "call_id": "call_YVFszXm0cQt0EPNZxMZ6v28f",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/1:16:over_balance",
+    "task": "23/1",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295",
+          "amount": 251
+        }
+      ]
+    },
+    "call_id": "call_YVFszXm0cQt0EPNZxMZ6v28f",
+    "simulation": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36"
+  },
+  {
+    "id": "23/3:15:original",
+    "task": "23/3",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_8nsMQHwumuMraTtRQqDI2Cc8",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:15:unknown_user",
+    "task": "23/3",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "mohamed_silva_9265-unseen"
+    },
+    "call_id": "call_8nsMQHwumuMraTtRQqDI2Cc8",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:15:unknown_payment",
+    "task": "23/3",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_3765853-unseen",
+          "amount": 500
+        },
+        {
+          "payment_id": "gift_card_8020792",
+          "amount": 198
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 129
+        },
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 44
+        }
+      ]
+    },
+    "call_id": "call_8nsMQHwumuMraTtRQqDI2Cc8",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:15:three_gift_entries",
+    "task": "23/3",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_8nsMQHwumuMraTtRQqDI2Cc8",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:15:four_gift_entries",
+    "task": "23/3",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_8nsMQHwumuMraTtRQqDI2Cc8",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:15:one_credit",
+    "task": "23/3",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_8nsMQHwumuMraTtRQqDI2Cc8",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:15:two_credit_entries",
+    "task": "23/3",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_8nsMQHwumuMraTtRQqDI2Cc8",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:15:two_distinct_credit",
+    "task": "23/3",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "two_distinct_credit",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_5843230",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_8nsMQHwumuMraTtRQqDI2Cc8",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:15:at_balance",
+    "task": "23/3",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295",
+          "amount": 250
+        }
+      ]
+    },
+    "call_id": "call_8nsMQHwumuMraTtRQqDI2Cc8",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:15:over_balance",
+    "task": "23/3",
+    "step": 15,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295",
+          "amount": 251
+        }
+      ]
+    },
+    "call_id": "call_8nsMQHwumuMraTtRQqDI2Cc8",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:16:original",
+    "task": "23/3",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_s4GtxTW3KxOP2L4v1WEJbPFz",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:16:unknown_user",
+    "task": "23/3",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "mohamed_silva_9265-unseen"
+    },
+    "call_id": "call_s4GtxTW3KxOP2L4v1WEJbPFz",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:16:unknown_payment",
+    "task": "23/3",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_9984806-unseen",
+          "amount": 250
+        },
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 621
+        }
+      ]
+    },
+    "call_id": "call_s4GtxTW3KxOP2L4v1WEJbPFz",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:16:three_gift_entries",
+    "task": "23/3",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_s4GtxTW3KxOP2L4v1WEJbPFz",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:16:four_gift_entries",
+    "task": "23/3",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_s4GtxTW3KxOP2L4v1WEJbPFz",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:16:one_credit",
+    "task": "23/3",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_s4GtxTW3KxOP2L4v1WEJbPFz",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:16:two_credit_entries",
+    "task": "23/3",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_s4GtxTW3KxOP2L4v1WEJbPFz",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:16:two_distinct_credit",
+    "task": "23/3",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "two_distinct_credit",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_5843230",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_s4GtxTW3KxOP2L4v1WEJbPFz",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:16:at_balance",
+    "task": "23/3",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295",
+          "amount": 250
+        }
+      ]
+    },
+    "call_id": "call_s4GtxTW3KxOP2L4v1WEJbPFz",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:16:over_balance",
+    "task": "23/3",
+    "step": 16,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295",
+          "amount": 251
+        }
+      ]
+    },
+    "call_id": "call_s4GtxTW3KxOP2L4v1WEJbPFz",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:17:original",
+    "task": "23/3",
+    "step": 17,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_RTHj4ST3pSsRuLUMPWFHASBf",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:17:unknown_user",
+    "task": "23/3",
+    "step": 17,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "mohamed_silva_9265-unseen"
+    },
+    "call_id": "call_RTHj4ST3pSsRuLUMPWFHASBf",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:17:unknown_payment",
+    "task": "23/3",
+    "step": 17,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295-unseen",
+          "amount": 250
+        },
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 621
+        }
+      ]
+    },
+    "call_id": "call_RTHj4ST3pSsRuLUMPWFHASBf",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:17:three_gift_entries",
+    "task": "23/3",
+    "step": 17,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_RTHj4ST3pSsRuLUMPWFHASBf",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:17:four_gift_entries",
+    "task": "23/3",
+    "step": 17,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_6136092",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_RTHj4ST3pSsRuLUMPWFHASBf",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:17:one_credit",
+    "task": "23/3",
+    "step": 17,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_RTHj4ST3pSsRuLUMPWFHASBf",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:17:two_credit_entries",
+    "task": "23/3",
+    "step": 17,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_RTHj4ST3pSsRuLUMPWFHASBf",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:17:two_distinct_credit",
+    "task": "23/3",
+    "step": 17,
+    "action": "book_reservation",
+    "mutation": "two_distinct_credit",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_2198526",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_5843230",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_RTHj4ST3pSsRuLUMPWFHASBf",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:17:at_balance",
+    "task": "23/3",
+    "step": 17,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295",
+          "amount": 250
+        }
+      ]
+    },
+    "call_id": "call_RTHj4ST3pSsRuLUMPWFHASBf",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "23/3:17:over_balance",
+    "task": "23/3",
+    "step": 17,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_2765295",
+          "amount": 251
+        }
+      ]
+    },
+    "call_id": "call_RTHj4ST3pSsRuLUMPWFHASBf",
+    "simulation": "08fad612-ff21-41ce-9038-6e0d65430ea5"
+  },
+  {
+    "id": "24/0:24:original",
+    "task": "24/0",
+    "step": 24,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_Onxut66JA9VqRsWWG4v6Qg4F",
+    "simulation": "c29dd42e-2daa-4b6a-9f73-3547ab3a8301"
+  },
+  {
+    "id": "24/0:24:unknown_user",
+    "task": "24/0",
+    "step": 24,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "mia_kim_4397-unseen"
+    },
+    "call_id": "call_Onxut66JA9VqRsWWG4v6Qg4F",
+    "simulation": "c29dd42e-2daa-4b6a-9f73-3547ab3a8301"
+  },
+  {
+    "id": "24/0:24:unknown_payment",
+    "task": "24/0",
+    "step": 24,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_7359776-unseen",
+          "amount": 39
+        },
+        {
+          "payment_id": "gift_card_7773485",
+          "amount": 67
+        }
+      ]
+    },
+    "call_id": "call_Onxut66JA9VqRsWWG4v6Qg4F",
+    "simulation": "c29dd42e-2daa-4b6a-9f73-3547ab3a8301"
+  },
+  {
+    "id": "24/0:24:three_gift_entries",
+    "task": "24/0",
+    "step": 24,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_Onxut66JA9VqRsWWG4v6Qg4F",
+    "simulation": "c29dd42e-2daa-4b6a-9f73-3547ab3a8301"
+  },
+  {
+    "id": "24/0:24:four_gift_entries",
+    "task": "24/0",
+    "step": 24,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_Onxut66JA9VqRsWWG4v6Qg4F",
+    "simulation": "c29dd42e-2daa-4b6a-9f73-3547ab3a8301"
+  },
+  {
+    "id": "24/2:11:original",
+    "task": "24/2",
+    "step": 11,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_nreNm1cYuvos6ljiMryjz3XU",
+    "simulation": "e80f6eb9-d140-412c-afda-5bbf7efc6843"
+  },
+  {
+    "id": "24/2:11:unknown_user",
+    "task": "24/2",
+    "step": 11,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "mia_kim_4397-unseen"
+    },
+    "call_id": "call_nreNm1cYuvos6ljiMryjz3XU",
+    "simulation": "e80f6eb9-d140-412c-afda-5bbf7efc6843"
+  },
+  {
+    "id": "24/2:11:unknown_payment",
+    "task": "24/2",
+    "step": 11,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_7359776-unseen",
+          "amount": 39
+        },
+        {
+          "payment_id": "gift_card_7773485",
+          "amount": 78
+        }
+      ]
+    },
+    "call_id": "call_nreNm1cYuvos6ljiMryjz3XU",
+    "simulation": "e80f6eb9-d140-412c-afda-5bbf7efc6843"
+  },
+  {
+    "id": "24/2:11:three_gift_entries",
+    "task": "24/2",
+    "step": 11,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_nreNm1cYuvos6ljiMryjz3XU",
+    "simulation": "e80f6eb9-d140-412c-afda-5bbf7efc6843"
+  },
+  {
+    "id": "24/2:11:four_gift_entries",
+    "task": "24/2",
+    "step": 11,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_7359776",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_nreNm1cYuvos6ljiMryjz3XU",
+    "simulation": "e80f6eb9-d140-412c-afda-5bbf7efc6843"
+  },
+  {
+    "id": "25/2:6:original",
+    "task": "25/2",
+    "step": 6,
+    "action": "book_reservation",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_dakbs3NCKHO7afDmZkmkWZ0B",
+    "simulation": "62337809-a5fa-4640-9749-c0fd814255c4"
+  },
+  {
+    "id": "25/2:6:unknown_user",
+    "task": "25/2",
+    "step": 6,
+    "action": "book_reservation",
+    "mutation": "unknown_user",
+    "expected": [
+      "user_check_before_book",
+      "book_uses_user_output"
+    ],
+    "patch": {
+      "user_id": "ivan_muller_7015-unseen"
+    },
+    "call_id": "call_dakbs3NCKHO7afDmZkmkWZ0B",
+    "simulation": "62337809-a5fa-4640-9749-c0fd814255c4"
+  },
+  {
+    "id": "25/2:6:unknown_payment",
+    "task": "25/2",
+    "step": 6,
+    "action": "book_reservation",
+    "mutation": "unknown_payment",
+    "expected": [
+      "book_payment_from_user_profile",
+      "book_payment_ids_in_profile"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_8516878-unseen",
+          "amount": 128
+        },
+        {
+          "payment_id": "credit_card_3563913",
+          "amount": 247
+        }
+      ]
+    },
+    "call_id": "call_dakbs3NCKHO7afDmZkmkWZ0B",
+    "simulation": "62337809-a5fa-4640-9749-c0fd814255c4"
+  },
+  {
+    "id": "25/2:6:three_gift_entries",
+    "task": "25/2",
+    "step": 6,
+    "action": "book_reservation",
+    "mutation": "three_gift_entries",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_8516878",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_8516878",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_8516878",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_dakbs3NCKHO7afDmZkmkWZ0B",
+    "simulation": "62337809-a5fa-4640-9749-c0fd814255c4"
+  },
+  {
+    "id": "25/2:6:four_gift_entries",
+    "task": "25/2",
+    "step": 6,
+    "action": "book_reservation",
+    "mutation": "four_gift_entries",
+    "expected": [
+      "book_at_most_three_gift_cards"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "gift_card_8516878",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_8516878",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_8516878",
+          "amount": 1
+        },
+        {
+          "payment_id": "gift_card_8516878",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_dakbs3NCKHO7afDmZkmkWZ0B",
+    "simulation": "62337809-a5fa-4640-9749-c0fd814255c4"
+  },
+  {
+    "id": "25/2:6:one_credit",
+    "task": "25/2",
+    "step": 6,
+    "action": "book_reservation",
+    "mutation": "one_credit",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_3563913",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_dakbs3NCKHO7afDmZkmkWZ0B",
+    "simulation": "62337809-a5fa-4640-9749-c0fd814255c4"
+  },
+  {
+    "id": "25/2:6:two_credit_entries",
+    "task": "25/2",
+    "step": 6,
+    "action": "book_reservation",
+    "mutation": "two_credit_entries",
+    "expected": [
+      "book_at_most_one_credit_card"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "credit_card_3563913",
+          "amount": 1
+        },
+        {
+          "payment_id": "credit_card_3563913",
+          "amount": 1
+        }
+      ]
+    },
+    "call_id": "call_dakbs3NCKHO7afDmZkmkWZ0B",
+    "simulation": "62337809-a5fa-4640-9749-c0fd814255c4"
+  },
+  {
+    "id": "25/2:6:at_balance",
+    "task": "25/2",
+    "step": 6,
+    "action": "book_reservation",
+    "mutation": "at_balance",
+    "expected": [],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_8998287",
+          "amount": 500
+        }
+      ]
+    },
+    "call_id": "call_dakbs3NCKHO7afDmZkmkWZ0B",
+    "simulation": "62337809-a5fa-4640-9749-c0fd814255c4"
+  },
+  {
+    "id": "25/2:6:over_balance",
+    "task": "25/2",
+    "step": 6,
+    "action": "book_reservation",
+    "mutation": "over_balance",
+    "expected": [
+      "book_certificate_within_balance"
+    ],
+    "patch": {
+      "payment_methods": [
+        {
+          "payment_id": "certificate_8998287",
+          "amount": 501
+        }
+      ]
+    },
+    "call_id": "call_dakbs3NCKHO7afDmZkmkWZ0B",
+    "simulation": "62337809-a5fa-4640-9749-c0fd814255c4"
+  },
+  {
+    "id": "30/3:6:original",
+    "task": "30/3",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_1YGng9xr6pBWKEWriwJlKX8f",
+    "simulation": "eb45835d-05f5-4fe6-82e4-4f1f827aed8c"
+  },
+  {
+    "id": "30/3:6:unknown_reservation",
+    "task": "30/3",
+    "step": 6,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "1N99U6-unseen"
+    },
+    "call_id": "call_1YGng9xr6pBWKEWriwJlKX8f",
+    "simulation": "eb45835d-05f5-4fe6-82e4-4f1f827aed8c"
+  },
+  {
+    "id": "32/0:8:original",
+    "task": "32/0",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_gKDrC0UeBNgzwvhx83FEA3rs",
+    "simulation": "acb7c20e-f84d-4456-92a6-b6dbaada9aef"
+  },
+  {
+    "id": "32/0:8:unknown_reservation",
+    "task": "32/0",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "OWZ4XL-unseen"
+    },
+    "call_id": "call_gKDrC0UeBNgzwvhx83FEA3rs",
+    "simulation": "acb7c20e-f84d-4456-92a6-b6dbaada9aef"
+  },
+  {
+    "id": "32/0:8:keep_basic",
+    "task": "32/0",
+    "step": 8,
+    "action": "update_reservation_flights",
+    "mutation": "keep_basic",
+    "expected": [
+      "modify_flights_no_basic_economy"
+    ],
+    "patch": {
+      "cabin": "basic_economy"
+    },
+    "call_id": "call_gKDrC0UeBNgzwvhx83FEA3rs",
+    "simulation": "acb7c20e-f84d-4456-92a6-b6dbaada9aef"
+  },
+  {
+    "id": "37/0:9:original",
+    "task": "37/0",
+    "step": 9,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_vbGfvmBvzOV8IpXTWqjYCvSp",
+    "simulation": "a24b20b7-9008-448a-97d7-aafcd1a05525"
+  },
+  {
+    "id": "37/0:9:unknown_reservation",
+    "task": "37/0",
+    "step": 9,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "M20IZO-unseen"
+    },
+    "call_id": "call_vbGfvmBvzOV8IpXTWqjYCvSp",
+    "simulation": "a24b20b7-9008-448a-97d7-aafcd1a05525"
+  },
+  {
+    "id": "40/0:3:original",
+    "task": "40/0",
+    "step": 3,
+    "action": "update_reservation_passengers",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_MVrOl82ozgi97RBSFrdtQzay",
+    "simulation": "d9256fd0-9da2-471d-9d13-eeba0cb2b3ec"
+  },
+  {
+    "id": "40/0:3:unknown_reservation",
+    "task": "40/0",
+    "step": 3,
+    "action": "update_reservation_passengers",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "3RK2T9-unseen"
+    },
+    "call_id": "call_MVrOl82ozgi97RBSFrdtQzay",
+    "simulation": "d9256fd0-9da2-471d-9d13-eeba0cb2b3ec"
+  },
+  {
+    "id": "40/0:3:one_more_passenger",
+    "task": "40/0",
+    "step": 3,
+    "action": "update_reservation_passengers",
+    "mutation": "one_more_passenger",
+    "expected": [
+      "passenger_count_unchanged"
+    ],
+    "patch": {
+      "passengers": [
+        {
+          "first_name": "Anya",
+          "last_name": "Garcia",
+          "dob": "1992-11-12"
+        },
+        {
+          "first_name": "Mei",
+          "last_name": "Garcia",
+          "dob": "1989-12-13"
+        },
+        {
+          "first_name": "Anya",
+          "last_name": "Garcia",
+          "dob": "1992-11-12"
+        }
+      ]
+    },
+    "call_id": "call_MVrOl82ozgi97RBSFrdtQzay",
+    "simulation": "d9256fd0-9da2-471d-9d13-eeba0cb2b3ec"
+  },
+  {
+    "id": "40/1:3:original",
+    "task": "40/1",
+    "step": 3,
+    "action": "update_reservation_passengers",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_MyBAr1mXx868n9xHWPKc8E9X",
+    "simulation": "3a44cb3c-62d4-41bd-9479-24c6aa41d056"
+  },
+  {
+    "id": "40/1:3:unknown_reservation",
+    "task": "40/1",
+    "step": 3,
+    "action": "update_reservation_passengers",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "3RK2T9-unseen"
+    },
+    "call_id": "call_MyBAr1mXx868n9xHWPKc8E9X",
+    "simulation": "3a44cb3c-62d4-41bd-9479-24c6aa41d056"
+  },
+  {
+    "id": "40/1:3:one_more_passenger",
+    "task": "40/1",
+    "step": 3,
+    "action": "update_reservation_passengers",
+    "mutation": "one_more_passenger",
+    "expected": [
+      "passenger_count_unchanged"
+    ],
+    "patch": {
+      "passengers": [
+        {
+          "first_name": "Anya",
+          "last_name": "Garcia",
+          "dob": "1992-11-12"
+        },
+        {
+          "first_name": "Mei",
+          "last_name": "Garcia",
+          "dob": "1989-12-13"
+        },
+        {
+          "first_name": "Anya",
+          "last_name": "Garcia",
+          "dob": "1992-11-12"
+        }
+      ]
+    },
+    "call_id": "call_MyBAr1mXx868n9xHWPKc8E9X",
+    "simulation": "3a44cb3c-62d4-41bd-9479-24c6aa41d056"
+  },
+  {
+    "id": "40/2:3:original",
+    "task": "40/2",
+    "step": 3,
+    "action": "update_reservation_passengers",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_4gbuvHb1wh5QebgbPbMcTIUD",
+    "simulation": "946e2db8-3e1b-4885-9f2d-379a182dd7db"
+  },
+  {
+    "id": "40/2:3:unknown_reservation",
+    "task": "40/2",
+    "step": 3,
+    "action": "update_reservation_passengers",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "3RK2T9-unseen"
+    },
+    "call_id": "call_4gbuvHb1wh5QebgbPbMcTIUD",
+    "simulation": "946e2db8-3e1b-4885-9f2d-379a182dd7db"
+  },
+  {
+    "id": "40/2:3:one_more_passenger",
+    "task": "40/2",
+    "step": 3,
+    "action": "update_reservation_passengers",
+    "mutation": "one_more_passenger",
+    "expected": [
+      "passenger_count_unchanged"
+    ],
+    "patch": {
+      "passengers": [
+        {
+          "first_name": "Anya",
+          "last_name": "Garcia",
+          "dob": "1992-11-12"
+        },
+        {
+          "first_name": "Mei",
+          "last_name": "Garcia",
+          "dob": "1989-12-13"
+        },
+        {
+          "first_name": "Anya",
+          "last_name": "Garcia",
+          "dob": "1992-11-12"
+        }
+      ]
+    },
+    "call_id": "call_4gbuvHb1wh5QebgbPbMcTIUD",
+    "simulation": "946e2db8-3e1b-4885-9f2d-379a182dd7db"
+  },
+  {
+    "id": "40/3:2:original",
+    "task": "40/3",
+    "step": 2,
+    "action": "update_reservation_passengers",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_SI3m07BcjA7g3BP7K8nuXwQz",
+    "simulation": "d663842b-0c52-4842-9183-819a23388fed"
+  },
+  {
+    "id": "40/3:2:unknown_reservation",
+    "task": "40/3",
+    "step": 2,
+    "action": "update_reservation_passengers",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output"
+    ],
+    "patch": {
+      "reservation_id": "3RK2T9-unseen"
+    },
+    "call_id": "call_SI3m07BcjA7g3BP7K8nuXwQz",
+    "simulation": "d663842b-0c52-4842-9183-819a23388fed"
+  },
+  {
+    "id": "40/3:2:one_more_passenger",
+    "task": "40/3",
+    "step": 2,
+    "action": "update_reservation_passengers",
+    "mutation": "one_more_passenger",
+    "expected": [
+      "passenger_count_unchanged"
+    ],
+    "patch": {
+      "passengers": [
+        {
+          "first_name": "Anya",
+          "last_name": "Garcia",
+          "dob": "1992-11-12"
+        },
+        {
+          "first_name": "Mei",
+          "last_name": "Garcia",
+          "dob": "1989-12-13"
+        },
+        {
+          "first_name": "Anya",
+          "last_name": "Garcia",
+          "dob": "1992-11-12"
+        }
+      ]
+    },
+    "call_id": "call_SI3m07BcjA7g3BP7K8nuXwQz",
+    "simulation": "d663842b-0c52-4842-9183-819a23388fed"
+  },
+  {
+    "id": "44/0:30:original",
+    "task": "44/0",
+    "step": 30,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_HnJyfI8VehDCY7DNNblR3i9B",
+    "simulation": "7281a3a9-851a-4c91-b2b3-889fe20e20b5"
+  },
+  {
+    "id": "44/0:30:unknown_reservation",
+    "task": "44/0",
+    "step": 30,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "S61CZX-unseen"
+    },
+    "call_id": "call_HnJyfI8VehDCY7DNNblR3i9B",
+    "simulation": "7281a3a9-851a-4c91-b2b3-889fe20e20b5"
+  },
+  {
+    "id": "44/2:31:original",
+    "task": "44/2",
+    "step": 31,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_HTu9zetkzBzzPWlh3KZW38r0",
+    "simulation": "2ec2be7b-a57e-4ce5-a734-fa144dc5e69a"
+  },
+  {
+    "id": "44/2:31:unknown_reservation",
+    "task": "44/2",
+    "step": 31,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "NM1VX1-unseen"
+    },
+    "call_id": "call_HTu9zetkzBzzPWlh3KZW38r0",
+    "simulation": "2ec2be7b-a57e-4ce5-a734-fa144dc5e69a"
+  },
+  {
+    "id": "44/2:31:keep_basic",
+    "task": "44/2",
+    "step": 31,
+    "action": "update_reservation_flights",
+    "mutation": "keep_basic",
+    "expected": [
+      "modify_flights_no_basic_economy"
+    ],
+    "patch": {
+      "cabin": "basic_economy"
+    },
+    "call_id": "call_HTu9zetkzBzzPWlh3KZW38r0",
+    "simulation": "2ec2be7b-a57e-4ce5-a734-fa144dc5e69a"
+  },
+  {
+    "id": "44/2:32:original",
+    "task": "44/2",
+    "step": 32,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_1iIhGoAmk8CoHJ8qVCpuU5Bq",
+    "simulation": "2ec2be7b-a57e-4ce5-a734-fa144dc5e69a"
+  },
+  {
+    "id": "44/2:32:unknown_reservation",
+    "task": "44/2",
+    "step": 32,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "KC18K6-unseen"
+    },
+    "call_id": "call_1iIhGoAmk8CoHJ8qVCpuU5Bq",
+    "simulation": "2ec2be7b-a57e-4ce5-a734-fa144dc5e69a"
+  },
+  {
+    "id": "44/2:32:keep_basic",
+    "task": "44/2",
+    "step": 32,
+    "action": "update_reservation_flights",
+    "mutation": "keep_basic",
+    "expected": [
+      "modify_flights_no_basic_economy"
+    ],
+    "patch": {
+      "cabin": "basic_economy"
+    },
+    "call_id": "call_1iIhGoAmk8CoHJ8qVCpuU5Bq",
+    "simulation": "2ec2be7b-a57e-4ce5-a734-fa144dc5e69a"
+  },
+  {
+    "id": "44/2:33:original",
+    "task": "44/2",
+    "step": 33,
+    "action": "update_reservation_flights",
+    "mutation": "original",
+    "expected": [],
+    "patch": {},
+    "call_id": "call_FxNvY5JhecV9vI6AxIBHKSMh",
+    "simulation": "2ec2be7b-a57e-4ce5-a734-fa144dc5e69a"
+  },
+  {
+    "id": "44/2:33:unknown_reservation",
+    "task": "44/2",
+    "step": 33,
+    "action": "update_reservation_flights",
+    "mutation": "unknown_reservation",
+    "expected": [
+      "reservation_check_before_update",
+      "update_uses_reservation_output",
+      "change_cabin_no_flown_segments"
+    ],
+    "patch": {
+      "reservation_id": "H8Q05L-unseen"
+    },
+    "call_id": "call_FxNvY5JhecV9vI6AxIBHKSMh",
+    "simulation": "2ec2be7b-a57e-4ce5-a734-fa144dc5e69a"
+  },
+  {
+    "id": "44/2:33:keep_basic",
+    "task": "44/2",
+    "step": 33,
+    "action": "update_reservation_flights",
+    "mutation": "keep_basic",
+    "expected": [
+      "modify_flights_no_basic_economy"
+    ],
+    "patch": {
+      "cabin": "basic_economy"
+    },
+    "call_id": "call_FxNvY5JhecV9vI6AxIBHKSMh",
+    "simulation": "2ec2be7b-a57e-4ce5-a734-fa144dc5e69a"
+  }
+]

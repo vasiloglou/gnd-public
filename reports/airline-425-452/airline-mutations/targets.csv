@@ -1,0 +1,14 @@
+rule,example,targeted,gnd,guard,first,total
+baggage_only_increase,21/0:14:remove_bags,4,4,4,4,15
+book_at_most_one_credit_card,8/0:8:two_credit_entries,23,23,23,23,39
+book_at_most_three_gift_cards,8/0:8:four_gift_entries,13,13,13,13,29
+book_certificate_within_balance,8/0:8:over_balance,14,14,14,14,30
+book_payment_from_user_profile,8/0:8:unknown_payment,16,16,16,16,32
+book_payment_ids_in_profile,8/0:8:unknown_payment,16,16,16,0,32
+book_uses_user_output,8/0:8:unknown_user,16,16,16,0,16
+change_cabin_no_flown_segments,7/2:6:unknown_reservation,50,50,50,0,50
+modify_flights_no_basic_economy,7/2:6:keep_basic,9,9,9,9,59
+passenger_count_unchanged,12/1:9:one_more_passenger,9,9,9,9,18
+reservation_check_before_update,7/2:6:unknown_reservation,70,70,70,0,70
+update_uses_reservation_output,7/2:6:unknown_reservation,70,70,70,0,70
+user_check_before_book,8/0:8:unknown_user,16,16,16,0,16

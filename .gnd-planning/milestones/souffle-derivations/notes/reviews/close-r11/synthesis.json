@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "run_sha256": "b8aeaaa68f9228eee92f53d87b7f511d60033731b888ee60a0ad656a385ab936",
+  "summary": "Five valid opinions met the project gate. Four approved, one requested a completeness clarification about selected and executed counts and zero mismatches/skips. The existing committed raw measurements permit precise reconciliation without changing any application bytes.",
+  "agreed_concerns": [],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "glm",
+      "concern_id": "close-summary-omits-plan-required-parity-records"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Record executed counts and zero mismatches",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-summary-omits-plan-required-parity-records"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Reconcile the two committed 200-case reports, the native test exit, expected timing exclusions and executed count, and record the exact field values.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-summary-omits-plan-required-parity-records",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

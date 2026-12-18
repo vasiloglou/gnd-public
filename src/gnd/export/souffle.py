@@ -22,7 +22,7 @@ from gnd.terms import guard_uses_membership, where_uses_membership
 from gnd.witness import io as witness_io
 from gnd.witness.types import DEFAULT_LIMITS as WITNESS_LIMITS
 
-from .souffle_integer import IntegerFilters, UnsupportedInteger, WorkLimit
+from .souffle_integer import MAX_INTEGER, MIN_INTEGER, IntegerFilters, UnsupportedInteger, WorkLimit
 from .souffle_types import DEFAULT_LIMITS, ExportResult, checked_limits, refused
 
 INPUT_ERRORS = (
@@ -87,6 +87,24 @@ def token(value, primitive):
     if primitive == "Duration" and type(value) is int and value >= 0:
         return "u:" + str(value)
     raise Unsupported("scalar outside fragment")
+
+
+def count_filter_supported(clause):
+    """The count renderer accepts only comparisons of its result to integers."""
+    aggregate = clause.get("aggregate")
+    return not aggregate or (
+        "domain" not in aggregate
+        and aggregate.get("fn") == "count"
+        and not clause.get("negate")
+        and all(
+            comparison.get("left") == aggregate["as"]
+            and isinstance(comparison.get("right"), int)
+            and not isinstance(comparison.get("right"), bool)
+            and MIN_INTEGER <= comparison["right"] <= MAX_INTEGER
+            and comparison.get("operator") in {"=", "!=", "<", "<=", ">", ">="}
+            for comparison in clause.get("where", ())
+        )
+    )
 
 
 def admit(model_bytes, candidate_bytes, model_format, candidate_format, reference_inputs, limits):
@@ -189,20 +207,9 @@ def admit(model_bytes, candidate_bytes, model_format, candidate_format, referenc
         ):
             raise Unsupported("opaque derivation")
         for c in cs:
-            a = c.get("aggregate")
             if where_uses_membership(c.get("where")):
                 raise Unsupported("membership-unsupported")
-            if a and (
-                "domain" in a
-                or a.get("fn") != "count"
-                or c.get("negate")
-                or any(
-                    w.get("left") != a["as"]
-                    or type(w.get("right")) is not int
-                    or w.get("operator") not in {"=", "!=", "<", "<=", ">", ">="}
-                    for w in c.get("where", [])
-                )
-            ):
+            if not count_filter_supported(c):
                 raise Unsupported("count fragment")
             for fid, terms in [(f["id"], c["head"])] + [
                 (a["fact_type"], a["bind"]) for a in c.get("body", []) + c.get("negate", [])

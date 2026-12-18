@@ -23,7 +23,8 @@ from gnd.derivation_backends import (
     Plan,
     check_compile_budget,
 )
-from gnd.export.souffle import parse, render_souffle
+from gnd.export.souffle import Unsupported, count_filter_supported, parse, render_souffle, token
+from gnd.export.souffle_integer import filter_shape_supported
 from gnd.export.souffle_io import verify_souffle_bundle, write_souffle_bundle
 from gnd.export.souffle_runtime import run_souffle
 from gnd.export.souffle_types import DEFAULT_LIMITS, SouffleLimits, checked_limits
@@ -75,26 +76,31 @@ def _format(suffix: str) -> str:
     raise BackendRefused(_BACKEND, "unsupported-feature")
 
 
-def _clause_supported(kind: str, clause) -> bool:
-    """Preflight known unsupported operations before work accounting."""
+def _clause_supported(kind: str, clause, roles=None) -> bool:
+    """Preflight the selected clause using the exporter's accepted forms."""
     if kind not in {"positive", "negation", "aggregate", "filter", "recursive"}:
         return False
     rule = clause.rule
-    aggregate = rule.get("aggregate")
-    if where_uses_membership(rule.get("where")):
+    if where_uses_membership(rule.get("where")) or not count_filter_supported(rule):
         return False
-    if aggregate and (
-        "domain" in aggregate or aggregate.get("fn") != "count" or rule.get("negate")
-    ):
+    if rule.get("where") and not rule.get("aggregate") and not filter_shape_supported(rule, roles):
         return False
-    return not any(
-        isinstance(term, (dict, list))
-        for terms in (
-            rule["head"],
-            *(atom["bind"] for atom in (*rule.get("body", ()), *rule.get("negate", ()))),
-        )
-        for term in terms.values()
-    )
+    sites = [(clause.head, rule["head"])]
+    sites.extend((atom["fact_type"], atom["bind"])
+                 for atom in (*rule.get("body", ()), *rule.get("negate", ())))
+    for name, terms in sites:
+        for role, value in terms.items():
+            if isinstance(value, (dict, list)):
+                return False
+            if roles is not None and not (type(value) is str and value.startswith("$")):
+                try:
+                    primitive = dict(roles[name])[role]
+                    if isinstance(value, int) and not isinstance(value, bool):
+                        value = int(value)
+                    token(value, primitive)
+                except (Unsupported, ValueError, TypeError):
+                    return False
+    return True
 
 
 def _work_bound(plan: Plan) -> int:
@@ -233,7 +239,6 @@ def prepare_bundle(
 ) -> PreparedBundle:
     """Render and verify a source-bound selected closure from retained bytes."""
     checked_limits(limits)
-    check_compile_budget(plan, _BACKEND)
     if not isinstance(snapshot, dict) or set(snapshot) != {
         "model", "population", "model_format", "population_format"
     }:
@@ -249,12 +254,15 @@ def prepare_bundle(
     for roles in (*plan.roles.values(), *(relation.roles for relation in plan.base.values())):
         if any(primitive not in _SUPPORTED for _role, primitive in roles):
             raise BackendRefused(_BACKEND, "unsupported-feature")
+    relation_roles = {name: relation.roles for name, relation in plan.base.items()}
+    relation_roles.update(plan.roles)
     if any(
-        not _clause_supported(kind, clause)
+        not _clause_supported(kind, clause, relation_roles)
         for component in plan.components for clause in component.clauses
         for kind in clause.kinds
     ):
         raise BackendRefused(_BACKEND, "unsupported-feature")
+    check_compile_budget(plan, _BACKEND)
     if (
         len(projection.model) > limits.document_bytes
         or len(projection.population) > limits.document_bytes

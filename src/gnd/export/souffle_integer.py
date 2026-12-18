@@ -18,6 +18,47 @@ class WorkLimit(ValueError):
     """Integer-filter compilation exhausted the existing emission budget."""
 
 
+def filter_shape_supported(clause, roles=None):
+    """Check operand and operator forms before input or join work is charged.
+
+    With roles, also check the body's actual primitive bindings. Native range
+    propagation remains in IntegerFilters.compile and retains its work budget.
+    """
+    types = {}
+    if roles is not None:
+        bindings = defaultdict(set)
+        for atom in clause.get("body", ()):
+            for role, value in atom["bind"].items():
+                name = variable_name(value)
+                if name:
+                    bindings[name].add(dict(roles[atom["fact_type"]])[role])
+        types = {name: next(iter(kinds)) for name, kinds in bindings.items()
+                 if len(kinds) == 1}
+
+    def operand_supported(value):
+        if variable_name(value):
+            return roles is None or types.get(variable_name(value)) == "Integer"
+        if isinstance(value, int) and not isinstance(value, bool):
+            return MIN_INTEGER <= value <= MAX_INTEGER
+        if not is_function_term(value) or value["fn"] not in {"add", "sub", "abs", "neg"}:
+            return False
+        expected = 2 if value["fn"] in {"add", "sub"} else 1
+        return (type(value["args"]) is list and len(value["args"]) == expected
+                and all(operand_supported(arg) for arg in value["args"]))
+
+    for comparison in clause.get("where", ()):
+        if comparison["operator"] not in {"=", "!=", "<", "<=", ">", ">="}:
+            return False
+        for value in (comparison["left"], comparison["right"]):
+            if not operand_supported(value):
+                return False
+            if roles is not None:
+                analysis = analyze_term(value, types)
+                if analysis.issue or analysis.primitive != "Integer":
+                    return False
+    return True
+
+
 class IntegerFilters:
     """Propagate closed column ranges, then emit linear-size numeric expressions."""
 

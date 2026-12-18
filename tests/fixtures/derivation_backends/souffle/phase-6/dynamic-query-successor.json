@@ -1,0 +1,53 @@
+{
+ "schema_version": 1,
+ "reason": "Count exact typed filter and clause-kind proof lookups in Souffl\u00e9 preflight.",
+ "predecessor": "tests/fixtures/derivation_backends/souffle/phase-5/dynamic-query-successor.json",
+ "predecessor_sha256": "20c9fd4515ddbf319390d62e3c53340ad2b9056a475c96383f816bf5a0ce89b7",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_clause_supported",
+   "dict(roles[name])[role]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_clause_supported",
+   "roles[name]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "expected[key]",
+   1
+  ],
+  [
+   "src/gnd/export/souffle_integer.py",
+   "filter_shape_supported",
+   "bindings[name]",
+   1
+  ],
+  [
+   "src/gnd/export/souffle_integer.py",
+   "filter_shape_supported",
+   "dict(roles[atom['fact_type']])[role]",
+   1
+  ],
+  [
+   "src/gnd/export/souffle_integer.py",
+   "filter_shape_supported",
+   "roles[atom['fact_type']]",
+   1
+  ],
+  [
+   "src/gnd/export/souffle_integer.py",
+   "operand_supported",
+   "types.get(variable_name(value))",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10021,
+ "result_occurrences": 12405
+}

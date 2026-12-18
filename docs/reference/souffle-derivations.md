@@ -33,7 +33,11 @@ document, 100,000 input rows, 400,000 cells, and a 30 second native ceiling.
 The bridge classifies a projected document, row or cell overage as a resource
 limit before rendering. An admitted original population can be larger than the
 native document cap when its selected closure fits. A required oversized
-relation is refused. The bridge also refuses work whose conservative join,
+relation is refused. Selected clauses, including their recursion and kind tags, are checked against
+the normalized source before rendering. Filter operand, type and operator
+eligibility is checked before projected input and join work limits, so an
+unsupported filter retains its unsupported-feature refusal at either scale.
+The bridge also refuses work whose conservative join,
 count helper scan and recursive round bound exceeds 100,000 intermediate rows.
 Aggregate results can enter a positive recursive component; the bound accounts
 for the count values that can circulate there. It checks 100,000 returned cells and 8 MiB encoded output before returning

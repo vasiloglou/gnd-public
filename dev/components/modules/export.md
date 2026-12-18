@@ -380,8 +380,9 @@ Deterministic offline lowering to Souffle's bounded relational fragment.
 | `digest(data)` | function | 50 | (no docstring) |
 | `parse(raw, fmt, limits)` | function | 54 | (no docstring) |
 | `token(value, primitive)` | function | 74 | (no docstring) |
-| `admit(model_bytes, candidate_bytes, model_format, candidate_format, reference_inputs, limits)` | function | 92 | (no docstring) |
-| `render_souffle(model_bytes, candidate_bytes, *, model_format, candidate_format, reference_inputs, l…` | function | 225 | (no docstring) |
+| `count_filter_supported(clause)` | function | 92 | The count renderer accepts only comparisons of its result to integers. |
+| `admit(model_bytes, candidate_bytes, model_format, candidate_format, reference_inputs, limits)` | function | 110 | (no docstring) |
+| `render_souffle(model_bytes, candidate_bytes, *, model_format, candidate_format, reference_inputs, l…` | function | 232 | (no docstring) |
 
 ## gnd.export.souffle_cli — `src/gnd/export/souffle_cli.py`
 Components: export.command
@@ -400,11 +401,12 @@ Compile Integer predicates against closed, token-encoded Soufflé relations.
 | --- | --- | --- | --- |
 | `UnsupportedInteger` | class(ValueError) | 13 | A valid comparison outside the representable fragment. |
 | `WorkLimit` | class(ValueError) | 17 | Integer-filter compilation exhausted the existing emission budget. |
-| `IntegerFilters` | class | 21 | Propagate closed column ranges, then emit linear-size numeric expressions. |
-| `IntegerFilters.charge(self, units)` | method | 63 | (no docstring) |
-| `IntegerFilters.extend(self, column, interval)` | method | 68 | (no docstring) |
-| `IntegerFilters.bindings(self, clause)` | method | 74 | (no docstring) |
-| `IntegerFilters.compile(self, clause, variables)` | method | 83 | (no docstring) |
+| `filter_shape_supported(clause, roles)` | function | 21 | Check operand and operator forms before input or join work is charged. |
+| `IntegerFilters` | class | 62 | Propagate closed column ranges, then emit linear-size numeric expressions. |
+| `IntegerFilters.charge(self, units)` | method | 104 | (no docstring) |
+| `IntegerFilters.extend(self, column, interval)` | method | 109 | (no docstring) |
+| `IntegerFilters.bindings(self, clause)` | method | 115 | (no docstring) |
+| `IntegerFilters.compile(self, clause, variables)` | method | 124 | (no docstring) |
 
 ## gnd.export.souffle_io — `src/gnd/export/souffle_io.py`
 Components: export.souffle_bundle

@@ -192,6 +192,41 @@ def test_yaml_zero_clause_matches_validated_plan(tmp_path, monkeypatch):
     assert not _same_payload(literal, {"where": [{"right": 0.0}]})
 
 
+def test_yaml_integer_filter_shape_matches_validated_terms():
+    from ruamel.yaml.scalarint import ScalarInt
+
+    from gnd.export.souffle import count_filter_supported
+    from gnd.export.souffle_integer import filter_shape_supported
+
+    roles = {"number": (("value", "Integer"),)}
+    clause = {
+        "body": [{"fact_type": "number", "bind": {"value": "$v"}}],
+        "where": [{
+            "left": {"fn": "add", "args": ["$v", ScalarInt(1)]},
+            "operator": ">=", "right": ScalarInt(0),
+        }],
+    }
+    assert filter_shape_supported(clause, roles)
+    clause["where"][0]["left"]["args"][1] = True
+    assert not filter_shape_supported(clause, roles)
+    clause["where"][0]["left"]["args"][1] = ScalarInt(2**63)
+    assert not filter_shape_supported(clause, roles)
+    clause["where"][0]["left"]["args"][1] = ScalarInt(1)
+    clause["where"][0]["right"] = False
+    assert not filter_shape_supported(clause, roles)
+    clause["where"][0]["right"] = ScalarInt(2**63)
+    assert not filter_shape_supported(clause, roles)
+    count = {
+        "aggregate": {"fn": "count", "as": "$n"},
+        "where": [{"left": "$n", "operator": ">=", "right": ScalarInt(0)}],
+    }
+    assert count_filter_supported(count)
+    count["where"][0]["right"] = False
+    assert not count_filter_supported(count)
+    count["where"][0]["right"] = ScalarInt(2**63)
+    assert not count_filter_supported(count)
+
+
 @pytest.mark.parametrize("projected", [False, True])
 def test_source_clauses_bound_private_work(projected, tmp_path, monkeypatch):
     from gnd.derivation_backend_souffle import _work_bound
@@ -1772,6 +1807,86 @@ def test_original_model_byte_overage_is_resource_limit(tmp_path, monkeypatch):
             limits=replace(DEFAULT_LIMITS, document_bytes=boundary - 1),
         )
     assert caught.value.reason == "resource-limit"
+
+
+@pytest.mark.parametrize("head", ["q_aggregate_00", "q_filter_00"])
+@pytest.mark.parametrize("size", [1, 9000])
+def test_filter_shape_precedes_join_work(tmp_path, monkeypatch, head, size):
+    from tools import measure_prepared_derivations as corpus
+
+    model = corpus.model_document([head])
+    clause = next(fact for fact in model["fact_types"] if fact["id"] == head)["derivation_rule"]
+    if head == "q_aggregate_00":
+        clause["aggregate"].pop("domain")
+    clause["body"].append(corpus.atom("archive_01", id="$i"))
+    clause["where"] = [{"left": "$i", "operator": "=", "right": "n01"}]
+    document = corpus.population_document(6200)
+    document["facts"]["archive_01"] = [
+        {"id": f"foo-{index:05d}"} for index in range(size)
+    ]
+    model_path = tmp_path / "model.orm.json"
+    population_path = tmp_path / "base.pop.json"
+    model_path.write_bytes(corpus.encoded(model))
+    population_path.write_bytes(corpus.encoded(document))
+    tool = _stub(tmp_path)
+    monkeypatch.setitem(derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool))
+    with api.prepare_derivations(model_path, population_path, backend="souffle") as snapshot:
+        heads, base = snapshot._selection((head,))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies, heads, base, "souffle"
+        )
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            prepare_bundle(dict(snapshot._documents), plan)
+        assert caught.value.reason == "unsupported-feature"
+        assert snapshot.evaluate_result(fact_types=[head])["reason"] == "unsupported-feature"
+        # Supported filters on the same join still reach the work bound.
+        if head == "q_aggregate_00":
+            clause["where"] = [{"left": "$n", "operator": ">=", "right": 0}]
+        else:
+            clause["where"] = [{
+                "left": {"fn": "add", "args": ["$v", 1]},
+                "operator": ">=", "right": 1,
+            }]
+        model_path.write_bytes(corpus.encoded(model))
+        with api.prepare_derivations(model_path, population_path, backend="souffle") as valid:
+            heads, base = valid._selection((head,))
+            supported = derivation_backends.build_plan(
+                valid._model, valid._index, valid._dependencies, heads, base, "souffle"
+            )
+            if size == 1:
+                bundle = prepare_bundle(dict(valid._documents), supported)
+                bundle.close()
+            else:
+                with pytest.raises(derivation_backends.BackendRefused) as limit:
+                    prepare_bundle(dict(valid._documents), supported)
+                assert limit.value.reason == "resource-limit"
+
+
+def test_selected_clause_kinds_are_source_bound(tmp_path, monkeypatch):
+    from tools import measure_prepared_derivations as corpus
+
+    model = tmp_path / "model.orm.json"
+    population = tmp_path / "base.pop.json"
+    model.write_bytes(corpus.encoded(corpus.model_document(["q_filter_00", "q_recursive_00"])))
+    population.write_bytes(corpus.encoded(corpus.population_document(200)))
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=_stub(tmp_path))
+    )
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        for head in ("q_filter_00", "q_recursive_00"):
+            heads, base = snapshot._selection((head,))
+            plan = derivation_backends.build_plan(
+                snapshot._model, snapshot._index, snapshot._dependencies, heads, base, "souffle"
+            )
+            component = plan.components[0]
+            clause = component.clauses[0]
+            forged = replace(clause, kinds=("positive",))
+            changed = replace(plan, components=(
+                replace(component, clauses=(forged, *component.clauses[1:])),
+            ))
+            with pytest.raises(derivation_backends.BackendRefused) as caught:
+                prepare_bundle(dict(snapshot._documents), changed)
+            assert caught.value.reason == "malformed-result"
 
 
 def test_unsupported_operation_precedes_excessive_work(tmp_path, monkeypatch):

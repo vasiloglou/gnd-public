@@ -505,17 +505,17 @@ Private verified Soufflé bridge for prepared dependency closures.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `PreparedBundle` | class | 42 | An exclusively owned, verified bundle bound to original snapshot bytes. |
-| `PreparedBundle.close(self) -> None` | method | 56 | (no docstring) |
-| `prepare_bundle(snapshot, plan, *, limits, private_root) -> PreparedBundle` | function | 230 | Render and verify a source-bound selected closure from retained bytes. |
-| `execute_bundle(bundle, *, executable, limits, deadline, private_root, worker_group) -> dict` | function | 320 | Execute only verified bytes and return complete raw rows for validation. |
-| `SouffleAdapter` | class | 403 | Picklable private adapter; the caller owns registration and qualification. |
-| `SouffleAdapter.configure_worker(self, root, deadline) -> None` | method | 414 | (no docstring) |
-| `SouffleAdapter.runtime_available(self) -> bool` | method | 418 | (no docstring) |
-| `SouffleAdapter.supports(self, kind, clause) -> bool` | method | 421 | (no docstring) |
-| `SouffleAdapter.compile(self, plan, documents) -> PreparedBundle` | method | 424 | (no docstring) |
-| `SouffleAdapter.execute(self, compiled, _base) -> dict` | method | 435 | (no docstring) |
-| `SouffleAdapter.close(self) -> None` | method | 447 | (no docstring) |
+| `PreparedBundle` | class | 43 | An exclusively owned, verified bundle bound to original snapshot bytes. |
+| `PreparedBundle.close(self) -> None` | method | 57 | (no docstring) |
+| `prepare_bundle(snapshot, plan, *, limits, private_root) -> PreparedBundle` | function | 236 | Render and verify a source-bound selected closure from retained bytes. |
+| `execute_bundle(bundle, *, executable, limits, deadline, private_root, worker_group) -> dict` | function | 328 | Execute only verified bytes and return complete raw rows for validation. |
+| `SouffleAdapter` | class | 411 | Picklable private adapter; the caller owns registration and qualification. |
+| `SouffleAdapter.configure_worker(self, root, deadline) -> None` | method | 422 | (no docstring) |
+| `SouffleAdapter.runtime_available(self) -> bool` | method | 426 | (no docstring) |
+| `SouffleAdapter.supports(self, kind, clause) -> bool` | method | 429 | (no docstring) |
+| `SouffleAdapter.compile(self, plan, documents) -> PreparedBundle` | method | 432 | (no docstring) |
+| `SouffleAdapter.execute(self, compiled, _base) -> dict` | method | 443 | (no docstring) |
+| `SouffleAdapter.close(self) -> None` | method | 455 | (no docstring) |
 
 ## gnd.derivation_backend_souffle_projection — `src/gnd/derivation_backend_souffle_projection.py`
 Components: check.derivation_souffle

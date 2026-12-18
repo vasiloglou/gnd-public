@@ -9,7 +9,7 @@ from jsonschema import Draft202012Validator
 from ruamel.yaml import YAML
 
 from gnd import input_policy
-from gnd.derivation_backends import BackendRefused, Plan
+from gnd.derivation_backends import BackendRefused, Plan, _kinds
 from gnd.export.souffle import INPUT_ERRORS, wire
 from gnd.export.souffle_types import SouffleLimits
 from gnd.extensions import _rows_from_facts
@@ -139,6 +139,12 @@ def project(snapshot: dict, plan: Plan, limits: SouffleLimits) -> Projection:
                 or tuple(component.heads for component in plan.components) != groups):
             raise ValueError("changed source components")
         for component in plan.components:
+            members = set(component.heads)
+            recursive = len(members) > 1 or any(
+                atom["fact_type"] in members
+                for clause in component.clauses
+                for atom in clause.rule.get("body", ())
+            )
             expected = {
                 (head, index): normalized
                 for head in component.heads
@@ -154,7 +160,8 @@ def project(snapshot: dict, plan: Plan, limits: SouffleLimits) -> Projection:
                         or not _same_payload(
                             clause.source_rule, by_id[clause.head].get("derivation_rule")
                         )
-                        or not _same_payload(clause.rule, expected[key])):
+                        or not _same_payload(clause.rule, expected[key])
+                        or clause.kinds != _kinds(expected[key], recursive=recursive)):
                     raise ValueError("changed source clause")
                 seen.add(key)
                 for atom in (*clause.rule.get("body", ()), *clause.rule.get("negate", ())):

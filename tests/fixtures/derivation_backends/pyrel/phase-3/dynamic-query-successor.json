@@ -1,0 +1,36 @@
+{
+ "schema_version": 1,
+ "reason": "Count local recursion, operator and worker measurement lookups for the PyRel adapter.",
+ "predecessor": "tests/fixtures/derivation_backends/pyrel/phase-2/dynamic-query-successor.json",
+ "predecessor_sha256": "f1ae6887e9ff1ec62b35e53917213f6b95d07c7d32ae825bcd0e6b016238799b",
+ "removed": [
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_recursive_edge",
+   "pyrel_rules.normalize_derivation_clauses(clause.source_rule)[clause.index]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "output",
+   "rule['head'][role]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_supported_term",
+   "{'add': (2, None), 'sub': (2, 2), 'mul': (2, 2), 'neg': (1, 1), 'abs': (1, 1)}.get(fn)",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "output",
+   "part['head'][role]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10027,
+ "result_occurrences": 12413
+}

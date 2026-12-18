@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "run_sha256": "2e74ef902756edce19495a0590cdf8e6262f987ee9c52c08fcb8b390cf011bfd",
+  "summary": "Four valid independent reviews requested revisions. All 12 concerns were retained and anchored. Claude reported a usage limit and Kimi failed. The four-review threshold is met. The candidate still requires repair.",
+  "agreed_concerns": [
+    {
+      "title": "First launch and supported batch deadline",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "deadline-qualification"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "five-second-deadline-vs-large-e2e"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "five-second-qualification-and-cold-launch-gap"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r3-five-second-budget-scope"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "severity": "high",
+      "group_id": "G1",
+      "summary": "Measure the first fresh launch before coverage. Report both end-to-end and evaluation times, then meet the five-second requirement or obtain an explicit scope decision."
+    },
+    {
+      "title": "Required local timeouts",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "local-timeouts-attribution"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r3-local-timeout-qualification"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "severity": "high",
+      "group_id": "G2",
+      "summary": "Reproduce and explain required-success failures before making any local qualification claim."
+    },
+    {
+      "title": "Launch and transfer accounting",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "counts-are-structural-estimates"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "uncounted-refused-controller-launches-from-incomplete-supports"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r3-estimated-counts-memory"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "severity": "medium",
+      "group_id": "G3",
+      "summary": "Instrument controller, worker and transfer counts for successes and refusals, distinguishing observed counts from estimates."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "grouped-count-distinct-over-and-duplicate-proofs-unverified"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "recursive-admission-special-case-and-preflight-mismatch"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "lint-exit-nonzero-at-close"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "First launch and supported batch deadline",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "deadline-qualification"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "five-second-deadline-vs-large-e2e"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "five-second-qualification-and-cold-launch-gap"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r3-five-second-budget-scope"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Measure the first fresh launch before coverage. Report both end-to-end and evaluation times, then meet the five-second requirement or obtain an explicit scope decision.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "deadline-qualification",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "five-second-deadline-vs-large-e2e",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "five-second-qualification-and-cold-launch-gap",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r3-five-second-budget-scope",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Required local timeouts",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "local-timeouts-attribution"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r3-local-timeout-qualification"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "F2",
+      "action": "Reproduce and explain required-success failures before making any local qualification claim.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "local-timeouts-attribution",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r3-local-timeout-qualification",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Distinct grouped-count control",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "grouped-count-distinct-over-and-duplicate-proofs-unverified"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 3,
+      "fix_id": "F3",
+      "action": "Use three proof paths, two sample IDs sharing one value and a count-two filter through both interfaces. Disclose the 30 unsupported aggregate heads.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "grouped-count-distinct-over-and-duplicate-proofs-unverified",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Launch and transfer accounting",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "counts-are-structural-estimates"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "uncounted-refused-controller-launches-from-incomplete-supports"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r3-estimated-counts-memory"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "rank": 4,
+      "fix_id": "F4",
+      "action": "Instrument controller, worker and transfer counts for successes and refusals, distinguishing observed counts from estimates.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "counts-are-structural-estimates",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "uncounted-refused-controller-launches-from-incomplete-supports",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r3-estimated-counts-memory",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Recursive rule equivalence",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "recursive-admission-special-case-and-preflight-mismatch"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 5,
+      "fix_id": "F5",
+      "action": "Test variable renaming and equivalent linear recursion forms at admission and execution.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "recursive-admission-special-case-and-preflight-mismatch",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Lint exception",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lint-exit-nonzero-at-close"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 6,
+      "fix_id": "F6",
+      "action": "Keep the signed-off baseline and rerun digest together with the close evidence.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lint-exit-nonzero-at-close",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

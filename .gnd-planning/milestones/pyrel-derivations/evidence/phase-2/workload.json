@@ -1,0 +1,1858 @@
+{
+  "all_heads": [
+    "q_join_00",
+    "q_join_01",
+    "q_join_02",
+    "q_join_03",
+    "q_join_04",
+    "q_join_05",
+    "q_join_06",
+    "q_join_07",
+    "q_join_08",
+    "q_join_09",
+    "q_join_10",
+    "q_join_11",
+    "q_join_12",
+    "q_join_13",
+    "q_join_14",
+    "q_join_15",
+    "q_join_16",
+    "q_join_17",
+    "q_join_18",
+    "q_join_19",
+    "q_join_20",
+    "q_join_21",
+    "q_join_22",
+    "q_join_23",
+    "q_join_24",
+    "q_join_25",
+    "q_join_26",
+    "q_join_27",
+    "q_join_28",
+    "q_join_29",
+    "q_join_30",
+    "q_join_31",
+    "q_join_32",
+    "q_join_33",
+    "q_join_34",
+    "q_join_35",
+    "q_join_36",
+    "q_join_37",
+    "q_join_38",
+    "q_join_39",
+    "q_join_40",
+    "q_join_41",
+    "q_join_42",
+    "q_join_43",
+    "q_join_44",
+    "q_join_45",
+    "q_join_46",
+    "q_join_47",
+    "q_join_48",
+    "q_join_49",
+    "q_join_50",
+    "q_join_51",
+    "q_join_52",
+    "q_join_53",
+    "q_join_54",
+    "q_join_55",
+    "q_join_56",
+    "q_join_57",
+    "q_join_58",
+    "q_join_59",
+    "q_anti_00",
+    "q_anti_01",
+    "q_anti_02",
+    "q_anti_03",
+    "q_anti_04",
+    "q_anti_05",
+    "q_anti_06",
+    "q_anti_07",
+    "q_anti_08",
+    "q_anti_09",
+    "q_anti_10",
+    "q_anti_11",
+    "q_anti_12",
+    "q_anti_13",
+    "q_anti_14",
+    "q_anti_15",
+    "q_anti_16",
+    "q_anti_17",
+    "q_anti_18",
+    "q_anti_19",
+    "q_anti_20",
+    "q_anti_21",
+    "q_anti_22",
+    "q_anti_23",
+    "q_anti_24",
+    "q_anti_25",
+    "q_anti_26",
+    "q_anti_27",
+    "q_anti_28",
+    "q_anti_29",
+    "q_anti_30",
+    "q_anti_31",
+    "q_anti_32",
+    "q_anti_33",
+    "q_anti_34",
+    "q_anti_35",
+    "q_anti_36",
+    "q_anti_37",
+    "q_anti_38",
+    "q_anti_39",
+    "q_filter_00",
+    "q_filter_01",
+    "q_filter_02",
+    "q_filter_03",
+    "q_filter_04",
+    "q_filter_05",
+    "q_filter_06",
+    "q_filter_07",
+    "q_filter_08",
+    "q_filter_09",
+    "q_filter_10",
+    "q_filter_11",
+    "q_filter_12",
+    "q_filter_13",
+    "q_filter_14",
+    "q_filter_15",
+    "q_filter_16",
+    "q_filter_17",
+    "q_filter_18",
+    "q_filter_19",
+    "q_filter_20",
+    "q_filter_21",
+    "q_filter_22",
+    "q_filter_23",
+    "q_filter_24",
+    "q_filter_25",
+    "q_filter_26",
+    "q_filter_27",
+    "q_filter_28",
+    "q_filter_29",
+    "q_filter_30",
+    "q_filter_31",
+    "q_filter_32",
+    "q_filter_33",
+    "q_filter_34",
+    "q_filter_35",
+    "q_filter_36",
+    "q_filter_37",
+    "q_filter_38",
+    "q_filter_39",
+    "q_aggregate_00",
+    "q_aggregate_01",
+    "q_aggregate_02",
+    "q_aggregate_03",
+    "q_aggregate_04",
+    "q_aggregate_05",
+    "q_aggregate_06",
+    "q_aggregate_07",
+    "q_aggregate_08",
+    "q_aggregate_09",
+    "q_aggregate_10",
+    "q_aggregate_11",
+    "q_aggregate_12",
+    "q_aggregate_13",
+    "q_aggregate_14",
+    "q_aggregate_15",
+    "q_aggregate_16",
+    "q_aggregate_17",
+    "q_aggregate_18",
+    "q_aggregate_19",
+    "q_aggregate_20",
+    "q_aggregate_21",
+    "q_aggregate_22",
+    "q_aggregate_23",
+    "q_aggregate_24",
+    "q_aggregate_25",
+    "q_aggregate_26",
+    "q_aggregate_27",
+    "q_aggregate_28",
+    "q_aggregate_29",
+    "q_exact_00",
+    "q_exact_01",
+    "q_exact_02",
+    "q_exact_03",
+    "q_exact_04",
+    "q_exact_05",
+    "q_exact_06",
+    "q_exact_07",
+    "q_exact_08",
+    "q_exact_09",
+    "q_exact_10",
+    "q_exact_11",
+    "q_exact_12",
+    "q_exact_13",
+    "q_exact_14",
+    "q_exact_15",
+    "q_exact_16",
+    "q_exact_17",
+    "q_exact_18",
+    "q_exact_19",
+    "q_recursive_00",
+    "q_recursive_01",
+    "q_recursive_02",
+    "q_recursive_03",
+    "q_recursive_04",
+    "q_recursive_05",
+    "q_recursive_06",
+    "q_recursive_07",
+    "q_recursive_08",
+    "q_recursive_09"
+  ],
+  "asserted_leaves": {
+    "q_aggregate_00": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_01": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_02": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_03": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_04": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_05": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_06": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_07": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_08": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_09": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_10": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_11": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_12": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_13": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_14": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_15": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_16": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_17": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_18": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_19": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_20": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_21": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_22": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_23": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_24": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_25": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_26": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_27": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_28": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_29": [
+      "number",
+      "subject"
+    ],
+    "q_anti_00": [
+      "blocked",
+      "marker",
+      "subject"
+    ],
+    "q_anti_01": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_02": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_03": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_04": [
+      "blocked",
+      "marker",
+      "subject"
+    ],
+    "q_anti_05": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_06": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_07": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_08": [
+      "blocked",
+      "marker",
+      "subject"
+    ],
+    "q_anti_09": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_10": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_11": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_12": [
+      "blocked",
+      "marker",
+      "subject"
+    ],
+    "q_anti_13": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_14": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_15": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_16": [
+      "blocked",
+      "marker",
+      "subject"
+    ],
+    "q_anti_17": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_18": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_19": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_20": [
+      "blocked",
+      "marker",
+      "subject"
+    ],
+    "q_anti_21": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_22": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_23": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_24": [
+      "blocked",
+      "marker",
+      "subject"
+    ],
+    "q_anti_25": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_26": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_27": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_28": [
+      "blocked",
+      "marker",
+      "subject"
+    ],
+    "q_anti_29": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_30": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_31": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_32": [
+      "blocked",
+      "marker",
+      "subject"
+    ],
+    "q_anti_33": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_34": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_35": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_36": [
+      "blocked",
+      "marker",
+      "subject"
+    ],
+    "q_anti_37": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_38": [
+      "blocked",
+      "subject"
+    ],
+    "q_anti_39": [
+      "blocked",
+      "subject"
+    ],
+    "q_exact_00": [
+      "term"
+    ],
+    "q_exact_01": [
+      "term"
+    ],
+    "q_exact_02": [
+      "term"
+    ],
+    "q_exact_03": [
+      "term"
+    ],
+    "q_exact_04": [
+      "term"
+    ],
+    "q_exact_05": [
+      "term"
+    ],
+    "q_exact_06": [
+      "term"
+    ],
+    "q_exact_07": [
+      "term"
+    ],
+    "q_exact_08": [
+      "term"
+    ],
+    "q_exact_09": [
+      "term"
+    ],
+    "q_exact_10": [
+      "term"
+    ],
+    "q_exact_11": [
+      "term"
+    ],
+    "q_exact_12": [
+      "term"
+    ],
+    "q_exact_13": [
+      "term"
+    ],
+    "q_exact_14": [
+      "term"
+    ],
+    "q_exact_15": [
+      "term"
+    ],
+    "q_exact_16": [
+      "term"
+    ],
+    "q_exact_17": [
+      "term"
+    ],
+    "q_exact_18": [
+      "term"
+    ],
+    "q_exact_19": [
+      "term"
+    ],
+    "q_filter_00": [
+      "number"
+    ],
+    "q_filter_01": [
+      "number"
+    ],
+    "q_filter_02": [
+      "number"
+    ],
+    "q_filter_03": [
+      "number"
+    ],
+    "q_filter_04": [
+      "number"
+    ],
+    "q_filter_05": [
+      "number"
+    ],
+    "q_filter_06": [
+      "number"
+    ],
+    "q_filter_07": [
+      "number"
+    ],
+    "q_filter_08": [
+      "number"
+    ],
+    "q_filter_09": [
+      "number"
+    ],
+    "q_filter_10": [
+      "number"
+    ],
+    "q_filter_11": [
+      "number"
+    ],
+    "q_filter_12": [
+      "number"
+    ],
+    "q_filter_13": [
+      "number"
+    ],
+    "q_filter_14": [
+      "number"
+    ],
+    "q_filter_15": [
+      "number"
+    ],
+    "q_filter_16": [
+      "number"
+    ],
+    "q_filter_17": [
+      "number"
+    ],
+    "q_filter_18": [
+      "number"
+    ],
+    "q_filter_19": [
+      "number"
+    ],
+    "q_filter_20": [
+      "number"
+    ],
+    "q_filter_21": [
+      "number"
+    ],
+    "q_filter_22": [
+      "number"
+    ],
+    "q_filter_23": [
+      "number"
+    ],
+    "q_filter_24": [
+      "number"
+    ],
+    "q_filter_25": [
+      "number"
+    ],
+    "q_filter_26": [
+      "number"
+    ],
+    "q_filter_27": [
+      "number"
+    ],
+    "q_filter_28": [
+      "number"
+    ],
+    "q_filter_29": [
+      "number"
+    ],
+    "q_filter_30": [
+      "number"
+    ],
+    "q_filter_31": [
+      "number"
+    ],
+    "q_filter_32": [
+      "number"
+    ],
+    "q_filter_33": [
+      "number"
+    ],
+    "q_filter_34": [
+      "number"
+    ],
+    "q_filter_35": [
+      "number"
+    ],
+    "q_filter_36": [
+      "number"
+    ],
+    "q_filter_37": [
+      "number"
+    ],
+    "q_filter_38": [
+      "number"
+    ],
+    "q_filter_39": [
+      "number"
+    ],
+    "q_join_00": [
+      "archive_00",
+      "archive_01",
+      "category",
+      "marker"
+    ],
+    "q_join_01": [
+      "archive_00",
+      "archive_01",
+      "category"
+    ],
+    "q_join_02": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_03": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_04": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_05": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_06": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_07": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_08": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_09": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_10": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_11": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_12": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_13": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_14": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_15": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_16": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_17": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_18": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_19": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_20": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_21": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_22": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_23": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_24": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_25": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_26": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_27": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_28": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_29": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_30": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_31": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_32": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_33": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_34": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_35": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_36": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_37": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_38": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_39": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_40": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_41": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_42": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_43": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_44": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_45": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_46": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_47": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_48": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_49": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_50": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_51": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_52": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_53": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_54": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_55": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_56": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_57": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_join_58": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_59": [
+      "category",
+      "link",
+      "subject"
+    ],
+    "q_recursive_00": [
+      "edge"
+    ],
+    "q_recursive_01": [
+      "edge",
+      "marker"
+    ],
+    "q_recursive_02": [
+      "edge",
+      "marker"
+    ],
+    "q_recursive_03": [
+      "edge",
+      "marker"
+    ],
+    "q_recursive_04": [
+      "edge",
+      "marker"
+    ],
+    "q_recursive_05": [
+      "edge",
+      "marker"
+    ],
+    "q_recursive_06": [
+      "edge",
+      "marker"
+    ],
+    "q_recursive_07": [
+      "edge",
+      "marker"
+    ],
+    "q_recursive_08": [
+      "edge",
+      "marker"
+    ],
+    "q_recursive_09": [
+      "edge",
+      "marker"
+    ]
+  },
+  "direct": {
+    "eligible": [
+      "subject"
+    ],
+    "q_aggregate_00": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_01": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_02": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_03": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_04": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_05": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_06": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_07": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_08": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_09": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_10": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_11": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_12": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_13": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_14": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_15": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_16": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_17": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_18": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_19": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_20": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_21": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_22": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_23": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_24": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_25": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_26": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_27": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_28": [
+      "number",
+      "subject"
+    ],
+    "q_aggregate_29": [
+      "number",
+      "subject"
+    ],
+    "q_anti_00": [
+      "blocked",
+      "eligible",
+      "marker"
+    ],
+    "q_anti_01": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_02": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_03": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_04": [
+      "blocked",
+      "eligible",
+      "marker"
+    ],
+    "q_anti_05": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_06": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_07": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_08": [
+      "blocked",
+      "eligible",
+      "marker"
+    ],
+    "q_anti_09": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_10": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_11": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_12": [
+      "blocked",
+      "eligible",
+      "marker"
+    ],
+    "q_anti_13": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_14": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_15": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_16": [
+      "blocked",
+      "eligible",
+      "marker"
+    ],
+    "q_anti_17": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_18": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_19": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_20": [
+      "blocked",
+      "eligible",
+      "marker"
+    ],
+    "q_anti_21": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_22": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_23": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_24": [
+      "blocked",
+      "eligible",
+      "marker"
+    ],
+    "q_anti_25": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_26": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_27": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_28": [
+      "blocked",
+      "eligible",
+      "marker"
+    ],
+    "q_anti_29": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_30": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_31": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_32": [
+      "blocked",
+      "eligible",
+      "marker"
+    ],
+    "q_anti_33": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_34": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_35": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_36": [
+      "blocked",
+      "eligible",
+      "marker"
+    ],
+    "q_anti_37": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_38": [
+      "blocked",
+      "eligible"
+    ],
+    "q_anti_39": [
+      "blocked",
+      "eligible"
+    ],
+    "q_exact_00": [
+      "term"
+    ],
+    "q_exact_01": [
+      "term"
+    ],
+    "q_exact_02": [
+      "term"
+    ],
+    "q_exact_03": [
+      "term"
+    ],
+    "q_exact_04": [
+      "term"
+    ],
+    "q_exact_05": [
+      "term"
+    ],
+    "q_exact_06": [
+      "term"
+    ],
+    "q_exact_07": [
+      "term"
+    ],
+    "q_exact_08": [
+      "term"
+    ],
+    "q_exact_09": [
+      "term"
+    ],
+    "q_exact_10": [
+      "term"
+    ],
+    "q_exact_11": [
+      "term"
+    ],
+    "q_exact_12": [
+      "term"
+    ],
+    "q_exact_13": [
+      "term"
+    ],
+    "q_exact_14": [
+      "term"
+    ],
+    "q_exact_15": [
+      "term"
+    ],
+    "q_exact_16": [
+      "term"
+    ],
+    "q_exact_17": [
+      "term"
+    ],
+    "q_exact_18": [
+      "term"
+    ],
+    "q_exact_19": [
+      "term"
+    ],
+    "q_filter_00": [
+      "number"
+    ],
+    "q_filter_01": [
+      "number"
+    ],
+    "q_filter_02": [
+      "number"
+    ],
+    "q_filter_03": [
+      "number"
+    ],
+    "q_filter_04": [
+      "number"
+    ],
+    "q_filter_05": [
+      "number"
+    ],
+    "q_filter_06": [
+      "number"
+    ],
+    "q_filter_07": [
+      "number"
+    ],
+    "q_filter_08": [
+      "number"
+    ],
+    "q_filter_09": [
+      "number"
+    ],
+    "q_filter_10": [
+      "number"
+    ],
+    "q_filter_11": [
+      "number"
+    ],
+    "q_filter_12": [
+      "number"
+    ],
+    "q_filter_13": [
+      "number"
+    ],
+    "q_filter_14": [
+      "number"
+    ],
+    "q_filter_15": [
+      "number"
+    ],
+    "q_filter_16": [
+      "number"
+    ],
+    "q_filter_17": [
+      "number"
+    ],
+    "q_filter_18": [
+      "number"
+    ],
+    "q_filter_19": [
+      "number"
+    ],
+    "q_filter_20": [
+      "number"
+    ],
+    "q_filter_21": [
+      "number"
+    ],
+    "q_filter_22": [
+      "number"
+    ],
+    "q_filter_23": [
+      "number"
+    ],
+    "q_filter_24": [
+      "number"
+    ],
+    "q_filter_25": [
+      "number"
+    ],
+    "q_filter_26": [
+      "number"
+    ],
+    "q_filter_27": [
+      "number"
+    ],
+    "q_filter_28": [
+      "number"
+    ],
+    "q_filter_29": [
+      "number"
+    ],
+    "q_filter_30": [
+      "number"
+    ],
+    "q_filter_31": [
+      "number"
+    ],
+    "q_filter_32": [
+      "number"
+    ],
+    "q_filter_33": [
+      "number"
+    ],
+    "q_filter_34": [
+      "number"
+    ],
+    "q_filter_35": [
+      "number"
+    ],
+    "q_filter_36": [
+      "number"
+    ],
+    "q_filter_37": [
+      "number"
+    ],
+    "q_filter_38": [
+      "number"
+    ],
+    "q_filter_39": [
+      "number"
+    ],
+    "q_join_00": [
+      "archive_00",
+      "archive_01",
+      "category",
+      "marker"
+    ],
+    "q_join_01": [
+      "archive_00",
+      "archive_01",
+      "category"
+    ],
+    "q_join_02": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_03": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_04": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_05": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_06": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_07": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_08": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_09": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_10": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_11": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_12": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_13": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_14": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_15": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_16": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_17": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_18": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_19": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_20": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_21": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_22": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_23": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_24": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_25": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_26": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_27": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_28": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_29": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_30": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_31": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_32": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_33": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_34": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_35": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_36": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_37": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_38": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_39": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_40": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_41": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_42": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_43": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_44": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_45": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_46": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_47": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_48": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_49": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_50": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_51": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_52": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_53": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_54": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_55": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_56": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_57": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_join_58": [
+      "category",
+      "link",
+      "marker"
+    ],
+    "q_join_59": [
+      "category",
+      "eligible",
+      "link"
+    ],
+    "q_recursive_00": [
+      "reach"
+    ],
+    "q_recursive_01": [
+      "marker",
+      "reach"
+    ],
+    "q_recursive_02": [
+      "marker",
+      "reach"
+    ],
+    "q_recursive_03": [
+      "marker",
+      "reach"
+    ],
+    "q_recursive_04": [
+      "marker",
+      "reach"
+    ],
+    "q_recursive_05": [
+      "marker",
+      "reach"
+    ],
+    "q_recursive_06": [
+      "marker",
+      "reach"
+    ],
+    "q_recursive_07": [
+      "marker",
+      "reach"
+    ],
+    "q_recursive_08": [
+      "marker",
+      "reach"
+    ],
+    "q_recursive_09": [
+      "marker",
+      "reach"
+    ],
+    "reach": [
+      "edge",
+      "reach"
+    ]
+  },
+  "source_revision": "b6a9f881",
+  "timed_heads": [
+    "q_join_00",
+    "q_join_01",
+    "q_join_02",
+    "q_join_03",
+    "q_join_04",
+    "q_join_05",
+    "q_anti_00",
+    "q_anti_01",
+    "q_anti_02",
+    "q_anti_03",
+    "q_filter_00",
+    "q_filter_01",
+    "q_filter_02",
+    "q_filter_03",
+    "q_aggregate_00",
+    "q_aggregate_01",
+    "q_aggregate_02",
+    "q_exact_00",
+    "q_exact_01",
+    "q_recursive_00"
+  ]
+}

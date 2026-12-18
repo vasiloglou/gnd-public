@@ -1,0 +1,3 @@
+# Phase 1 refactoring review
+
+Reuse the private projection compiler and the established relation builders. The conformance report builds closed descriptions but cannot lower selected typed clauses. Inheritance validation has a different wire schema. Keep the isolated worker independent of hosted access and preserve legacy report bytes. The small standalone decoder must enforce its byte and duplicate bounds without importing the full application. Track its exact call site and the ordered role fields in the live inventories. Test process termination beyond the interpreter as well as malformed replies.

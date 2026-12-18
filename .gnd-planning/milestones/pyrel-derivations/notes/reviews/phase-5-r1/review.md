@@ -1,0 +1,19 @@
+**Scope.** Cumulative diff (base → final phase 5 candidate): RUNTIME pins, `_parse_json_document`, parser selection, generated `Config`, worker refusal order, tests, measurement pins, docs, successor fixture. Static only; no execution.
+
+**Findings**
+
+1. **Low — `src/gnd/derivation_backend_pyrel.py:324-328`.** Format selection branches on the literal `documents.get("model_format") == ".json"`. That value is `Path.suffix` (`src/gnd/prepared_derivations.py`, documents dict). Input: model path `Model.JSON` (legal, uppercase). Expected: declared-JSON buffer takes the strict/fast reader. Predicted actual: falls to the YAML `_parse_document` path — historically ~0.115 s vs ~0.002 s, and strict duplicate-key/non-finite parity for JSON content on that path is unverified (`gnd/export/pyrel_runtime.py` not in packet). Tests cover only `.json`, `.yaml`, and an absent tag. Not a demonstrated correctness break; correctness parity is an evidence limit. Whether `load_model_bytes` even admits `.JSON` upstream is also unverifiable.
+
+2. **Info — `_parse_json_document` (`derivation_backend_pyrel.py:295-314`).** Boundaries are self-consistent with tests: depth>128 (root=0), visited>1,000,000, `bit_length()>4096` (`1<<4096` refused, exactly-4096-bit allowed). The 65-deep test likely trips `loads`' own intake depth cap, not this walk — either way refusal ordering ends in `unsupported-feature`. No breaking input constructed. Parity with exporter string/byte bounds and `loads`' default `max_bytes` for near-`MAX_MODEL_BYTES` models: unverifiable.
+
+3. **Verified — version refusal.** `derivation_backend_pyrel_worker.py:80-88`: digest, then requested-pair equality (`ValueError("runtime request")`) before any metadata lookup, then installed-pair check → `MissingRuntime`, all before `exec` of generated source (line 92). Tests cover three installed mismatches, old requested pair, old pair end-to-end (`{"error":"missing-runtime"}`), parent `old-version` → `malformed-result`, and public `execution-failure` with empty extensions — consistent with `missing-runtime` being excluded from `_WORKER_REFUSALS` (`derivation_backend_process.py:14-17`), a deliberate, tested normalization.
+
+4. **Verified — work policy/timing evidence.** `_work_bound`, resource refusals, deadline `>=` boundary, cleanup supervision unchanged. Arithmetic checks out: 1+200+5/3 public calls = 206/204; compilers 176/174 = workers 174/172 + the 2 serial-compile join refusals; 168+30+2=200. Final first totals 1.8127/3.8180 s, medians < 5 s; the earlier 5.0682 s miss, exit 1, six pin failures and 20/21 native failures are retained as historical attempts, not silently repaired; `results.md:3` withholds unconditional qualification, matching the spec's "retain every miss".
+
+5. **Verified — fixture chain row** (`phase-5/dynamic-query-successor.json`): valid 4-tuple, count 1, empty `removed`, predecessor named; recorded inventory matches the one added annotation.
+
+**Matchers tried (standing check):** suffix equality with `.JSON`, `.Json`, `""`, `.yml`, `.yaml` (only lowercase `.json` matches — finding 1); worker exact key-set/dict equality with reordered `runtime` keys (passes, order-insensitive) and extra key (refused); walk boundaries with `2**4095`, `2**4096`, 1,000,000-node lists (consistent with tests).
+
+**Could not check:** `input_policy.loads` and `_parse_document` internals; ruamel duplicate-key behavior; `load_model_bytes` suffix case handling; relationalai 2.5.0 acceptance of the `Config(deployment=...)` kwargs (relied on reported 21 green native tests); phase-4 predecessor sha `a86c3a…`; `small.json`/`large.json`/`verification.json` contents; pytest marker exclusion of `derivation_oracle` in the frozen default command; all timings (historical observations only).
+
+VERDICT: APPROVE

@@ -1,0 +1,160 @@
+{
+  "candidate": "2d4e9bfd7bfc403155c41251f7faff84696f3fcf",
+  "plan_sha256": "7267d70f6edcfeaea4423874c90ec89edb61bfe5f85d2136dd92ff17f51d8a91",
+  "checks": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short",
+      "exit": 0,
+      "output": "21 passed, 82 deselected in 34.05s"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_pyrel_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 3.12s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_pyrel_derivations.py tests/test_pyrel_rules_derivations.py tests/test_pyrel_derivation_contract.py tests/test_public_pyrel_derivation_isolation.py tests/test_pyrel_export_boundaries.py --tb=short",
+      "exit": 0,
+      "output": "181 passed, 75 deselected in 8.92s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 8.40s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "600 passed, 22 deselected in 109.60s (0:01:49)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 208.06s (0:03:28)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against main (b6a9f88): 195 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base ab695d332ae0f57e668d8db707d2c45f41e10779 --strict",
+      "exit": 0,
+      "output": "changed against ab695d332ae0f57e668d8db707d2c45f41e10779 (ab695d3): 77 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+      "exit": 0,
+      "output": "204 passed, 1 deselected in 73.08s (0:01:13)"
+    }
+  ],
+  "host": "beast-3",
+  "ruff_identical_to_base": true,
+  "ruff_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+  "panel_run_sha256": "186917559836210863f2c5443dcc05db1934773a4d79655bb1da0b9f027022d1",
+  "panel_request_sha256": "01c64f763ef3de2e1c8cd01b0f9bae0282e0bfad69d8c241edcec1001a141aa8",
+  "panel_exit": 0,
+  "valid_reviewers": [
+    "codex",
+    "qwen",
+    "gemini",
+    "glm"
+  ],
+  "required_valid_reviews": 4,
+  "threshold_met": true,
+  "records": [
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/001-plan-gate.md",
+      "commit": "314f949759e7e71d048242f5a4a84c7356b8769f",
+      "sha256": "8aa53d1076fd004dd94c6cf94a3839f46742da8f0503ba20827e52841b6c8b0f",
+      "bound": 8,
+      "later_changed": [],
+      "questions": [
+        "Record measured capabilities and omissions at close. Preserve the series open questions and the shared writer constraint."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/002-phase-1.md",
+      "commit": "4298fe42a75c4098d680fccf07dced2671665224",
+      "sha256": "9f759a35ac1124e29ba267fb5de4f3cbf61da2db296e4ae2648c75ed65c17fdb",
+      "bound": 37,
+      "later_changed": [
+        "dev/components/COMPONENTS.md",
+        "dev/components/graph.md",
+        "dev/components/modules/_root.md",
+        "docs/reference/pyrel-derivations.md",
+        "src/gnd/derivation_backend_pyrel.py",
+        "src/gnd/derivation_backend_pyrel_worker.py",
+        "tests/support/pyrel_application_successors.py",
+        "tests/test_pyrel_derivations.py"
+      ],
+      "questions": [
+        "C2 owns the full capability matrix and benchmark. Four valid reviews remain mandatory at close."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/003-phase-2.md",
+      "commit": "d975034a5ea277739f0f83665e10a65d58a6eded",
+      "sha256": "e80c13b7845cdef9a6d50395f0fe55a74e560de72dd18722bd6db5531e32d54b",
+      "bound": 40,
+      "later_changed": [
+        "dev/components/COMPONENTS.md",
+        "dev/components/modules/_root.md",
+        "dev/components/modules/tools.md",
+        "docs/reference/pyrel-derivations.md",
+        "src/gnd/derivation_backend_process.py",
+        "src/gnd/derivation_backend_pyrel.py",
+        "src/gnd/derivation_backend_pyrel_worker.py",
+        "tests/support/pyrel_application_successors.py",
+        "tests/test_pyrel_derivations.py",
+        "tools/measure_pyrel_derivations.py"
+      ],
+      "questions": [
+        "Cold-start sensitivity remains a deployment limitation. Keep one isolated worker per batch and require four valid reviewers for closure."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/004-phase-3.md",
+      "commit": "ae3bd4104f155a2e2bd3f5f4c60a8c72f8581381",
+      "sha256": "c2d31dc9d0f0b680ee6652818c9cc8b25a6ed6aed19decf1165a868a6bcfaf38",
+      "bound": 36,
+      "later_changed": [],
+      "questions": [
+        "The milestone maintainer retains integrated parity and private registration under #443. Reconcile the phase evidence and reviewer dispositions before the separate close decision."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/005-phase-4.md",
+      "commit": "759d4bd607619d2c460a430eda2595a37c8516d9",
+      "sha256": "fce7e55f7690b2e3a28aff7bdd8091f6dff571f119a89c9f35847c789328dcf0",
+      "bound": 36,
+      "later_changed": [],
+      "questions": [
+        "The milestone maintainer retains integrated parity and private registration under #443. Reconcile the phase evidence and reviewer dispositions before the separate close decision."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/006-phase-5.md",
+      "commit": "90d42920c526a32d735bd40795e560b0987eb9b5",
+      "sha256": "8e53a6faa570d05345045d454089e6109f442de203b86bc7bf5b0b2be71a25d6",
+      "bound": 35,
+      "later_changed": [],
+      "questions": [
+        "The milestone maintainer retains integrated parity and private registration under #443. Reconcile the phase evidence and reviewer dispositions before the separate close decision."
+      ]
+    }
+  ],
+  "finalize_exit": 0,
+  "report_sha256": "272f3e448dc46c1bed234a44143afa32572250240c978807a810a5d26fdd686d",
+  "synthesis_sha256": "0ca8480d75df1b9c98a6af5231594c75e79f004089ea70b9576d1c69a6a373d4"
+}

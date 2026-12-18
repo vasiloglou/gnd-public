@@ -1,0 +1,17 @@
+{
+ "schema_version": 1,
+ "reason": "Record the dict[str, Any] return annotation of the strict JSON model reader. It describes a decoded document, without any new model query.",
+ "predecessor": "tests/fixtures/derivation_backends/pyrel/phase-4/dynamic-query-successor.json",
+ "predecessor_sha256": "a86c3adce2a5fabb2c1292c5bd9b41ea12b342da0275fd90b104f99c73718085",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_parse_json_document",
+   "dict[str, Any]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10034,
+ "result_occurrences": 12425
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "run_sha256": "00c8faf7fba244bea9d750c9323697203a75724af8e1f8f0eaed733104e93097",
+  "summary": "Five valid opinions. Qwen and Kimi approved. Codex requested a simultaneous memory reading, GLM requested worst observed times and Gemini identified conservative behavior on empty Integer joins. No wrong row was reported. Resolve the evidence and scope explicitly before the delegated decision.",
+  "agreed_concerns": [],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "codex",
+      "concern_id": "r7-cumulative-memory"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "empty-relation-zero-sentinel-interval-refusal"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "pyrel-close-r7-deadline-margin"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Measure process-tree memory",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "r7-cumulative-memory"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Report sampled concurrent process-tree memory alongside the cumulative counters for each scale.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "r7-cumulative-memory",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Document empty Integer operands",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "empty-relation-zero-sentinel-interval-refusal"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 2,
+      "fix_id": "F2",
+      "action": "Demonstrate the empty-side controls, identify the conservative interval assumption and delimit coverage.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "empty-relation-zero-sentinel-interval-refusal",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Report the timing tails",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-r7-deadline-margin"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "F3",
+      "action": "Compute worst observed native request and full batch timings and preserve historical misses.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-r7-deadline-margin",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

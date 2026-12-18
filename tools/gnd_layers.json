@@ -1297,6 +1297,14 @@
     },
     "gnd.derivation_backend_duckdb_recursive": {
       "layer": "checking"
+    },
+    "gnd.derivation_backend_pyrel": {
+      "lane": "export",
+      "layer": "lanes"
+    },
+    "gnd.derivation_backend_pyrel_worker": {
+      "lane": "export",
+      "layer": "lanes"
     }
   },
   "schema_version": 1

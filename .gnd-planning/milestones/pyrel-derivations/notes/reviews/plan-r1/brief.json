@@ -1,0 +1,23 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Check admission criteria, implementation dependencies, budgets and distinguishing cases."
+  ],
+  "created": "2026-12-16T21:57:30.942064+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/pyrel-derivations-plan.md",
+      "sha256": "c6d542bf5f28a9a02574893c90666b625d10f73946b6d02228256f657eab818f"
+    }
+  ],
+  "head": "b6a9f8817d73c5357795917ce5cc964c14c7130a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the pyrel-derivations plan demonstrate faithful execution, explicit refusals and bounded work against the merged typed contract?",
+  "subject": "plan",
+  "version": 1
+}

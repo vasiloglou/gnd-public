@@ -1,0 +1,3 @@
+capability: src/gnd/derivation_backend_pyrel.py:compile_projection matches conformance.report / src/gnd/conformance/report.py:build_conformance_payload (builder, closed, rule). Record reuse/adapt/reject.
+capability: src/gnd/derivation_backend_pyrel.py:execute_projection matches assurance.inheritance / src/gnd/assurance/inheritance.py:validate_result (result, run, validate). Record reuse/adapt/reject.
+changed against abff120d50c24674b75c4f5d5eff228cfd5fcc1a (abff120): 12 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

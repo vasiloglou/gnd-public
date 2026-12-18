@@ -1,0 +1,72 @@
+{
+  "base": "314f949759e7e71d048242f5a4a84c7356b8769f",
+  "base_commit": "314f949759e7e71d048242f5a4a84c7356b8769f",
+  "claims": [
+    "Check the diff for regressions, correctness and example-fitted code. Describe legal discriminating inputs and their predicted outcomes where execution is unavailable. Report distinct findings with stable IDs, severity and supporting code. Include any limits on your checks."
+  ],
+  "created": "2026-12-16T23:10:55.513117+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "6eaf6c11c1083ff4fba78ddda9a9d3b6a41cda881e3f74a8e3eb13ed6b72d0fd"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/phase-1-gate.md",
+      "sha256": "003f094ff8e74666261504a8b8d4d77362eca49d5a109cb2bcdb22dfc694f033"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/phase-1-spec.md",
+      "sha256": "0377bec2c24bf34b2e3c6b87373cdc8bda038ff7b50e0f433295ac063713e3d4"
+    },
+    {
+      "path": "docs/reference/pyrel-derivations.md",
+      "sha256": "6bbd69053bbac5538d17f7801dab821befe1b09570ea2621c0e673ff79c910c7"
+    },
+    {
+      "path": "src/gnd/derivation_backend_pyrel.py",
+      "sha256": "34bc684a28becf71f93edc16bb8c44ec39c5b9d2a6e560b5ece85ac4e99c5dfe"
+    },
+    {
+      "path": "src/gnd/derivation_backend_pyrel_worker.py",
+      "sha256": "d703f0d6de275f47bfbd2dce38a4a60c02f598df826a56687d59827f5c00f187"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/pyrel/phase-1/dynamic-query-successor.json",
+      "sha256": "8ecd0f0052d9f89093c86a87f5f3bc6928947c0a3cdc6b82c15d11a73ed97616"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/pyrel/phase-1/query-successor.json",
+      "sha256": "2b91d133317dbbe18f883e7fb0c54b0e8def36de18fef9deab81b757fd8045f7"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "bed048d8258c0fa4d4bcdc36f231fe88dca43937eb20e146e7d77d1acf1e69e0"
+    },
+    {
+      "path": "tests/test_development_scaffold.py",
+      "sha256": "cff15e6cb064d62bcc54ee78f50b9a5c59f21ddbf8fbe54a2d649b8955ff68ae"
+    },
+    {
+      "path": "tests/test_pyrel_derivations.py",
+      "sha256": "bd48a80ffa1ecd52f40e52db7d6b0f695d92aee63e33b017886e6d72e6517aab"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "80e68fe662394a7c69d7c0d083afbdf06d7cda387957df1fcd41dd0bcb6cefa0"
+    }
+  ],
+  "head": "c8693500f3229b6fbd9551e77a55203c15d5841f",
+  "left_out": [],
+  "notes": [
+    "dev/components/COMPONENTS.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/graph.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/_root.md supplied as exact patch only. Generated catalog or index.",
+    "Current red controls for mandatory repair. RF7 JSON routing and T28 child process inventory fail. The five-second first query timed out under load. Check nested process cleanup and deadlines."
+  ],
+  "pr": null,
+  "question": "Does the private pyrel-derivations adapter meet all phase 1 spec cases, including resource bounds, failure cleanup, typed row identity, disclosure, isolated execution and negative controls? Check for untested cases and regressions. Check each special branch using another legal input.",
+  "subject": "phase",
+  "version": 1
+}

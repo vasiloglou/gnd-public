@@ -534,10 +534,39 @@ Interruptible process boundary for privately registered derivation adapters.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `execute(adapter, plan, documents, backend, *, deadline)` | function | 73 | Run compile, execute and close within one deadline; always reap the worker. |
-| `SnapshotSession` | class | 209 | One worker per snapshot, started only for the first eligible request. |
-| `SnapshotSession.execute(self, adapter, plan, base, derived, backend, max_rows, *, deadline)` | method | 237 | (no docstring) |
-| `SnapshotSession.close(self)` | method | 290 | (no docstring) |
+| `execute(adapter, plan, documents, backend, *, deadline)` | function | 204 | Run compile, execute and close within one deadline; always reap the worker. |
+| `SnapshotSession` | class | 344 | One worker per snapshot, started only for the first eligible request. |
+| `SnapshotSession.execute(self, adapter, plan, base, derived, backend, max_rows, *, deadline)` | method | 372 | (no docstring) |
+| `SnapshotSession.close(self)` | method | 425 | (no docstring) |
+
+## gnd.derivation_backend_pyrel — `src/gnd/derivation_backend_pyrel.py`
+Components: check.derivation_pyrel
+Private, local PyRel projection of validated derivation plans.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Projection` | class | 72 | (no docstring) |
+| `compile_projection(plan, documents, *, limits) -> Projection` | function | 326 | Lower only selected, closed heads through the established rule builders. |
+| `execute_projection(program, snapshot, *, interpreter, limits, event_path, deadline) -> dict[str, An…` | function | 645 | Run one isolated interpreter; validate the complete bounded wire result. |
+| `PyRelAdapter` | class | 791 | Opt-in adapter for the existing private registry. |
+| `PyRelAdapter.runtime_available(self) -> bool` | method | 801 | (no docstring) |
+| `PyRelAdapter.supports(self, kind, clause) -> bool` | method | 804 | (no docstring) |
+| `PyRelAdapter.compile(self, plan, documents) -> Projection` | method | 817 | (no docstring) |
+| `PyRelAdapter.execute_compiled_projection(self, fields, plan, *, deadline) -> dict[str, Any]` | method | 821 | Restore the private compiler value and run it under the shared deadline. |
+| `PyRelAdapter.execute(self, program, base, *, deadline) -> dict[str, Any]` | method | 838 | (no docstring) |
+| `PyRelAdapter.close(self) -> None` | method | 849 | (no docstring) |
+
+## gnd.derivation_backend_pyrel_worker — `src/gnd/derivation_backend_pyrel_worker.py`
+Components: check.derivation_pyrel
+Standalone isolated PyRel worker. No GND import or hosted connection.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `ResourceLimit` | class(Exception) | 18 | The bounded worker cannot emit the requested complete result. |
+| `MalformedResult` | class(Exception) | 22 | The computed relation does not match its declared typed shape. |
+| `MissingRuntime` | class(Exception) | 26 | The pinned local runtime pair is absent. |
+| `run(request, *, trace)` | function | 71 | (no docstring) |
+| `main()` | function | 152 | (no docstring) |
 
 ## gnd.derivation_backends — `src/gnd/derivation_backends.py`
 Components: check.prepared_derivations

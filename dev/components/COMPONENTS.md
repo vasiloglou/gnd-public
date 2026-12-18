@@ -1772,7 +1772,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/export/pyrel_runtime.py
 - uses: (none)
-- used_by: cli.export_command, export.applications, export.include_roots, export.pyrel_emit, export.pyrel_rules
+- used_by: check.derivation_pyrel, cli.export_command, export.applications, export.include_roots, export.pyrel_emit, export.pyrel_rules
 - tests: tests/test_pyrel_constraint_oracle.py, tests/test_pyrel_export.py, tests/test_pyrel_application_acceptance.py, tests/test_pyrel_native_seam.py, tests/test_public_pyrel_oracle_isolation.py, tests/test_pyrel_application_derivations.py
 - checked: partial
 - notes: Copied standalone code intentionally has no GND imports and maintains its own raw-document ModelIndex. Ordinary report completion is separate from the opt-in applications-v1 acceptance profile, which requires supported complete verdicts and matching derived claims.
@@ -1786,7 +1786,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/export/pyrel_rules.py
 - uses: check.snapshot_decision, export.include_roots, export.pyrel_runtime, infra.artifacts, infra.errors, infra.graphs, infra.safe_filesystem, model.loading, model.query_index, model.scalar_terms, semantics.transitions
-- used_by: examples.plan_apps, export.ossie, export.pyrel_emit
+- used_by: check.derivation_pyrel, examples.plan_apps, export.ossie, export.pyrel_emit
 - tests: tests/test_pyrel_rules.py, tests/test_pyrel_rules_calendar.py, tests/test_pyrel_rules_derivations.py, tests/test_pyrel_rules_families.py, tests/test_pyrel_rules_plans.py, tests/test_plan_apps.py
 - checked: partial
 - notes: This is a separate renderer from the applications checker; DuckDB evaluates denial queries because it does not enforce require. Generated LQP programs are labelled engine-unverified; unsupported semantics are refused during lowering, except rules GND itself leaves unchecked (textual, anchored, disconnected joins), which are listed as not checked.
@@ -2429,7 +2429,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/input_policy.py
 - uses: (none)
-- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, cli.api, cli.arguments, … +68 more (graph.md)
+- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.derivation_pyrel, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, cli.api, … +69 more (graph.md)
 - tests: tests/test_rf7_input_policy.py, tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py, tests/test_rf7_structure.py
 - notes: This is the shared syntax policy; infra.bounded_json adds proposal-oriented scalar and numeric ceilings with Decimal decoding.
 
@@ -2775,15 +2775,27 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_duckdb_derivations.py
 - checked: partial
 
+### check.derivation_pyrel
+- does: Compile local PyRel definitions and collect typed computed relations from an isolated interpreter with a pinned DuckDB runtime. Qualify grouped count and bounded recursion with measured local execution. Preflight supported operators and check equivalent linear closures in both directions before executing a local query. Supervise the native interpreter from the request owner and combine compatible answer relations by ordered primitive signature. Check the PyRel 2.5.0 and DuckDB 1.5.6 versions in the separate derivation environment before executing a generated query. Use the declared model format for bounded decoding before native compilation. Verify asserted edge provenance before charging recursive closure and reject empty Integer intersections before arithmetic.
+- verbs: pyrel derivations, private adapter, typed projection, bounded execution
+- in: Selected typed plan, validated source relations and execution limits
+- out: Complete typed relations or a value-free refusal
+- status: canonical
+- modules: src/gnd/derivation_backend_pyrel.py, src/gnd/derivation_backend_pyrel_worker.py
+- uses: check.prepared_derivations, export.pyrel_rules, export.pyrel_runtime, infra.input_policy, model.scalar_terms
+- used_by: (none)
+- tests: tests/test_pyrel_derivations.py
+- checked: partial
+
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests. Reset the DuckDB session after recoverable query refusals and invalidate it on interruption or failed cleanup. Send requested order to the DuckDB snapshot session and validate overflow metadata separately from one-shot replies.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests. Reset the DuckDB session after recoverable query refusals and invalidate it on interruption or failed cleanup. Send requested order to the DuckDB snapshot session and validate overflow metadata separately from one-shot replies. Bound compilation separately for PyRel and retain one deadline through native evaluation and validation.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads, SnapshotSession, bounded snapshot worker, caller row sentinel
 - in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal
 - status: canonical
 - modules: src/gnd/prepared_derivations.py, src/gnd/derivation_backends.py, src/gnd/derivation_backend_process.py
 - uses: check.derivation_duckdb, check.extension_selection, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions
-- used_by: check.derivation_duckdb, cli.api
+- used_by: check.derivation_duckdb, check.derivation_pyrel, cli.api
 - tests: tests/test_prepared_derivations.py, tests/test_derivation_backend_api.py
 - checked: partial
 - reread: 2026-12-16, checked phase 2 selection, typed plans and supervised optional execution. Python uses the reference calculator through its adapter with original path loading; optional adapters capture bounded source bytes and validate output before projection.
@@ -3161,7 +3173,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/terms.py
 - uses: infra.errors, infra.exact_numbers, model.reference_resolution, semantics.snapshot_ir
-- used_by: check.applicability, check.baseline, check.derivation_duckdb, check.population_structure, check.question_rules, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, conformance.service, … +26 more (graph.md)
+- used_by: check.applicability, check.baseline, check.derivation_duckdb, check.derivation_pyrel, check.population_structure, check.question_rules, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, … +27 more (graph.md)
 - tests: tests/test_v62_phase3_terms.py, tests/test_v62_phase5_terms.py, tests/test_v71_phase1_dates.py, tests/test_v71_phase1_successors.py, tests/test_issue_286_role_keyed_maps.py
 - notes: Includes the guarded operand evaluator adapter and temporal syntax detection used to refuse unsupported consumers.
 - reread: 2026-11-26, beside the diff of src/gnd/terms.py since a8059ad (description and sample_population are no longer walked as syntax; role-keyed bind and head maps still are); still accurate.
@@ -3936,6 +3948,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - boundary cases: cli.synth_command, subsystem.synth, synth.boundary
 - bounded attempts: examples.plan_apps, exp.session_runtime
 - bounded compilation: export.lean_compile, model.population_shape
+- bounded execution: check.derivation_duckdb, check.derivation_pyrel
 - bounded inventory: export.lean_bundle, recovery.command
 - bounded json: exp.candidate_patch, infra.bounded_json, infra.data_file
 - bounded process: exp.tests_runner, infra.bounded_process
@@ -4114,6 +4127,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - prepared calculation: check.calculation_scope, semantics.extensions
 - primitive resolution: extract.vocabulary, synth.comparison
 - print issues: infra.output, infra.text_output
+- private adapter: check.derivation_duckdb, check.derivation_pyrel
 - process group: agent.architecture_smoke, export.souffle_runtime, infra.bounded_process
 - process status: exp.declared_invocation, infra.exit_codes
 - process streams: assurance.claim_graph, assurance.claims
@@ -4214,6 +4228,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tracked roster: evolve.schema, examples.expense_evolution
 - type evidence: cli.discover_command, discover.service, discover.type_evidence
 - typed identity: discover.population_view, model.anchor_identity
+- typed projection: check.derivation_duckdb, check.derivation_pyrel
 - typed scalar: semantics.snapshot_adapter, witness.schema
 - uninstall skills: cli.lifecycle_command, install.skill_lifecycle
 - vacuity: discover.solver, synth.prediction

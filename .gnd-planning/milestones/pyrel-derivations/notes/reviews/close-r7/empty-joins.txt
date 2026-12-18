@@ -1,0 +1,12 @@
+() (7,)
+add refusal before execution unsupported-feature
+{'backend': 'pyrel', 'status': 'refused', 'reason': 'unsupported-feature', 'extensions': []} {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'copied', 'status': 'complete', 'rows': []}]}
+(3,) ()
+sub refusal before execution unsupported-feature
+{'backend': 'pyrel', 'status': 'refused', 'reason': 'unsupported-feature', 'extensions': []} {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'copied', 'status': 'complete', 'rows': []}]}
+() (0,)
+add admitted
+{'backend': 'pyrel', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'copied', 'status': 'complete', 'rows': []}]} {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'copied', 'status': 'complete', 'rows': []}]}
+() ()
+sub admitted
+{'backend': 'pyrel', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'copied', 'status': 'complete', 'rows': []}]} {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'copied', 'status': 'complete', 'rows': []}]}

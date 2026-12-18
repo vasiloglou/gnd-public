@@ -1,0 +1,99 @@
+{
+  "candidate": "a1239993b7db52d70dcebdc57fb689698b638802",
+  "plan_sha256": "760d46e45fc2a1c88530b304c64a62a82d1e2b75ccb1343b9221414fcc87c219",
+  "run_sha256": "00c8faf7fba244bea9d750c9323697203a75724af8e1f8f0eaed733104e93097",
+  "successful_reviewer_ids": [
+    "codex",
+    "qwen",
+    "gemini",
+    "kimi",
+    "glm"
+  ],
+  "checks": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short",
+      "exit": 0,
+      "output": "24 passed, 102 deselected in 30.56s"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_pyrel_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 2.29s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_pyrel_derivations.py tests/test_pyrel_rules_derivations.py tests/test_pyrel_derivation_contract.py tests/test_public_pyrel_derivation_isolation.py tests/test_pyrel_export_boundaries.py --tb=short",
+      "exit": 0,
+      "output": "201 passed, 78 deselected in 9.17s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 5.69s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "620 passed, 25 deselected in 80.36s (0:01:20)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 150.09s (0:02:30)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against main (b6a9f88): 209 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base 01fbebf1ba797419d70ecb37183062af57f7ced2 --strict",
+      "exit": 0,
+      "output": "changed against 01fbebf1ba797419d70ecb37183062af57f7ced2 (01fbebf): 14 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+      "exit": 0,
+      "output": "204 passed, 1 deselected in 49.85s"
+    }
+  ],
+  "records": [
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/001-plan-gate.md",
+      "sha256": "8aa53d1076fd004dd94c6cf94a3839f46742da8f0503ba20827e52841b6c8b0f"
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/002-phase-1.md",
+      "sha256": "9f759a35ac1124e29ba267fb5de4f3cbf61da2db296e4ae2648c75ed65c17fdb"
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/003-phase-2.md",
+      "sha256": "e80c13b7845cdef9a6d50395f0fe55a74e560de72dd18722bd6db5531e32d54b"
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/004-phase-3.md",
+      "sha256": "c2d31dc9d0f0b680ee6652818c9cc8b25a6ed6aed19decf1165a868a6bcfaf38"
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/005-phase-4.md",
+      "sha256": "fce7e55f7690b2e3a28aff7bdd8091f6dff571f119a89c9f35847c789328dcf0"
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/006-phase-5.md",
+      "sha256": "8e53a6faa570d05345045d454089e6109f442de203b86bc7bf5b0b2be71a25d6"
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/007-phase-6.md",
+      "sha256": "5a8254c37631fd7d969ebe9b34d6c82ae3112523ad0ab966f3d437fd04a6d8f5"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+"""Summarize a Darwin process group trace with its original sampling gaps."""
+import csv
+import gzip
+import itertools
+import json
+from pathlib import Path
+from statistics import median, quantiles
+
+def summarize(filename):
+    groups = {}
+    metrics = ('rss','footprint','kernel_max')
+    gaps = []
+    peaks = {m: {'bytes':0} for m in metrics}
+    missed = 0
+    prev = None
+    live = 0
+    with gzip.open(filename,'rt') as stream:
+        for sample, values in itertools.groupby(csv.DictReader(stream),key=lambda item:int(item['ns'])):
+            if prev is not None:
+                assert sample > prev
+                gaps.append(sample-prev)
+            prev = sample
+            rows = {}
+            for row in values:
+                if row['role']=='exited':
+                    missed += 1
+                    continue
+                pid = row['pid']
+                if pid not in groups:
+                    groups[pid] = {'process':len(groups)+1,'role':row['role'],'first_ns':sample,'reads':0,**dict.fromkeys(metrics,0)}
+                g = groups[pid]
+                g['last_ns']=sample
+                g['reads']+=1
+                if g['role']=='other':
+                    g['role']=row['role']
+                point = {m:int(row[m]) for m in metrics}
+                rows[g['process']] = point
+                for m in metrics:
+                    g[m]=max(g[m],point[m])
+            live=max(live,len(rows))
+            for m in metrics:
+                size=sum(v[m] for v in rows.values())
+                if size > peaks[m]['bytes']:
+                    peaks[m]=dict(bytes=size,ns=sample,contributions={str(k):v[m] for k,v in rows.items()})
+    drivers=[g for g in groups.values() if g['role']=='driver']
+    children=[g for g in groups.values() if g['role']!='driver']
+    assert len(drivers)==1 and len(children)>1 and len(gaps)>1000
+    return dict(units='bytes and nanoseconds',groups=len(gaps)+1,median_gap_ns=median(gaps),
+                p99_gap_ns=quantiles(gaps,n=100,method='inclusive')[98],max_gap_ns=max(gaps),
+                unsuccessful_reads=missed,max_concurrent_readable=live,observed_processes=len(groups),
+                peak_by_metric=peaks,
+                sum_of_observed_lifetime_footprint_maxima=sum(g['kernel_max'] for g in groups.values()),
+                max_child_kernel_footprint=max(g['kernel_max'] for g in children),
+                max_child_sampled_rss=max(g['rss'] for g in children),
+                processes=list(groups.values()))
+
+if __name__=='__main__':
+    for scale in ('small','large'):
+        source=Path('peak-'+scale+'.csv.gz')
+        report=summarize(source)
+        Path('stats-'+scale+'.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+        print(scale, {k:v for k,v in report.items() if k!='processes'})

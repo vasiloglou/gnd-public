@@ -1,0 +1,364 @@
+{
+  "schema_version": 1,
+  "run_sha256": "84bab1b3c30e2aca98b3bf716c84d703849e1720fc779b09307e0f5b14bc25e5",
+  "summary": "Four valid independent reviews requested revisions. All 14 concerns were retained and anchored. Claude reported a usage limit and Kimi failed. The four-review threshold is met. The candidate still requires repair.",
+  "agreed_concerns": [
+    {
+      "title": "Runtime identity at launch",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "runtime-identity-at-execution"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "executable-identity-not-frozen-at-launch"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "runtime-identity-retrospective"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "glm"
+      ],
+      "severity": "high",
+      "group_id": "G1",
+      "summary": "Bind the version and executable hash before and after each complete measurement run."
+    },
+    {
+      "title": "Measurement coverage",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "benchmark-parent-only-memory-and-process-count"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c2-metric-recording-missing"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "glm"
+      ],
+      "severity": "medium",
+      "group_id": "G2",
+      "summary": "Report per-case startup, process and peak memory metrics with clear denominators."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "work-bound-unsound-and-overrefusing"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "worker-supervision-cleanup-and-deadline-split"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "projection-constraint-stripping-and-guard-overrefusal"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "projection-example-fitted-membership-branch"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "missing-bridge-signed-endpoints-and-multipath-count-evidence"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "benchmark-wall-time-vs-reported-medians"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "phase-1-evidence-drift-not-reclosed"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "measurement-predates-final-test-bytes"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "lint-exit-nonzero-against-exit-0-criterion"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Bound every contributing clause",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "work-bound-unsound-and-overrefusing"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Derive aggregate cardinality per clause and propagate conservative counts to dependent joins without inflating unrelated recursive domains.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "work-bound-unsound-and-overrefusing",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Deadline and descendant cleanup",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "worker-supervision-cleanup-and-deadline-split"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 2,
+      "fix_id": "F2",
+      "action": "Enforce an outer monotonic deadline, bound native time by the remainder and test parent-owned cleanup after forced termination.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "worker-supervision-cleanup-and-deadline-split",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Runtime identity at launch",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "runtime-identity-at-execution"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "executable-identity-not-frozen-at-launch"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "runtime-identity-retrospective"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "F3",
+      "action": "Bind the version and executable hash before and after each complete measurement run.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "runtime-identity-at-execution",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "executable-identity-not-frozen-at-launch",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "runtime-identity-retrospective",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Projected constraint scope",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "projection-constraint-stripping-and-guard-overrefusal"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 4,
+      "fix_id": "F4",
+      "action": "Test selected and cross-boundary constraints against the full applicability contract.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "projection-constraint-stripping-and-guard-overrefusal",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Clause integrity",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "projection-example-fitted-membership-branch"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 5,
+      "fix_id": "F5",
+      "action": "Exercise legal edits beyond membership and reject inconsistent source snapshots uniformly.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "projection-example-fitted-membership-branch",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Native numeric and proof controls",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-bridge-signed-endpoints-and-multipath-count-evidence"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 6,
+      "fix_id": "F6",
+      "action": "Demonstrate signed endpoint and one-over behavior and the required three-proof aggregate.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-bridge-signed-endpoints-and-multipath-count-evidence",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Measurement coverage",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "benchmark-parent-only-memory-and-process-count"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c2-metric-recording-missing"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "glm"
+      ],
+      "rank": 7,
+      "fix_id": "F7",
+      "action": "Report per-case startup, process and peak memory metrics with clear denominators.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "benchmark-parent-only-memory-and-process-count",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c2-metric-recording-missing",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Separate smoke from measurements",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "benchmark-wall-time-vs-reported-medians"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 8,
+      "fix_id": "F8",
+      "action": "Record the actual scale-specific measurement driver invocations.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "benchmark-wall-time-vs-reported-medians",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Phase one drift",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "phase-1-evidence-drift-not-reclosed"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 9,
+      "fix_id": "F9",
+      "action": "Map the changed phase one files to the close checks on the current candidate.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "phase-1-evidence-drift-not-reclosed",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Fixture provenance",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "measurement-predates-final-test-bytes"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 10,
+      "fix_id": "F10",
+      "action": "Bind the repaired fixture and distinguish subsequent test reruns from unchanged production measurement sources.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "measurement-predates-final-test-bytes",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Lint exception",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lint-exit-nonzero-against-exit-0-criterion"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 11,
+      "fix_id": "F11",
+      "action": "Cite the intake exception and baseline in the final decision.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lint-exit-nonzero-against-exit-0-criterion",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

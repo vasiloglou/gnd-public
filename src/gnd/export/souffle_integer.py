@@ -18,6 +18,74 @@ class WorkLimit(ValueError):
     """Integer-filter compilation exhausted the existing emission budget."""
 
 
+def filter_shape_supported(clause, roles=None):
+    """Check operand and operator forms before input or join work is charged.
+
+    With roles, also check the body's actual primitive bindings. Native range
+    propagation remains in IntegerFilters.compile and retains its work budget.
+    """
+    types = {}
+    if roles is not None:
+        bindings = defaultdict(set)
+        for atom in clause.get("body", ()):
+            for role, value in atom["bind"].items():
+                name = variable_name(value)
+                if name:
+                    bindings[name].add(dict(roles[atom["fact_type"]])[role])
+        types = {name: next(iter(kinds)) for name, kinds in bindings.items()
+                 if len(kinds) == 1}
+
+    def operand_supported(value):
+        if variable_name(value):
+            return roles is None or types.get(variable_name(value)) == "Integer"
+        if isinstance(value, int) and not isinstance(value, bool):
+            return MIN_INTEGER <= value <= MAX_INTEGER
+        if not is_function_term(value) or value["fn"] not in {"add", "sub", "abs", "neg"}:
+            return False
+        expected = 2 if value["fn"] in {"add", "sub"} else 1
+        return (type(value["args"]) is list and len(value["args"]) == expected
+                and all(operand_supported(arg) for arg in value["args"]))
+
+    def constant_interval(value):
+        if isinstance(value, int) and not isinstance(value, bool):
+            return (int(value), int(value))
+        if not is_function_term(value):
+            return None
+        bounds = [constant_interval(arg) for arg in value["args"]]
+        if any(bound is False for bound in bounds):
+            return False
+        if any(bound is None for bound in bounds):
+            return None
+        left = bounds[0]
+        if value["fn"] == "add":
+            right = bounds[1]
+            result = (left[0] + right[0], left[1] + right[1])
+        elif value["fn"] == "sub":
+            right = bounds[1]
+            result = (left[0] - right[1], left[1] - right[0])
+        elif value["fn"] == "neg":
+            result = (-left[1], -left[0])
+        else:
+            result = (0 if left[0] <= 0 <= left[1] else min(map(abs, left)),
+                      max(map(abs, left)))
+        return result if MIN_INTEGER <= result[0] and result[1] <= MAX_INTEGER else False
+
+    for comparison in clause.get("where", ()):
+        if comparison["operator"] not in {"=", "!=", "<", "<=", ">", ">="}:
+            return False
+        for value in (comparison["left"], comparison["right"]):
+            if not operand_supported(value):
+                return False
+            interval = constant_interval(value)
+            if interval is False:
+                return False
+            if roles is not None:
+                analysis = analyze_term(value, types)
+                if analysis.issue or analysis.primitive != "Integer":
+                    return False
+    return True
+
+
 class IntegerFilters:
     """Propagate closed column ranges, then emit linear-size numeric expressions."""
 

@@ -1,0 +1,498 @@
+{
+  "schema_version": 1,
+  "run_sha256": "d4ff0272749350af6005e63b831ac993994c9a5d6dedb7affdfbbbec8b76a887",
+  "summary": "Four valid responses met the owner threshold. All four report the worker cleanup failure and disagreement between the two version checks. Three reviewers blocked and one requested changes. GND could not anchor Qwen\u2019s two citations automatically. The same two problems were reproduced locally and independently cited by the other three reviewers. Claude exhausted its allowance and Kimi failed. The phase and milestone remain open.",
+  "agreed_concerns": [
+    {
+      "title": "Preserve refusal and reap failed worker groups",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "worker-group-cleanup-masks-failure"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r6-worker-failure-masked-on-macos"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "worker-group-cleanup-macos-eperm"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "open-blocker-worker-failure-masked-as-permissionerror"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "severity": "critical",
+      "group_id": "G1",
+      "summary": "Exercise early exits and partial frames on Darwin. Reap a dead leader, stop surviving descendants and preserve the established failure within the cleanup allowance."
+    },
+    {
+      "title": "Unify tool identity checks",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "runtime-version-policy-diverges"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r6-version-spacing-policy-split"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "measurement-driver-runtime-identity-divergence"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "open-hardening-split-version-identity-policy"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "severity": "medium",
+      "group_id": "G2",
+      "summary": "Use one version and word-size policy and equivalent executable checks for the runtime and measurement driver."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "work-bound-underbounds-recursive-and-grouped-counts"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "projected-native-input-ceilings-misclassified-as-malformed-result"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "projection-dangling-model-sections-and-stripped-guards"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "refusal-precedence-inverts-unsupported-and-resource-or-closure"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "measurement-population-projects-only-small-core-and-zero-aggregates"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "ruff-close-requirement-fails-base-unidentified"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "results-r6-omits-open-findings"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "predeclared-cumulative-peak-labels-missing"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Preserve refusal and reap failed worker groups",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "worker-group-cleanup-masks-failure"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r6-worker-failure-masked-on-macos"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "worker-group-cleanup-macos-eperm"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "open-blocker-worker-failure-masked-as-permissionerror"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Exercise early exits and partial frames on Darwin. Reap a dead leader, stop surviving descendants and preserve the established failure within the cleanup allowance.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "worker-group-cleanup-masks-failure",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "worker-group-cleanup-masks-failure",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r6-worker-failure-masked-on-macos",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r6-worker-failure-masked-on-macos",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r6-worker-failure-masked-on-macos",
+          "evidence_index": 2
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r6-worker-failure-masked-on-macos",
+          "evidence_index": 3
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r6-worker-failure-masked-on-macos",
+          "evidence_index": 4
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "worker-group-cleanup-macos-eperm",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "worker-group-cleanup-macos-eperm",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "worker-group-cleanup-macos-eperm",
+          "evidence_index": 2
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "open-blocker-worker-failure-masked-as-permissionerror",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "open-blocker-worker-failure-masked-as-permissionerror",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "open-blocker-worker-failure-masked-as-permissionerror",
+          "evidence_index": 2
+        }
+      ]
+    },
+    {
+      "title": "Check recursive and grouped work bounds",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "work-bound-underbounds-recursive-and-grouped-counts"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 2,
+      "fix_id": "F2",
+      "action": "Prove bounds for count helpers and recursive components or refuse the unproved shapes before execution.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "work-bound-underbounds-recursive-and-grouped-counts",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "work-bound-underbounds-recursive-and-grouped-counts",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Distinguish projection resource exhaustion",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "projected-native-input-ceilings-misclassified-as-malformed-result"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 3,
+      "fix_id": "F3",
+      "action": "Check the serialized document, row and cell ceilings at the projected boundary and preserve the resource refusal.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "projected-native-input-ceilings-misclassified-as-malformed-result",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "projected-native-input-ceilings-misclassified-as-malformed-result",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "projected-native-input-ceilings-misclassified-as-malformed-result",
+          "evidence_index": 2
+        }
+      ]
+    },
+    {
+      "title": "Validate projection dependencies",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "projection-dangling-model-sections-and-stripped-guards"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 4,
+      "fix_id": "F4",
+      "action": "Check retained object types, supertypes, references, instances and unsupported constraints against the complete source.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "projection-dangling-model-sections-and-stripped-guards",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "projection-dangling-model-sections-and-stripped-guards",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Unify tool identity checks",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "runtime-version-policy-diverges"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r6-version-spacing-policy-split"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "measurement-driver-runtime-identity-divergence"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "open-hardening-split-version-identity-policy"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "rank": 5,
+      "fix_id": "F5",
+      "action": "Use one version and word-size policy and equivalent executable checks for the runtime and measurement driver.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "runtime-version-policy-diverges",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r6-version-spacing-policy-split",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r6-version-spacing-policy-split",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "measurement-driver-runtime-identity-divergence",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "measurement-driver-runtime-identity-divergence",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "open-hardening-split-version-identity-policy",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "open-hardening-split-version-identity-policy",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Enforce capability precedence",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "refusal-precedence-inverts-unsupported-and-resource-or-closure"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 6,
+      "fix_id": "F6",
+      "action": "Compare mixed unsupported operands and excessive work with the common refusal order.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "refusal-precedence-inverts-unsupported-and-resource-or-closure",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "refusal-precedence-inverts-unsupported-and-resource-or-closure",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Describe actual native workload",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "measurement-population-projects-only-small-core-and-zero-aggregates"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 7,
+      "fix_id": "F7",
+      "action": "Disclose projected sizes, refusal reasons, grouped-count coverage and what the timed sums include.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "measurement-population-projects-only-small-core-and-zero-aggregates",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "measurement-population-projects-only-small-core-and-zero-aggregates",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "measurement-population-projects-only-small-core-and-zero-aggregates",
+          "evidence_index": 2
+        }
+      ]
+    },
+    {
+      "title": "Identify the lint baseline",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ruff-close-requirement-fails-base-unidentified"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 8,
+      "fix_id": "F8",
+      "action": "Bind the untouched base and both Ruff invocations to the recorded digest.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ruff-close-requirement-fails-base-unidentified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ruff-close-requirement-fails-base-unidentified",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Separate measurements from phase completion",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "results-r6-omits-open-findings"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 9,
+      "fix_id": "F9",
+      "action": "State the outstanding phase blockers alongside the candidate measurements.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "results-r6-omits-open-findings",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "results-r6-omits-open-findings",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "State the memory and process evidence gap",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "predeclared-cumulative-peak-labels-missing"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 10,
+      "fix_id": "F10",
+      "action": "Distinguish direct process observations from total counts and simultaneous peak memory.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "predeclared-cumulative-peak-labels-missing",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "predeclared-cumulative-peak-labels-missing",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "predeclared-cumulative-peak-labels-missing",
+          "evidence_index": 2
+        }
+      ]
+    }
+  ]
+}

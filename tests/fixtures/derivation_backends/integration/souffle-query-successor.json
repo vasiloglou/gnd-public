@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "reason": "Exact combined DuckDB, PyRel and Souffl\u00e9 direct reads after PR 455 conflict resolution",
+ "predecessor": "tests/fixtures/derivation_backends/pyrel/phase-1/query-successor.json",
+ "predecessor_sha256": "2b91d133317dbbe18f883e7fb0c54b0e8def36de18fef9deab81b757fd8045f7",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "prepare_bundle",
+   "mapped[name]['roles']",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "fact.get('roles', ())",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "model['fact_types']",
+   1
+  ]
+ ],
+ "result_distinct_rows": 248,
+ "result_occurrences": 307,
+ "original_metric_current": 236
+}

@@ -1,0 +1,35 @@
+{
+ "schema_version": 1,
+ "reason": "Count the clause identity lookups and recursive typed payload comparisons in the private Souffl\u00e9 projection.",
+ "predecessor": "tests/fixtures/derivation_backends/souffle/phase-4/dynamic-query-successor.json",
+ "predecessor_sha256": "f2d51c0260f567c340ffe1b9f7772e30428413faaa74186aa28bb4b9d3c478b7",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "_same_payload",
+   "left[key]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "_same_payload",
+   "right[key]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "by_id[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "expected[key]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10015,
+ "result_occurrences": 12398
+}

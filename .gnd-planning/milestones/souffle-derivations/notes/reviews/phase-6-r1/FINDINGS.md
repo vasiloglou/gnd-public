@@ -1,0 +1,11 @@
+# Independent phase 6 review dispositions
+
+The GLM review requested changes on the reviewed bytes. Its sole required finding was investigated and refuted. The original verdict remains in review.md.
+
+| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
+|---|---|---|---|---|---|---|
+| 1 | Component graph dropped a live import edge | no | completeness | rejected | — | The installed component generator's graph_text lists edges[name, callee][:3]. The fourth and fifth imports are omitted from the Markdown display by design. Its full facts --modules output records the alleged missing projection-to-export import, the component relation, and all five imports. See component-edge.txt. Strict index verification passed on the reviewed revision. No generated file is stale. |
+| 2 | KeyError for a forged role map at the private helper | no | hardening | deferred | — | The private preparation probe changed a base value role name. Source projection rejected it as malformed-result; the normal validated model succeeded. A direct caller bypassing projection could invoke the helper with an incomplete role map. The integration maintainer owns defensive private helper validation under #443 before exposing any such caller. See role-controls.txt. |
+| 3 | Compile-budget versus support boundary not exercised | yes | completeness | deferred | — | The supervisor built valid models with 1,024 and 1,025 clauses using distinct Integer thresholds. The over-budget supported case refused resource-limit through both preparation and the public prepared route. Substituting a permitted String filter outside the Soufflé fragment in the last clause produced unsupported-feature through both routes. No rows or native execution followed either refusal. See compile-budget-controls.txt. Keep this control in the integration suite under #443, including further forged kind-tag variants. |
+
+The review preceded completion of the benchmark. Both scales now preserve all 200 outcomes, and all 12 timed supported heads match. The separate close panel will receive the benchmark summary and verdict with these dispositions. Validated YAML Integer endpoints, Boolean refusal and out-of-range controls passed. Source validation remains part of the private adapter's contract.

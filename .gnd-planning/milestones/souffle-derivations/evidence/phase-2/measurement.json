@@ -1,0 +1,1 @@
+{"command": "uv run pytest -q -s -m derivation_oracle tests/test_souffle_derivations.py::test_benchmark --tb=short", "exit": 0, "output": "1 passed in 6.44s"}

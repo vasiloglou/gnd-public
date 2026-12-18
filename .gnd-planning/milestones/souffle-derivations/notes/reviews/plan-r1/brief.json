@@ -1,0 +1,23 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Check admission criteria, implementation dependencies, budgets and distinguishing cases."
+  ],
+  "created": "2026-12-16T21:57:30.942132+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/souffle-derivations-plan.md",
+      "sha256": "6b1f331092d3dc3c78b83dab82b059b3ad03814c64df6c3c7bda422b5491edfe"
+    }
+  ],
+  "head": "b6a9f8817d73c5357795917ce5cc964c14c7130a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the souffle-derivations plan demonstrate faithful execution, explicit refusals and bounded work against the merged typed contract?",
+  "subject": "plan",
+  "version": 1
+}

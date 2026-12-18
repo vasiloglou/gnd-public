@@ -1,0 +1,5 @@
+worker payload {'error': 'unsupported-feature'}
+worker payload {'error': 'close-failure'}
+admitted absent bytes 3899 sha256 4174e8d724afe65ed89f61956cd39870306fb18d669e7064483680c104c5cef5 excluded present False
+admitted 0 bytes 3899 sha256 4174e8d724afe65ed89f61956cd39870306fb18d669e7064483680c104c5cef5 excluded present False
+not-admitted 1 PopulationValidationError unsupported-closure

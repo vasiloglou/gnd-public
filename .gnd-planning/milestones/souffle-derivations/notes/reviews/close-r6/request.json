@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/souffle-derivations/notes/souffle-derivations-plan.md",
+    "sha256": "d50553431157f9a78df782716a92c38dfaa69312f9c13425a47868ce70ff3c33",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/souffle-derivations/evidence/close/results-r6.md",
+    "sha256": "d4cd0a435a73da66221823eed958046f82d945cc64ea7bbf19ae66a8e92a04b2",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/souffle-derivations/notes/close-delta-r6.md",
+    "sha256": "b527e88cdf987fbac1bc69553b9a35661a1b74c82e0eadb4855c4c5031a15ff4",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "souffle-derivations close",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Assess the implementation claims, differential cases, cost bounds, unresolved findings, measurement populations and residual risks against the repaired candidate evidence. Test each new special case against a legal alternative. Distinguish missing evidence from a reproduced failure. Cite the named artifacts using exact evidence.",
+      "Follow the requested JSON Lines schema exactly. Emit one head and then one object per concern. Use no prose outside the JSON objects."
+    ]
+  }
+}

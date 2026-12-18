@@ -1,0 +1,60 @@
+{
+ "schema_version": 1,
+ "reason": "Account for per-clause role bounds, manifest comparison and population projection in the Souffl\u00e9 adapter.",
+ "predecessor": "tests/fixtures/derivation_backends/souffle/phase-2/dynamic-query-successor.json",
+ "predecessor_sha256": "4adb80498a5631ed685a42ff780adc85e0d60eb19b23648878b1a2f326c376a9",
+ "removed": [
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "prepare_bundle",
+   "mapped[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "prepare_bundle",
+   "plan.roles[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "by_id[clause.head]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "plan.roles[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "prepare_bundle",
+   "mapped[name]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "_survives",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "population.get('facts', {}).get(name, ())",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10006,
+ "result_occurrences": 12386
+}

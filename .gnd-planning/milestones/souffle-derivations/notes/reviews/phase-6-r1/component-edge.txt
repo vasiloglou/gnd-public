@@ -1,0 +1,27 @@
+Complete component facts (five imports; graph.md presents the first three):
+{
+  "callee": "export.souffle_lowering",
+  "caller": "check.derivation_souffle",
+  "imports": [
+    [
+      "src/gnd/derivation_backend_souffle.py",
+      "src/gnd/export/souffle.py"
+    ],
+    [
+      "src/gnd/derivation_backend_souffle.py",
+      "src/gnd/export/souffle_integer.py"
+    ],
+    [
+      "src/gnd/derivation_backend_souffle.py",
+      "src/gnd/export/souffle_types.py"
+    ],
+    [
+      "src/gnd/derivation_backend_souffle_projection.py",
+      "src/gnd/export/souffle.py"
+    ],
+    [
+      "src/gnd/derivation_backend_souffle_projection.py",
+      "src/gnd/export/souffle_types.py"
+    ]
+  ]
+}

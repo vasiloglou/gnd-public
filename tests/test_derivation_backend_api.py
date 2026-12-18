@@ -317,3 +317,15 @@ def test_timed_out_worker_is_reaped(tmp_path, monkeypatch):
         assert snapshot.evaluate_result(fact_types=["active"])["reason"] == "timeout"
     after = {child.pid for child in multiprocessing.active_children()}
     assert after == before
+
+
+@pytest.mark.parametrize("backend", ["duckdb", "pyrel", "souffle"])
+@pytest.mark.parametrize("reason,owner", [
+    ("unsupported-precision", "duckdb"),
+    ("unsupported-closure", "souffle"),
+])
+def test_worker_refusal_is_scoped_to_its_backend(backend, reason, owner):
+    error = backends.BackendRefused(backend, reason)
+    expected = reason if backend == owner else "execution-failure"
+    assert process._worker_reason(error) == expected
+    assert process._accepted_error({"error": reason}, backend) == (backend == owner)

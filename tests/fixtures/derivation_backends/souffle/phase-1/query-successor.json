@@ -1,0 +1,24 @@
+{
+ "schema_version": 1,
+ "reason": "Check original serialized document roster before bundle generation and compare emitted role metadata with the typed Plan. The adapter receives raw bytes and no live model index.",
+ "predecessor": "tests/fixtures/questions-feedback/phase-4/query-successor.json",
+ "predecessor_sha256": "1d8f1b66c066acd8b7135da0059d4199fc7f2d5f7fa4e0db23f5efb15aba0f85",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "prepare_bundle",
+   "mapped[head]['roles']",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "prepare_bundle",
+   "model.get('fact_types')",
+   1
+  ]
+ ],
+ "result_distinct_rows": 244,
+ "result_occurrences": 303,
+ "original_metric_current": 236
+}

@@ -534,10 +534,10 @@ Interruptible process boundary for privately registered derivation adapters.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `execute(adapter, plan, documents, backend, *, deadline)` | function | 204 | Run compile, execute and close within one deadline; always reap the worker. |
-| `SnapshotSession` | class | 344 | One worker per snapshot, started only for the first eligible request. |
-| `SnapshotSession.execute(self, adapter, plan, base, derived, backend, max_rows, *, deadline)` | method | 372 | (no docstring) |
-| `SnapshotSession.close(self)` | method | 425 | (no docstring) |
+| `execute(adapter, plan, documents, backend, *, deadline)` | function | 308 | Run compile, execute and close within one deadline; always reap the worker. |
+| `SnapshotSession` | class | 450 | One worker per snapshot, started only for the first eligible request. |
+| `SnapshotSession.execute(self, adapter, plan, base, derived, backend, max_rows, *, deadline)` | method | 478 | (no docstring) |
+| `SnapshotSession.close(self)` | method | 531 | (no docstring) |
 
 ## gnd.derivation_backend_pyrel — `src/gnd/derivation_backend_pyrel.py`
 Components: check.derivation_pyrel
@@ -567,6 +567,35 @@ Standalone isolated PyRel worker. No GND import or hosted connection.
 | `MissingRuntime` | class(Exception) | 26 | The pinned local runtime pair is absent. |
 | `run(request, *, trace)` | function | 71 | (no docstring) |
 | `main()` | function | 152 | (no docstring) |
+
+## gnd.derivation_backend_souffle — `src/gnd/derivation_backend_souffle.py`
+Components: check.derivation_souffle
+Private verified Soufflé bridge for prepared dependency closures.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `PreparedBundle` | class | 43 | An exclusively owned, verified bundle bound to original snapshot bytes. |
+| `PreparedBundle.close(self) -> None` | method | 57 | (no docstring) |
+| `prepare_bundle(snapshot, plan, *, limits, private_root) -> PreparedBundle` | function | 236 | Render and verify a source-bound selected closure from retained bytes. |
+| `execute_bundle(bundle, *, executable, limits, deadline, private_root, worker_group) -> dict` | function | 330 | Execute only verified bytes and return complete raw rows for validation. |
+| `SouffleAdapter` | class | 413 | Picklable private adapter; the caller owns registration and qualification. |
+| `SouffleAdapter.configure_worker(self, root, deadline) -> None` | method | 424 | (no docstring) |
+| `SouffleAdapter.runtime_available(self) -> bool` | method | 428 | (no docstring) |
+| `SouffleAdapter.supports(self, kind, clause) -> bool` | method | 431 | (no docstring) |
+| `SouffleAdapter.preflight_plan(self, plan) -> None` | method | 434 | Check selected primitive bindings before the common compile budget. |
+| `SouffleAdapter.compile(self, plan, documents) -> PreparedBundle` | method | 446 | (no docstring) |
+| `SouffleAdapter.execute(self, compiled, _base) -> dict` | method | 457 | (no docstring) |
+| `SouffleAdapter.close(self) -> None` | method | 469 | (no docstring) |
+
+## gnd.derivation_backend_souffle_projection — `src/gnd/derivation_backend_souffle_projection.py`
+Components: check.derivation_souffle
+Source-bound, dependency-closed inputs for the private Soufflé bridge.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Projection` | class | 22 | (no docstring) |
+| `projection_identity(snapshot, selected) -> str` | function | 89 | (no docstring) |
+| `project(snapshot, plan, limits) -> Projection` | function | 111 | Project only validated source facts and clauses; retain original identity. |
 
 ## gnd.derivation_backends — `src/gnd/derivation_backends.py`
 Components: check.prepared_derivations
@@ -1101,11 +1130,11 @@ One privately owned model and population evaluation snapshot.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator, *, se…` | function | 29 | Execute the selected adapter after its applicable preflight checks. |
-| `PreparedDerivations` | class | 49 | Evaluate structured heads against one validated, exclusively owned snapshot. |
-| `PreparedDerivations.close(self)` | method | 90 | Idempotently release the snapshot; a concurrent evaluation refuses. |
-| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 130 | Return legacy ordered items, raising a safe exception on refusal. |
-| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 138 | Return an envelope with ordered items or an empty, safe refusal. |
-| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 214 | Open two paths once. The population bound never raises the model cap. |
+| `PreparedDerivations` | class | 52 | Evaluate structured heads against one validated, exclusively owned snapshot. |
+| `PreparedDerivations.close(self)` | method | 93 | Idempotently release the snapshot; a concurrent evaluation refuses. |
+| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 133 | Return legacy ordered items, raising a safe exception on refusal. |
+| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 141 | Return an envelope with ordered items or an empty, safe refusal. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 217 | Open two paths once. The population bound never raises the model cap. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process

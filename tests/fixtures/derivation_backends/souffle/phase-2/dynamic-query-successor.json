@@ -1,0 +1,35 @@
+{
+ "schema_version": 1,
+ "reason": "Phase 2 souffle adapter typed projection and clause metadata. No change to query ceilings.",
+ "predecessor": "tests/fixtures/derivation_backends/souffle/phase-1/dynamic-query-successor.json",
+ "predecessor_sha256": "5cb7ba5e44f60871dccb5f4c76d53dbb0a689f59fcd20e3debef80295bbfacfb",
+ "added": [
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "by_id[clause.head]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "by_id[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "population.get('facts', {}).get(name)",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "projection_identity",
+   "set[str]",
+   1
+  ]
+ ],
+ "removed": [],
+ "result_occurrences": 12383,
+ "result_distinct_rows": 10004
+}

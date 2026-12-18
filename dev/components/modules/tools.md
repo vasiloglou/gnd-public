@@ -423,6 +423,15 @@ Explicit PyRel derivation measurement on the frozen prepared corpus.
 | `run(scale, output)` | function | 169 | (no docstring) |
 | `main(argv)` | function | 431 | (no docstring) |
 
+## tools.measure_souffle_derivations — `tools/measure_souffle_derivations.py`
+Components: unassigned
+Measure the private verified Soufflé bridge on the frozen prepared corpus.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `run(scale, output, *, smoke) -> dict` | function | 64 | (no docstring) |
+| `main(argv)` | function | 298 | (no docstring) |
+
 ## tools.measure_transition_cost — `tools/measure_transition_cost.py`
 Components: unassigned
 Measure GND's counted work, report parity and wall time on the issue #24 workload.

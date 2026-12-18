@@ -1,0 +1,45 @@
+{
+  "small": {
+    "file": ".gnd-planning/milestones/souffle-derivations/evidence/phase-7/repair/small.json",
+    "sha256": "5e8b6cb4a6d0224386d89a736c3797272fdf141f5cb4f88433c03f2e71b4f884",
+    "selected": 200,
+    "recorded_cases": 200,
+    "private_native_executed": 129,
+    "prepared_native_success": 129,
+    "refused": 71,
+    "unsupported": 69,
+    "resource_limit": 2,
+    "omitted_count": 0,
+    "mismatch_count": 0,
+    "timed_refusal_count": 0,
+    "successful_timing_samples": {
+      "python": 60,
+      "souffle": 60
+    }
+  },
+  "large": {
+    "file": ".gnd-planning/milestones/souffle-derivations/evidence/phase-7/repair/large.json",
+    "sha256": "f1d84eff169b7b45c692e328c2d703c4019e53cea84751062c6cc968e79732f1",
+    "selected": 200,
+    "recorded_cases": 200,
+    "private_native_executed": 129,
+    "prepared_native_success": 129,
+    "refused": 71,
+    "unsupported": 69,
+    "resource_limit": 2,
+    "omitted_count": 0,
+    "mismatch_count": 0,
+    "timed_refusal_count": 0,
+    "successful_timing_samples": {
+      "python": 36,
+      "souffle": 36
+    }
+  },
+  "native_gate": {
+    "file": ".gnd-planning/milestones/souffle-derivations/evidence/phase-7/native.txt",
+    "sha256": "f2df6c97536cb01479457887c7a37fc5411703135257f425fe5ea0c73b0cafe8",
+    "required_passed": 15,
+    "required_skipped": 0,
+    "intentionally_deselected": 90
+  }
+}

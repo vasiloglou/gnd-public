@@ -36,6 +36,9 @@ def run_backend(adapter, model, index, dependencies, heads, base, documents,
     if session is not None and backend == "duckdb" and requested is not None:
         plan = replace(plan, requested=tuple(requested))
     check_support(adapter, plan, backend)
+    preflight = getattr(adapter, "preflight_plan", None)
+    if preflight is not None:
+        preflight(plan)
     check_compile_budget(plan, backend)
     if session is not None:
         return session.execute(

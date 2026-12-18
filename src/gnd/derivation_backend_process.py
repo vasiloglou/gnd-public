@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import json
 import multiprocessing
+import os
+import select
+import signal
 import tempfile
 import time
 from pathlib import Path
@@ -18,7 +21,7 @@ from gnd.derivation_backends import (
 
 _WORKER_REFUSALS = frozenset({
     "unsupported-feature", "resource-limit", "malformed-result", "timeout",
-    "execution-failure", "close-failure", "unsupported-precision",
+    "execution-failure", "close-failure", "unsupported-closure", "unsupported-precision",
 })
 
 
@@ -28,16 +31,23 @@ def _worker_reason(error):
         return "execution-failure"
     if reason == "unsupported-precision" and error.backend != "duckdb":
         return "execution-failure"
+    if reason == "unsupported-closure" and error.backend != "souffle":
+        return "execution-failure"
     return reason
 
 
 def _accepted_error(payload, backend):
     return (isinstance(payload, dict) and set(payload) == {"error"}
             and type(payload["error"]) is str and payload["error"] in _WORKER_REFUSALS
-            and (payload["error"] != "unsupported-precision" or backend == "duckdb"))
+            and (payload["error"] != "unsupported-precision" or backend == "duckdb")
+            and (payload["error"] != "unsupported-closure" or backend == "souffle"))
 
 
-def _worker(connection, adapter, plan, documents):
+def _worker(connection, adapter, plan, documents, root, deadline, group_ready):
+    if root is not None:
+        os.setsid()
+        group_ready.set()
+        adapter.configure_worker(root, deadline)
     failure = None
     answer = None
     try:
@@ -70,6 +80,100 @@ def _worker(connection, adapter, plan, documents):
         return
     finally:
         connection.close()
+
+
+def _receive(reader, end: float, backend: str) -> bytes:
+    """Read a complete multiprocessing frame within the request deadline."""
+    def exact(length: int) -> bytes:
+        chunks = []
+        while length:
+            remaining = end - time.monotonic()
+            if remaining <= 0 or not select.select([reader.fileno()], [], [], remaining)[0]:
+                raise BackendRefused(backend, "timeout")
+            part = os.read(reader.fileno(), min(length, 65536))
+            if not part:
+                raise BackendRefused(backend, "execution-failure")
+            chunks.append(part)
+            length -= len(part)
+        return b"".join(chunks)
+
+    length = int.from_bytes(exact(4), "big", signed=True)
+    if length < 0 or length > MAX_OUTPUT_BYTES:
+        raise BackendRefused(backend, "malformed-result")
+    return exact(length)
+
+
+def _group_exists(group: int) -> bool:
+    """A transient Darwin EPERM does not prove group disappearance."""
+    try:
+        os.killpg(group, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _cleanup_worker(process, group_ready, private) -> bool:
+    """Reap the leader and wait for the supervised group before deleting its root."""
+    cleanup_end = time.monotonic() + CLEANUP_SECONDS
+    failed = False
+    group = (
+        process.pid if group_ready is not None and group_ready.is_set()
+        else None
+    )
+    try:
+        if process.pid is not None:
+            # Darwin may report EPERM while the leader is still a zombie.
+            process.join(0)
+        if group is not None and _group_exists(group):
+            try:
+                os.killpg(group, signal.SIGTERM)
+            except ProcessLookupError:
+                group = None
+            except PermissionError:
+                pass
+        else:
+            group = None
+        if process.is_alive():
+            process.terminate()
+            process.join(max(0.0, min(CLEANUP_SECONDS / 2, cleanup_end - time.monotonic())))
+        # The reaped leader does not prove its descendants have exited.
+        if group is not None:
+            if _group_exists(group):
+                try:
+                    os.killpg(group, signal.SIGKILL)
+                except ProcessLookupError:
+                    group = None
+                except PermissionError:
+                    pass
+            else:
+                group = None
+        if process.is_alive():
+            process.kill()
+        if process.pid is not None:
+            process.join(max(0.0, cleanup_end - time.monotonic()))
+        if process.is_alive():
+            failed = True
+    except Exception:  # noqa: BLE001 -- cleanup must preserve an earlier refusal
+        failed = True
+    finally:
+        if group is not None:
+            try:
+                while _group_exists(group):
+                    remaining = cleanup_end - time.monotonic()
+                    if remaining <= 0:
+                        failed = True
+                        break
+                    time.sleep(min(0.01, remaining))
+            except Exception:  # noqa: BLE001 -- unknown group state is cleanup failure
+                failed = True
+        if private is not None:
+            try:
+                private.cleanup()
+            except Exception:  # noqa: BLE001 -- report private cleanup failure
+                failed = True
+    return failed
 
 
 def _compile_pyrel_worker(adapter, plan, documents, output_path):
@@ -209,10 +313,20 @@ def execute(adapter, plan, documents, backend: str, *, deadline: float | None = 
         getattr(adapter, "execute_compiled_projection", None)
     ):
         return _execute_pyrel(adapter, plan, documents, backend, deadline)
+    deadline = min(deadline, DEADLINE_SECONDS)
     context = multiprocessing.get_context("spawn")
     reader, writer = context.Pipe(duplex=False)
-    process = context.Process(target=_worker, args=(writer, adapter, plan, documents))
     end = time.monotonic() + deadline
+    private = (
+        tempfile.TemporaryDirectory(prefix="gnd-derivation-souffle-")
+        if getattr(adapter, "supervise_group", False) else None
+    )
+    root = private.name if private is not None else None
+    group_ready = context.Event() if private is not None else None
+    process = context.Process(
+        target=_worker, args=(writer, adapter, plan, documents, root, end, group_ready)
+    )
+    completed = False
     try:
         try:
             process.start()
@@ -220,16 +334,9 @@ def execute(adapter, plan, documents, backend: str, *, deadline: float | None = 
             raise BackendRefused(backend, "execution-failure") from None
         finally:
             writer.close()
-        if not reader.poll(max(0.0, end - time.monotonic())):
-            raise BackendRefused(backend, "timeout")
-        try:
-            encoded = reader.recv_bytes(maxlength=MAX_OUTPUT_BYTES)
-        except EOFError:
-            raise BackendRefused(backend, "execution-failure") from None
-        except (OSError, ValueError):
-            raise BackendRefused(backend, "malformed-result") from None
+        encoded = _receive(reader, end, backend)
         process.join(max(0.0, end - time.monotonic()))
-        if process.is_alive() or time.monotonic() > end:
+        if process.is_alive() or time.monotonic() >= end:
             raise BackendRefused(backend, "timeout")
         if process.exitcode != 0:
             raise BackendRefused(backend, "execution-failure")
@@ -244,20 +351,19 @@ def execute(adapter, plan, documents, backend: str, *, deadline: float | None = 
         if set(payload) != {"result"}:
             raise BackendRefused(backend, "malformed-result")
         result = validate_output(payload["result"], plan, backend)
-        if time.monotonic() > end:
+        if time.monotonic() >= end:
             raise BackendRefused(backend, "timeout")
+        completed = True
         return result
     finally:
-        reader.close()
-        if process.is_alive():
-            cleanup_end = time.monotonic() + CLEANUP_SECONDS
-            process.terminate()
-            process.join(max(0.0, CLEANUP_SECONDS / 2))
-            if process.is_alive():
-                process.kill()
-                process.join(max(0.0, cleanup_end - time.monotonic()))
-        if process.pid is not None:
-            process.join(0)
+        try:
+            reader.close()
+            close_failed = False
+        except Exception:  # noqa: BLE001 -- close failure stays value-free
+            close_failed = True
+        cleanup_failed = _cleanup_worker(process, group_ready, private)
+        if (close_failed or cleanup_failed) and completed:
+            raise BackendRefused(backend, "close-failure")
 
 
 def _send_payload(connection, payload):

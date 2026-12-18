@@ -27,6 +27,7 @@ QUERY_SUCCESSORS = [
     ROOT / 'tests/fixtures/ontology-from-questions/successors/query-successor.json',
     ROOT / 'tests/fixtures/questions-feedback/phase-4/query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/pyrel/phase-1/query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/integration/souffle-query-successor.json',
 ]
 
 
@@ -250,6 +251,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-6/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-7/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/integration/pyrel-dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/integration/souffle-dynamic-query-successor.json',
 ]
 
 

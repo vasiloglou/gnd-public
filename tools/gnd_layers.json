@@ -1305,6 +1305,14 @@
     "gnd.derivation_backend_pyrel_worker": {
       "lane": "export",
       "layer": "lanes"
+    },
+    "gnd.derivation_backend_souffle": {
+      "lane": "export",
+      "layer": "lanes"
+    },
+    "gnd.derivation_backend_souffle_projection": {
+      "lane": "export",
+      "layer": "lanes"
     }
   },
   "schema_version": 1

@@ -1,0 +1,105 @@
+{
+  "base": "bc455b603db27c455375b266fbe89ee2cb15f377",
+  "candidate": "e0decaa974ef81fd7391e9c40e0ebd5208cb8c02",
+  "original_sha256": "7828da6a242d5e0fc996e176f1ba1f2943dab3307b17cc7bb81be8d961e1fe75",
+  "estimate_sha256": "7828da6a242d5e0fc996e176f1ba1f2943dab3307b17cc7bb81be8d961e1fe75",
+  "approval": "ff1523f81ab1af9a0d19fc06faafe5809f79942a6d3c153367e7e8d001d1bbb0",
+  "paths": [
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "category": "source",
+      "added": 3,
+      "removed": 3
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "category": "generated",
+      "added": 12,
+      "removed": 12
+    },
+    {
+      "path": "dev/components/modules/export.md",
+      "category": "generated",
+      "added": 15,
+      "removed": 12
+    },
+    {
+      "path": "dev/components/modules/tools.md",
+      "category": "generated",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "docs/reference/souffle-derivations.md",
+      "category": "source",
+      "added": 22,
+      "removed": 10
+    },
+    {
+      "path": "src/gnd/derivation_backend_process.py",
+      "category": "source",
+      "added": 21,
+      "removed": 11
+    },
+    {
+      "path": "src/gnd/derivation_backend_souffle.py",
+      "category": "source",
+      "added": 74,
+      "removed": 16
+    },
+    {
+      "path": "src/gnd/derivation_backend_souffle_projection.py",
+      "category": "source",
+      "added": 72,
+      "removed": 18
+    },
+    {
+      "path": "src/gnd/export/souffle_runtime.py",
+      "category": "source",
+      "added": 52,
+      "removed": 32
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/souffle/phase-4/dynamic-query-successor.json",
+      "category": "fixtures",
+      "added": 59,
+      "removed": 0
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "category": "tests",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_souffle_derivations.py",
+      "category": "tests",
+      "added": 552,
+      "removed": 4
+    },
+    {
+      "path": "tools/measure_souffle_derivations.py",
+      "category": "source",
+      "added": 18,
+      "removed": 7
+    }
+  ],
+  "estimates": {
+    "source": [
+      60,
+      1000
+    ],
+    "tests": [
+      80,
+      900
+    ],
+    "fixtures": [
+      0,
+      180
+    ],
+    "generated": [
+      0,
+      180
+    ]
+  }
+}

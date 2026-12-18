@@ -1,10 +1,10 @@
 # Phase 1 · Run a verified Soufflé bundle
 
-Blocked draft · r1 · Requires shared snapshot bindings, corpus and authorization for a real 64-bit Soufflé run. No implementation authorized.
+Phase specification r2 · December 16, 2026 · [Plan decision](../001-plan-gate.md).
 
 ## 2. Provenance
 
-[Plan r1](souffle-derivations-plan.md) §§0–10 · December 15, 2026 · [#443](https://github.com/vasiloglou/gnd-public/issues/443) · source `a0c606c2`. No earlier phase, review opinion or decision in this milestone. [SF2](../../souffle-integer-filters/003-phase-SF2.md) and the [close sweep](../../souffle-integer-filters/005-milestone-close.md) establish the supported filter fragment and the work-limit precedence exception.
+[Plan r3](souffle-derivations-plan.md) §§0–10 · December 15, 2026 · [#443](https://github.com/vasiloglou/gnd-public/issues/443) · source `a0c606c2`. Apply the plan ruling and panel dispositions. [SF2](../../souffle-integer-filters/003-phase-SF2.md) and the [close sweep](../../souffle-integer-filters/005-milestone-close.md) establish the supported filter fragment and the work-limit precedence exception.
 
 ## 3. Obligations
 
@@ -37,7 +37,7 @@ One fully selected model compiles to a verified bundle and runs in the actual to
 | Execution and output | `bounded process`, `souffle` → `export.souffle_runtime`, `infra.bounded_process`. | Keep the existing Soufflé-specific verified process path and decoding. Add only the validated bridge. |
 | Integer expressions | `stratified`, `render_souffle` and source search of `souffle_integer.py`. | Reuse IntegerFilters, including signed range and expansion controls. |
 
-Propose private `src/gnd/derivation_backends/souffle.py` (120–210 lines), with `prepare_bundle(snapshot, plan, *, limits)` and `execute_bundle(bundle, *, executable, limits)`. Types and snapshot byte retention await the common contract. Require the full validated input identity and complete selected head roster. Reject any projection in this phase. Do not reopen mutable source paths after preparation.
+Propose private `src/gnd/derivation_backend_souffle.py` (120–210 lines), with `prepare_bundle(snapshot, plan, *, limits)` and `execute_bundle(bundle, *, executable, limits)`. Types and snapshot byte retention await the common contract. Require the full validated input identity and complete selected head roster. Reject any projection in this phase. Do not reopen mutable source paths after preparation.
 
 Preserve exact input bytes and format in the private snapshot or refuse if a faithful binding is unavailable. Reuse `render_souffle`, `write_souffle_bundle` in an exclusive private directory and `run_souffle`, whose prepare step verifies before invoking a resolved tool. Bind the verified bytes to the original prepared input as well as the manifest. Check version and width through the selected runner. Use the existing bounded decoder, checking duplicates before any set normalization if required by the shared protocol. For admissible output map symbols, head and primitive tags back through the checked role table. Reject any missing or unexpected relation, token or column. No worker output or raw file is part of the public response.
 
@@ -71,7 +71,7 @@ Add `tests/test_souffle_derivations.py`. Each C1 case below must pass under pyte
 | Index and lint · run | `python3 scripts/components_index.py changed --base main --strict` and `uv run ruff check` → 0 | Refresh for base, source or configuration changes. Compare to untouched base if red. |
 | Historical · cadence | `uv run pytest -q -m "evidence or census"` only when selected | No inherited historical, certification or native result. Reassess if pinned bytes or replay scope change. Main push owns the default suite. |
 
-Proposed native run `uv run pytest -q -m derivation_oracle tests/test_souffle_derivations.py tests/test_souffle_integer_filters.py --tb=short` → 0, no skipped required cases. Final executable selection is unresolved. Requalify for tool, platform, bundle, decoder, fixture or limit changes.
+Native run selected. Use Soufflé 2.5 64-bit from the isolated bottle selected on PATH. Run `uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short` with exit 0, at least one native execution and zero required skips. Requalify on tool, input, policy or implementation changes.
 
 dvt-verification {"driver":"codex","slow":{"command":"uv run pytest -q -m \"evidence or census\"","trigger":"Separate owner selection for historical or census claims","reason":"Focused checks cover the changed runtime and consumers"}}
 
@@ -85,4 +85,8 @@ Estimate 120–210 adapter lines, 170–260 tests and up to 40 lines in existing
 
 ## 11. Approval instrument
 
-Propose corpus-first with bundle mutations under `tests/fixtures/derivation_backends/souffle/`, expected results separate. The actual corpus and projection-independent input binding require the common contract. Resolve every open row and any requested spec review at the separate gate after plan review and approval. Confirm driver, commands and slow selection then. Require private capture with live and completed checks, independent diff and refactoring reviews and a numbered phase record under the [series gates](../../prepared-derivations/README.md#gates-for-every-phase).
+Adopt D1 and D2 and the complete r3 C1 obligations. The following controls supersede provisional choices in the draft. Run only a complete eligible roster in C1. Preserve exact original input bytes, use pre-normalization row checks, verify coverage and enforce a single deadline and process cleanup. 2999 and 3000 are Integer data values only. Test time at 4999 and 5000 ms separately.
+
+Use the #27 Plan, typed relations and private registration only. Preserve the public reserved name. Freeze case groups C1.1 through C1.4 in §8 in order, including every listed variation. Use the #27 hand answers where applicable and independent literals for additional examples. Keep complete empty rows distinct from incomplete-coverage. Unsupported constructs yield unsupported-feature, excess work resource-limit, malformed results malformed-result and hung execution timeout. Keep existing distinct public refusal codes. Require the plan MVP test_first_query and separate native lane. All success cases must match roles and rows exactly without fallback.
+
+Apply 256 heads, 1,024 clauses, 100,000 intermediate rows and returned cells each, 8 MiB encoded output, 1,000 default rows per head and five seconds total with one second cleanup. Preserve tighter engine ceilings. The default verification selection includes the current plan exit command. Apply the approved identical baseline and manual staged check for this phase. Shared files are serialized by the supervisor. Estimate up to 1,800 changed source and test lines for the lifecycle, protocol and fault controls. Record actual growth separately.

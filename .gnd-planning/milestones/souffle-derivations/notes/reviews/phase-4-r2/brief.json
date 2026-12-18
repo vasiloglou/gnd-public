@@ -1,0 +1,98 @@
+{
+  "base": "bc455b603db27c455375b266fbe89ee2cb15f377",
+  "base_commit": "bc455b603db27c455375b266fbe89ee2cb15f377",
+  "claims": [
+    "Try to refute each substantive repair. For each added branch, regular expression, split and slice consider a legal input missing from the fixtures. Give distinct numbered findings, severity, path and line, input, expected and observed or predicted result, evidence limits and remaining risks. Distinguish predictions from executed tests."
+  ],
+  "created": "2026-12-17T07:35:50.456184+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/reviews/phase-4-r2/diff.patch",
+      "sha256": "02b13614fb38d3e7a199ed27e617416ad63c248ecdc7a15d70a8c399f8966225"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/evidence/phase-4/repair/results.md",
+      "sha256": "d4dcee0f2337e2fae70138c557856fa384d6ea502a1bc00f4b3e06f5f9f7d3d7"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/evidence/phase-4/repair/verification.json",
+      "sha256": "a33b913c7c87d04224f19af9b9c1c1b071d72e726dd621e6d97563fdd905d588"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/phase-4-gate.md",
+      "sha256": "ff1523f81ab1af9a0d19fc06faafe5809f79942a6d3c153367e7e8d001d1bbb0"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/phase-4-spec.md",
+      "sha256": "7828da6a242d5e0fc996e176f1ba1f2943dab3307b17cc7bb81be8d961e1fe75"
+    },
+    {
+      "path": "docs/reference/souffle-derivations.md",
+      "sha256": "d13e53fb52a1deab2514880247daef9101d9a75d91426f9e845296c1906553a0"
+    },
+    {
+      "path": "src/gnd/derivation_backend_process.py",
+      "sha256": "edff5a38d3dd6f4ec1f5b049a0a2b8c200783318ff1ad4891ef6470d2e8bff26"
+    },
+    {
+      "path": "src/gnd/derivation_backend_souffle.py",
+      "sha256": "1b80f47a45fa9f9b94570341be62dca3dd4a94a3aef34c05259145da685952e2"
+    },
+    {
+      "path": "src/gnd/derivation_backend_souffle_projection.py",
+      "sha256": "d3e14847004b458d94f5e44a89ce71c80a142654ccdd28a92d4968e02468cefc"
+    },
+    {
+      "path": "src/gnd/export/souffle_runtime.py",
+      "sha256": "a78d93e01c111030c5073664079837384a5d5e63565ca83aa15a6cf56364ed8f"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/souffle/phase-4/dynamic-query-successor.json",
+      "sha256": "f2d51c0260f567c340ffe1b9f7772e30428413faaa74186aa28bb4b9d3c478b7"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "5af1d7827403dd43fd88143b9a4edd8472b6a30f60080801e546872a1edfb7a4"
+    },
+    {
+      "path": "tests/test_souffle_derivations.py",
+      "sha256": "1b142d55bf6a40c2b1d502bad129acf541f4f92c001ce4dc318c2ff731da3632"
+    },
+    {
+      "path": "tools/measure_souffle_derivations.py",
+      "sha256": "295819d9fcd86f2bedeeaaef4cdf662662e60b38bb15d1cac577fb12c3bf7fab"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/reviews/close-r6/FINDINGS.md",
+      "sha256": "43c299e59a397c17772d37a1d262fdfe74620d58d43f8c06b36a46a7bc4a6a56"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/souffle-derivations-plan.md",
+      "sha256": "d50553431157f9a78df782716a92c38dfaa69312f9c13425a47868ce70ff3c33"
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "sha256": "f1df2112d105a268156e8d891a19e5200f5675356bc4be40b9538ae70fa96ce2"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "8488ac4f85c502c4efdb336b2550116e997ad2644d83e9ec163e133b8baa95de"
+    }
+  ],
+  "head": "7c90b67324b6737c94eb1123f54327c24e0a03af",
+  "left_out": [],
+  "notes": [
+    ".gnd-planning/milestones/souffle-derivations/evidence/phase-4/repair/large.json is a generated raw measurement ledger reserved for close. See verification.json for the exact digest and results.md for the measurements.",
+    ".gnd-planning/milestones/souffle-derivations/evidence/phase-4/repair/small.json is a generated raw measurement ledger reserved for close. See verification.json for the exact digest and results.md for the measurements.",
+    "dev/components/COMPONENTS.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/_root.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/export.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/tools.md supplied as exact patch only. Generated catalog or index."
+  ],
+  "pr": null,
+  "question": "Limit your entire reply to 450 words, concise findings only. Always finish with the required VERDICT line. Does the souffle-derivations phase 4 implementation repair the sixth round findings and outstanding prior obligations without regressions? Review phases 3 and 4 together, including early worker exit and group cleanup, runtime admission, aggregate cardinality bounds, scope projection, refusal order, partial response handling, the request deadline and child cleanup. Do not execute commands or tests. Review the actual diff, tests and spec. This is a phase code review. The separate close panel reviews the raw benchmark ledgers.",
+  "subject": "phase",
+  "version": 1
+}

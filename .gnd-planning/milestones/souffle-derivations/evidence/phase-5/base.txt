@@ -1,0 +1,2 @@
+capability: src/gnd/derivation_backend_souffle_projection.py:project matches semantics.snapshot_spec / src/gnd/semantic_spec.py:fact_projection_rows (fact, project, source). Record reuse/adapt/reject.
+changed against fc6f1e40f710cca6c31d4d66a368cd478eced2ba (fc6f1e4): 11 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

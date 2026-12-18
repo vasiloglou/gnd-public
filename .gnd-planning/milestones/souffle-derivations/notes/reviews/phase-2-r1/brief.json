@@ -1,0 +1,81 @@
+{
+  "base": "7ea059b44240dca5058fb4bd860b8c50e9ed6bf9",
+  "base_commit": "7ea059b44240dca5058fb4bd860b8c50e9ed6bf9",
+  "claims": [
+    "Check the diff for regressions, correctness and example-fitted code. Describe legal discriminating inputs and their predicted outcomes where execution is unavailable. Report distinct findings with stable IDs, severity and supporting code. Include any limits on your checks."
+  ],
+  "created": "2026-12-16T23:55:04.457745+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "32600c8c4dc2ca24026ffe6a37f22267ea1a0feba4aad617998300527433d259"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/phase-2-gate.md",
+      "sha256": "fb3011132ff9b127093442e93cbff8bf2fd7f85224a88b95cf9a035e355395a5"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/phase-2-spec.md",
+      "sha256": "81e1329abd525038640fd4c99470758de28ac5db9cfb8edcd14546b7880230a5"
+    },
+    {
+      "path": "docs/reference/souffle-derivations.md",
+      "sha256": "f04bb24dd2cc9f7f31a631a612da25d9cbcec51f8f5829523be0e45536caf4d6"
+    },
+    {
+      "path": "src/gnd/derivation_backend_process.py",
+      "sha256": "3985353059ad601e8077478993e7608edb48166d632a4e542f6af21cc842327b"
+    },
+    {
+      "path": "src/gnd/derivation_backend_souffle.py",
+      "sha256": "91fb543cc17b46f588bcdde4ac1ade299f68ec93a27777fd3c127d1a6ff44d9d"
+    },
+    {
+      "path": "src/gnd/derivation_backend_souffle_projection.py",
+      "sha256": "3b7d6af52c4de86ea720563ff349966458639ecb7b0469783b8df1a0edcba1bc"
+    },
+    {
+      "path": "src/gnd/export/souffle_runtime.py",
+      "sha256": "8531f3492f13b4f17d73db737d5a21f95a7b2c4d3518e79b5a70c4a33670166e"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/souffle/phase-2/dynamic-query-successor.json",
+      "sha256": "4adb80498a5631ed685a42ff780adc85e0d60eb19b23648878b1a2f326c376a9"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/souffle/phase-2/query-successor.json",
+      "sha256": "d0efd8137cea0aba33c9d6fb9e55c1073806a7bf290fac1fc0c2ec6d4f325b54"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "b504fbce5e94570512e0d66e759be1a9bab5d71ff1795307eaad99b11459c1c8"
+    },
+    {
+      "path": "tests/test_souffle_derivations.py",
+      "sha256": "43db3b86206313ec856f21682ffbe6b624da089ba48bca34320fee2f64da5154"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "c68db2a69969b41f90d81f5234271defb4fbaeeeecba5f2a8ec8a762ccd62656"
+    },
+    {
+      "path": "tools/measure_souffle_derivations.py",
+      "sha256": "462031cfc90fd1b95fb2c7cfdfdd0c1e395b12064e24e8b9677ca23ddea1ee80"
+    }
+  ],
+  "head": "9519f9510aacfec09024df20d836bcb47e69ba04",
+  "left_out": [],
+  "notes": [
+    "dev/components/COMPONENTS.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/graph.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/_root.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/export.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/tools.md supplied as exact patch only. Generated catalog or index."
+  ],
+  "pr": null,
+  "question": "Does the private souffle-derivations adapter meet all phase 2 spec cases, including resource bounds, failure cleanup, typed row identity, disclosure, isolated execution and negative controls? Check for untested cases and regressions. Check each special branch using another legal input.",
+  "subject": "phase",
+  "version": 1
+}

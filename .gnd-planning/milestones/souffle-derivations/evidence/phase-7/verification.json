@@ -1,0 +1,57 @@
+[
+  {
+    "command": "uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short",
+    "exit": 0,
+    "output": "15 passed, 90 deselected in 14.75s"
+  },
+  {
+    "command": "uv run pytest -q -s -m derivation_oracle tests/test_souffle_derivations.py::test_benchmark --tb=short",
+    "exit": 0,
+    "output": "1 passed in 3.78s"
+  },
+  {
+    "command": "uv run pytest -q tests/test_souffle_derivations.py tests/test_souffle_integer_filters.py tests/test_public_souffle_input_contract.py tests/test_public_souffle_successors.py tests/test_guarded_disjunction.py --tb=short",
+    "exit": 0,
+    "output": "151 passed, 74 deselected in 62.86s (0:01:02)"
+  },
+  {
+    "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+    "exit": 0,
+    "output": "78 passed in 7.86s"
+  },
+  {
+    "command": "uv run python scripts/test_affected.py",
+    "exit": 0,
+    "output": "641 passed, 75 deselected in 114.66s (0:01:54)"
+  },
+  {
+    "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+    "exit": 0,
+    "output": "940 passed, 2 deselected in 182.80s (0:03:02)"
+  },
+  {
+    "command": "uv run ruff check",
+    "exit": 1,
+    "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+  },
+  {
+    "command": "python3 scripts/components_index.py changed --base main --strict",
+    "exit": 0,
+    "output": "changed against main (b6a9f88): 302 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+  },
+  {
+    "command": "python3 scripts/components_index.py changed --base d30e348ec4de445abbb2d5791dbed2165d3ab731 --strict",
+    "exit": 0,
+    "output": "changed against d30e348ec4de445abbb2d5791dbed2165d3ab731 (d30e348): 12 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+  },
+  {
+    "command": "python3 scripts/components_index.py --check --strict",
+    "exit": 0,
+    "output": "(no output)"
+  },
+  {
+    "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+    "exit": 0,
+    "output": "204 passed, 1 deselected in 72.10s (0:01:12)"
+  }
+]

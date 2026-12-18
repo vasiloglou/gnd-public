@@ -1,0 +1,51 @@
+# Phase 3 repair review — souffle-derivations (packet-only; nothing executed)
+
+Method: I reviewed only the supplied packet. I ran no code; all behavioral statements below are either (a) **recorded** outcomes quoted from `verification.json`/test sources in the packet, or (b) **traced predictions** from reading the full changed files. File hashes recorded in `verification.json` (`source_sha256`) match the packet's listed hashes for all four changed `src/` files and the driver (`743418fd…`, `6ea3476f…`, `6de3af01…`, `30e66577…`, `3c1d90ba…`). The gate's pinned spec hash `91b3ba27…` matches the supplied `phase-3-spec.md`; the Ruff baseline hash `a228167e…` matches the gate pin.
+
+## What I verified, per requested area
+
+**Aggregate cardinality (F1).** `_work_bound` (src/gnd/derivation_backend_souffle.py, ~84–183): I hand-traced the swapped-count fixture. Clause 0 and clause 1 each contribute `width(Integer)=502` (500 base values ∪ 500 `other` values, minus count roles), summed to `role_bounds=1004`; `counts[grouped]=min(1004, 500+500)=1000`; the join clause multiplies `1000×500=500,000 > 100,000` → `resource-limit` before launch. The independent-recursion fixture traces to `counts[closure]=4 ≤ MAX` with `dependent=False`, so no inflation. The pre-existing `test_count_copy…==6` assertion still traces to 6 (dependent inflation is capped by `min(role_bounds, sizes)`). Probes: aggregate head with only the count role (`{n:"$n"}`) → contribution 1, sound; dependence via `negate` only is missed by `dependent`, but negation cannot bind head values, so no under-bound; intra-component reads by a non-recursive head hit `name not in counts` → `unsupported-feature` (safe direction; `build_plan`/`derivation_strata` makes multi-head components recursive). Recorded: red1→green1 and green3 (32 passed) cover both regressions.
+
+**Scope projection (F4/F5).** `_survives` (projection.py ~44–56): inline constraints are validated against the meta-schema `inline_constraint` before the host ID is trusted (the disclosed intermediate "malformed local guard" defect); crossing constraints (selected ∩ refs ≠ ∅ ∧ refs − selected ≠ ∅) refuse `unsupported-closure`; selected constraints are retained (guard now kept for the exporter's support rules per the changed `test_projection_guarded_constraint_scope`); excluded-fact-local constraints drop with the fact. The example-fitted membership branch in `project` was **removed**; torn snapshots now uniformly raise `ValueError` → `malformed-result`. New base-coverage/row binding (`changed base coverage`, `changed base rows`) runs before the whole-model early return; agreement with `_base_relations` is indirectly confirmed by the recorded 93/78/581/940-pass suites.
+
+**Refusal order.** Membership edit with a stale plan: `unsupported-feature` → now `malformed-result` (uniform torn-snapshot code); a freshly prepared membership model still refuses `unsupported-feature` via `check_support` before the worker (`test_public_membership_refuses_before_worker`). Clause-identity checks precede constraint-scope checks; base-row checks precede projection. Consistent.
+
+**Partial response handling (F2).** `_receive` (process.py ~67–85) replaces `poll`+`recv_bytes` with a 4-byte signed length header plus chunked `select`/`os.read` under the deadline. Traced: length 0 → payload parse → `malformed-result`; negative or `> MAX_OUTPUT_BYTES` → `malformed-result`; mid-frame stall → `timeout`; EOF → `execution-failure`. Header decode matches multiprocessing's `!i` framing for ≤8 MiB payloads. Recorded: `test_partial_worker_frame_obeys_deadline` passes.
+
+**Request deadline (F2).** One absolute monotonic `end` computed in the parent, passed through spawn to `configure_worker`, and used by `execute_bundle` → `run_souffle` → `invoke` (`min(deadline, start+native_seconds)`) and `command`. Checks are `>= end` at 4999/5000 ms (recorded adapter and `execute_bundle` boundary tests). `deadline = min(deadline, DEADLINE_SECONDS)` clamps private callers. The parent backstops any in-worker stage that overshoots.
+
+**Child cleanup (F2).** Parent owns the `TemporaryDirectory`; worker calls `os.setsid()` so `pid == pgid`; engine children are launched with `start_new_session=False` in supervised mode, keeping the tree in the killable group. Cleanup order (SIGTERM group → terminate/join 0.5 s → SIGKILL group → kill/join to 1 s → join(0)) runs in `finally`, and `private.cleanup()` is nested in an inner `finally`, so the directory is removed even if a kill call raises. Recorded: hung-worker test asserts root removal and descendant death.
+
+**F3/F6–F11.** Driver pins resolved path + SHA-256 + version before/after each scale and marks `complete=False` on drift (code traced); `process_count` is `None` with explicit gaps (matches docs). Signed-endpoint/one-over/three-proof native tests exist and are recorded passing (14 oracle). The Ruff 116-finding exception is hash-pinned; `rules_check_exit: 2` (absent `dev/components/rules.json`) is disclosed as not-run. Component graph deltas are coherent with the projection module's new imports.
+
+## Findings
+
+**1. MEDIUM — cleanup `killpg` can replace an established refusal with `PermissionError` (predicted; macOS-specific).**
+`src/gnd/derivation_backend_process.py:137-139` and `:145-147` catch only `ProcessLookupError`. The sibling implementation this same diff edits (`src/gnd/export/souffle_runtime.py`, `command()` finally) catches `(ProcessLookupError, PermissionError)` with the comment "macOS may report EPERM for an already exited group" — and the diff *deleted* the old clause "cleanup must not replace a previously established refusal" while introducing code that can do exactly that.
+Input: a supervised worker that dies without delivering a frame (e.g., OOM-kill) on macOS. `_receive` raises `execution-failure`; cleanup reaches `os.killpg(pid, SIGTERM)` while the worker is an unreaped zombie group leader. Expected: `BackendRefused("souffle","execution-failure")`. Predicted observed: `PermissionError` propagates out of `execute` (inner `finally` still removes the directory, but `process.join(0)` is skipped, leaving a zombie until GC), and `PreparedDerivations.evaluate_result` catches only `BackendRefused`, so the public value-free refusal contract is broken. Could not execute on macOS; the EPERM behavior is taken from the project's own comment. Fix: catch `PermissionError` at both sites (or reap before signaling), matching the sibling.
+
+**2. LOW — second, stricter tool-version matcher in the measurement driver (standing check: duplicate matcher).**
+`tools/measure_souffle_derivations.py:35-45` (`_runtime_identity`) requires exact lines `"Version: 2.5"` / `"Word size: 64 bits"` via `splitlines()` membership, while the bridge admits `^Version:\s*2\.5\s*$` (`souffle_runtime.py`, `invoke`). Input: a legal shim the bridge accepts printing `Version: 2.5 ` (trailing space or tab). Expected: measurement proceeds with the bridge-admitted tool. Observed (predicted): `RuntimeError("Soufflé 2.5 64-bit is required")`, run exits 1. Fails closed (no corrupted evidence), but it is a fitted second matcher; align it with (or extract) the bridge's regex.
+
+**3. INFO — timely complete result refused if the worker has not exited by `end`.**
+`process.py:112-114`: `join` then `is_alive() or now >= end` → `timeout` even after a full valid frame arrived at 4.999 s. Conservative and arguably within "single request deadline"; no legal breaking input constructed (worker teardown after send is milliseconds). Style-level note only.
+
+## Standing check — matchers/branches tried, with inputs
+
+- `_receive` length decode: frames `len=0`, `len=-1`, `len=MAX+1`, partial `\x00\x00\x00\x04ab` (last is the committed fixture) — all safe codes; no breaking input.
+- `killpg` guards: macOS zombie-leader scenario above → **finding 1**.
+- `_runtime_identity` line matcher: `Version: 2.5 ` / tab / CRLF (CRLF is fine via `splitlines`) → **finding 2**.
+- `_work_bound` `dependent`/`count_roles` branches: swapped-count fixture, count-copy fixture, count-only head, negate-only dependence, intra-component read — no under-bound found; recursive-aggregate admission unverifiable (below).
+- `_survives` empty-`refs` refusal: a fact-less top-level constraint would now refuse where the old code retained it — could not establish such a constraint is legal (meta schema absent); direction is refusal, so not reported as a defect.
+- `objectified_as` branch, `covers`/base-rows branch, manifest role comparison (including duplicate `fact_type` collapse in `mapped` — only self-rendered symbols, unreachable): no legal breaking input.
+- `named_elements(value, "fact_types")` equivalence to the old `"fact_type"` scan: `model_queries.py` is not in the packet; a missed reference would surface as a dangling ref in `render_souffle` (refusal), so both failure directions are safe — unverifiable, not a finding.
+
+## Could not check
+
+Execution of any test or tool (all pass counts are packet-recorded, not reproduced); `small.json`/`large.json` ledgers, beast-3 claims, and executable digest `0933066a…` (files absent); whether the exporter admits aggregates inside recursive components (would bound `_work_bound`'s within-component count handling); `derivation_strata` SCC guarantee; meta-schema `$defs/inline_constraint` layout; DuckDB persistent-session non-interference (source absent); successor-chain hashes (phase-2 predecessor bytes absent); actual macOS EPERM behavior; real Soufflé `--version` byte format.
+
+## Assessment
+
+The substantive F1, F2, F4, F5, F6 repairs trace as sound and are backed by recorded red→green runs; refusal order, partial frames, the single deadline, and parent-owned directory cleanup are correctly implemented. Two narrow defects remain in the changed code: a predicted refusal-replacing `PermissionError` escape in the new group-cleanup path (contradicting the module's own edited comment), and a fitted duplicate version matcher in the evidence driver. Both are small, but the phase spec requires zero new findings on the candidate and the first sits directly in the F2 surface.
+
+VERDICT: CHANGES_REQUESTED

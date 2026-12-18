@@ -1807,14 +1807,14 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### export.souffle_lowering
-- does: Lower admitted relational derivations to bounded deterministic Souffle programs with symbols and origins [render_souffle].
+- does: Lower admitted relational derivations to bounded deterministic Souffle programs with symbols and origins [render_souffle]. Share count and Integer filter eligibility, including constant intermediate ranges, with prepared derivations [count_filter_supported, filter_shape_supported].
 - verbs: Souffle export, Datalog program, relational derivation, stratified negation, distinct count, typed token encoding, bounded Integer comparisons, input facts, origin map, symbol map, manifest, fragment refusal, work limits, render_souffle, SouffleLimits, guarded disjunction unsupported, guarded antecedent filters unsupported, membership unsupported, include root refusal
 - in: Model/candidate bytes, formats, reference snapshots and bounded SouffleLimits.
 - out: ExportResult containing program.dl, fact inputs, symbol/origin maps, retained inputs and manifest, or refusal.
 - status: canonical
 - modules: src/gnd/export/souffle.py, src/gnd/export/souffle_integer.py, src/gnd/export/souffle_types.py
 - uses: infra.input_policy, model.loading, model.population_loading, model.query_index, model.scalar_terms, witness.schema
-- used_by: export.lean_compile, export.lean_lowering, export.service, export.souffle_bundle, export.souffle_runtime
+- used_by: check.derivation_souffle, export.lean_compile, export.lean_lowering, export.service, export.souffle_bundle, export.souffle_runtime
 - tests: tests/test_public_souffle_input_contract.py, tests/test_public_souffle_successors.py, tests/test_public_derivation_parity_tools.py, tests/test_souffle_integer_filters.py
 - notes: Export records every constraint as excluded and claims no constraint verdict or assurance. Result types and limit ceilings belong here with the lowering they constrain.
 
@@ -1827,21 +1827,21 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/export/souffle_io.py
 - uses: export.souffle_lowering, infra.artifacts, infra.errors, model.loading
-- used_by: export.lean_bundle, export.lean_compile, export.service, export.souffle_runtime
+- used_by: check.derivation_souffle, export.lean_bundle, export.lean_compile, export.service, export.souffle_runtime
 - tests: tests/test_public_souffle_successors.py, tests/test_public_souffle_input_contract.py, tests/test_disclosure_mode.py, tests/test_souffle_integer_filters.py
 - notes: Reconstruction compares the whole regenerated file mapping, then reapplies caller ceilings; publication delegates to the artifact directory publisher.
 - reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
 
 
 ### export.souffle_runtime
-- does: Run verified Souffle programs with bounded output and independently replay mapped positive provenance [native_witness].
+- does: Run verified Souffle programs with bounded output and independently replay mapped positive provenance [native_witness]. Preserve raw row multiplicity for the private derivation bridge and enforce the request deadline. Record verification, execution and decoding durations on request. Use the parent request directory and process group for supervised derivation runs. Share the native version and executable identity policy with the measurement driver.
 - verbs: run Souffle, native execution, tool identity, version check, process group, output limits, decode extensions, explain provenance, native_witness, map_proof, replay certificate, positive witness, filtered dependency refusal, command, timeout, output validation
 - in: Verified/reconstructible bundle, selected executable, bounded limits and optional typed witness targets.
 - out: Native run report with validated extensions or independently replayed witness certificate/refusal.
 - status: canonical
 - modules: src/gnd/export/souffle_runtime.py
 - uses: export.souffle_bundle, export.souffle_lowering, infra.artifacts, infra.input_policy, model.loading, model.query_index, witness.replay, witness.schema
-- used_by: export.lean_compile, export.service
+- used_by: check.derivation_souffle, export.lean_compile, export.service
 - tests: tests/test_public_souffle_successors.py, tests/test_public_derivation_parity_tools.py, tests/test_disclosure_mode.py, tests/test_souffle_integer_filters.py
 - notes: Native execution checks Souffle 2.5 with 64-bit words; successful execution itself carries assurance none. Positive explanation trees are mapped and passed to the witness kernel before certificate return, including replay of the combined graph.
 
@@ -1943,7 +1943,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model/__init__.py, src/gnd/model/_includes.py, src/gnd/model/_authoring.py, src/gnd/model/_paths.py, src/gnd/model/flattening.py
 - uses: infra.artifacts, infra.errors, infra.input_policy, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.validation
-- used_by: assurance.policy, check.acceptance, check.admission, check.applicability, check.batch, check.catalogue, check.duckdb, check.element_coverage, check.extension_selection, check.incremental_reuse, check.needs_round_trip, check.prepared_derivations, … +97 more (graph.md)
+- used_by: assurance.policy, check.acceptance, check.admission, check.applicability, check.batch, check.catalogue, check.derivation_souffle, check.duckdb, check.element_coverage, check.extension_selection, check.incremental_reuse, check.needs_round_trip, … +98 more (graph.md)
 - part_of: subsystem.check, subsystem.codegen, subsystem.conformance, subsystem.evolve, subsystem.measure, subsystem.recovery, subsystem.synth
 - tests: tests/test_model_validation.py, tests/test_evolve_loading.py, tests/test_reference_population_corpus.py, tests/test_fu2_population_header.py, tests/test_nested_model_includes.py
 - notes: Private evolution history and analysis reuse the canonical compose worker without constructing invalid Models. Captured proposal input checks authored-byte identity, and candidate loading preserves the include-free byte resolver. The initializer owns loading and binding; _includes owns v5 direct composition, bounded v6 tree resolution and shared admission guards, and _paths owns retained roots and confined paths. Public moved names remain explicit identity aliases. Reference binding validates declared hashes and ownership using retained directory descriptors; reference-free loading retains a historical symlink fallback.
@@ -2429,7 +2429,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/input_policy.py
 - uses: (none)
-- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.derivation_pyrel, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, cli.api, … +69 more (graph.md)
+- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.derivation_pyrel, check.derivation_souffle, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, … +70 more (graph.md)
 - tests: tests/test_rf7_input_policy.py, tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py, tests/test_rf7_structure.py
 - notes: This is the shared syntax policy; infra.bounded_json adds proposal-oriented scalar and numeric ceilings with Decimal decoding.
 
@@ -2495,7 +2495,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/extensions.py
 - uses: check.branches, check.calculation_scope, check.incremental_reuse, check.universe, infra.errors, infra.exact_numbers, infra.verdict_prose, model.address, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation, semantics.snapshot_ir
-- used_by: check.acceptance, check.applicability, check.compiled_obligations, check.derivation_duckdb, check.evaluation_feedback, check.prepared_derivations, check.scoring, check.snapshot_decision, checker.evaluate, checker.reports, examples.plan_apps, model.population_sentences, … +1 more (graph.md)
+- used_by: check.acceptance, check.applicability, check.compiled_obligations, check.derivation_duckdb, check.derivation_souffle, check.evaluation_feedback, check.prepared_derivations, check.scoring, check.snapshot_decision, checker.evaluate, checker.reports, examples.plan_apps, … +2 more (graph.md)
 - tests: tests/test_incremental_extensions.py, tests/test_incremental_extensions_review.py, tests/test_m3_extension_preparation.py, tests/test_rf3_core.py, tests/test_public_adapter_derivation.py, tests/test_public_derivation_evaluation_complete.py, tests/test_prepared_derivations.py
 - checked: partial
 - notes: This is the defining calculation home below checker; historical checker names remain explicit aliases, and applicability consumes effective_view.
@@ -2699,7 +2699,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_queries.py
 - uses: (none)
-- used_by: api.graph_paths, check.admission, check.applicability, check.branches, check.catalogue, check.decisions, check.needs_round_trip, check.population_structure, check.question_rules, check.run_record, check.universe, checker.evaluate, … +29 more (graph.md)
+- used_by: api.graph_paths, check.admission, check.applicability, check.branches, check.catalogue, check.decisions, check.derivation_souffle, check.needs_round_trip, check.population_structure, check.question_rules, check.run_record, check.universe, … +30 more (graph.md)
 - tests: tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py
 - notes: Both accepted variant names currently use strict inheritance semantics; callers still select their variant explicitly.
 
@@ -2787,15 +2787,27 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_pyrel_derivations.py
 - checked: partial
 
+### check.derivation_souffle
+- does: Bind the complete prepared model to a verified Soufflé bundle and validate native rows and resource limits. Bind dependency-closed projections to validated original documents. Bound each aggregate clause separately and keep independent recursive domains separate from generated counts. Keep required object references and subtypes during projection. Check input limits, unsupported syntax, count helpers and recursive dependencies before execution. Check source clause coverage, kinds and ordered roles. Prove typed filter eligibility before compile and join work limits [preflight_plan]. Use bounded renderer admission before join estimation.
+- verbs: souffle derivations, private adapter, typed projection, bounded execution
+- in: Selected typed plan, validated source relations and execution limits
+- out: Complete typed relations or a value-free refusal
+- status: canonical
+- modules: src/gnd/derivation_backend_souffle.py, src/gnd/derivation_backend_souffle_projection.py
+- uses: check.prepared_derivations, export.souffle_bundle, export.souffle_lowering, export.souffle_runtime, infra.input_policy, model.loading, model.reference_resolution, model.scalar_terms, semantics.extensions
+- used_by: (none)
+- tests: tests/test_souffle_derivations.py
+- checked: partial
+
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests. Reset the DuckDB session after recoverable query refusals and invalidate it on interruption or failed cleanup. Send requested order to the DuckDB snapshot session and validate overflow metadata separately from one-shot replies. Bound compilation separately for PyRel and retain one deadline through native evaluation and validation.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests. Reset the DuckDB session after recoverable query refusals and invalidate it on interruption or failed cleanup. Send requested order to the DuckDB snapshot session and validate overflow metadata separately from one-shot replies. Bound compilation separately for PyRel and retain one deadline through native evaluation and validation. Check Soufflé typed eligibility before compilation budgets, supervise the worker process group and private directory, and preserve refusals through cleanup.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads, SnapshotSession, bounded snapshot worker, caller row sentinel
 - in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal
 - status: canonical
 - modules: src/gnd/prepared_derivations.py, src/gnd/derivation_backends.py, src/gnd/derivation_backend_process.py
 - uses: check.derivation_duckdb, check.extension_selection, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions
-- used_by: check.derivation_duckdb, check.derivation_pyrel, cli.api
+- used_by: check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle, cli.api
 - tests: tests/test_prepared_derivations.py, tests/test_derivation_backend_api.py
 - checked: partial
 - reread: 2026-12-16, checked phase 2 selection, typed plans and supervised optional execution. Python uses the reference calculator through its adapter with original path loading; optional adapters capture bounded source bytes and validate output before projection.
@@ -3173,7 +3185,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/terms.py
 - uses: infra.errors, infra.exact_numbers, model.reference_resolution, semantics.snapshot_ir
-- used_by: check.applicability, check.baseline, check.derivation_duckdb, check.derivation_pyrel, check.population_structure, check.question_rules, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, … +27 more (graph.md)
+- used_by: check.applicability, check.baseline, check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle, check.population_structure, check.question_rules, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, … +28 more (graph.md)
 - tests: tests/test_v62_phase3_terms.py, tests/test_v62_phase5_terms.py, tests/test_v71_phase1_dates.py, tests/test_v71_phase1_successors.py, tests/test_issue_286_role_keyed_maps.py
 - notes: Includes the guarded operand evaluator adapter and temporal syntax detection used to refuse unsupported consumers.
 - reread: 2026-11-26, beside the diff of src/gnd/terms.py since a8059ad (description and sample_population are no longer walked as syntax; role-keyed bind and head maps still are); still accurate.
@@ -3948,7 +3960,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - boundary cases: cli.synth_command, subsystem.synth, synth.boundary
 - bounded attempts: examples.plan_apps, exp.session_runtime
 - bounded compilation: export.lean_compile, model.population_shape
-- bounded execution: check.derivation_duckdb, check.derivation_pyrel
+- bounded execution: check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle
 - bounded inventory: export.lean_bundle, recovery.command
 - bounded json: exp.candidate_patch, infra.bounded_json, infra.data_file
 - bounded process: exp.tests_runner, infra.bounded_process
@@ -4127,7 +4139,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - prepared calculation: check.calculation_scope, semantics.extensions
 - primitive resolution: extract.vocabulary, synth.comparison
 - print issues: infra.output, infra.text_output
-- private adapter: check.derivation_duckdb, check.derivation_pyrel
+- private adapter: check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle
 - process group: agent.architecture_smoke, export.souffle_runtime, infra.bounded_process
 - process status: exp.declared_invocation, infra.exit_codes
 - process streams: assurance.claim_graph, assurance.claims
@@ -4228,7 +4240,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tracked roster: evolve.schema, examples.expense_evolution
 - type evidence: cli.discover_command, discover.service, discover.type_evidence
 - typed identity: discover.population_view, model.anchor_identity
-- typed projection: check.derivation_duckdb, check.derivation_pyrel
+- typed projection: check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle
 - typed scalar: semantics.snapshot_adapter, witness.schema
 - uninstall skills: cli.lifecycle_command, install.skill_lifecycle
 - vacuity: discover.solver, synth.prediction

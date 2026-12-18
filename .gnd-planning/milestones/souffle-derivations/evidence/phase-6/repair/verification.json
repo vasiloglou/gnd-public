@@ -1,0 +1,124 @@
+{
+  "all_src_and_tools_manifest_sha256": "90a310a157e9e6875a05fae48d76d16cb7579826a5c5f2bec7fa1d366edfe058",
+  "candidate": "4c40eb71ee7b0a4bc116a5afea69045a94fa43af",
+  "completed_checks": [
+    {
+      "exit": 0,
+      "observations": 19,
+      "trace_issues": 0,
+      "work_turn": 1
+    },
+    {
+      "exit": 0,
+      "observations": 12,
+      "trace_issues": 0,
+      "work_turn": 2
+    }
+  ],
+  "final_verification_host": "beast-3",
+  "measurement": {
+    "large": {
+      "command": "python -m tools.measure_souffle_derivations --scale large --out large.json",
+      "complete": true,
+      "exit": 0,
+      "outcomes": {
+        "fit": 129,
+        "resource-limit": 2,
+        "unsupported-feature": 69
+      },
+      "path_normalized_sha256": "e342c9b826972ddd9bb9ff2761d88f446dc517ffd4690439dc8e2bcc50a8c3b7",
+      "raw_sha256": "238147c140eb2471ad91b09824e80f05e90a562b3a41cfb38af412a6166ee266"
+    },
+    "small": {
+      "command": "python -m tools.measure_souffle_derivations --scale small --out small.json",
+      "complete": true,
+      "exit": 0,
+      "outcomes": {
+        "fit": 129,
+        "resource-limit": 2,
+        "unsupported-feature": 69
+      },
+      "path_normalized_sha256": "91977457f830a9f2fd37ff3a2d3c3aec9f2a70d38a6338fa2c88edcc3085b58d",
+      "raw_sha256": "53a4b60b4160ec5dc72b469901026a9cf137b3b95e01e36b0893f7281b30b01c"
+    }
+  },
+  "phase_base": "7c7de0e904fcc38c69c61fbe5099311ab2a4305e",
+  "ruff_identical_to_base": true,
+  "ruff_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+  "source_sha256": "aa700a85b5b01b48bcea8774816fa117a5d9250da0661054021227ae674f15f4",
+  "supervisor_probe": [
+    "count 1 preparation unsupported-feature public refused unsupported-feature",
+    "count 9000 preparation unsupported-feature public refused unsupported-feature",
+    "add 1 bound 24 public ok None",
+    "add 9000 preparation resource-limit public refused resource-limit",
+    "mixed 1 ModelValidationError model validation failed: $.fact_types[73].derivation_rule.head[n]: variable '$v' plays a role of type 'num' here and a role of type 'integer' at $.fact_types[73",
+    "mixed 9000 ModelValidationError model validation failed: $.fact_types[73].derivation_rule.head[n]: variable '$v' plays a role of type 'num' here and a role of type 'integer' at $.fact_types[73"
+  ],
+  "tests_during_repair": {
+    "additional.log": "2 failed, 202 passed, 1 deselected in 51.56s",
+    "forged-green.log": "1 passed, 73 deselected in 0.10s",
+    "green1-derivation_oracle.log": "2 failed, 13 passed, 59 deselected in 11.06s",
+    "guards.log": "2 failed, 938 passed, 2 deselected in 153.15s (0:02:33)",
+    "red1-default.log": "5 failed, 69 deselected in 0.33s",
+    "red1-derivation_oracle.log": "15 passed, 59 deselected in 12.10s",
+    "red2-default.log": "5 passed, 70 deselected in 6.45s",
+    "red2-scalar.log": "1 failed in 0.10s"
+  },
+  "verification": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short",
+      "exit": 0,
+      "output": "15 passed, 60 deselected in 12.60s"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_souffle_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 3.15s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_souffle_derivations.py tests/test_souffle_integer_filters.py tests/test_public_souffle_input_contract.py tests/test_public_souffle_successors.py tests/test_guarded_disjunction.py --tb=short",
+      "exit": 0,
+      "output": "121 passed, 74 deselected in 40.98s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 6.27s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "611 passed, 75 deselected in 91.31s (0:01:31)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 177.48s (0:02:57)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against main (b6a9f88): 252 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base 7c7de0e904fcc38c69c61fbe5099311ab2a4305e --strict",
+      "exit": 0,
+      "output": "changed against 7c7de0e904fcc38c69c61fbe5099311ab2a4305e (7c7de0e): 12 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+      "exit": 0,
+      "output": "204 passed, 1 deselected in 58.10s"
+    }
+  ]
+}

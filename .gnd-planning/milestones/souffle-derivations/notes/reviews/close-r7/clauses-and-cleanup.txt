@@ -1,0 +1,9 @@
+visible at cleanup False execution-failure visible after allowance False
+visible at cleanup False execution-failure visible after allowance False
+visible at cleanup False execution-failure visible after allowance False
+visible at cleanup False execution-failure visible after allowance False
+visible at cleanup False execution-failure visible after allowance False
+visible at cleanup False execution-failure visible after allowance False
+public {'backend': 'souffle', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'both', 'status': 'complete', 'rows': [{'source': 'aa', 'target': 'bb'}, {'source': 'bb', 'target': 'aa'}, {'source': 'xx', 'target': 'yy'}, {'source': 'yy', 'target': 'xx'}]}]}
+clauses 2 bound 4 rows {'both': [['aa', 'bb'], ['bb', 'aa'], ['xx', 'yy'], ['yy', 'xx']]}
+clauses 1 bound 2 rows {'both': [['aa', 'bb'], ['bb', 'aa'], ['xx', 'yy'], ['yy', 'xx']]}

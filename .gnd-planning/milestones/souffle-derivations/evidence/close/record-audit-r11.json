@@ -1,0 +1,145 @@
+[
+  {
+    "record": ".gnd-planning/milestones/souffle-derivations/001-plan-gate.md",
+    "commit": "c8e0650d9ed4fb6c69d663594d62b9ecaec0ac7a",
+    "sha256": "c43724e04dabe9d7fb23ee50e28612a052113dfcf13121dea64e2e12aacd2382",
+    "bound": 8,
+    "later_changed": [],
+    "questions": [
+      "Record measured capabilities and omissions at close. Preserve the series open questions and the shared writer constraint."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/souffle-derivations/002-phase-1.md",
+    "commit": "7ea059b44240dca5058fb4bd860b8c50e9ed6bf9",
+    "sha256": "0f79302c12aff8b75debfece84dbeb488d69e4f84bad2bbd26647fb69baf86ce",
+    "bound": 36,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/graph.md",
+      "dev/components/modules/_root.md",
+      "dev/components/modules/export.md",
+      "docs/reference/souffle-derivations.md",
+      "src/gnd/derivation_backend_souffle.py",
+      "src/gnd/export/souffle_runtime.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_souffle_derivations.py",
+      "tools/gnd_layers.json"
+    ],
+    "questions": [
+      "C2 owns the full capability matrix and benchmark. Four valid reviews remain mandatory at close."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/souffle-derivations/003-phase-2.md",
+    "commit": "d4e0225de16630fcc25098349477650d508db121",
+    "sha256": "f8f5a95a6f6ffc47f81c032976a2aa3bd030db8bf8c28a3a85411c7c180bff1c",
+    "bound": 44,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/graph.md",
+      "dev/components/modules/_root.md",
+      "dev/components/modules/export.md",
+      "dev/components/modules/tools.md",
+      "docs/reference/souffle-derivations.md",
+      "src/gnd/derivation_backend_process.py",
+      "src/gnd/derivation_backend_souffle.py",
+      "src/gnd/derivation_backend_souffle_projection.py",
+      "src/gnd/export/souffle_runtime.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_souffle_derivations.py",
+      "tools/measure_souffle_derivations.py"
+    ],
+    "questions": [
+      "Retain the existing resource limits and guarded-constraint refusals. No acceleration claim. Four valid close reviews remain mandatory."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/souffle-derivations/004-phase-3.md",
+    "commit": "e0decaa974ef81fd7391e9c40e0ebd5208cb8c02",
+    "sha256": "fb6561996ce01e8db2c886f2287c42a59957dbbc37a23075854e5e137ffa2d03",
+    "bound": 51,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/graph.md",
+      "dev/components/modules/_root.md",
+      "dev/components/modules/export.md",
+      "docs/reference/souffle-derivations.md",
+      "src/gnd/derivation_backend_process.py",
+      "src/gnd/derivation_backend_souffle.py",
+      "src/gnd/derivation_backend_souffle_projection.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_souffle_derivations.py"
+    ],
+    "questions": [
+      "Retain the process-group identity and cleanup timing limitations for the independent close assessment. Integrated verification stays with the owner under #443."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/souffle-derivations/005-phase-4.md",
+    "commit": "16c25a2bbf26e2b5c1a6c8a67586127ab17cd6df",
+    "sha256": "8a2533ae68b656a01de4549313ee497e8fc7b32f15e81f74bcd65a383a799f04",
+    "bound": 39,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/modules/_root.md",
+      "dev/components/modules/export.md",
+      "docs/reference/souffle-derivations.md",
+      "src/gnd/derivation_backend_process.py",
+      "src/gnd/derivation_backend_souffle.py",
+      "src/gnd/derivation_backend_souffle_projection.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_souffle_derivations.py"
+    ],
+    "questions": [
+      "Integrated parity and registration remain with the owner under #443. Review the independent close findings before admitting this private implementation."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/souffle-derivations/006-phase-5.md",
+    "commit": "e99e6d21586ebf32e16bc086a67002a4f41c55b6",
+    "sha256": "3f99f9f5fc73f6492205439e9b6a81447984ae14aab57c6e9e4186e6d8eb105a",
+    "bound": 35,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/graph.md",
+      "dev/components/modules/_root.md",
+      "docs/reference/souffle-derivations.md",
+      "src/gnd/derivation_backend_souffle_projection.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_souffle_derivations.py"
+    ],
+    "questions": [
+      "The milestone maintainer retains integrated parity and private registration under #443. Reconcile the phase evidence and reviewer dispositions before the separate close decision."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/souffle-derivations/007-phase-6.md",
+    "commit": "17e556fba07cdfda22b80b250b5758016274f8bd",
+    "sha256": "aba291f11fa037b30921e84d9acdeea02573420bfde8857710ad1ffc357048cb",
+    "bound": 41,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/modules/_root.md",
+      "dev/components/modules/export.md",
+      "src/gnd/derivation_backend_souffle.py",
+      "src/gnd/derivation_backend_souffle_projection.py",
+      "src/gnd/export/souffle_integer.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_souffle_derivations.py"
+    ],
+    "questions": [
+      "Four valid independent close opinions remain required. The integration maintainer owns public registration, arbitrary private plan validation, shared supervisor and integrated parity under #443. Unsupported translations must raise a safe exception and stop the affected task."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/souffle-derivations/008-phase-7.md",
+    "commit": "657d9f4e82b44d162a61b46c671bf5dfde65f02d",
+    "sha256": "0a875ea7f598818147192acb002223bc7417fceb4d2c9695d02123646100e8c4",
+    "bound": 42,
+    "later_changed": [],
+    "questions": [
+      "Four valid opinions from a new full close panel remain required. The integration maintainer owns public registration, shared dispatch and supervisor hardening under #443. Continue the explicit exception and coding assistant handoff procedure for unsupported translations."
+    ]
+  }
+]

@@ -1,0 +1,73 @@
+{
+  "base": "c8e0650d9ed4fb6c69d663594d62b9ecaec0ac7a",
+  "base_commit": "c8e0650d9ed4fb6c69d663594d62b9ecaec0ac7a",
+  "claims": [
+    "Check the diff for regressions, correctness and example-fitted code. Describe legal discriminating inputs and their predicted outcomes where execution is unavailable. Report distinct findings with stable IDs, severity and supporting code. Include any limits on your checks."
+  ],
+  "created": "2026-12-16T23:10:55.455676+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "43d51bfa5347e66f7f935130aceff2d5f3bd86447b632c6b061ede6b5d67d6e1"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/phase-1-gate.md",
+      "sha256": "2a44889443d55c593310e0800d0777defd1620a023fa724091ff96c030c21ec6"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/phase-1-spec.md",
+      "sha256": "c83b61aef2dd79b8e318b9dd1c7d403880372c694f4a11ed1dc8e3b582ef8260"
+    },
+    {
+      "path": "docs/reference/souffle-derivations.md",
+      "sha256": "832882934c7fad915b3dbbced354ac0ccff0c6c590c6e04c5278fa356ed1140e"
+    },
+    {
+      "path": "src/gnd/derivation_backend_souffle.py",
+      "sha256": "665cd6af2e23d6d3cb5552bbdc685ad59d150d6401b3622406c6cae3e5e01a62"
+    },
+    {
+      "path": "src/gnd/export/souffle_runtime.py",
+      "sha256": "61069893eaa70f22ec1b4c3c0c57063d9c9aa00446423976c290d2b1818871b4"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/souffle/phase-1/dynamic-query-successor.json",
+      "sha256": "7048a8d7df396c04e4eff1e31002e99f3df8ed81b0188b2ca104d59fa6f4122d"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/souffle/phase-1/query-successor.json",
+      "sha256": "ba5ec43e056eb733a40f2c527d58abe15890fccc8d7ad4bf8b2c45ad9bfb7705"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "bf337b530fdc11fac3ea82eb6769559e60354bf47072738091b1d8e827c2a0ff"
+    },
+    {
+      "path": "tests/test_development_scaffold.py",
+      "sha256": "cff15e6cb064d62bcc54ee78f50b9a5c59f21ddbf8fbe54a2d649b8955ff68ae"
+    },
+    {
+      "path": "tests/test_souffle_derivations.py",
+      "sha256": "3c2481fddc570f72cb0c279bb50a545b7039e3389dffeab9dfbb1710a245d16b"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "8de5c04795c6b323d711ccda74925075bef14be0c37bffbf732b02c5efeed655"
+    }
+  ],
+  "head": "581cde3218d6252f4c5c07aa8663f34a2af9d9db",
+  "left_out": [],
+  "notes": [
+    "dev/components/COMPONENTS.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/graph.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/_root.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/export.md supplied as exact patch only. Generated catalog or index.",
+    "Current red controls for mandatory repair. The CLI byte comparison in test_first_query fails against a text oracle. Inspect downstream substitution and cleanup checks too."
+  ],
+  "pr": null,
+  "question": "Does the private souffle-derivations adapter meet all phase 1 spec cases, including resource bounds, failure cleanup, typed row identity, disclosure, isolated execution and negative controls? Check for untested cases and regressions. Check each special branch using another legal input.",
+  "subject": "phase",
+  "version": 1
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/souffle-derivations/notes/souffle-derivations-plan.md",
+    "sha256": "6b1f331092d3dc3c78b83dab82b059b3ad03814c64df6c3c7bda422b5491edfe",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "souffle-derivations plan",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Review the engine-specific milestones and verification ledger. Identify blocking gaps in execution semantics, limits, parity and evidence. Give a concrete distinguishing input per concern.",
+      "Follow the requested JSON Lines schema exactly. Emit one head and then one object per concern. Use no prose outside the JSON objects."
+    ]
+  }
+}

@@ -10,9 +10,9 @@ import copy
 import dataclasses
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
-from time import monotonic
 
 import pytest
 
@@ -281,49 +281,43 @@ def test_t3b_primary_key_tie_break_ignores_declaration_order(tmp_path):
     assert keys == {("room_room_nr", "slot_slot_code")}
 
 
-def _timed(scale):
-    sys.path.insert(0, str(ROOT / "tests"))
-    from support.rmap_large import large_rmap_model
-
-    from gnd.model import load_model
-    from gnd.rmap import dispositions, map_model
-
-    return large_rmap_model, load_model, map_model, dispositions
+def _rmap_measurements(paths, *, report_dispositions=False):
+    # Unrelated models retained by an integrated regression shard can dominate
+    # generation-2 collection time. Each scaling workload gets a fresh interpreter
+    # for comparable wall-time and timeit measurements of the production calls.
+    command = [sys.executable, str(ROOT / "tests/support/rmap_large.py"), *map(str, paths)]
+    if report_dispositions:
+        command.append("--dispositions")
+    completed = subprocess.run(
+        command, cwd=ROOT, capture_output=True, text=True, check=True, timeout=180,
+    )
+    return json.loads(completed.stdout)
 
 
 @pytest.fixture(scope="module")
-def large_models(tmp_path_factory):
-    large_rmap_model, load_model, _, _ = _timed(1)
+def rmap_measurements(tmp_path_factory):
+    from support.rmap_large import large_rmap_model
+
     root = tmp_path_factory.mktemp("rmap-large")
-    models = {}
+    paths = []
     for scale in (1, 5):
         path = root / f"x{scale}.json"
         path.write_text(json.dumps(large_rmap_model(1400 * scale, 4500 * scale)))
-        models[scale] = load_model(path)
-    return models
+        paths.append(path)
+    return _rmap_measurements(paths, report_dispositions=True)
 
 
-def _best(model, repeats=3):
-    _, _, map_model, dispositions = _timed(1)
-    best = float("inf")
-    for _ in range(repeats):
-        start = monotonic()
-        dispositions(model, map_model(model))
-        best = min(best, monotonic() - start)
-    return best
-
-
-def test_t4_reporter_scale_time_bound(large_models):
+def test_t4_reporter_scale_time_bound(rmap_measurements):
     """1,400 entities and 4,500 fact types. Measured 0.067 s on 2026-11-24; bound 30x that."""
-    assert _best(large_models[1]) < 2.0
+    assert rmap_measurements[0]["wall_seconds"] < 2.0
 
 
-def test_t4b_growth_is_not_quadratic(large_models):
+def test_t4b_growth_is_not_quadratic(rmap_measurements):
     """5x the size (10x exceeds MAX_MODEL_BYTES). Linear is about 5, quadratic about 25.
 
     Measured 5.47 after the fix; 27.2 before it (spec finding).
     """
-    assert _best(large_models[5]) / _best(large_models[1]) < 12
+    assert rmap_measurements[1]["algorithm_seconds"] / rmap_measurements[0]["algorithm_seconds"] < 12
 
 
 def test_t5_variant_measurement_covers_census_and_corpus(tmp_path):
@@ -499,22 +493,16 @@ def _composite_model(entities):
 
 
 def test_r9_composite_identification_is_not_superlinear(tmp_path):
-    from gnd.model import load_model
-    from gnd.rmap import map_model
-
-    times = {}
-    for entities in (100, 400):
+    sizes = (100, 400)
+    paths = []
+    for entities in sizes:
         path = tmp_path / f"c{entities}.json"
         path.write_text(json.dumps(_composite_model(entities)))
-        model = load_model(path)
-        best = float("inf")
-        for _ in range(3):
-            start = monotonic()
-            schema = map_model(model)
-            best = min(best, monotonic() - start)
-        assert len(schema.tables) == entities
-        times[entities] = best
-    assert times[400] / times[100] < 8  # linear about 4; quadratic about 16
+        paths.append(path)
+    results = _rmap_measurements(paths)
+    for entities, result in zip(sizes, results, strict=True):
+        assert len(result["tables"]) == entities
+    assert results[1]["algorithm_seconds"] / results[0]["algorithm_seconds"] < 8  # linear about 4; quadratic about 16
 
 
 # --- Review round 2 regressions (notes/reviews/phase-OB2-r2, F1-F8) --------------------------
@@ -632,22 +620,17 @@ def test_r2_f7_external_uniqueness_over_unary_roles_is_not_a_flag_key(tmp_path, 
 
 
 def test_r2_f8_external_unique_keys_are_not_quadratic(tmp_path):
-    from gnd.model import load_model
-    from gnd.rmap import map_model
-
-    times = {}
-    for phones in (1000, 4000):
+    sizes = (1000, 4000)
+    paths = []
+    for phones in sizes:
         path = tmp_path / f"p{phones}.json"
         path.write_text(json.dumps(_customer_with_phone(phones)))
-        model = load_model(path)
-        best = float("inf")
-        for _ in range(3):
-            start = monotonic()
-            schema = map_model(model)
-            best = min(best, monotonic() - start)
-        assert len(_table(schema, "customer").unique_keys) == phones
-        times[phones] = best
-    assert times[4000] / times[1000] < 6  # linear about 4; quadratic about 16
+        paths.append(path)
+    results = _rmap_measurements(paths)
+    for phones, result in zip(sizes, results, strict=True):
+        (count,) = [count for name, count in result["tables"] if name == "customer"]
+        assert count == phones
+    assert results[1]["algorithm_seconds"] / results[0]["algorithm_seconds"] < 6  # linear about 4; quadratic about 16
 
 
 # --- OB3 additions to the public surface (OB3 spec E3, E4) -------------------------------------

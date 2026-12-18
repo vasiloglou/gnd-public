@@ -1,0 +1,94 @@
+{
+  "candidate": "00e47aa2178e2e4b20974bf0954a01bed2c9b6c3",
+  "plan_sha256": "d50553431157f9a78df782716a92c38dfaa69312f9c13425a47868ce70ff3c33",
+  "run_sha256": "1a31f2f31e5cf5bb4a3b7fa2c3635c7c2908cfa20a13b83d7709d089a3dcd2a7",
+  "successful_reviewer_ids": [
+    "codex",
+    "qwen",
+    "gemini",
+    "glm"
+  ],
+  "checks": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short",
+      "exit": 0,
+      "output": "15 passed, 54 deselected in 13.53s"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_souffle_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 3.26s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_souffle_derivations.py tests/test_souffle_integer_filters.py tests/test_public_souffle_input_contract.py tests/test_public_souffle_successors.py tests/test_guarded_disjunction.py --tb=short",
+      "exit": 0,
+      "output": "115 passed, 74 deselected in 41.26s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 6.71s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "603 passed, 75 deselected in 93.91s (0:01:33)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 168.94s (0:02:48)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against main (b6a9f88): 222 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base fc6f1e40f710cca6c31d4d66a368cd478eced2ba --strict",
+      "exit": 0,
+      "output": "changed against fc6f1e40f710cca6c31d4d66a368cd478eced2ba (fc6f1e4): 37 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py tests/test_public_souffle_input_contract.py tests/test_public_souffle_successors.py tests/test_souffle_integer_filters.py --tb=short",
+      "exit": 0,
+      "output": "238 passed, 60 deselected in 62.20s (0:01:02)"
+    }
+  ],
+  "records": [
+    {
+      "record": ".gnd-planning/milestones/souffle-derivations/001-plan-gate.md",
+      "sha256": "c43724e04dabe9d7fb23ee50e28612a052113dfcf13121dea64e2e12aacd2382"
+    },
+    {
+      "record": ".gnd-planning/milestones/souffle-derivations/002-phase-1.md",
+      "sha256": "0f79302c12aff8b75debfece84dbeb488d69e4f84bad2bbd26647fb69baf86ce"
+    },
+    {
+      "record": ".gnd-planning/milestones/souffle-derivations/003-phase-2.md",
+      "sha256": "f8f5a95a6f6ffc47f81c032976a2aa3bd030db8bf8c28a3a85411c7c180bff1c"
+    },
+    {
+      "record": ".gnd-planning/milestones/souffle-derivations/004-phase-3.md",
+      "sha256": "fb6561996ce01e8db2c886f2287c42a59957dbbc37a23075854e5e137ffa2d03"
+    },
+    {
+      "record": ".gnd-planning/milestones/souffle-derivations/005-phase-4.md",
+      "sha256": "8a2533ae68b656a01de4549313ee497e8fc7b32f15e81f74bcd65a383a799f04"
+    },
+    {
+      "record": ".gnd-planning/milestones/souffle-derivations/006-phase-5.md",
+      "sha256": "3f99f9f5fc73f6492205439e9b6a81447984ae14aab57c6e9e4186e6d8eb105a"
+    }
+  ]
+}

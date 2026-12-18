@@ -1,0 +1,5 @@
+note: main (c8223fc) is 201 commit(s) behind origin/main (b6a9f88): comparing with origin/main
+capability: src/gnd/derivation_backend_souffle.py:prepare_bundle matches recovery.verify / src/gnd/recovery/verify.py:verify_recovery_bundle (bundle, byte, selected, verify). Record reuse/adapt/reject.
+capability: src/gnd/derivation_backend_souffle.py:execute_bundle matches export.applications / src/gnd/export/applications.py:execute_application (byte, complete, execute). Record reuse/adapt/reject.
+capability: src/gnd/derivation_backend_souffle_projection.py:project matches semantics.snapshot_spec / src/gnd/semantic_spec.py:fact_projection_rows (fact, project, source). Record reuse/adapt/reject.
+changed against origin/main (b6a9f88): 83 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

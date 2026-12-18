@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "run_sha256": "73f847441ec767f3f06070b319891061356c5b3e23404f208e9a172bb7fec453",
+  "summary": "Five valid independent reviews. Codex approved. Four requested revisions. An independent legal-model probe confirmed a refusal-priority defect when overflowing Integer operations coexist with large join work. Keep the milestone open until repairs and measurement evidence are reconciled.",
+  "agreed_concerns": [
+    {
+      "title": "Process and memory observation",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-r10-process-census-labeling"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-r10-process-census-gap"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "severity": "medium",
+      "group_id": "G4",
+      "summary": "Separate cumulative counters cannot establish concurrent memory usage or process counts."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "sf-preflight-overflow-and-render-order"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "sf-public-support-omits-role-types"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "sf-projection-unverified-plan-roles"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "close-r10-benchmark-overlap"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "r10-delta-file-reconciliation"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Range proof and work limits",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "sf-preflight-overflow-and-render-order"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Use the same supported-type, literal and range validation before the work bound within the bounded native input scope.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "sf-preflight-overflow-and-render-order",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Public plan preflight",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "sf-public-support-omits-role-types"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 2,
+      "fix_id": "F2",
+      "action": "Exercise typed unsupported conditions under the compile budget and integrate the support check before resource refusal.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "sf-public-support-omits-role-types",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Private plan role identity",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "sf-projection-unverified-plan-roles"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 3,
+      "fix_id": "F3",
+      "action": "Validate the private role roster and ordered types against source declarations, including empty relations.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "sf-projection-unverified-plan-roles",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Process and memory observation",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-r10-process-census-labeling"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-r10-process-census-gap"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "rank": 4,
+      "fix_id": "F4",
+      "action": "Measure the two scales with a process-tree observer that follows child sessions and label its measurement limits.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-r10-process-census-labeling",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-r10-process-census-gap",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Timing overlap",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-r10-benchmark-overlap"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 5,
+      "fix_id": "F5",
+      "action": "Label the affected timing table or repeat without concurrent tests.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-r10-benchmark-overlap",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Delta scope",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "r10-delta-file-reconciliation"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "rank": 6,
+      "fix_id": "F6",
+      "action": "Enumerate all changed paths, their ownership and whether the driver inputs changed.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "r10-delta-file-reconciliation",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

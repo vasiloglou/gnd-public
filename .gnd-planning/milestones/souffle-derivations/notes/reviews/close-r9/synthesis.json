@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "run_sha256": "1a31f2f31e5cf5bb4a3b7fa2c3635c7c2908cfa20a13b83d7709d089a3dcd2a7",
+  "summary": "Four valid opinions. Three requested revision and one approved. Follow-up reproduced a refusal priority defect. Keep qualification open pending repair. Residual hardening remains distinct from the supported-case results.",
+  "agreed_concerns": [
+    {
+      "title": "Group identity and scheduler assumptions",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "group-id-reuse"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-r9-supervision-residuals"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "glm"
+      ],
+      "severity": "medium",
+      "group_id": "G2",
+      "summary": "A group may disappear between a probe and signal. Parent loss and other schedulers remain outside the evidence."
+    },
+    {
+      "title": "Removal failure",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "cleanup-failure-artifacts"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-r9-private-dir-retention"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "glm"
+      ],
+      "severity": "medium",
+      "group_id": "G3",
+      "summary": "A private root may survive a failed removal. The preserved earlier failure can obscure cleanup diagnostics."
+    },
+    {
+      "title": "Private capability tags",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "private-clause-kind-tags"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-r9-forged-kind-tags"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "glm"
+      ],
+      "severity": "low",
+      "group_id": "G4",
+      "summary": "Source identity does not prove that a caller supplied the right kind tags."
+    },
+    {
+      "title": "Worker double fault",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "worker-close-overwrites-prior-refusal"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-r9-worker-close-masks-refusal"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "glm"
+      ],
+      "severity": "medium",
+      "group_id": "G5",
+      "summary": "Close can replace a compile or execution refusal in the worker. The parent cleanup behaves differently."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "preflight-where-and-kind-precedence"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "work-bound-integer-number-domain-split"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "cleanup-worker-startup-setsid-race"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Unsupported filters under high work",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "preflight-where-and-kind-precedence"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Use the same capability rules as the renderer before estimating work and exercise both refusal paths.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "preflight-where-and-kind-precedence",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "base": "HEAD",
+  "base_commit": "274e6f1bf4768bd6f6c863f914e98216eb2bf119",
+  "claims": [
+    "Check actual source against legal alternatives for new special cases and typed refs. Actual focused operations default 12 passed and native selected 5 passed (3 operation tests + 2 uniqueness parity). Report only concrete blockers, distinguish hardening, put required terminal verdict last."
+  ],
+  "created": "2026-12-18T22:17:46.597097+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/rule-backends/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "7feab63e34763446ae6420553f894163e63cf9e0afec229c4a13d901b37c066c"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "29bc6541d2b1ea71fc87137a4f7d47fb96c0c4c0462a5cffbc1508b9b7e94fbd"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "3da7d75ce31113d28f5ce46de2fec25210bf930e87c85e2fdcbb92b183b6fa42"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "34efdc9c9da8762cb928ce28cd2c3c4b4bb9dcaabd7ca56ee648c921c220875b"
+    },
+    {
+      "path": "dev/components/modules/export.md",
+      "sha256": "bcb2769db4e0002ec08ad4c30ce81750db26f97253bed7dff99e6e66e5cf0a30"
+    },
+    {
+      "path": "docs/reference/disclosure.md",
+      "sha256": "096c0e350b429a3c269e18f1b7c8c93ea16a3c0aae454ce4b81a8542c686ced2"
+    },
+    {
+      "path": "docs/reference/pyrel-derivations.md",
+      "sha256": "96dabba812564cc8399ea08851867ed556a642aad93a984cbeb425fa59f04109"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "a3fbb7adfabb9f54dbbd0e637226b7f087883c61be171638c23a396df7312c07"
+    },
+    {
+      "path": "docs/runtimes/pyrel.md",
+      "sha256": "af152c02c22f93c1f3e15b977ad28465d1ec9dfc11d4affc0d5945c36e959c98"
+    },
+    {
+      "path": "src/gnd/export/pyrel_rules.py",
+      "sha256": "ae7d23e3665c94957d09805981889c8750b26135a90847db6511364d77be666c"
+    },
+    {
+      "path": "src/gnd/operation_backends.py",
+      "sha256": "3a7dcd2e4ea255d290fed60b15244744cd91bc9504a9b19787fb4676e146c3e9"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "c94891671f40081a71c3d592b963ef68b3b765d4d5080de020f495d321a43644"
+    },
+    {
+      "path": "src/gnd/rule_backend_pyrel.py",
+      "sha256": "e65750f90682a1364355c92c254246a6698b921aa2dcdd6f8e5cd69bdd18acb8"
+    },
+    {
+      "path": "src/gnd/rule_backend_pyrel_operations.py",
+      "sha256": "1e97e48ed9d2ca1b6c7d4551a756204f3fef10d579e2d198e5c11ac3ba384fbe"
+    },
+    {
+      "path": "src/gnd/rule_backend_pyrel_operations_worker.py",
+      "sha256": "d3dd7c542956c940e049acca02c7d4da7bbdb3fb6f5bbe1d807faf6c38eef1a1"
+    },
+    {
+      "path": "src/gnd/transition.py",
+      "sha256": "cf8e656cf3d177685bdd8d53c6997eb7282109b8bfc1825134f08415ef473762"
+    },
+    {
+      "path": "tests/fixtures/rule_backends/operation-capabilities.json",
+      "sha256": "4c35b8067965fb5189621c14f4d9259a584e88b422938bcb8b997e120d072ad0"
+    },
+    {
+      "path": "tests/fixtures/rule_backends/phase-3/dynamic-query-successor.json",
+      "sha256": "749124d7773992a62ee3c63646f2d87b22472af95c8bd1ccbb7381d298d46878"
+    },
+    {
+      "path": "tests/fixtures/rule_backends/phase-3/query-successor.json",
+      "sha256": "62411d6f018a7df379c66c2d74d293c1c2fadeaeb0f11c07e9b5a7af89526c4c"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "43dd7d7f693885900412167185f10edd54980e449977ec86a0e33292c8187a2f"
+    },
+    {
+      "path": "tests/test_rf7_structure.py",
+      "sha256": "025f17e5e05534405a60c6da3e792497c24d6b0103ef2f9b3e1b5ce1cba5f423"
+    },
+    {
+      "path": "tests/test_rule_backends.py",
+      "sha256": "6cef2eeddd950d8507f33ec39ccc6553f1a3e2c9af0a0d76a0f95c4573ad33fe"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "291ed823672180586cf6d209d1ab13cbca1b90600e99a444842e60728f047107"
+    },
+    {
+      "path": ".gnd-planning/milestones/rule-backends/notes/phase-3-spec.md",
+      "sha256": "11f9849dd0270d2d9c0b9c50480ed9bcdbc690cdc90ff76c64ae96621386cde6"
+    }
+  ],
+  "head": "274e6f1bf4768bd6f6c863f914e98216eb2bf119",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does C3 correctly reuse GND ordered transition state, existing PyRel _plan_checks and _compiled_checks query results, stable operation and step identity, correct precondition/dynamic/standing parity and compiled opt-in, safe results on coverage, malformed/missing state/native output and deadline, with legacy transitions and constraints preserved? Review only concrete correctness failures of the qualified public scope. User requested focused verification, not historical PyRel case lane. Concise verdict.",
+  "subject": "phase",
+  "version": 1
+}

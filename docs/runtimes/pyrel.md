@@ -1,9 +1,9 @@
 # PyRel: audit release approvals and write relational queries
 
-Prepared selected constraint checks use a separate local interpreter profile:
+Prepared selected constraint and operation checks use a separate local interpreter profile:
 relationalai 2.5.0, DuckDB 1.5.6 and ruamel-yaml 0.19.1. See the
 [prepared Python API](../reference/python-api.md#check-selected-constraints-on-a-prepared-snapshot)
-for its bounded qualified shapes and refusal contract. The standalone
+for its bounded qualified shapes and refusal contract. Prepared operation checks execute existing generated rule queries on GND-authored step states and require native/reference agreement. The standalone
 tutorial below retains its own runtime and report contract.
 
 

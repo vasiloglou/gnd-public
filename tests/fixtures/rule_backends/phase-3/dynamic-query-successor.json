@@ -1,0 +1,107 @@
+{
+ "schema_version": 1,
+ "reason": "C3 selected operation adapter and GND state observer",
+ "predecessor": "tests/fixtures/rule_backends/phase-2/dynamic-query-successor.json",
+ "predecessor_sha256": "6d05f1467f9090f90e8f7292194aa93aa9e8b10fa5feb69de079871edc06308a",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/operation_backends.py",
+   "_declarations",
+   "operations[step['op']]",
+   1
+  ],
+  [
+   "src/gnd/operation_backends.py",
+   "_reference",
+   "compiled.get(locator)",
+   1
+  ],
+  [
+   "src/gnd/operation_backends.py",
+   "_reference",
+   "selected[locator]",
+   2
+  ],
+  [
+   "src/gnd/operation_backends.py",
+   "_reference",
+   "step_rows.get(locator, [])",
+   1
+  ],
+  [
+   "src/gnd/operation_backends.py",
+   "_reference",
+   "steps[number - 1]",
+   1
+  ],
+  [
+   "src/gnd/operation_backends.py",
+   "_typed_shape",
+   "kinds[role]",
+   1
+  ],
+  [
+   "src/gnd/operation_backends.py",
+   "_typed_shape",
+   "objects.get(reference.get('value_type'))",
+   1
+  ],
+  [
+   "src/gnd/operation_backends.py",
+   "_typed_shape",
+   "row[role]",
+   2
+  ],
+  [
+   "src/gnd/operation_backends.py",
+   "_typed_shape",
+   "state.facts.get(fact_type, ())",
+   1
+  ],
+  [
+   "src/gnd/operation_backends.py",
+   "_typed_shape",
+   "step['bindings'][param['name']]",
+   1
+  ],
+  [
+   "src/gnd/operation_backends.py",
+   "check_selected_operations",
+   "known[locator]",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel_operations.py",
+   "evaluate_operations",
+   "actual[key]",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel_operations.py",
+   "evaluate_operations",
+   "row[key]",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel_operations_worker.py",
+   "_evaluate",
+   "known[selection['locator']]",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel_operations_worker.py",
+   "_evaluate",
+   "state['facts'].get(check['of'], [])",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel_operations_worker.py",
+   "_rows",
+   "found[key]",
+   2
+  ]
+ ],
+ "result_distinct_rows": 10201,
+ "result_occurrences": 12642
+}

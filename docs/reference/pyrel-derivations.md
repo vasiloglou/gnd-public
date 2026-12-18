@@ -1,6 +1,8 @@
 # Local PyRel derivation projection
 
-The same selected interpreter also serves bounded prepared constraint requests.
+The same selected interpreter also serves bounded prepared constraint and operation requests.
+Prepared operation checks use the generated PyRel rule queries over states supplied by GND's transition walk. See [the selected operation API](python-api.md#check-selected-operations-on-a-prepared-snapshot) for the qualified fragment and whole-request refusal contract. The standalone PyRel plan runner keeps its own effect execution and output contract.
+
 The constraint worker checks relationalai 2.5.0, DuckDB 1.5.6 and
 ruamel-yaml 0.19.1. Select original positional references with
 `check_constraints_result(constraint_refs=[...])`. Its application oracle

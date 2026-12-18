@@ -734,6 +734,15 @@
     "gnd.rule_backend_pyrel_worker": {
       "layer": "entry"
     },
+    "gnd.operation_backends": {
+      "layer": "entry"
+    },
+    "gnd.rule_backend_pyrel_operations": {
+      "layer": "entry"
+    },
+    "gnd.rule_backend_pyrel_operations_worker": {
+      "layer": "entry"
+    },
     "gnd.derivation_backends": {
       "layer": "checking"
     },

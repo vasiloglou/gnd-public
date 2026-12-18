@@ -1917,6 +1917,7 @@ def _evaluate_to_state(
     steps: list[dict[str, Any]],
     *,
     pre_receipt: Any = None,
+    state_observer: Any = None,
 ) -> tuple[TransitionReport, State, Population | None]:
     """Evaluate the shared pre/step spine and return its admitted final state."""
     fixed_facts = {}
@@ -1946,6 +1947,8 @@ def _evaluate_to_state(
         covers = list(pre.covers or [])
         state = _state_of(pre)
         population: Population | None = pre
+        if state_observer is not None:
+            state_observer(0, pre)
         extension_view = structured_extension_view(model, pre)
     extensions = extension_view.facts
     unavailable = extension_view.unavailable
@@ -2034,6 +2037,8 @@ def _evaluate_to_state(
         )
         intermediate_view = new_effective_state
         population, unloadable = _load_intermediate(intermediate_view, model, covers, index)
+        if state_observer is not None:
+            state_observer(index, population)
         if unloadable is not None:
             result.verdicts.append(unloadable)
         elif population is not None:

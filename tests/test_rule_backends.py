@@ -1,11 +1,406 @@
-"""Prepared constraint verdicts over the validated physical population."""
+"""Prepared constraint and operation verdicts over validated physical populations."""
 import json
 
 import pytest
+from test_compiled_snapshot_obligations import small_case
 from test_duckdb_bindings import fixture
 
 from gnd import api
 from gnd.address import positional_constraint_ref
+from gnd.compiled_obligations import compiled_entries
+from gnd.model import load_model
+from gnd.transition import operations_digest, transition_model_identity
+
+
+def _steps_for(model, operation="record", value="x"):
+    return {"steps_schema": 1, "model": "fixture",
+            "model_digest": transition_model_identity(model),
+            "operations_digest": operations_digest(model.operations),
+            "steps": [{"op": operation, "bindings": {"x": value}}]}
+
+
+def _operation_refs(model):
+    step = "$.steps[1].preconditions[id=pre_permitted]"
+    standing = compiled_entries(model)[0][1]["locator"]
+    return step, standing
+
+
+def test_prepared_operations_python_and_refusal(tmp_path):
+    model_path, population_path = small_case(
+        tmp_path, facts={"recorded": [{"value": "a"}],
+                         "permitted": [{"value": "b"}]},
+    )
+    model = load_model(model_path)
+    steps = _steps_for(model, value="a")
+    pre_ref, standing = _operation_refs(model)
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        result = snapshot.check_operations_result(
+            steps, locators=[pre_ref, standing], compiled_operations=True,
+        )
+        assert result["status"] == "ok"
+        assert result["kind"] == "operations"
+        assert [(row["kind"], row["verdict"]) for row in result["verdicts"]] == [
+            ("precondition", "fail"), ("compiled-subset", "fail"),
+        ]
+        assert snapshot.check_operations_result(
+            steps, locators=[standing],
+        )["reason"] == "compiled-operations-opt-in-required"
+        assert snapshot.check_operations_result(
+            steps, locators=["$.steps[2].preconditions[id=pre_permitted]"],
+        )["reason"] == "unknown-operation-locator"
+        wrong = dict(steps, operations_digest="sha256:" + "0" * 64)
+        assert snapshot.check_operations_result(
+            wrong, locators=[pre_ref],
+        )["reason"] == "invalid-steps"
+        bound = dict(steps, steps=[{"op": "record", "bindings": {"x": 2}}])
+        assert snapshot.check_operations_result(
+            bound, locators=[pre_ref],
+        )["reason"] == "invalid-steps"
+        assert snapshot.check_operations_result(
+            dict(steps, pre_digest="sha256:" + "0" * 64), locators=[pre_ref],
+        )["reason"] == "invalid-steps"
+        for invalid in ([], [pre_ref, pre_ref], [""], [1], "bad"):
+            with pytest.raises(ValueError):
+                snapshot.check_operations_result(steps, locators=invalid)
+    with pytest.raises(RuntimeError, match="closed"):
+        snapshot.check_operations_result(steps, locators=[pre_ref])
+
+
+def test_prepared_operation_reference_pass_and_vacuous(tmp_path):
+    model_path, population_path = small_case(
+        tmp_path, facts={"recorded": [{"value": "x"}],
+                         "permitted": [{"value": "x"}]},
+    )
+    model = load_model(model_path)
+    pre_ref, standing = _operation_refs(model)
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        rows = snapshot.check_operations(
+            _steps_for(model), locators=[pre_ref, standing],
+            compiled_operations=True,
+        )
+    assert [row["verdict"] for row in rows] == ["pass", "pass"]
+    population_path.write_text(json.dumps({
+        "population": {"model": model_path.name, "source": "fixture",
+                       "covers": ["recorded", "permitted", "seed", "other"]},
+        "facts": {},
+    }))
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        row, = snapshot.check_operations(
+            _steps_for(model), locators=[standing], compiled_operations=True,
+        )
+    assert row["verdict"] == "vacuous"
+
+
+@pytest.mark.pyrel_oracle
+def test_prepared_pyrel_operations_native(tmp_path):
+    import os
+    from pathlib import Path
+
+    runtime = os.environ.get("GND_PYREL_RULE_RUNTIME")
+    assert runtime and Path(runtime).is_file(), "set GND_PYREL_RULE_RUNTIME for native selection"
+    for permitted, expected in (([{"value": "a"}], "pass"),
+                                ([{"value": "b"}], "fail")):
+        model_path, population_path = small_case(
+            tmp_path, facts={"recorded": [{"value": "a"}], "permitted": permitted},
+        )
+        model = load_model(model_path)
+        pre_ref, standing = _operation_refs(model)
+        with api.prepare_derivations(
+            model_path, population_path, backend="pyrel", backend_runtime=runtime,
+        ) as snapshot:
+            result = snapshot.check_operations_result(
+                _steps_for(model, value="a"), locators=[pre_ref, standing],
+                compiled_operations=True,
+            )
+        assert result["status"] == "ok", result["reason"]
+        assert [row["verdict"] for row in result["verdicts"]] == [expected, expected]
+
+
+@pytest.mark.pyrel_oracle
+def test_prepared_pyrel_dynamic_intermediate(tmp_path):
+    import os
+    from pathlib import Path
+
+    runtime = os.environ.get("GND_PYREL_RULE_RUNTIME")
+    assert runtime and Path(runtime).is_file(), "set GND_PYREL_RULE_RUNTIME for native selection"
+    fixtures = Path(__file__).parent / "fixtures/pyrel-rules-plans/review"
+    model_path = fixtures / "steps.orm.json"
+    pre_path = fixtures / "j1.pre.json"
+    steps = json.loads((fixtures / "j1.steps.json").read_text())
+    locator = "$.steps[2].dynamic_rules[0]"
+    for value, expected in ((1, "fail"), (4, "pass")):
+        chosen = json.loads(json.dumps(steps))
+        chosen["steps"][1]["bindings"]["before"] = value
+        if value == 1:
+            chosen["steps"].append(
+                {"op": "set_step", "bindings": {"recipe": "r1", "before": 4}}
+            )
+        with api.prepare_derivations(
+            model_path, pre_path, backend="pyrel", backend_runtime=runtime,
+        ) as snapshot:
+            result = snapshot.check_operations_result(chosen, locators=[locator])
+        assert result["status"] == "ok", result["reason"]
+        assert result["verdicts"][0]["verdict"] == expected
+
+
+def test_operation_capability_inventory():
+    from pathlib import Path
+
+    inventory = json.loads(
+        (Path(__file__).parent / "fixtures/rule_backends/operation-capabilities.json").read_text()
+    )
+    kinds = {"precondition", "dynamic-rule", "compiled-subset", "effect-check",
+             "dynamic-derived", "uncovered", "opaque-or-unsupported-type"}
+    engines = {"python", "duckdb", "pyrel", "souffle"}
+    assert {(row["kind"], row["engine"]) for row in inventory} == {
+        (kind, engine) for kind in kinds for engine in engines
+    }
+    assert len(inventory) == len(kinds) * len(engines)
+    assert all(row["owner"] and row["qualification"] and row["evidence"] for row in inventory)
+
+
+def test_operation_compiled_uncovered_and_warning(tmp_path):
+    model_path, population_path = small_case(
+        tmp_path, modality="deontic",
+        facts={"recorded": [{"value": "a"}], "permitted": []},
+    )
+    model = load_model(model_path)
+    pre_ref, standing = _operation_refs(model)
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        rows = snapshot.check_operations(
+            _steps_for(model, value="a"), locators=[pre_ref, standing],
+            compiled_operations=True,
+        )
+    assert [row["verdict"] for row in rows] == ["warning", "warning"]
+    population_path.write_text(json.dumps({
+        "population": {"model": model_path.name, "source": "fixture",
+                       "covers": ["recorded", "seed", "other"]},
+        "facts": {"recorded": [{"value": "a"}]},
+    }))
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        row, = snapshot.check_operations(
+            _steps_for(model, value="a"), locators=[standing],
+            compiled_operations=True,
+        )
+    assert row["verdict"] == "unchecked"
+    assert row["reason_code"] == "compiled-obligation-uncovered"
+
+
+@pytest.mark.pyrel_oracle
+def test_prepared_pyrel_compiled_vacuous_and_uncovered(tmp_path):
+    import os
+    from pathlib import Path
+
+    runtime = os.environ.get("GND_PYREL_RULE_RUNTIME")
+    assert runtime and Path(runtime).is_file(), "set GND_PYREL_RULE_RUNTIME for native selection"
+    model_path, population_path = small_case(tmp_path, facts={})
+    model = load_model(model_path)
+    _pre_ref, standing = _operation_refs(model)
+    with api.prepare_derivations(
+        model_path, population_path, backend="pyrel", backend_runtime=runtime,
+    ) as snapshot:
+        result = snapshot.check_operations_result(
+            _steps_for(model), locators=[standing], compiled_operations=True,
+        )
+    assert result["status"] == "ok", result["reason"]
+    assert result["verdicts"][0]["verdict"] == "vacuous"
+    population_path.write_text(json.dumps({
+        "population": {"model": model_path.name, "source": "fixture",
+                       "covers": ["recorded", "seed", "other"]},
+        "facts": {"recorded": [{"value": "a"}]},
+    }))
+    with api.prepare_derivations(
+        model_path, population_path, backend="pyrel", backend_runtime=runtime,
+    ) as snapshot:
+        result = snapshot.check_operations_result(
+            _steps_for(model), locators=[standing], compiled_operations=True,
+        )
+    assert result["status"] == "refused"
+    assert result["verdicts"] == []
+
+
+def test_operation_native_disagreement_and_disclosure(tmp_path, monkeypatch):
+    import sys
+
+    from gnd import rule_backend_pyrel_operations
+    from gnd.derivation_backends import BackendRefused
+
+    model_path, population_path = small_case(
+        tmp_path, facts={"recorded": [{"value": "a"}],
+                         "permitted": [{"value": "b"}]},
+    )
+    model = load_model(model_path)
+    pre_ref, _standing = _operation_refs(model)
+    monkeypatch.setattr(rule_backend_pyrel_operations, "evaluate_operations",
+                        lambda *_args: ["pass"])
+    with api.prepare_derivations(
+        model_path, population_path, backend="pyrel", backend_runtime=sys.executable,
+    ) as snapshot:
+        result = snapshot.check_operations_result(
+            _steps_for(model, value="a"), locators=[pre_ref],
+        )
+        assert result == {"backend": "pyrel", "kind": "operations",
+                          "status": "refused", "reason": "native-disagreement",
+                          "verdicts": []}
+        with pytest.raises(BackendRefused):
+            snapshot.check_operations(_steps_for(model, value="a"), locators=[pre_ref])
+        monkeypatch.setenv("GND_DISCLOSURE", "customer")
+        with pytest.raises(ValueError, match="unredacted=True"):
+            snapshot.check_operations_result(
+                _steps_for(model, value="a"), locators=[pre_ref], unredacted=True,
+            )
+
+
+@pytest.mark.parametrize(
+    ("facts", "instances", "limit"),
+    [({}, {"token": ["a"]}, "_MAX_CELLS"),
+     ({"recorded": [{"value": "a"}]}, {}, "_MAX_STRING_BYTES")],
+)
+def test_operation_retained_states_budget(facts, instances, limit, monkeypatch):
+    from types import SimpleNamespace
+
+    from gnd import operation_backends
+    from gnd.derivation_backends import BackendRefused
+
+    state = SimpleNamespace(facts=facts, instances=instances)
+
+    def repeated(_model, _pre, _steps, *, state_observer):
+        state_observer(0, state)
+        state_observer(1, state)
+        raise AssertionError("retained state budget was not enforced")
+
+    monkeypatch.setattr(operation_backends, limit, 1)
+    monkeypatch.setattr(operation_backends.transition, "_evaluate_to_state", repeated)
+    with pytest.raises(BackendRefused) as refused:
+        operation_backends._reference(None, None, [{}], [], {}, "pyrel")
+    assert refused.value.reason == "resource-limit"
+
+
+def test_operation_native_preflights_duplicate_pre_state(tmp_path, monkeypatch):
+    import sys
+
+    from gnd import operation_backends
+
+    model_path, population_path = small_case(
+        tmp_path, facts={"recorded": [{"value": "a"}, {"value": "a"}]},
+    )
+    model = load_model(model_path)
+    pre_ref, _standing = _operation_refs(model)
+
+    def unexpected(*_args):
+        raise AssertionError("reference walk began before native shape admission")
+
+    monkeypatch.setattr(operation_backends, "_reference", unexpected)
+    with api.prepare_derivations(
+        model_path, population_path, backend="pyrel", backend_runtime=sys.executable,
+    ) as snapshot:
+        result = snapshot.check_operations_result(_steps_for(model), locators=[pre_ref])
+    assert result["status"] == "refused"
+    assert result["reason"] == "duplicate-physical-row"
+    assert result["verdicts"] == []
+
+
+def test_operation_native_rejects_out_of_plan_row():
+    from types import SimpleNamespace
+
+    from gnd.rule_backend_pyrel_operations_worker import _evaluate
+
+    check = {"op": "record", "kind": "precondition", "locator": "preconditions[id=pre]",
+             "modality": "alethic", "key": "selected"}
+    locator = "$.steps[1].preconditions[id=pre]"
+    selection = {"locator": locator, "operation": "record", "step": 1,
+                 "kind": "precondition", "modality": "alethic"}
+    module = SimpleNamespace(STEP_CHECKS=[check], COMPILED=[])
+    request = {"plan": [["record", {}]], "states": [{}, {}], "selection": [selection]}
+    with pytest.raises(ValueError):
+        _evaluate(module, request, {"selected": [[2]]})
+
+
+def test_operation_foreign_backends_refuse(tmp_path):
+    import sys
+
+    model_path, population_path = small_case(tmp_path, facts={})
+    model = load_model(model_path)
+    pre_ref, _standing = _operation_refs(model)
+    for backend in ("duckdb", "souffle"):
+        options = {"backend_runtime": sys.executable} if backend == "souffle" else {}
+        with api.prepare_derivations(
+            model_path, population_path, backend=backend, **options,
+        ) as snapshot:
+            result = snapshot.check_operations_result(
+                _steps_for(model), locators=[pre_ref],
+            )
+        assert result["status"] == "refused"
+        assert result["reason"] == "unsupported-operation-backend"
+        assert result["verdicts"] == []
+
+
+def test_operation_native_malformed_and_spawn_errors(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from gnd import rule_backend_pyrel_operations
+
+    model_path, population_path = small_case(
+        tmp_path, facts={"recorded": [{"value": "a"}],
+                         "permitted": [{"value": "a"}]},
+    )
+    model = load_model(model_path)
+    pre_ref, _standing = _operation_refs(model)
+
+    def malformed(argv, _directory, _env, _timeout):
+        request = json.loads(Path(argv[-2]).read_text())
+        Path(argv[-1]).write_text(json.dumps({
+            "schema": 1, "digest": request["digest"], "runtime": request["runtime"],
+            "selection": [{**request["selection"][0], "verdict": "unproved"}],
+        }))
+        return SimpleNamespace(status="succeeded", process_group_cleaned=True)
+
+    with api.prepare_derivations(
+        model_path, population_path, backend="pyrel", backend_runtime=sys.executable,
+    ) as snapshot:
+        monkeypatch.setattr(rule_backend_pyrel_operations, "_run_worker", malformed)
+        result = snapshot.check_operations_result(
+            _steps_for(model, value="a"), locators=[pre_ref],
+        )
+        assert result["status"] == "refused"
+        assert result["reason"] == "malformed-native-result"
+        assert result["verdicts"] == []
+        def unavailable(*_args):
+            raise OSError("sensitive worker path")
+        monkeypatch.setattr(rule_backend_pyrel_operations, "_run_worker", unavailable)
+        result = snapshot.check_operations_result(
+            _steps_for(model, value="a"), locators=[pre_ref],
+        )
+        assert result["reason"] == "unsupported-runtime"
+        assert "sensitive" not in str(result)
+
+
+def test_prepared_compiled_work_limit(tmp_path):
+    model_path, population_path = small_case(tmp_path, facts={})
+    document = json.loads(model_path.read_text())
+    original = document["operations"][0]["preconditions"][0]
+    document["operations"][0]["preconditions"] = [
+        {**original, "id": f"pre_permitted_{number}"} for number in range(20)
+    ]
+    model_path.write_text(json.dumps(document))
+    population_path.write_text(json.dumps({
+        "population": {"model": model_path.name, "source": "fixture",
+                       "covers": ["recorded", "permitted", "seed", "other"]},
+        "facts": {"recorded": [{"value": f"token_{number}"} for number in range(5001)]},
+    }))
+    model = load_model(model_path)
+    entries = compiled_entries(model)
+    assert len(entries) == 20
+    last = entries[-1][1]["locator"]
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        row, = snapshot.check_operations(
+            _steps_for(model, value="extra"), locators=[last],
+            compiled_operations=True,
+        )
+    assert row["verdict"] == "unchecked"
+    assert row["reason_code"] == "compiled-obligation-work-limit"
 
 
 def test_public_duckdb_constraint_result_matches_reference(tmp_path):

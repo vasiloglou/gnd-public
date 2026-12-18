@@ -305,8 +305,8 @@ Render a model's rules as a readable PyRel program, as requirements.
 | `requirements(doc, model) -> list[Requirement]` | function | 1098 | Lower every supported constraint to requirements, in model order. One walk for all families. |
 | `require_text(req, names, model) -> str` | function | 1303 | (no docstring) |
 | `denial_text(req, names, model) -> str` | function | 1315 | (no docstring) |
-| `render_report(model_path, target) -> tuple` | function | 2764 | The program, and the ids of the rules it lists as not checked. |
-| `render(model_path, target, *, not_checked_ids) -> str` | function | 2770 | The rules program; `not_checked_ids`, when given, receives the ids of the rules it lists as not checked. |
+| `render_report(model_path, target) -> tuple` | function | 2765 | The program, and the ids of the rules it lists as not checked. |
+| `render(model_path, target, *, not_checked_ids) -> str` | function | 2771 | The rules program; `not_checked_ids`, when given, receives the ids of the rules it lists as not checked. |
 
 ## gnd.export.pyrel_runtime — `src/gnd/export/pyrel_runtime.py`
 Components: export.pyrel_runtime

@@ -1,0 +1,119 @@
+{
+  "base": "274e6f1bf4768bd6f6c863f914e98216eb2bf119",
+  "candidate_tree": "10d56428bc45ad24affb8d4d09b97f99bc4c56e3",
+  "paths": [
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "added": 8,
+      "removed": 8
+    },
+    {
+      "path": "dev/components/graph.md",
+      "added": 19,
+      "removed": 5
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "added": 40,
+      "removed": 13
+    },
+    {
+      "path": "dev/components/modules/export.md",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "docs/reference/disclosure.md",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "docs/reference/pyrel-derivations.md",
+      "added": 3,
+      "removed": 1
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "added": 51,
+      "removed": 0
+    },
+    {
+      "path": "docs/runtimes/pyrel.md",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "src/gnd/export/pyrel_rules.py",
+      "added": 2,
+      "removed": 1
+    },
+    {
+      "path": "src/gnd/operation_backends.py",
+      "added": 242,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "added": 48,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/rule_backend_pyrel.py",
+      "added": 13,
+      "removed": 6
+    },
+    {
+      "path": "src/gnd/rule_backend_pyrel_operations.py",
+      "added": 126,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/rule_backend_pyrel_operations_worker.py",
+      "added": 169,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/transition.py",
+      "added": 5,
+      "removed": 0
+    },
+    {
+      "path": "tests/fixtures/rule_backends/operation-capabilities.json",
+      "added": 254,
+      "removed": 0
+    },
+    {
+      "path": "tests/fixtures/rule_backends/phase-3/dynamic-query-successor.json",
+      "added": 107,
+      "removed": 0
+    },
+    {
+      "path": "tests/fixtures/rule_backends/phase-3/query-successor.json",
+      "added": 18,
+      "removed": 0
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "added": 2,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_rf7_structure.py",
+      "added": 3,
+      "removed": 2
+    },
+    {
+      "path": "tests/test_rule_backends.py",
+      "added": 396,
+      "removed": 1
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "added": 9,
+      "removed": 0
+    }
+  ],
+  "total_added": 1520,
+  "total_removed": 42,
+  "estimate": "C3 reuses existing evaluator and generated plan; no numeric estimate."
+}

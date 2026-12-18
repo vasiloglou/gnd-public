@@ -1779,14 +1779,14 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### export.pyrel_rules
-- does: Render readable PyRel requirements as DuckDB violation queries or LQP require programs, exporting an include root through its flat model [requirements, render].
+- does: Render readable PyRel requirements as DuckDB violation queries or LQP require programs, exporting an include root through its flat model [requirements, render]. Carry operation identity in generated compiled-subset metadata for structured selection.
 - verbs: readable rules, PyRel requirements, denial queries, violation witnesses, LQP program, DuckDB program, guarded lowering, rule families, derived relations, plan checking, transition programs, require_text, denial_text, requirements, render, render_report, rules not checked, external uniqueness, shared-entity join, role-scoped value rule, anchored rule, Number type, binary float exactness, externally identified entity
 - in: Model path and duckdb or lqp target.
 - out: Standalone Python program assembled from shared Requirement records and target-specific execution code.
 - status: canonical
 - modules: src/gnd/export/pyrel_rules.py
 - uses: check.snapshot_decision, export.include_roots, export.pyrel_runtime, infra.artifacts, infra.errors, infra.graphs, infra.safe_filesystem, model.loading, model.query_index, model.scalar_terms, semantics.transitions
-- used_by: check.derivation_pyrel, examples.plan_apps, export.ossie, export.pyrel_emit
+- used_by: check.derivation_pyrel, check.prepared_derivations, examples.plan_apps, export.ossie, export.pyrel_emit
 - tests: tests/test_pyrel_rules.py, tests/test_pyrel_rules_calendar.py, tests/test_pyrel_rules_derivations.py, tests/test_pyrel_rules_families.py, tests/test_pyrel_rules_plans.py, tests/test_plan_apps.py
 - checked: partial
 - notes: This is a separate renderer from the applications checker; DuckDB evaluates denial queries because it does not enforce require. Generated LQP programs are labelled engine-unverified; unsupported semantics are refused during lowering, except rules GND itself leaves unchecked (textual, anchored, disconnected joins), which are listed as not checked.
@@ -2256,7 +2256,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/compiled_obligations.py
 - uses: checker.reports, model.operation_obligations, model.query_index, model.scalar_identity, semantics.extensions
-- used_by: check.service, checker.evaluate, infra.report_redaction, semantics.transitions
+- used_by: check.prepared_derivations, check.service, checker.evaluate, infra.report_redaction, semantics.transitions
 - tests: tests/test_compiled_snapshot_obligations.py, tests/test_m3_compiled_work.py, tests/test_m3_extension_preparation.py
 
 
@@ -2800,13 +2800,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - checked: partial
 
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests. Reset the DuckDB session after recoverable query refusals and invalidate it on interruption or failed cleanup. Send requested order to the DuckDB snapshot session and validate overflow metadata separately from one-shot replies. Bound compilation separately for PyRel and retain one deadline through native evaluation and validation. Check Soufflé typed eligibility before compilation budgets, supervise the worker process group and private directory, and preserve refusals through cleanup. Select fresh qualified DuckDB, PyRel and Soufflé adapters at the public request boundary, bind explicit runtime executables, and read complete snapshot worker frames within their deadline. Retain the validated physical Population for selected constraint requests and use the reference checker and existing DuckDB SQL with typed physical rows, covered relations, rosters, bounded witness projection and conservative whole-request refusal. Route qualified selected PyRel constraint requests through the existing bounded ApplicationOracle in an isolated version-checked local interpreter, preserving selected positional references, physical scope, guarded and derived claims, and comparing actual structured native outcomes to the reference.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests. Reset the DuckDB session after recoverable query refusals and invalidate it on interruption or failed cleanup. Send requested order to the DuckDB snapshot session and validate overflow metadata separately from one-shot replies. Bound compilation separately for PyRel and retain one deadline through native evaluation and validation. Check Soufflé typed eligibility before compilation budgets, supervise the worker process group and private directory, and preserve refusals through cleanup. Select fresh qualified DuckDB, PyRel and Soufflé adapters at the public request boundary, bind explicit runtime executables, and read complete snapshot worker frames within their deadline. Retain the validated physical Population for selected constraint requests and use the reference checker and existing DuckDB SQL with typed physical rows, covered relations, rosters, bounded witness projection and conservative whole-request refusal. Route qualified selected PyRel constraint requests through the existing bounded ApplicationOracle in an isolated version-checked local interpreter, preserving selected positional references, physical scope, guarded and derived claims, and comparing actual structured native outcomes to the reference. Expose selected operation checks on the prepared pre-state using GND-authored ordered states, existing generated PyRel plan and compiled-subset query outcomes, exact occurrence identities and whole-request refusal.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads, SnapshotSession, bounded snapshot worker, caller row sentinel, check_constraints, check_constraints_result, selected constraint parity, native rule worker
 - in: Model and population paths, optional byte allowance, backend name and explicit runtime executable, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal
 - status: canonical
-- modules: src/gnd/prepared_derivations.py, src/gnd/derivation_backends.py, src/gnd/derivation_backend_process.py, src/gnd/rule_backends.py, src/gnd/rule_backend_pyrel.py, src/gnd/rule_backend_pyrel_worker.py
-- uses: check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle, check.duckdb, check.extension_selection, checker.evaluate, export.pyrel_runtime, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.address, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions
+- modules: src/gnd/prepared_derivations.py, src/gnd/derivation_backends.py, src/gnd/derivation_backend_process.py, src/gnd/rule_backends.py, src/gnd/rule_backend_pyrel.py, src/gnd/rule_backend_pyrel_worker.py, src/gnd/operation_backends.py, src/gnd/rule_backend_pyrel_operations.py, src/gnd/rule_backend_pyrel_operations_worker.py
+- uses: check.compiled_obligations, check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle, check.duckdb, check.extension_selection, checker.evaluate, export.pyrel_rules, export.pyrel_runtime, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.address, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions, semantics.transitions
 - used_by: check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle, cli.api
 - tests: tests/test_prepared_derivations.py, tests/test_derivation_backend_api.py, tests/test_rule_backends.py
 - checked: partial
@@ -3232,14 +3232,14 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### semantics.transitions
-- does: Validate operation walk documents and evaluate steps, intermediate snapshots and declared or computed post populations.
+- does: Validate operation walk documents and evaluate steps, intermediate snapshots and declared or computed post populations. Provide an optional internal observer for authoritative ordered validated populations during the same walk.
 - verbs: operation walks, transition evaluation, steps document, validate bindings, digest verification, preconditions, create freshness, retract targets, assert effects, dynamic rules, frame delta, intermediate snapshots, computed post, declared post, exit band, transition kernel, evaluate_plan, evaluate
 - in: Model, validated pre/post populations, steps documents or validated steps, optional pre-check receipt.
 - out: Validated walk data, digest strings, TransitionReport or ComputedTransition, frame modalities and exit band.
 - status: canonical
 - modules: src/gnd/transition.py, src/gnd/transition_kernel.py
 - uses: check.branches, check.compiled_obligations, check.population_structure, check.universe, checker.evaluate, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, semantics.extensions, semantics.ground_atoms
-- used_by: assurance.policy, check.element_coverage, check.service, cli.api, cli.dispatch, examples.plan_apps, exp.schema, exp.service, exp.session_store, export.pyrel_rules, export.verification, infra.report_payloads, … +1 more (graph.md)
+- used_by: assurance.policy, check.element_coverage, check.prepared_derivations, check.service, cli.api, cli.dispatch, examples.plan_apps, exp.schema, exp.service, exp.session_store, export.pyrel_rules, export.verification, … +2 more (graph.md)
 - tests: tests/test_transition_report.py, tests/test_public_transition_walks.py, tests/test_public_transition_contract.py, tests/test_v62_phase2_intermediate.py, tests/test_v62_phase3_terms.py, tests/test_public_phase4_transition_support.py
 - checked: partial
 - notes: transition.py combines input validation, report models and evaluation; transition_kernel.py supplies pure primitive decisions also consumed by payloads. Failed preconditions produce findings while effects still apply; band combines embedded snapshot findings with transition findings.

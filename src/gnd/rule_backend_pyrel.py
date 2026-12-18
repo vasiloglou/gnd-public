@@ -11,6 +11,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from gnd.address import positional_constraint_ref
+from gnd.artifacts import is_sha256_hex
 from gnd.derivation_backend_pyrel import _run_worker
 from gnd.derivation_backends import BackendRefused
 from gnd.export.pyrel_runtime import (
@@ -142,7 +143,11 @@ def prepare_selected(model, population, index, refs):
 
 def evaluate_selected(prepared, adapter, *, deadline):
     """Return validated native statuses and computed-row identities."""
-    if not adapter.runtime_available():
+    try:
+        available = adapter.runtime_available()
+    except (OSError, ValueError, TypeError, RuntimeError):
+        _refuse("unsupported-runtime")
+    if not available:
         _refuse("unsupported-runtime")
     document, projected, selection = prepared
     try:
@@ -169,9 +174,12 @@ def evaluate_selected(prepared, adapter, *, deadline):
         env = {"PATH": os.defpath, "HOME": directory, "TMPDIR": directory,
                "RAI_BUILD_DIR": str(root / "build")}
         remaining = deadline - time.monotonic()
-        run = _run_worker((adapter.interpreter, "-I", str(WORKER),
-                           str(input_path), str(output_path)),
-                          directory, env, remaining)
+        try:
+            run = _run_worker((adapter.interpreter, "-I", str(WORKER),
+                               str(input_path), str(output_path)),
+                              directory, env, remaining)
+        except (OSError, ValueError, TypeError, RuntimeError):
+            _refuse("unsupported-runtime")
         if time.monotonic() >= deadline or run.status == "timed-out":
             _refuse("deadline-exceeded")
         if run.status == "spawn-failed":
@@ -226,8 +234,7 @@ def evaluate_selected(prepared, adapter, *, deadline):
         if len({_wire(row) for row in claim}) != len(claim):
             _refuse("unsupported-shape")
         actual = computed[name]
-        if type(actual) is not str or len(actual) != 64 or any(
-                digit not in "0123456789abcdef" for digit in actual):
+        if not is_sha256_hex(actual):
             _refuse("malformed-native-result")
         if actual != _rows_digest(claim):
             _refuse("derived-claim-mismatch")

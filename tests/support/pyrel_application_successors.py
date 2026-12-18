@@ -29,6 +29,7 @@ QUERY_SUCCESSORS = [
     ROOT / 'tests/fixtures/derivation_backends/pyrel/phase-1/query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/integration/souffle-query-successor.json',
     ROOT / 'tests/fixtures/rule_backends/phase-2/query-successor.json',
+    ROOT / 'tests/fixtures/rule_backends/phase-3/query-successor.json',
 ]
 
 
@@ -255,6 +256,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/derivation_backends/integration/souffle-dynamic-query-successor.json',
     ROOT / 'tests/fixtures/rule_backends/phase-1/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/rule_backends/phase-2/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/rule_backends/phase-3/dynamic-query-successor.json',
 ]
 
 

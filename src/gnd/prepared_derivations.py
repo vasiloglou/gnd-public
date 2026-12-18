@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import os
 import shutil
+from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 from threading import Lock
@@ -23,6 +24,7 @@ from gnd.extensions import _base_relations, _calculate_prepared_relations, _prep
 from gnd.input_policy import require_byte_bound
 from gnd.model import _derivation_dependency_closures, derivation_dependencies, load_model
 from gnd.model_index import ModelIndex
+from gnd.operation_backends import check_selected_operations
 from gnd.population import load_population
 from gnd.redaction import RedactionPolicy
 from gnd.rule_backends import check_selected_constraints
@@ -198,6 +200,52 @@ class PreparedDerivations:
                 return envelope
             envelope["status"] = "ok"
             return envelope
+        finally:
+            self._lock.release()
+
+    def check_operations(self, steps, *, locators, compiled_operations=False,
+                         max_examples=20, unredacted=False):
+        """Return selected operation verdicts or raise a safe refusal."""
+        result = self.check_operations_result(
+            steps, locators=locators, compiled_operations=compiled_operations,
+            max_examples=max_examples, unredacted=unredacted,
+        )
+        if result["status"] == "refused":
+            raise BackendRefused(result["backend"], result["reason"])
+        return result["verdicts"]
+
+    def check_operations_result(self, steps, *, locators, compiled_operations=False,
+                                max_examples=20, unredacted=False):
+        """Compare bound step occurrences and standing obligations on this snapshot."""
+        if not self._lock.acquire(blocking=False):
+            raise RuntimeError("prepared derivations are busy")
+        try:
+            if self._closed:
+                raise RuntimeError("prepared derivations are closed")
+            if not isinstance(steps, Mapping):
+                raise TypeError("steps must be a mapping")
+            if (type(locators) not in (list, tuple) or not 1 <= len(locators) <= 64
+                    or any(type(ref) is not str or not ref for ref in locators)
+                    or len(set(locators)) != len(locators)):
+                raise ValueError("locators must be 1 to 64 distinct nonempty strings")
+            if type(max_examples) is not int or not 0 <= max_examples <= 100:
+                raise ValueError("max_examples must be an integer from 0 to 100")
+            if type(unredacted) is not bool or type(compiled_operations) is not bool:
+                raise TypeError("unredacted and compiled_operations must be booleans")
+            raw = values_allowed(unredacted, "unredacted=True")
+            result = {"backend": self._backend, "kind": "operations",
+                      "status": "refused", "reason": None, "verdicts": []}
+            try:
+                result["verdicts"] = check_selected_operations(
+                    self._model, self._population, self._index, self._backend,
+                    self._adapter, self._documents, steps, tuple(locators),
+                    compiled_operations=compiled_operations, raw=raw,
+                )
+            except BackendRefused as error:
+                result["reason"] = error.reason
+                return result
+            result["status"] = "ok"
+            return result
         finally:
             self._lock.release()
 

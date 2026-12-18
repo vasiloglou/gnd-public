@@ -20,3 +20,19 @@ Reviewed draft `029bab5888cf1183e2de4df7bc5db0502afb294a`. Four of six valid rev
 | 1 | 4 valid | Codex 0, Qwen 0, Gemini 7, GLM 3 | 0/10 | 7/10 | critical | 2 approve, 2 revise |
 
 At most one additional panel within the approved budget, solely for invalid quorum/verdict or verified repair. Stop repeated rounds under the project convergence rule. Runtime claims are tested at their phase; this classification is not runtime evidence.
+
+## Dispositions on amended plan and C1 spec
+
+All ten concerns are bound to their original response and confirmed source location. The shared adapter seams now appear in [plan §2](../../rule-backends-plan.md#integration-rulings-after-plan-review); C1 binds the concrete contract in [spec §6](../../phase-1-spec.md#6-design).
+
+| Concern | Disposition |
+|---|---|
+| Gemini C1 retained snapshot; GLM C1 roster | Accept: the private validated Population and model marker are retained until close; separate rule output, not the deduplicated derivation corpus. Check physical multiplicity and missing coverage at C1. |
+| Gemini C1 binding and refusal divergence | Accept: bind actual covered tables and roster universe; normalize/prove witnesses only on equivalent projections; discrepancy, unsupported models or absent native coverage refuse the whole request. No change to legacy direct behavior. |
+| Gemini C2 structured seam; GLM C2 runtime | Accept: selected bounded isolated worker, structured stable reference, actual native outcomes and parity tests. Retain legacy profile pin and refuse any unproved derived or guarded fragment. C2 owns version and selected shape evidence. |
+| Gemini C3 contract; GLM C3 structured emission | Accept: public steps/locator selection relative to prepared pre-state, independent existing generated native results with explicit compiled selection, parity/refusal and unchanged legacy output. C3 owns binding and native evidence. |
+| Gemini lint | Accept exact approved whole-repo baseline exception, not a narrower replacement command. |
+| Gemini layering and deadlines | Accept entry-layer glue and existing process/interrupt limit, selected query scope and zero allowances. No extraction unless actual dependency direction requires one. |
+| Gemini disclosure | Accept per-call disclosure with conservative witness withholding and closed reasons; test internal / unset / customer and protected-role cases. |
+
+All plan-level blockers have executable phase obligations and an implementable route. Runtime equivalence remains a phase test, not a claim of plan review. No second plan panel needed after confirmed four-review quorum and recorded dispositions.

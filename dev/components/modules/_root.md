@@ -500,8 +500,8 @@ Private DuckDB SQL implementation for the bounded nonrecursive derivation fragme
 | `DuckDBAdapter` | class | 106 | Explicitly injected adapter. Importing this module never opens DuckDB. |
 | `DuckDBAdapter.runtime_available(self)` | method | 112 | (no docstring) |
 | `DuckDBAdapter.supports_plan(self, plan)` | method | 119 | Validate every selected clause before any candidate SQL executes. |
-| `DuckDBAdapter.supports(self, kind, clause)` | method | 166 | (no docstring) |
-| `DuckDBAdapter.prepare(self, base, derived)` | method | 190 | (no docstring) |
+| `DuckDBAdapter.supports(self, kind, clause)` | method | 192 | (no docstring) |
+| `DuckDBAdapter.prepare(self, base, derived)` | method | 216 | (no docstring) |
 
 ## gnd.derivation_backend_duckdb_numeric — `src/gnd/derivation_backend_duckdb_numeric.py`
 Components: check.derivation_duckdb
@@ -549,13 +549,13 @@ Closed derivation backend selection, typed plans and result validation.
 | `Clause` | class | 38 | (no docstring) |
 | `Component` | class | 47 | (no docstring) |
 | `Plan` | class | 53 | (no docstring) |
-| `PythonAdapter` | class | 60 | Dispatch the existing reference calculator without optional process limits. |
-| `PythonAdapter.execute(self, model, base, heads, calculator)` | method | 63 | (no docstring) |
-| `resolve(backend) -> Any` | function | 70 | (no docstring) |
-| `build_plan(model, index, dependencies, heads, base, backend) -> Plan` | function | 100 | Select complete SCCs in dependency order and retain every original clause. |
-| `check_support(adapter, plan, backend) -> None` | function | 125 | (no docstring) |
-| `check_compile_budget(plan, backend) -> None` | function | 153 | (no docstring) |
-| `validate_output(payload, plan, backend) -> dict[str, _TypedRelation]` | function | 171 | Validate the entire private output before any public projection. |
+| `PythonAdapter` | class | 61 | Dispatch the existing reference calculator without optional process limits. |
+| `PythonAdapter.execute(self, model, base, heads, calculator)` | method | 64 | (no docstring) |
+| `resolve(backend) -> Any` | function | 71 | (no docstring) |
+| `build_plan(model, index, dependencies, heads, base, backend) -> Plan` | function | 101 | Select complete SCCs in dependency order and retain every original clause. |
+| `check_support(adapter, plan, backend) -> None` | function | 126 | (no docstring) |
+| `check_compile_budget(plan, backend) -> None` | function | 154 | (no docstring) |
+| `validate_output(payload, plan, backend) -> dict[str, _TypedRelation]` | function | 172 | Validate the entire private output before any public projection. |
 
 ## gnd.diff — `src/gnd/diff.py`
 Components: model.diff
@@ -1071,12 +1071,12 @@ One privately owned model and population evaluation snapshot.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator, *, se…` | function | 28 | Execute the selected adapter after its applicable preflight checks. |
-| `PreparedDerivations` | class | 46 | Evaluate structured heads against one validated, exclusively owned snapshot. |
-| `PreparedDerivations.close(self)` | method | 87 | Idempotently release the snapshot; a concurrent evaluation refuses. |
-| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 127 | Return legacy ordered items, raising a safe exception on refusal. |
-| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 135 | Return an envelope with ordered items or an empty, safe refusal. |
-| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 209 | Open two paths once. The population bound never raises the model cap. |
+| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator, *, se…` | function | 29 | Execute the selected adapter after its applicable preflight checks. |
+| `PreparedDerivations` | class | 49 | Evaluate structured heads against one validated, exclusively owned snapshot. |
+| `PreparedDerivations.close(self)` | method | 90 | Idempotently release the snapshot; a concurrent evaluation refuses. |
+| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 130 | Return legacy ordered items, raising a safe exception on refusal. |
+| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 138 | Return an envelope with ordered items or an empty, safe refusal. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 214 | Open two paths once. The population bound never raises the model cap. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process

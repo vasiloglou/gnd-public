@@ -2764,7 +2764,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.derivation_duckdb
-- does: Use a private in-memory DuckDB snapshot for nonrecursive typed joins, filters, unions and covered anti-joins. Check exact aggregate widths and propagate unavailable heads. Bound recursive SQL iterations and measure prepared execution. Preflight the whole selection, load asserted rows in chunks and check scalar intermediate widths before cancellation. Stream typed predicate evaluation and charge surviving bindings before deduplication. Count proofs before storing unique derived tuples for downstream consumers.
+- does: Use a private in-memory DuckDB snapshot for nonrecursive typed joins, filters, unions and covered anti-joins. Check exact aggregate widths and propagate unavailable heads. Bound recursive SQL iterations and measure prepared execution. Preflight the whole selection, load asserted rows in chunks and check scalar intermediate widths before cancellation. Stream typed predicate evaluation and charge surviving bindings before deduplication. Count proofs before storing unique derived tuples for downstream consumers. Check operand types and component coverage before execution. Charge dependency work separately and discard overflowing output prefixes.
 - verbs: duckdb derivations, private adapter, typed projection, bounded execution
 - in: Selected typed plan, validated source relations and execution limits
 - out: Complete typed relations or a value-free refusal
@@ -2776,7 +2776,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - checked: partial
 
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests. Reset the DuckDB session after recoverable query refusals and invalidate it on interruption or failed cleanup.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests. Reset the DuckDB session after recoverable query refusals and invalidate it on interruption or failed cleanup. Send requested order to the DuckDB snapshot session and validate overflow metadata separately from one-shot replies.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads, SnapshotSession, bounded snapshot worker, caller row sentinel
 - in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal

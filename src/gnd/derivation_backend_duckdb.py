@@ -120,23 +120,49 @@ class DuckDBAdapter:
         """Validate every selected clause before any candidate SQL executes."""
         from gnd.derivation_backend_duckdb_recursive import qualified_shape
 
-        candidate = object.__new__(_Session)
-        candidate.roles = {
-            name: (f"b{index}", relation.roles)
-            for index, (name, relation) in enumerate(plan.base.items())
-            if name not in plan.heads and relation.covered
-            and isinstance(relation.roles, tuple) and relation.roles
-            and all(primitive in STORED_TYPES for _, primitive in relation.roles)
-        }
-        float_heads = {
-            name for name in plan.heads
-            if any(primitive == "Float" for _role, primitive in plan.roles[name])
-        }
         try:
+            if plan.requested is not None:
+                component_heads = tuple(
+                    head for component in plan.components for head in component.heads
+                )
+                if (len(set(plan.heads)) != len(plan.heads)
+                        or len(component_heads) != len(plan.heads)
+                        or set(component_heads) != set(plan.heads)):
+                    return False
+            if not isinstance(plan.roles, dict) or any(
+                name not in plan.roles
+                or not isinstance(plan.roles[name], tuple)
+                or not plan.roles[name]
+                or any(
+                    not isinstance(role, tuple) or len(role) != 2
+                    or type(role[0]) is not str or type(role[1]) is not str
+                    or role[1] not in _TYPES
+                    for role in plan.roles[name]
+                )
+                or len({role[0] for role in plan.roles[name]}) != len(plan.roles[name])
+                for name in plan.heads
+            ):
+                return False
+            candidate = object.__new__(_Session)
+            candidate.roles = {
+                name: (f"b{index}", relation.roles)
+                for index, (name, relation) in enumerate(plan.base.items())
+                if name not in plan.heads and relation.covered
+                and isinstance(relation.roles, tuple) and relation.roles
+                and all(primitive in STORED_TYPES for _, primitive in relation.roles)
+            }
+            float_heads = {
+                name for name in plan.heads
+                if any(primitive == "Float" for _role, primitive in plan.roles[name])
+            }
             for component in plan.components:
                 if len(component.heads) != 1 or not component.clauses:
                     return False
                 head = component.heads[0]
+                if plan.requested is not None and any(
+                    clause.head != head for clause in component.clauses
+                ):
+                    return False
                 roles = plan.roles[head]
                 if not roles or any(primitive not in _TYPES for _, primitive in roles):
                     return False
@@ -332,7 +358,9 @@ class _Session:
                 rule, head_roles, variables, variable_types, predicates,
                 parameters, sources,
             )
-        if (any(isinstance(term, dict) for term in rule.get("head", {}).values())
+        if not isinstance(rule.get("head"), dict):
+            _refuse("unsupported-feature")
+        if (any(isinstance(term, dict) for term in rule["head"].values())
                 or any(isinstance(item.get(side), dict)
                        or type(item.get(side)) is bool
                        or variable_types.get(_variable(item.get(side)))
@@ -405,6 +433,38 @@ class _Session:
         count_parameters = tuple(parameters[:-projection_count]) if projection_count else tuple(parameters)
         return _Query(raw, query_parameters, count, count_parameters)
 
+    @staticmethod
+    def _check_typed_projection(rule, head_roles, variable_types,
+                                *, average_integer_result=None):
+        for role, primitive in head_roles:
+            term = rule["head"][role]
+            analysis = analyze_term(term, variable_types)
+            legacy_average = (
+                average_integer_result is not None
+                and term == "$" + average_integer_result
+                and primitive in {"Integer", "Rational"}
+            )
+            if analysis.issue is not None or (
+                analysis.primitive != primitive and not legacy_average
+            ):
+                _refuse("unsupported-feature")
+
+    @staticmethod
+    def _check_typed_comparisons(rule, variable_types):
+        for comparison in rule.get("where", ()):
+            primitives = []
+            for side in ("left", "right"):
+                analysis = analyze_term(comparison[side], variable_types)
+                if analysis.issue is not None or analysis.primitive is None:
+                    _refuse("unsupported-feature")
+                primitives.append(analysis.primitive)
+            pair = set(primitives)
+            if ("Float" in pair
+                    or len(pair) > 1 and not pair <= {"Integer", "Number"}
+                    or pair & {"Boolean", "String"}
+                    and comparison["operator"] not in {"=", "!="}):
+                _refuse("unsupported-feature")
+
     def _compile_terms(self, rule, head_roles, variables, variable_types,
                        predicates, parameters, sources):
         if not allowed_projection(rule, head_roles):
@@ -419,20 +479,8 @@ class _Session:
         )
         if not used <= set(variables):
             _refuse("unsupported-feature")
-        for comparison in rule.get("where", ()):
-            primitives = []
-            for side in ("left", "right"):
-                analysis = analyze_term(comparison[side], variable_types)
-                if analysis.issue is not None or analysis.primitive is None:
-                    _refuse("unsupported-feature")
-                primitives.append(analysis.primitive)
-            if ("Float" in primitives
-                    or "Boolean" in primitives and primitives != ["Boolean", "Boolean"]
-                    or "String" in primitives and (
-                        primitives != ["String", "String"]
-                        or comparison["operator"] not in {"=", "!="}
-                    )):
-                _refuse("unsupported-feature")
+        self._check_typed_projection(rule, head_roles, variable_types)
+        self._check_typed_comparisons(rule, variable_types)
         # Only direct, typed comparisons enter this SQL prefix. Integer,
         # Boolean and binary String comparisons are total here. Canonical
         # exact equality is total for short operands: each cross product has
@@ -580,6 +628,23 @@ class _Session:
                for side in ("left", "right")
                for name in term_variables(comparison[side])):
             _refuse("unsupported-feature")
+        function = aggregate["fn"]
+        value_type = variable_types[value]
+        if function != "count" and value_type not in {"Integer", "Decimal", "Rational"}:
+            _refuse("unsupported-feature")
+        result_type = (
+            "Integer" if function == "count" else
+            "Number" if function == "avg" and value_type == "Integer" else
+            "Rational" if function == "avg" else value_type
+        )
+        post_types = {**{name: variable_types[name] for name in group},
+                      result: result_type}
+        self._check_typed_projection(
+            rule, head_roles, post_types,
+            average_integer_result=result if function == "avg"
+            and value_type == "Integer" else None,
+        )
+        self._check_typed_comparisons(rule, post_types)
         names = tuple(dict.fromkeys((*group, *over, value)))
         select = ", ".join(f"{variables[name]} AS {_column(index)}"
                            for index, name in enumerate(names))
@@ -683,9 +748,30 @@ class _Session:
                 _refuse("malformed-result")
         return [list(row) for row in rows]
 
+    def _collect_requested(self, table, roles, remaining):
+        rows = self.connection.execute(
+            f"SELECT DISTINCT * FROM {table} LIMIT {remaining + 1}"
+        ).fetchmany(remaining + 1)
+        if len(rows) > remaining:
+            return [], True
+        for row in rows:
+            if len(row) != len(roles) or any(
+                not _cell(value, primitive)
+                for value, (_role, primitive) in zip(row, roles, strict=True)
+            ):
+                _refuse("malformed-result")
+        return [list(row) for row in rows], False
+
     def run(self, plan, max_rows):
         if type(max_rows) is not int or max_rows < 0 or max_rows > 10_000:
             _refuse("resource-limit")
+        requested = plan.requested
+        if requested is not None and (
+            type(requested) is not tuple or not requested
+            or any(type(head) is not str or head not in plan.heads for head in requested)
+            or len(set(requested)) != len(requested)
+        ):
+            _refuse("unsupported-feature")
         if not DuckDBAdapter().supports_plan(plan):
             _refuse("unsupported-feature")
         produced = {}
@@ -720,7 +806,8 @@ class _Session:
             failed_dependency = next((name for name in dependencies if name in unavailable), None)
             if failed_dependency is not None:
                 unavailable[head] = unavailable[failed_dependency]
-                produced[head] = []
+                if requested is None:
+                    produced[head] = []
                 continue
             if any("recursive" in clause.kinds for clause in component.clauses):
                 from gnd.derivation_backend_duckdb_recursive import execute_recursive
@@ -729,7 +816,8 @@ class _Session:
                     self, component, roles, work, _TYPES, _column
                 )
                 self._derived_tables.append((head, table))
-                produced[head] = self._collect_head(table, roles, max_rows, produced)
+                if requested is None:
+                    produced[head] = self._collect_head(table, roles, max_rows, produced)
                 continue
             queries = [self._compile_clause(clause, roles) for clause in component.clauses]
             if any(isinstance(query, (_AggregateQuery, _TermQuery)) for query in queries) and (
@@ -766,7 +854,8 @@ class _Session:
                     work += count
                 if failure is not None:
                     unavailable[head] = failure
-                    produced[head] = []
+                    if requested is None:
+                        produced[head] = []
                     continue
                 self.connection.execute(f"CREATE TEMP TABLE {table} ({fields})")
                 self.roles[head] = (table, roles)
@@ -788,6 +877,28 @@ class _Session:
                 self.connection.execute(
                     f"INSERT INTO {table} SELECT DISTINCT * FROM ({union})", params
                 )
-            produced[head] = self._collect_head(table, roles, max_rows, produced)
+            if requested is None:
+                produced[head] = self._collect_head(table, roles, max_rows, produced)
+        if requested is not None:
+            remaining = max_rows
+            used_cells = 0
+            overflow = []
+            for head in requested:
+                if head in unavailable:
+                    produced[head] = []
+                    continue
+                table, roles = self.roles[head]
+                rows, exceeded = self._collect_requested(table, roles, remaining)
+                if exceeded:
+                    overflow.append(head)
+                else:
+                    used_cells += len(rows) * len(roles)
+                    if used_cells > MAX_RETURNED_CELLS:
+                        _refuse("resource-limit")
+                    remaining -= len(rows)
+                produced[head] = rows
+            return {"relations": produced, "intermediate_rows": work,
+                    "unavailable": {head: unavailable[head] for head in requested
+                                    if head in unavailable}, "overflow": overflow}
         return {"relations": produced, "intermediate_rows": work,
                 "unavailable": unavailable}

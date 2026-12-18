@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import os
+from dataclasses import replace
 from pathlib import Path
 from threading import Lock
 
@@ -27,11 +28,13 @@ from gnd.redaction import RedactionPolicy
 
 def run_backend(adapter, model, index, dependencies, heads, base, documents,
                 backend: str, calculator, *, session=None, snapshot_base=None,
-                max_rows=1000):
+                max_rows=1000, requested=None):
     """Execute the selected adapter after its applicable preflight checks."""
     if isinstance(adapter, PythonAdapter):
         return adapter.execute(model, base, heads, calculator)
     plan = build_plan(model, index, dependencies, heads, base, backend)
+    if session is not None and backend == "duckdb" and requested is not None:
+        plan = replace(plan, requested=tuple(requested))
     check_support(adapter, plan, backend)
     check_compile_budget(plan, backend)
     if session is not None:
@@ -175,11 +178,13 @@ class PreparedDerivations:
                 heads, base, self._documents, self._backend,
                 _calculate_prepared_relations, session=self._session,
                 snapshot_base=self._snapshot_base, max_rows=max_rows,
+                requested=selection,
             )
             unavailable = {head: failure
                            for head, failure in getattr(relations, "unavailable", {}).items()
                            if head not in self._affected}
             possible = getattr(relations, "possible", {})
+        overflow = getattr(relations, "overflow", frozenset())
         remaining = max_rows
         results = []
         for key in requested:
@@ -192,7 +197,7 @@ class PreparedDerivations:
                     item["reason"] = "opaque-value"
                 elif (relation := relations.get(key)) is None:
                     item["reason"] = "missing-relation"
-                elif len(relation.rows) > remaining:
+                elif key in overflow or len(relation.rows) > remaining:
                     item["status"] = "output-limit"
                 else:
                     roles = tuple(role for role, _primitive in relation.roles)

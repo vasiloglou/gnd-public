@@ -2306,6 +2306,31 @@ def test_c2_native_terms_unavailability_and_wire():
     )
 
 
+@pytest.mark.derivation_oracle
+def test_f3_requested_component_coverage():
+    base = {"pair": _relation("pair", (("a", "b"),))}
+    clause = _clause("h", 0, (_atom("pair", left="$x", right="$y"),))
+    component = _component("h", clause)
+    valid = Plan(("h",), (component,), {"h": ROLES}, base, requested=("h",))
+    missing = replace(valid, components=())
+    duplicate = replace(valid, components=(component, component))
+    wrong_clause = replace(valid, components=(
+        _component("h", replace(clause, head="other")),
+    ))
+    adapter = DuckDBAdapter()
+    session = adapter.prepare(base, {"h"})
+    try:
+        for plan in (missing, duplicate, wrong_clause):
+            assert not adapter.supports_plan(plan)
+            with pytest.raises(BackendRefused) as error:
+                session.run(plan, 1000)
+            assert error.value.reason == "unsupported-feature"
+        assert adapter.supports_plan(valid)
+        assert session.run(valid, 1000)["relations"] == {"h": [["a", "b"]]}
+    finally:
+        session.close()
+
+
 def test_exact_primitive_preflight_requires_adapter_opt_in():
     from tests.support.derivation_backend_spy import SpyAdapter
 
@@ -3084,6 +3109,370 @@ def test_f4_validator_work_and_cell_boundaries(monkeypatch):
         with pytest.raises(BackendRefused) as error:
             validate_output(overflow, plan, "duckdb")
         assert error.value.reason == "resource-limit"
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("aggregate", [False, True])
+@pytest.mark.parametrize("limit", [1000, 10000])
+def test_f1_unrequested_six_column_dependencies_do_not_consume_return_budget(
+    tmp_path, monkeypatch, aggregate, limit
+):
+    """Both round-nine one-row public reproductions retain their work charge."""
+    model, population = _proof_documents(tmp_path, 0)
+    document = json.loads(model.read_text())
+    document["object_types"] = [
+        {"id": "integer", "name": "Integer", "kind": "value", "primitive": "Integer"}
+    ]
+    columns = "abcdef"
+
+    def roles(names):
+        return [{"object_type": "integer", "role_name": name} for name in names]
+
+    def fact(name, names, rule=None):
+        result = {
+            "id": name,
+            "reading": " ".join("{Integer}" for _ in names) + f" is {name}",
+            "roles": roles(names),
+        }
+        if rule is not None:
+            result.update(derivation="derived", derivation_rule=rule)
+        return result
+
+    def copy(source):
+        return {
+            "body": [_atom(source, **{name: f"${name}" for name in columns})],
+            "head": {name: f"${name}" for name in columns},
+        }
+
+    if aggregate:
+        answer_rule = {
+            "body": [_atom("second", **{name: f"${name}" for name in columns})],
+            "aggregate": {
+                "fn": "count", "of": "$a", "over": ["$a"], "as": "$count",
+            },
+            "head": {"b": "$b", "a": "$count"},
+        }
+        expected_rows = [{"b": 1, "a": 20000}]
+    else:
+        answer_rule = {
+            "body": [_atom("second", **{name: f"${name}" for name in columns})],
+            "where": [{"left": "$a", "operator": "=", "right": 1}],
+            "head": {"a": "$a"},
+        }
+        expected_rows = [{"a": 1}]
+    document["fact_types"] = [
+        fact("source", columns),
+        fact("first", columns, copy("source")),
+        fact("second", columns, copy("first")),
+        fact("single", "ba" if aggregate else "a", answer_rule),
+    ]
+    model.write_text(json.dumps(document))
+    rows = [
+        {name: (1 if aggregate and name == "b" else index) for name in columns}
+        for index in range(20000)
+    ]
+    population.write_text(json.dumps({
+        "population": {"model": model.name, "source": "fixture", "covers": ["source"]},
+        "facts": {"source": rows},
+    }))
+    expected = [{"fact_type": "single", "status": "complete", "rows": expected_rows}]
+    with api.prepare_derivations(model, population) as reference:
+        assert reference.evaluate(fact_types=["single"], max_rows=limit) == expected
+    monkeypatch.setitem(_REGISTERED, "duckdb", DuckDBAdapter())
+    with api.prepare_derivations(model, population, backend="duckdb") as native:
+        assert native.evaluate(fact_types=["single"], max_rows=limit) == expected
+        for order in (["first", "single"], ["single", "first"]):
+            batch = native.evaluate(fact_types=order, max_rows=limit)
+            by_name = {item["fact_type"]: item for item in batch}
+            assert [item["fact_type"] for item in batch] == order
+            assert by_name["first"] == {"fact_type": "first", "status": "output-limit"}
+            assert by_name["single"] == expected[0]
+
+
+@pytest.mark.derivation_oracle
+def test_f1_requested_order_cumulative_limit_and_legacy_private_prefix(monkeypatch):
+    roles = (("n", "Integer"),)
+    base = {"number": _TypedRelation("number", roles, ((0,), (1,), (2,)))}
+    wide_rule = {"body": [_atom("number", n="$n")], "head": {"n": "$n"}}
+    narrow_rule = {
+        "body": [_atom("wide", n="$n")],
+        "where": [{"left": "$n", "operator": "<", "right": 2}],
+        "head": {"n": "$n"},
+    }
+    components = (
+        Component(("wide",), (Clause("wide", 0, ("positive",), wide_rule, wide_rule),)),
+        Component(("narrow",), (Clause(
+            "narrow", 0, ("positive", "filter"), narrow_rule, narrow_rule
+        ),)),
+    )
+    plan = Plan(("wide", "narrow"), components, {"wide": roles, "narrow": roles}, base)
+    session = DuckDBAdapter().prepare(base, {"wide", "narrow"})
+    try:
+        legacy = session.run(plan, 2)
+        assert {tuple(row) for row in legacy["relations"]["wide"]} == {
+            (0,), (1,), (2,),
+        }
+        assert {tuple(row) for row in legacy["relations"]["narrow"]} == {
+            (0,), (1,),
+        }
+        assert "overflow" not in legacy
+        session.reset()
+        for requested, limit, rows, overflow in (
+            (("narrow", "wide"), 2, {"narrow": [[0], [1]], "wide": []}, ["wide"]),
+            (("wide", "narrow"), 2, {"wide": [], "narrow": [[0], [1]]}, ["wide"]),
+            (("narrow",), 2, {"narrow": [[0], [1]]}, []),
+            (("wide",), 0, {"wide": []}, ["wide"]),
+            (("wide",), 3, {"wide": [[0], [1], [2]]}, []),
+            (("wide",), 2, {"wide": []}, ["wide"]),
+        ):
+            selected = replace(plan, requested=requested)
+            payload = session.run(selected, limit)
+            assert payload["intermediate_rows"] == 5
+            assert {
+                head: {tuple(row) for row in group}
+                for head, group in payload["relations"].items()
+            } == {
+                head: {tuple(row) for row in group} for head, group in rows.items()
+            }
+            assert payload["overflow"] == overflow
+            decoded = validate_output(payload, selected, "duckdb")
+            assert decoded.overflow == frozenset(overflow)
+            session.reset()
+        import gnd.derivation_backend_duckdb as engine
+
+        monkeypatch.setattr(engine, "MAX_RETURNED_CELLS", 1)
+        with pytest.raises(BackendRefused) as error:
+            session.run(replace(plan, requested=("narrow",)), 2)
+        assert error.value.reason == "resource-limit"
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_f1_recursive_dependency_is_not_collected_and_overflow_has_no_prefix():
+    base = {
+        "edge": _relation("edge", (("a", "b"), ("b", "c"))),
+        "blocked": _relation("blocked", ()),
+    }
+    plan = replace(_closure_plan(base, higher=True), requested=("visible",))
+    session = DuckDBAdapter().prepare(base, {"reach", "visible"})
+    try:
+        for limit, rows, overflow in (
+            (0, [], ["visible"]),
+            (2, [], ["visible"]),
+            (3, [["a", "b"], ["b", "c"], ["a", "c"]], []),
+        ):
+            payload = session.run(plan, limit)
+            assert set(payload["relations"]) == {"visible"}
+            assert payload["overflow"] == overflow
+            assert {tuple(row) for row in payload["relations"]["visible"]} == {
+                tuple(row) for row in rows
+            }
+            assert validate_output(payload, plan, "duckdb").overflow == frozenset(overflow)
+            session.reset()
+    finally:
+        session.close()
+
+@pytest.mark.derivation_oracle
+def test_f1_empty_requested_head_at_zero_limit_is_complete():
+    roles = (("n", "Integer"),)
+    base = {"number": _TypedRelation("number", roles, ())}
+    rule = {"body": [_atom("number", n="$n")], "head": {"n": "$n"}}
+    plan = replace(_numeric_case(base, "answer", roles, rule,
+                                 kind=("positive",)), requested=("answer",))
+    session = DuckDBAdapter().prepare(base, {"answer"})
+    try:
+        payload = session.run(plan, 0)
+        assert payload["relations"] == {"answer": []}
+        assert payload["overflow"] == []
+        assert payload["unavailable"] == {}
+        decoded = validate_output(payload, plan, "duckdb")
+        assert decoded["answer"].rows == ()
+        assert decoded.overflow == frozenset()
+    finally:
+        session.close()
+
+
+def test_f1_requested_wire_rejects_forged_rows_and_metadata():
+    roles = (("n", "Integer"),)
+    plan = Plan(("wide", "narrow"), (), {"wide": roles, "narrow": roles}, {},
+                requested=("narrow", "wide"))
+    valid = {
+        "relations": {"narrow": [[0]], "wide": []},
+        "intermediate_rows": 1,
+        "unavailable": {},
+        "overflow": ["wide"],
+    }
+    decoded = validate_output(valid, plan, "duckdb")
+    assert decoded["narrow"].rows == ((0,),)
+    assert decoded.overflow == frozenset({"wide"})
+    both = {**valid, "relations": {"narrow": [], "wide": []},
+            "overflow": ["narrow", "wide"]}
+    assert validate_output(both, plan, "duckdb").overflow == frozenset(
+        {"narrow", "wide"}
+    )
+    unavailable = {
+        **valid,
+        "relations": {"narrow": [], "wide": []},
+        "unavailable": {"narrow": "term:div-zero"},
+    }
+    decoded = validate_output(unavailable, plan, "duckdb")
+    assert decoded.unavailable["narrow"].reason == "term:div-zero"
+    assert decoded.overflow == frozenset({"wide"})
+    malformed = [
+        {**valid, "relations": {"narrow": [[0]], "wide": [[1]]}},
+        {**valid, "relations": {"narrow": [[0]], "wide": [], "extra": []}},
+        {**valid, "relations": {"narrow": [[0]]}},
+        {**valid, "overflow": ["wide", "wide"]},
+        {**valid, "overflow": ["extra"]},
+        {**valid, "overflow": ["wide", "narrow"]},
+        {**valid, "relations": {"narrow": [], "wide": []},
+         "overflow": ["wide", "narrow"]},
+        {**valid, "overflow": "wide"},
+        {**valid, "unavailable": {"wide": "term:div-zero"}},
+        {**valid, "unavailable": {"extra": "term:div-zero"}},
+        {**valid, "unavailable": {"narrow": "term:div-zero"}},
+        {key: value for key, value in valid.items() if key != "overflow"},
+    ]
+    for payload in malformed:
+        with pytest.raises(BackendRefused) as error:
+            validate_output(payload, plan, "duckdb")
+        assert error.value.reason == "malformed-result"
+    with pytest.raises(BackendRefused) as error:
+        validate_output(valid, replace(plan, requested=None), "duckdb")
+    assert error.value.reason == "malformed-result"
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize(("rows", "counts"), [
+    ((), ()),
+    ((("a", "b"),), (("a", 1),)),
+    ((("a", "b"), ("a", "c"), ("d", "c")), (("a", 2), ("d", 1))),
+])
+def test_f2_static_admission_on_empty_and_populated_sources(rows, counts):
+    base = {"src": _relation("src", rows)}
+    adapter = DuckDBAdapter()
+    count = {"fn": "count", "of": "$y", "over": ["$y"], "as": "$z"}
+    cases = (
+        ("sum-string", "sum", {"g": "$x", "n": "$z"}, (), None),
+        ("min-string", "min", {"g": "$x", "n": "$z"}, (), None),
+        ("max-string", "max", {"g": "$x", "n": "$z"}, (), None),
+        ("avg-string", "avg", {"g": "$x", "n": "$z"}, (), None),
+        ("direct-projection", None, {"g": "$x", "n": "$y"}, (), None),
+        ("term-projection", None,
+         {"g": "$x", "n": {"fn": "add", "args": ["$y", 1]}}, (), None),
+        ("group-projection", count, {"g": "$x", "n": "$z"}, (), None),
+        ("result-projection", count, {"g": "$x", "n": "$z"}, (), None),
+        ("post-mixed-equality", count, {"g": "$x", "n": "$z"},
+         ({"left": "$z", "operator": "=", "right": "1"},), None),
+        ("post-string-order", count, {"g": "$x", "n": "$z"},
+         ({"left": "$x", "operator": "<", "right": "z"},), None),
+        ("post-string-equality", count, {"g": "$x", "n": "$z"},
+         ({"left": "$x", "operator": "=", "right": "a"},),
+         [["a", number] for group, number in counts if group == "a"]),
+        ("post-count-order", count, {"g": "$x", "n": "$z"},
+         ({"left": "$z", "operator": "<", "right": 2},),
+         [[group, number] for group, number in counts if number < 2]),
+        ("count-string", count, {"g": "$x", "n": "$z"}, (),
+         [[group, number] for group, number in counts]),
+    )
+    for name, aggregate, head, where, expected in cases:
+        rule = {"body": [_atom("src", left="$x", right="$y")], "head": head}
+        if aggregate is not None:
+            rule["aggregate"] = {**count, "fn": aggregate} if isinstance(
+                aggregate, str
+            ) else aggregate
+        if where:
+            rule["where"] = list(where)
+        roles = (
+            (("g", "Integer"), ("n", "Integer"))
+            if name == "group-projection" else
+            (("g", "String"), ("n", "String"))
+            if name == "result-projection" else
+            (("g", "String"), ("n", "Integer"))
+        )
+        plan = _numeric_case(
+            base, "out", roles, rule,
+            kind=("positive", "aggregate") if aggregate is not None
+            else ("positive",),
+        )
+        assert adapter.supports_plan(plan) is (expected is not None), name
+        session = adapter.prepare(base, {"out"})
+        try:
+            if expected is None:
+                with pytest.raises(BackendRefused) as error:
+                    session.run(plan, 1000)
+                assert error.value.reason == "unsupported-feature", name
+            else:
+                assert session.run(plan, 1000)["relations"]["out"] == expected, name
+        finally:
+            session.close()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize(("primitive", "values", "floor", "expected"), [
+    ("Integer", (1, 2), 1, 3),
+    ("Decimal", ("0.1", "0.2"), {"decimal": "0.1"}, "0.3"),
+    ("Rational", ("1/3", "1/6"), {"rational": "1/6"}, "1/2"),
+])
+@pytest.mark.parametrize("populated", [False, True])
+def test_f2_exact_aggregate_post_comparisons(primitive, values, floor,
+                                              expected, populated):
+    roles = (("group", "String"), ("value", primitive))
+    rows = tuple(("a", value) for value in values) if populated else ()
+    base = {"src": _TypedRelation("src", roles, rows)}
+    rule = {
+        "body": [_atom("src", group="$g", value="$v")],
+        "aggregate": {"fn": "sum", "of": "$v", "over": ["$v"], "as": "$sum"},
+        "where": [{"left": "$sum", "operator": ">=", "right": floor}],
+        "head": {"group": "$g", "total": "$sum"},
+    }
+    plan = _numeric_case(
+        base, "out", (("group", "String"), ("total", primitive)), rule
+    )
+    adapter = DuckDBAdapter()
+    assert adapter.supports_plan(plan)
+    session = adapter.prepare(base, {"out"})
+    try:
+        assert session.run(plan, 1000)["relations"]["out"] == (
+            [["a", expected]] if populated else []
+        )
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_f3_private_role_maps_refuse_before_execution():
+    base = {"src": _relation("src", (("a", "b"),))}
+    rule = {"body": [_atom("src", left="$x", right="$y")],
+            "head": {"left": "$x", "right": "$y"}}
+    valid = _numeric_case(base, "out", ROLES, rule, kind=("positive",))
+    invalid_maps = (
+        {},
+        {"out": []},
+        {"out": "left"},
+        {"out": (("left", "String"), ("right", "Bogus"))},
+        {"out": (("left", "String"), ("left", "String"))},
+        {"out": (("left", "String"), ("right",))},
+    )
+    adapter = DuckDBAdapter()
+    session = adapter.prepare(base, {"out"})
+    try:
+        for roles in invalid_maps:
+            plan = replace(valid, roles=roles)
+            assert not adapter.supports_plan(plan)
+            with pytest.raises(BackendRefused) as error:
+                session.run(plan, 1000)
+            assert error.value.reason == "unsupported-feature"
+            assert session._derived_tables == []
+        missing = Plan(("out",), (), {}, base)
+        assert not adapter.supports_plan(missing)
+        with pytest.raises(BackendRefused) as error:
+            session.run(missing, 1000)
+        assert error.value.reason == "unsupported-feature"
+        assert session.run(valid, 1000)["relations"]["out"] == [["a", "b"]]
+    finally:
+        session.close()
 
 
 @pytest.mark.derivation_oracle

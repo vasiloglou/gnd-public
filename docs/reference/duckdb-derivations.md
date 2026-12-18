@@ -18,6 +18,9 @@ The reference 10,000-row domain and extended numeric contribution limits
 produce typed unavailable results. Both limits count joined bindings before
 deduplication, including distinct proof paths. The aggregate runs before its
 where filter. A post-aggregate filter may use only group and result variables.
+Projection, aggregate operand and comparison types are checked against bound
+roles before SQL runs, including when the source is empty. A malformed private
+role map receives an unsupported-feature refusal.
 Candidate joins are counted before SQL DISTINCT, so repeated proofs consume
 work even when they collapse. For nonaggregate typed terms, ordered filters run
 before the candidate count. The worker reads candidates in bounded batches and
@@ -64,8 +67,13 @@ SQL uses generated identifiers and bound constants. The worker has one thread,
 a 256 MB DuckDB memory limit, zero spill, and disabled external access and
 automatic extensions. Requests have a five-second deadline, a separate one-second
 cleanup allowance, bounded intermediate work and bounded result transfer. The
-caller’s row limit reaches the worker, which reads one extra row per head to
-detect overflow. The private session never binds or writes a caller database.
+caller’s row limit reaches the worker. For prepared DuckDB requests, it
+collects requested heads in caller order after all dependency work, reads at
+most one extra row against the remaining batch limit, and sends no rows for
+unrequested or overflowing heads. A validated overflow marker preserves the
+output-limit status; intermediate proofs still count toward the work limit.
+Direct private Plans without a requested order retain their legacy bounded
+row prefixes. The private session never binds or writes a caller database.
 The separate read-only check.duckdb constraint path is unchanged.
 
 C3 admits one binary linear transitive closure over a covered, asserted

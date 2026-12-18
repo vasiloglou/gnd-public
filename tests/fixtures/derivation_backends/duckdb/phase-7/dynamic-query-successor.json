@@ -1,0 +1,66 @@
+{
+ "schema_version": 1,
+ "reason": "Check typed operands, verify requested component coverage and validate DuckDB output metadata in request order.",
+ "predecessor": "tests/fixtures/derivation_backends/duckdb/phase-6/dynamic-query-successor.json",
+ "predecessor_sha256": "527a8fd574269a9225fddb859b4247dc31fae884615b8ff99e48e0b549318ebd",
+ "removed": [
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_terms",
+   "comparison[side]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_check_typed_comparisons",
+   "comparison[side]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_check_typed_projection",
+   "rule['head'][role]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_aggregate",
+   "variable_types[name]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_aggregate",
+   "variable_types[value]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "run",
+   "self.roles[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "run",
+   "unavailable[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "supports_plan",
+   "plan.roles[name]",
+   5
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "Plan",
+   "tuple[str, ...]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10038,
+ "result_occurrences": 12438
+}

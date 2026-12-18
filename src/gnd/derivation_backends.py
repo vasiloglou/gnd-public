@@ -55,6 +55,7 @@ class Plan:
     components: tuple[Component, ...]
     roles: dict[str, tuple[tuple[str, str | None], ...]]
     base: dict[str, _TypedRelation]
+    requested: tuple[str, ...] | None = None
 
 
 class PythonAdapter:
@@ -175,12 +176,25 @@ def validate_output(payload: Any, plan: Plan, backend: str) -> dict[str, _TypedR
 
     if not isinstance(payload, dict):
         malformed()
+    requested = plan.requested if backend == "duckdb" else None
+    if requested is not None and (
+        type(requested) is not tuple or not requested
+        or any(type(head) is not str or head not in plan.heads for head in requested)
+        or len(set(requested)) != len(requested)
+    ):
+        malformed()
+    heads = requested if requested is not None else plan.heads
     extended = backend == "duckdb" and "unavailable" in payload
+    expected_keys = {"relations", "intermediate_rows"}
     if extended:
-        if set(payload) != {"relations", "intermediate_rows", "unavailable"}:
-            malformed()
+        expected_keys.add("unavailable")
+    if requested is not None:
+        expected_keys.update(("unavailable", "overflow"))
+    if set(payload) != expected_keys:
+        malformed()
+    if extended:
         unavailable = payload["unavailable"]
-        if not isinstance(unavailable, dict) or not set(unavailable) <= set(plan.heads):
+        if not isinstance(unavailable, dict) or not set(unavailable) <= set(heads):
             malformed()
         from gnd.extensions import RelationUnavailable, _ExactExtensions
 
@@ -193,7 +207,11 @@ def validate_output(payload: Any, plan: Plan, backend: str) -> dict[str, _TypedR
         if any(type(reason) is not str or reason not in valid_reasons
                for reason in unavailable.values()):
             malformed()
-    elif set(payload) != {"relations", "intermediate_rows"}:
+    overflow = payload["overflow"] if requested is not None else []
+    if (type(overflow) is not list
+            or any(type(head) is not str for head in overflow)
+            or tuple(overflow) != tuple(head for head in heads if head in overflow)
+            or (extended and set(overflow) & set(unavailable))):
         malformed()
     work = payload["intermediate_rows"]
     if type(work) is not int or work < 0:
@@ -201,11 +219,11 @@ def validate_output(payload: Any, plan: Plan, backend: str) -> dict[str, _TypedR
     if work > MAX_INTERMEDIATE_ROWS:
         raise BackendRefused(backend, "resource-limit")
     supplied = payload["relations"]
-    if not isinstance(supplied, dict) or set(supplied) != set(plan.heads):
+    if not isinstance(supplied, dict) or set(supplied) != set(heads):
         malformed()
     result = {}
     cells = 0
-    for head in plan.heads:
+    for head in heads:
         rows = supplied[head]
         if not isinstance(rows, list):
             malformed()
@@ -237,12 +255,15 @@ def validate_output(payload: Any, plan: Plan, backend: str) -> dict[str, _TypedR
                 malformed()
             seen.add(token)
             accepted.append(tuple(row))
-        if extended and head in unavailable and accepted:
+        if (extended and head in unavailable and accepted) or (head in overflow and accepted):
             malformed()
         result[head] = _TypedRelation(head, expected, tuple(accepted))
     if extended:
-        return _ExactExtensions(result, unavailable={
+        output = _ExactExtensions(result, unavailable={
             head: RelationUnavailable(head, reason, {})
             for head, reason in unavailable.items()
         })
+        if requested is not None:
+            output.overflow = frozenset(overflow)
+        return output
     return result

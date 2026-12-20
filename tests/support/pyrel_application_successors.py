@@ -258,6 +258,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/rule_backends/phase-2/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/rule_backends/phase-3/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/recovery/issue-460-dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/ontology-from-questions/successors/rekey-dynamic-query-successor.json',
 ]
 
 

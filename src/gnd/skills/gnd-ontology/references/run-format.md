@@ -66,10 +66,10 @@ the record accounts for, the documents with `completed`, the rounds, `documents_
 
 The record accounts for the digest the last round left, and for a digest reached from it by
 the checkpoints of the root's decision log ([decisions format](../../gnd-orm-core/references/decisions-format.md))
-or by a completed decision in the root's consolidation journal, such as a
-[restructuring](../../gnd-consolidate/references/restructuring.md). A journal entry counts
-only when it is a completed merge, supersession or restructuring and the evolution record of
-its proposal, beside the journal, states the same proposal and the same two model digests. A
+or by a completed decision in the root's consolidation journal, including a
+[restructuring or re-key](../../gnd-consolidate/references/restructuring.md). A journal entry counts
+only for a completed mutation whose evolution record beside the journal states the same
+proposal and the same two model digests. A
 `leave` changes no model and accounts for no digest. A log or journal that does not read
 accounts for nothing.
 

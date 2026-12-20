@@ -1,0 +1,126 @@
+{
+ "schema_version": 1,
+ "reason": "Issue 463 binds reviewed assignments to sample roles, instance names and decision records during re-keying.",
+ "predecessor": "tests/fixtures/recovery/issue-460-dynamic-query-successor.json",
+ "predecessor_sha256": "8443f27d5107d461b21d47d786f5e0140552d3e5132bf9341474786fdcb959e3",
+ "removed": [
+  [
+   "src/gnd/evolve/consolidation.py",
+   "Decision",
+   "Literal['leave', 'merge', 'demote-to-row', 'link-subtype', 'restructure']",
+   1
+  ],
+  [
+   "src/gnd/evolve/consolidation.py",
+   "_check_mutation",
+   "results.get(ref)",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/evolve/consolidation.py",
+   "Decision",
+   "Literal['leave', 'merge', 'demote-to-row', 'link-subtype', 'restructure', 'rekey']",
+   1
+  ],
+  [
+   "src/gnd/evolve/consolidation.py",
+   "_check_samples",
+   "results.get(ref)",
+   1
+  ],
+  [
+   "src/gnd/evolve/consolidation.py",
+   "_step_locked",
+   "pending[accepted.action]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "Assignment",
+   "tuple[Occurrence, ...]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "Rekey",
+   "tuple[Assignment, ...]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "Rekey",
+   "tuple[Component, ...]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "_identifier",
+   "facts.get(ref.fact_type)",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "_identifier",
+   "row.get(ref.role)",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "_identifier",
+   "row[ref.role]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "_identifier",
+   "row[subjects[0]]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "_project_names",
+   "citations[key]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "_rewrite",
+   "row.get(role)",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "_rewrite",
+   "row[role]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "_rewrite",
+   "spans[i]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "_rewrite",
+   "whole[old]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "build",
+   "facts[body.name_fact]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "build",
+   "originals[name]",
+   2
+  ]
+ ],
+ "result_distinct_rows": 10250,
+ "result_occurrences": 12703
+}

@@ -1,0 +1,193 @@
+"""Build a reviewed, occurrence-preserving change from a name to an external identifier."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
+from gnd.values import identity_key
+
+from .models import ConstraintLocator, ElementLocator, EvolutionOperation, canonical_sha256
+from .nominations import located_spans
+from .restructure import ReviewedEdit, _elements, build_proposal
+
+
+class Component(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    fact_type: str = Field(min_length=1)
+    role: str = Field(min_length=1)
+
+
+class Occurrence(Component):
+    row: int = Field(strict=True, ge=0)
+
+
+class Assignment(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    old: str
+    new: str = Field(min_length=1)
+    at: tuple[Occurrence, ...] | None = Field(default=None, min_length=1)
+
+
+class Rekey(ReviewedEdit):
+    entity: str = Field(min_length=1)
+    identifier: tuple[Component, ...] = Field(min_length=2)
+    name_fact: str | None = Field(default=None, min_length=1)
+    mapping: tuple[Assignment, ...] = Field(min_length=1)
+
+
+def group_for(model, entity):
+    """A single named entity can need review even when no pair is a merge candidate."""
+    index = ModelIndex.for_model(model)
+    obj = index.object_type(entity)
+    value = ((obj or {}).get("reference") or {}).get("value_type")
+    if not obj or obj.get("kind") != "entity" or not value or index.primitive(value, variant="strict") != "String":
+        raise ValueError("rekey needs an entity identified by a single text value")
+    if model.reference_populations or index.descendants(entity) != {entity} or index.supertype_closure(entity):
+        raise ValueError("reference populations and subtype identities need separate review")
+    facts = sorted(index.facts_for_objects({entity}))
+    foreign = {row.element_id for row in model._provenance if row.origin != "model"}
+    if foreign.intersection({entity, *facts}):
+        raise ValueError("the root must own the entity and every fact it plays in")
+    group = {"kind": "object", "signal": "rekey", "members": [entity]}
+    evidence = {"entity": entity, "name_type": value, "affected_facts": facts}
+    return {**group, "group_id": canonical_sha256(group), "evidence": evidence,
+            "evidence_sha256": canonical_sha256(evidence), "allowed_actions": ["rekey"], "score": 100}
+
+
+def _assignments(mapping):
+    """Index whole-value replacements and explicit splits separately. Neither overrides the other."""
+    whole, specific, old_by_key = {}, {}, {}
+    for entry in mapping:
+        if old_by_key.setdefault(entry.new, entry.old) != entry.old:
+            raise ValueError("rekey cannot merge different old names")
+        if entry.at is None:
+            if entry.old in whole:
+                raise ValueError("duplicate whole-name mapping")
+            whole[entry.old] = entry.new
+        else:
+            for address in entry.at:
+                if address in specific:
+                    raise ValueError("duplicate occurrence in rekey mapping")
+                specific[address] = entry
+    if any(entry.old in whole for entry in specific.values()):
+        raise ValueError("a split name requires explicit occurrences throughout")
+    return whole, specific, old_by_key
+
+
+def _rewrite(facts, body):
+    whole, specific, old_by_key = _assignments(body.mapping)
+    used = set()
+    citations = {}
+    for fact in facts.values():
+        roles = [role.get("role_name") for role in ordered_declared_roles(fact) if role["object_type"] == body.entity]
+        spans = dict(located_spans(fact.get("provenance"))[1])
+        for i, row in enumerate(fact.get("sample_population") or []):
+            for role in roles:
+                if not role or not isinstance(row, dict) or not isinstance(row.get(role), str):
+                    raise ValueError("each rekeyed sample needs a named role with a text value")
+                old = row[role]
+                if old in whole:
+                    key = whole[old]
+                    used.add(old)
+                else:
+                    entry = specific.pop(Occurrence(fact_type=fact["id"], role=role, row=i), None)
+                    if entry is None or entry.old != old:
+                        raise ValueError("rekey mapping must cover every occurrence with its current name")
+                    key = entry.new
+                row[role] = key
+                if i in spans:
+                    citations.setdefault(key, spans[i])
+    if specific or whole.keys() != used:
+        raise ValueError("unused name or occurrence in rekey mapping")
+    return old_by_key, citations
+
+
+def _project_names(body, entity, value, old_by_key, citations):
+    """Project the old name once per new instance. Keep all original rows and their bindings in place."""
+    rows, bindings = [], []
+    for key, old in old_by_key.items():
+        if key in citations:
+            bindings.append({"row": len(rows), "span": citations[key]})
+        rows.append({"subject": key, "value": old})
+    provenance = {}
+    if bindings:
+        provenance["sample_spans"] = bindings
+    spans, _ = located_spans(entity.get("provenance"))
+    if spans:
+        provenance["spans"] = spans
+    return {"id": body.name_fact, "reading": f"{{{body.entity}}} has {{{value}}}",
+            "roles": [{"object_type": body.entity, "role_name": "subject"},
+                      {"object_type": value, "role_name": "value"}],
+            "sample_population": rows, **({"provenance": provenance} if provenance else {})}
+
+
+def _identifier(body, facts, keys):
+    """Each component must be a total function of the new instance. The checker verifies joint uniqueness."""
+    seen = set()
+    spans = []
+    for ref in body.identifier:
+        fact = facts.get(ref.fact_type)
+        if not fact or ref.fact_type in seen or len(ordered_declared_roles(fact)) != 2:
+            raise ValueError("each identifier component needs a distinct binary fact of the entity")
+        seen.add(ref.fact_type)
+        roles = {r.get("role_name"): r["object_type"] for r in ordered_declared_roles(fact)}
+        subjects = [role for role, player in roles.items() if player == body.entity]
+        if len(subjects) != 1 or ref.role not in roles or ref.role in subjects:
+            raise ValueError("the identifier must name the partner role of the entity")
+        values = {}
+        for row in fact.get("sample_population") or []:
+            key = row[subjects[0]]
+            if row.get(ref.role) is None:
+                raise ValueError("missing identifier component")
+            value = identity_key(row[ref.role])
+            if values.setdefault(key, value) != value:
+                raise ValueError("an instance has conflicting identifier components")
+        if values.keys() != keys:
+            raise ValueError("an identifier component is missing for an instance")
+        spans.extend(located_spans(fact.get("provenance"))[0])
+    if body.name_fact and body.name_fact not in seen:
+        raise ValueError("the projected name must participate in the identifier")
+    return {"type": "uniqueness", "scope": "external", "preferred": True,
+            "role_refs": [ref.model_dump() for ref in body.identifier],
+            "source": "llm-inferred", "status": "proposed", "modality": "deontic",
+            "rationale": body.rationale, "provenance": {"rationale_world_fact": body.rationale,
+                                                       **({"spans": spans} if spans else {})}}
+
+
+def build(document, model_text, group, body, *, actor, taken, serialize):
+    if body.requested_at.tzinfo is None:
+        raise ValueError("requested_at needs a UTC offset")
+    if body.name_fact in taken:
+        raise ValueError("the new name fact needs an unused id")
+    entity = next((obj for obj in _elements(document, "object_types") if obj["id"] == body.entity), None)
+    affected = set(group["evidence"]["affected_facts"])
+    originals = {fact["id"]: fact for fact in _elements(document, "fact_types") if fact["id"] in affected}
+    if entity is None or originals.keys() != affected:
+        raise ValueError("the root must own the entity and every fact it plays in")
+    facts = deepcopy(originals)
+    old_by_key, citations = _rewrite(facts, body)
+    operations = [EvolutionOperation(
+        operation_id="change-reference", kind="modify",
+        locator=ElementLocator(collection="object_types", element_id=body.entity),
+        before=entity, after={**entity, "reference": {"mode": "external"}})]
+    for name, fact in facts.items():
+        if fact != originals[name]:
+            operations.append(EvolutionOperation(
+                operation_id=f"remap-{name}", kind="modify", before=originals[name], after=fact,
+                locator=ElementLocator(collection="fact_types", element_id=name)))
+    if body.name_fact:
+        value = group["evidence"]["name_type"]
+        facts[body.name_fact] = _project_names(body, entity, value, old_by_key, citations)
+        operations.append(EvolutionOperation(
+            operation_id="project-name", kind="add", after=facts[body.name_fact],
+            locator=ElementLocator(collection="fact_types", element_id=body.name_fact)))
+    rule = _identifier(body, facts, old_by_key.keys())
+    operations.append(EvolutionOperation(operation_id="add-identifier", kind="add", after=rule,
+                                         locator=ConstraintLocator(host="model", family="uniqueness")))
+    summary = {"entity": body.entity, "identifier": rule["role_refs"], "name_fact": body.name_fact,
+               "instances": len(old_by_key), "affected_facts": sorted(facts)}
+    return build_proposal(document, model_text, operations, body, actor, serialize), summary

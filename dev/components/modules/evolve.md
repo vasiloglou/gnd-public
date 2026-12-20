@@ -55,11 +55,11 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Move` | class(BaseModel) | 55 | (no docstring) |
-| `Decision` | class(BaseModel) | 62 | (no docstring) |
-| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 353 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `journal_entries(model_path)` | function | 649 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
-| `main(argv)` | function | 694 | (no docstring) |
+| `Move` | class(BaseModel) | 57 | (no docstring) |
+| `Decision` | class(BaseModel) | 64 | (no docstring) |
+| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 364 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `journal_entries(model_path)` | function | 679 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
+| `main(argv)` | function | 724 | (no docstring) |
 
 ## gnd.evolve.consolidation_inputs — `src/gnd/evolve/consolidation_inputs.py`
 Components: evolve.candidates
@@ -327,6 +327,19 @@ Scope checked type and role correspondences for constraint publication.
 | `scoped_mandatory_rules(builder, domains)` | function | 247 | Each original domain role must project into the original required role. |
 | `lifted_rules(builder, group, general, player_types, result_role)` | function | 278 | (no docstring) |
 
+## gnd.evolve.rekey — `src/gnd/evolve/rekey.py`
+Components: evolve.consolidation
+Build a reviewed, occurrence-preserving change from a name to an external identifier.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Component` | class(BaseModel) | 18 | (no docstring) |
+| `Occurrence` | class(Component) | 24 | (no docstring) |
+| `Assignment` | class(BaseModel) | 28 | (no docstring) |
+| `Rekey` | class(ReviewedEdit) | 35 | (no docstring) |
+| `group_for(model, entity)` | function | 42 | A single named entity can need review even when no pair is a merge candidate. |
+| `build(document, model_text, group, body, *, actor, taken, serialize)` | function | 161 | (no docstring) |
+
 ## gnd.evolve.restructure — `src/gnd/evolve/restructure.py`
 Components: evolve.consolidation
 Build the proposal of one reviewed fact-level restructuring.
@@ -334,8 +347,10 @@ Build the proposal of one reviewed fact-level restructuring.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `Rewire` | class(BaseModel) | 39 | One role of a surviving member that the introduced entity type plays from now on. |
-| `Restructure` | class(BaseModel) | 49 | (no docstring) |
-| `build(document, model_text, group, body, *, actor, taken, passages, serialize) -> tuple[EvolutionPr…` | function | 111 | The proposal for BODY over DOCUMENT, and the lists a reviewer reads: added, removed, rewired. |
+| `ReviewedEdit` | class(BaseModel) | 49 | (no docstring) |
+| `Restructure` | class(ReviewedEdit) | 57 | (no docstring) |
+| `build(document, model_text, group, body, *, actor, taken, passages, serialize) -> tuple[EvolutionPr…` | function | 114 | The proposal for BODY over DOCUMENT, and the lists a reviewer reads: added, removed, rewired. |
+| `build_proposal(document, model_text, operations, body, actor, serialize) -> EvolutionProposal` | function | 262 | Replay a driver-built edit once to bind its candidate text to the reviewed operations. |
 
 ## gnd.evolve.service — `src/gnd/evolve/service.py`
 Components: evolve.service

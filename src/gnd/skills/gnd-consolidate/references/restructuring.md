@@ -53,3 +53,76 @@ python -m gnd.evolve.consolidation MODEL --group-id ID --decision FILE
 A completed restructuring is journalled with the same lists, the group it changed and the id of its proposal. The checkpoint packet of an ontology run reads that entry as the `consolidated` outcome of the family ([run format](../../gnd-ontology/references/run-format.md)). A refused decision exits 3 and writes nothing.
 
 After the apply, bind each need that read a removed fact type to the new shape and run `gnd needs check`.
+
+## Re-key a populated entity
+
+Use `rekey` when the entity already exists and one text value no longer
+identifies it. For example, East and West each have a division called
+Corporate. Read the declarations, inline samples and their cited passages
+to establish which division each row describes. If the evidence cannot
+distinguish them, leave the gap open.
+
+Select the entity directly, even if the finder has no pair to review.
+
+```sh
+python -m gnd.evolve.consolidation MODEL --rekey division
+```
+
+Copy the returned `model_sha256`, `group.group_id` and
+`group.evidence_sha256` into a decision file. This example assumes that
+the first row of each fact is about East and the second is about West.
+Check the citations independently for each fact.
+
+```json
+{
+  "action": "rekey", "actor": "agent:review",
+  "model_sha256": "<model digest>", "group_id": "<group id>",
+  "evidence_sha256": "<evidence digest>",
+  "rekey": {
+    "entity": "division", "name_fact": "has_label",
+    "identifier": [
+      {"fact_type": "ownership", "role": "owner"},
+      {"fact_type": "has_label", "role": "value"}
+    ],
+    "mapping": [
+      {"old": "Corporate", "new": "east-1", "at": [
+        {"fact_type": "ownership", "row": 0, "role": "unit"},
+        {"fact_type": "staffing", "row": 0, "role": "unit"}
+      ]},
+      {"old": "Corporate", "new": "west-1", "at": [
+        {"fact_type": "ownership", "row": 1, "role": "unit"},
+        {"fact_type": "staffing", "row": 1, "role": "unit"}
+      ]}
+    ],
+    "proposal_id": "split-divisions", "requested_at": "2026-12-20T10:00:00Z",
+    "rationale": "A division name is unique within an organization."
+  }
+}
+```
+
+- Each `new` string labels one instance across all its roles. For an
+  unambiguous name, one entry such as `{"old":"Sales","new":"east-2"}`
+  covers every occurrence. When splitting a name, assign every occurrence
+  exactly once by fact, zero-based row and role. The driver preserves row
+  order, other values and all original `sample_spans` bindings.
+- Each identifier component names the partner role of a distinct binary
+  fact. Each instance needs exactly one value for each component. The
+  combination must be unique. To use the former name, give `name_fact` a
+  fresh ID. The driver creates a fact with roles `subject` and `value`,
+  taking one cited name per instance. Omit `name_fact` when the component
+  facts already exist.
+- The root must own the entity and every fact in which it plays. Subtype
+  relationships, reference populations and confirmed rules affected by the
+  change require separate review. The driver checks the inline samples and
+  adds a proposed, deontic, preferred external uniqueness rule. It leaves
+  existing proposals pending. Separate population files stay unchanged.
+
+```sh
+python -m gnd.evolve.consolidation MODEL --decision decision.json --preview-only
+```
+
+Review the affected fact types, identifier, instance count and candidate
+digest. After authorization, put the returned `rekey.blast_radius_sha256`
+in `rekey.accepted_blast_radius_sha256` and run the same command without
+`--preview-only`. Keep the journal beside the model. Refresh run status,
+the checkpoint and any separate populations used to check the new keys.

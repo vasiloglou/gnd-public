@@ -48,7 +48,7 @@ from .models import (
 from .nominations import read_nomination_file
 from .policy import _object_scoped_types
 from .population_check import sample_population_report
-from .rekey import Rekey, UndoRekey, check_identity, group_for, undo
+from .rekey import Rekey, UndoRekey, active_rekeys, check_identity, group_for, undo
 from .rekey import build as build_rekey
 from .restructure import Restructure
 from .restructure import build as build_restructure
@@ -457,14 +457,6 @@ def _built_preview(supplied, group, model, raw, report, service, path, root):
     return preview, summary, body.accepted_blast_radius_sha256
 
 
-def _previous_rekey(path, entity):
-    for entry in reversed(journal_entries(path)):
-        summary = entry.get("rekey")
-        if entry["action"] == "rekey" and isinstance(summary, dict) and summary.get("entity") == entity:
-            return None if "undo_proposal_id" in summary else entry
-    return None
-
-
 def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths,
                  group_id=None, preview_only=False, rekey=None):
     if min(max_decisions, max_items, max_pairs, minimum_score) < 0 or minimum_score > 100:
@@ -541,7 +533,7 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
                 "budget": {"limit": limits, "completed": spent, "available_at_start": available},
             }
         # Keep an explicit single-entity selection out of the pairwise discovery queue.
-        groups = ([group_for(model, rekey, previous=_previous_rekey(path, rekey))]
+        groups = ([group_for(model, rekey, previous=active_rekeys(journal_entries(path)).get(rekey))]
                   if rekey is not None else report["groups"])
         superseded = {ref for d in state["completed"] for ref in d.get("supersedes", ())}
         leaves = [d for d in state["completed"] if d["action"] == "leave" and d["id"] not in superseded]

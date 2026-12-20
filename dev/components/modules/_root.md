@@ -1398,15 +1398,15 @@ The record of an ontology run: its documents, its rounds and its checkpoints.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `RunError` | class(ValueError) | 56 | A run record, or a step on one, that is refused. |
-| `parse_run(document) -> dict[str, Any]` | function | 124 | DOCUMENT as a checked run record; raises RunError naming the first key it refuses. |
-| `load_run(path) -> tuple[dict[str, Any], bytes]` | function | 244 | The checked run record at PATH and its bytes. |
-| `init(run_path, *, model, documents, interval, needs, document_type) -> dict[str, Any]` | function | 288 | Write a new run record at RUN_PATH for MODEL over DOCUMENTS, in order. |
-| `add_round(run_path, *, reply, round_id, proposal, round_file, rerun_of, amended_document, amends) -…` | function | 454 | Record one round of the run from its REPLY; returns the round as recorded. |
-| `status(run_path) -> dict[str, Any]` | function | 577 | What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``). |
-| `checkpoint(run_path, *, resolutions, population, keeps, nominations, documents, record_review) -> t…` | function | 636 | The checkpoint packet of the run, whether the checkpoint is held, and the step that records the review. |
-| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports, scores…` | function | 735 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
-| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 822 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
+| `RunError` | class(ValueError) | 57 | A run record, or a step on one, that is refused. |
+| `parse_run(document) -> dict[str, Any]` | function | 125 | DOCUMENT as a checked run record; raises RunError naming the first key it refuses. |
+| `load_run(path) -> tuple[dict[str, Any], bytes]` | function | 245 | The checked run record at PATH and its bytes. |
+| `init(run_path, *, model, documents, interval, needs, document_type) -> dict[str, Any]` | function | 289 | Write a new run record at RUN_PATH for MODEL over DOCUMENTS, in order. |
+| `add_round(run_path, *, reply, round_id, proposal, round_file, rerun_of, amended_document, amends) -…` | function | 457 | Record one round of the run from its REPLY; returns the round as recorded. |
+| `status(run_path) -> dict[str, Any]` | function | 580 | What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``). |
+| `checkpoint(run_path, *, resolutions, population, keeps, nominations, documents, record_review) -> t…` | function | 648 | The checkpoint packet of the run, whether the checkpoint is held, and the step that records the review. |
+| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports, scores…` | function | 751 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
+| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 838 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
 
 ## gnd.safefs — `src/gnd/safefs.py`
 Components: infra.safe_filesystem

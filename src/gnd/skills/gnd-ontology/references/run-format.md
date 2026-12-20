@@ -69,7 +69,9 @@ the checkpoints of the root's decision log ([decisions format](../../gnd-orm-cor
 or by a completed decision in the root's consolidation journal, including a
 [restructuring or re-key](../../gnd-consolidate/references/restructuring.md). A journal entry counts
 only for a completed mutation whose evolution record beside the journal states the same
-proposal and the same two model digests. A
+proposal and the same two model digests. An undo may return to an earlier
+digest. The run follows each recorded transition once, so a later correction
+from that same digest remains accounted for. A
 `leave` changes no model and accounts for no digest. A log or journal that does not read
 accounts for nothing.
 
@@ -88,6 +90,7 @@ accounts for nothing.
 | `shared-role-players` | a fact type of a document completed since the last review has the same role players as another fact type |
 | `excess-entities` | entity types outnumber fact types, and the last review did not record that state |
 | `end-of-documents` | no document is left to grow and none waits on a held round |
+| `incomplete-identifier` | a re-keyed instance lacks a complete identifier, even if an older run recorded a clear review |
 
 ## The checkpoint packet
 
@@ -105,6 +108,14 @@ while the root owns the declarations. Refresh the packet after applying or
 undoing a key change. If a previous confirmation already moved a declaration,
 review a separate amendment at the owning model and update the pin through
 the authorized workflow. Do not edit a pinned file in place.
+
+After a re-key, every inline occurrence must have a value for each identifier
+component, including when the component facts move into a reviewed include.
+Growth checks this before publishing a proposal. Status repeats the check
+and reports `identifier_issue` on failure. The checkpoint includes this
+message under `due` and stays held, so readiness cannot pass. Review
+the cited fact and its source before continuing. Undo cannot overwrite
+later changes to affected facts.
 
 A family is a group of fact types that overlap: one the finder reports with the signal
 `role-players` or `contained-parts`, or one a nomination names. A group the finder reports
@@ -133,8 +144,9 @@ The packet reports the following outcomes.
 `without_outcome` counts the rows whose outcome is null. A proposed rule ties nothing, and
 neither does a rule on one member alone.
 
-The packet is `held` while the gap report has an uncleared item or a family has no outcome,
-and the command then exits `1` and prints the items and both counts. Otherwise it exits `0`.
+The packet is `held` while the gap report has an uncleared item, a family has no outcome
+or a re-keyed instance has an incomplete identifier. The command then exits `1` and prints
+the items, counts and review reasons. Otherwise it exits `0`.
 `--record-review` appends a
 checkpoint entry to the record and is refused while the packet is held. The packet is
 written first: a packet that cannot be written records no review. `--out` may not name the

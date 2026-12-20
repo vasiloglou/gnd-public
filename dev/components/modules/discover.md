@@ -39,7 +39,7 @@ One growth reply as an evolve proposal: ``gnd evolve from-reply``.
 | `build(model_text, model, reply, document, *, proposal_id, actor, origin, requested_at, rationale, k…` | function | 462 | The proposal REPLY makes over MODEL (whose bytes are MODEL_TEXT), and the host's log. |
 | `read_reply(path) -> tuple[dict[str, Any], str]` | function | 476 | The checked reply at PATH and the digest of its bytes. |
 | `gap_of(reply, document) -> dict[str, Any] \| None` | function | 488 | The reply's specification gap with its located span, or None; a gap whose quote does not locate is refused. |
-| `run(model, reply_path, *, document, proposal_id, actor, requested_at, out, round_file_path, origin)…` | function | 522 | Run ``gnd evolve from-reply``: (exit code, report or None, message). |
+| `run(model, reply_path, *, document, proposal_id, actor, requested_at, out, round_file_path, origin)…` | function | 526 | Run ``gnd evolve from-reply``: (exit code, report or None, message). |
 
 ## gnd.discover.joined — `src/gnd/discover/joined.py`
 Components: discover.joined

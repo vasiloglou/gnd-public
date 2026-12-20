@@ -16,6 +16,7 @@ key, and every path in it stays inside the record's directory.
 from __future__ import annotations
 
 import json
+from collections import defaultdict, deque
 from pathlib import Path, PurePosixPath
 from typing import Any, Final
 
@@ -312,7 +313,7 @@ def _model_digest(base: Path, run: dict[str, Any]) -> str:
     return _sha(_read(_inside(base, run["model"]["path"]), 16 * MAX_BYTES))
 
 
-def _followed(base: Path, run: dict[str, Any], start: str) -> list[str]:
+def _followed(base: Path, run: dict[str, Any], start: str, *, journal=None) -> list[str]:
     """START and each digest the root's decision log and consolidation journal lead to from it, in order.
 
     A decide or a consolidation decision changes the root between rounds, and
@@ -328,15 +329,17 @@ def _followed(base: Path, run: dict[str, Any], start: str) -> list[str]:
         changes += decisions.root_changes(_inside(base, run["model"]["path"]))
     except (decisions.DecisionsError, RunError, OSError):
         pass
-    changes += [(entry["model_sha256"], entry["after"]) for entry in _journal(base, run)
-                if entry["model_sha256"] != entry["after"]]
-    moved = True
-    while moved:
-        moved = False
-        for before, after in changes:
-            if before == reached[-1] and after not in reached:
-                reached.append(after)
-                moved = True
+    if journal is None:
+        journal = _journal(base, run)
+    changes.extend((entry["model_sha256"], entry["after"]) for entry in journal)
+    # Undo can restore the exact bytes of an earlier root. Consume each
+    # recorded transition once, including a return to a known digest.
+    following = defaultdict(deque)
+    for before, after in changes:
+        if before != after:
+            following[before].append(after)
+    while destinations := following.get(reached[-1]):
+        reached.append(destinations.popleft())
     return reached
 
 
@@ -419,10 +422,10 @@ def _families(model: Any, finder: dict[str, Any], journal: list[dict[str, Any]],
     return {"families": rows, "without_outcome": sum(1 for row in rows if row["outcome"] is None)}
 
 
-def _recorded_digest(base: Path, run: dict[str, Any], now: str) -> str:
+def _recorded_digest(base: Path, run: dict[str, Any], now: str, *, journal=None) -> str:
     """The model digest the record expects: NOW when the record accounts for it, else the last it knows."""
     digest = [run["model"]["sha256_at_init"], *(entry["model_sha256"] for entry in run["rounds"])][-1]
-    return now if now in _followed(base, run, digest) else digest
+    return now if now in _followed(base, run, digest, journal=journal) else digest
 
 
 def _applied_by(base: Path, run: dict[str, Any], proposal: str | Path | None, round_id: str, now: str) -> None:
@@ -577,12 +580,14 @@ def _signals(model: Any, run: dict[str, Any], since: list[str]) -> dict[str, Any
 def status(run_path: str | Path) -> dict[str, Any]:
     """What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``)."""
     from gnd.datafile import load_model_file
+    from gnd.evolve.rekey import check_rekeyed_samples
 
     path = Path(run_path)
     base = path.absolute().parent
     run, raw = load_run(path)
     now = _model_digest(base, run)
-    recorded = _recorded_digest(base, run, now)
+    journal = _journal(base, run)
+    recorded = _recorded_digest(base, run, now, journal=journal)
     completed = _completed(run)
     reviewed = run["checkpoints"][-1]["documents_reviewed"] if run["checkpoints"] else 0
     since = completed[reviewed:]
@@ -600,7 +605,8 @@ def status(run_path: str | Path) -> dict[str, Any]:
     if now != recorded:
         report["next"] = "reconcile"
         return report
-    signals = _signals(load_model_file(_inside(base, run["model"]["path"])), run, since)
+    model = load_model_file(_inside(base, run["model"]["path"]))
+    signals = _signals(model, run, since)
     excess = signals["entity_types"] > signals["fact_types"]
     # A reviewed imbalance satisfies the signal only while it lasts: a round since the review that
     # left the counts level re-arms it.
@@ -618,6 +624,12 @@ def status(run_path: str | Path) -> dict[str, Any]:
     pending = [row for row in remaining if not any(entry["document"] == row for entry in waiting)]
     if since and not pending and not waiting:
         due.append("end-of-documents")
+    # An older run may have recorded a clear review before growth checked component coverage.
+    try:
+        check_rekeyed_samples(model, journal)
+    except ValueError as error:
+        due.append("incomplete-identifier")
+        report["identifier_issue"] = str(error)
     report["due"] = due
     if len(since) > run["interval"]:
         report["next"] = "incomplete"
@@ -647,7 +659,8 @@ def checkpoint(run_path: str | Path, *, resolutions: str | Path | None = None, p
     composed vocabulary (with NOMINATIONS and their DOCUMENTS when given),
     the gap report, the rules that await a decision and an outcome for each
     family of overlapping fact types. The checkpoint is held while the gap
-    report has an uncleared item or a family has no outcome. With
+    report has an uncleared item, a family has no outcome or a re-keyed
+    sample lacks a complete identifier. With
     RECORD_REVIEW a checkpoint that is not held is written to the record as
     reviewed.
     """
@@ -690,16 +703,19 @@ def checkpoint(run_path: str | Path, *, resolutions: str | Path | None = None, p
     except decisions.DecisionsError as error:
         raise RunError(f"the rules awaiting a decision could not be read: {error}") from None
     accounted = [run["model"]["sha256_at_init"], *(entry["model_sha256"] for entry in run["rounds"])]
-    reached = {digest for start in accounted for digest in _followed(base, run, start)}
-    families = _families(model, finder, _journal(base, run), reached)
-    held = report["uncleared"] > 0 or families["without_outcome"] > 0
+    journal = _journal(base, run)
+    reached = {digest for start in accounted for digest in _followed(base, run, start, journal=journal)}
+    families = _families(model, finder, journal, reached)
+    held = "identifier_issue" in state or report["uncleared"] > 0 or families["without_outcome"] > 0
     packet = {"format": PACKET_FORMAT, "run_sha256": _sha(raw), "model_sha256": state["model"]["sha256"],
               "due": {"next": state["next"], "reasons": state["due"], "held_rounds": state["held_rounds"]},
               "finder": finder, "gap_report": report, "pending_rules": pending, **families, "held": held}
+    if "identifier_issue" in state:
+        packet["due"]["identifier_issue"] = state["identifier_issue"]
     record = None
     if record_review:
         if held:
-            raise RunError("a held checkpoint is not recorded as reviewed")
+            raise RunError(state.get("identifier_issue", "a held checkpoint is not recorded as reviewed"))
         run["checkpoints"].append({"documents_reviewed": state["documents_completed"],
                                    "model_sha256": state["model"]["sha256"],
                                    "excess_entities": state["signals"]["excess_entities"]})

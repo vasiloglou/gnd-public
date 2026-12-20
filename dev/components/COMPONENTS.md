@@ -1056,7 +1056,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/evolve/consolidation.py, src/gnd/evolve/rekey.py, src/gnd/evolve/restructure.py, src/gnd/evolve/cross_review.py, src/gnd/evolve/publication.py, src/gnd/evolve/publication_checks.py, src/gnd/evolve/publication_keys.py, src/gnd/evolve/publication_model.py, src/gnd/evolve/publication_rules.py
 - uses: check.universe, checker.evaluate, discover.output, evolve.candidates, evolve.policy, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, model.address, model.document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation, model.verbalization
-- used_by: check.run_record
+- used_by: check.run_record, discover.reply_translation
 
 ### evolve.candidates
 - does: Discover consolidation candidates, resolve source-qualified entity and scalar nominations, preview named role mappings and inventory YAML and JSON sample-row coordinates within the discovery bounds [discover_candidates]. Load each retained seed from the authenticated source closure, including intermediate seeds. Report fact types whose role players contain another's, join entity substitutions of one reading pattern into one group, accept nominations of fact types and proposals of a missing entity, and leave out groups a reviewer has kept while their evidence stands. A nominated group of fact types allows a restructuring, and a kept row carries its kind and signal.
@@ -2907,18 +2907,18 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - reread: 2026-12-15, compared with a3d23770. The shared SHA-256 helper preserves the decision file and log digests.
 
 ### discover.reply_translation
-- does: Translate one growth reply about one document into an additive evolution proposal and a round file: locate each quote in the document's text, drop an entry whose quote does not locate or that restates an element, and report a reply that declares a specification gap as a held round with no proposal [run].
+- does: Translate one growth reply about one document into an additive evolution proposal and a round file: locate each quote in the document's text, drop an entry whose quote does not locate or that restates an element, check the identifier components of re-keyed samples before publication, and report a reply that declares a specification gap as a held round with no proposal [run].
 - verbs: evolve from-reply, reply to proposal, growth reply, locate a quote, quote occurrence, host drops, reused elements, subtype link, specification gap, held round, round file, gnd-from-reply-v1, parse_reply, translate, locate, gap_of
 - in: Model path, reply path (JSON), the document the reply is about, proposal id, actor and audit time
 - out: The proposal file and the optional gnd-round file; report gnd-from-reply-v1 and an exit code; ReplyError for a refusal
 - status: experimental
 - modules: src/gnd/discover/from_reply.py
-- uses: discover.output, evolve.candidates, evolve.policy, evolve.schema, evolve.service, infra.artifacts, infra.data_file, infra.errors, infra.input_policy, model.anchors, model.loading, model.query_index
+- uses: discover.output, evolve.candidates, evolve.consolidation, evolve.policy, evolve.schema, evolve.service, infra.artifacts, infra.data_file, infra.errors, infra.input_policy, model.anchors, model.loading, model.query_index
 - used_by: check.run_record, cli.evolve_command
 - tests: tests/test_oq1d_run.py
 
 ### check.run_record
-- does: Keep the record of an ontology run: its ordered documents, one entry per round with the model digest it left, held rounds and their reruns, and reviewed checkpoints. Say what the run owes next by the skill's due rule, and write the checkpoint packet with the finder's output, the gap report, the pending rules, active member ownership and one outcome per family of overlapping fact types (consolidated, tied by a rule, kept with a reason, or none) [run_command]. Report readiness: how many needs pass, fail or remain unchecked within the failures, what is uncleared and whether the checkpoint is held, with document support and kind grades as diagnostics [readiness]. Verify optional historical scores against the run and let the native policy decide readiness.
+- does: Keep the record of an ontology run: its ordered documents, one entry per round with the model digest it left, held rounds and their reruns, and reviewed checkpoints. Follow journal transitions across repeated model digests and check re-keyed samples at checkpoints. Say what the run owes next by the skill's due rule, and write the checkpoint packet with the finder's output, the gap report, the pending rules, active member ownership and one outcome per family of overlapping fact types (consolidated, tied by a rule, kept with a reason, or none) [run_command]. Report readiness: how many needs pass, fail or remain unchecked within the failures, what is uncleared and whether the checkpoint is held, with document support and kind grades as diagnostics [readiness]. Verify optional historical scores against the run and let the native policy decide readiness.
 - verbs: run record, ontology run, run init, record a round, run status, checkpoint due, review interval, shared role players, excess entities, end of documents, reconcile a moved model, held round, rerun of a held round, amended document, checkpoint packet, record a review, gnd-run-v1, gnd-run-status-v1, gnd-checkpoint-packet-v1, parse_run, load_run, add_round, status, checkpoint, family outcome, families without outcome, readiness report, gnd-readiness-v1, readiness, specification mode
 - in: Run record path; for a round its reply and round file; for a checkpoint optional resolutions, population and keeps files
 - out: The record written whole or not at all; the status report; the packet file; RunError for a refusal

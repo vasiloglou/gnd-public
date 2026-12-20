@@ -98,6 +98,13 @@ One round is one document, in four moves.
 
 1. **Steps 1 and 2** for the new document: elementary facts, object types, fact types, sample
    rows, each citing a span.
+   For an entity re-keyed during consolidation, use the reviewed instance
+   key in every role. Check that the cited passage supports the same
+   instance and that the model supplies every component of its identifier.
+   A shared name alone cannot establish this. If the evidence points to a
+   new instance, defer that row until its component facts are available.
+   `gnd evolve from-reply` refuses an incomplete identifier before it writes
+   the proposal or round file. Correct the reply and retry the round.
 2. **Steps 3 to 6 on the round's new types and facts only.** Walk the evidence tables below
    for the fact types and object types this round introduces. Do not revisit earlier rounds
    here; that is the consolidation round.

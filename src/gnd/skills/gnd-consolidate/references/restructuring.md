@@ -134,6 +134,12 @@ in `rekey.accepted_blast_radius_sha256` and run the same command without
 `--preview-only`. Keep the journal beside the model. Refresh run status,
 the checkpoint and any separate populations used to check the new keys.
 
+In later rounds, reuse a mapped key only when the evidence identifies
+that instance. For example, a row about West’s Corporate division uses
+`west-1`. A row about a third organization’s Corporate division needs
+its own ownership and name facts. Defer the row until those facts are
+available. The growth driver refuses an unknown instance key.
+
 Review the key before confirming a rule that moves the entity. The reviewed
 include must contain the identifying uniqueness. If the evidence supports
 an alethic key, confirm the external rule and the component subject

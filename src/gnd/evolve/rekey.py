@@ -145,6 +145,67 @@ def _proposed(body, spans):
                                                        **({"spans": spans} if spans else {})}}
 
 
+def _component_values(fact, subject, partner):
+    """The unique partner value observed for each instance in one binary component."""
+    values = {}
+    for row in fact.get("sample_population") or ():
+        if not isinstance(row, dict) or not isinstance(row.get(subject), str) or row.get(partner) is None:
+            raise ValueError("missing identifier component")
+        key = row[subject]
+        value = identity_key(row[partner])
+        if values.setdefault(key, value) != value:
+            raise ValueError("an instance has conflicting identifier components")
+    return values
+
+
+def active_rekeys(journal):
+    """The last unreversed change for each entity in verified journal order."""
+    active = {}
+    for entry in journal:
+        summary = entry.get("rekey")
+        if entry["action"] != "rekey" or not isinstance(summary, dict):
+            continue
+        entity = summary.get("entity")
+        if not isinstance(entity, str):
+            continue
+        if "undo_proposal_id" in summary:
+            active.pop(entity, None)
+        else:
+            active[entity] = entry
+    return active
+
+
+def check_rekeyed_samples(model, journal):
+    """A later fact may reuse an instance only if every component identifies it."""
+    active = active_rekeys(journal)
+    if not active:
+        return
+    index = ModelIndex.for_model(model)
+    players = index.role_object_types()
+    complete = {}
+    for entity in active:
+        kind, refs = reference_identity(entity, model)
+        if kind != "composite":
+            raise ValueError(f"cannot resolve the reviewed identifier of {entity}")
+        components = []
+        for ref in refs:
+            name, partner = ref["fact_type"], ref["role"]
+            subjects = [role for role, player in players[name].items() if player == entity and role != partner]
+            if len(subjects) != 1:
+                raise ValueError(f"cannot resolve the identifier component {name} of {entity}")
+            components.append(set(_component_values(index.fact_type(name), subjects[0], partner)))
+        complete[entity] = set.intersection(*components)
+    for fact in index.iter_fact_types_shared():
+        for role, entity in players[fact["id"]].items():
+            if entity not in complete:
+                continue
+            for row in fact.get("sample_population") or ():
+                key = row.get(role) if isinstance(row, dict) else None
+                if not isinstance(key, str) or key not in complete[entity]:
+                    raise ValueError(f"incomplete identifier for {entity} in {fact['id']}.{role}. "
+                                     "Use an evidenced instance key or hold the reply for review")
+
+
 def _identifier(body, facts, keys):
     """Each component must be a total function of the new instance. The checker verifies joint uniqueness."""
     seen = set()
@@ -158,14 +219,7 @@ def _identifier(body, facts, keys):
         subjects = [role for role, player in roles.items() if player == body.entity]
         if len(subjects) != 1 or ref.role not in roles or ref.role in subjects:
             raise ValueError("the identifier must name the partner role of the entity")
-        values = {}
-        for row in fact.get("sample_population") or []:
-            key = row[subjects[0]]
-            if row.get(ref.role) is None:
-                raise ValueError("missing identifier component")
-            value = identity_key(row[ref.role])
-            if values.setdefault(key, value) != value:
-                raise ValueError("an instance has conflicting identifier components")
+        values = _component_values(fact, subjects[0], ref.role)
         if values.keys() != keys:
             raise ValueError("an identifier component is missing for an instance")
         evidence = located_spans(fact.get("provenance"))[0]

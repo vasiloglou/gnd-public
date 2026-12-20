@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "reason": "Issue 463 binds reviewed assignments, compound keys and verified undo operations to their source declarations and decision records.",
+ "reason": "Issue 463 binds reviewed assignments, compound keys and growth samples to their declarations, and follows verified transitions across undo and correction.",
  "predecessor": "tests/fixtures/recovery/issue-460-dynamic-query-successor.json",
  "predecessor_sha256": "8443f27d5107d461b21d47d786f5e0140552d3e5132bf9341474786fdcb959e3",
  "removed": [
@@ -39,6 +39,12 @@
   [
    "src/gnd/evolve/consolidation.py",
    "_step_locked",
+   "active_rekeys(journal_entries(path)).get(rekey)",
+   1
+  ],
+  [
+   "src/gnd/evolve/consolidation.py",
+   "_step_locked",
    "pending[accepted.action]",
    1
   ],
@@ -62,26 +68,32 @@
   ],
   [
    "src/gnd/evolve/rekey.py",
+   "_component_values",
+   "row.get(partner)",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "_component_values",
+   "row.get(subject)",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "_component_values",
+   "row[partner]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "_component_values",
+   "row[subject]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
    "_identifier",
    "facts.get(ref.fact_type)",
-   1
-  ],
-  [
-   "src/gnd/evolve/rekey.py",
-   "_identifier",
-   "row.get(ref.role)",
-   1
-  ],
-  [
-   "src/gnd/evolve/rekey.py",
-   "_identifier",
-   "row[ref.role]",
-   1
-  ],
-  [
-   "src/gnd/evolve/rekey.py",
-   "_identifier",
-   "row[subjects[0]]",
    1
   ],
   [
@@ -137,8 +149,44 @@
    "build",
    "players.get(name, {}).get(role)",
    1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "check_rekeyed_samples",
+   "complete[entity]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "check_rekeyed_samples",
+   "players[fact['id']]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "check_rekeyed_samples",
+   "players[name]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "check_rekeyed_samples",
+   "row.get(role)",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_followed",
+   "following.get(reached[-1])",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_followed",
+   "following[before]",
+   1
   ]
  ],
- "result_distinct_rows": 10253,
- "result_occurrences": 12705
+ "result_distinct_rows": 10261,
+ "result_occurrences": 12713
 }

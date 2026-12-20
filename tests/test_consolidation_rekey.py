@@ -9,7 +9,8 @@ from support.oq_run import Run, seed_text
 
 from gnd import decisions, runrecord
 from gnd.datafile import load_model_file
-from gnd.evolve import consolidation
+from gnd.discover.output import candidate_text
+from gnd.evolve import consolidation, rekey
 from gnd.rmap import map_model
 from gnd.verbalize_population import render_witness
 
@@ -196,12 +197,12 @@ def test_cli_binds_model_and_recovers_after_interruption(divisions, capsys, monk
     assert divisions.status()["next"] == "grow"
 
 
-def test_grown_run_stays_at_review_without_replaying_rounds(tmp_path):
+def _grow_divisions(tmp_path, *later):
     owners = tmp_path / "owners.md"
     staff = tmp_path / "staff.md"
     owners.write_text("East has Corporate. West has Corporate.")
     staff.write_text("East Corporate reports 5 staff. West Corporate reports 8 staff.")
-    made = Run(tmp_path / "grown", [owners, staff], seed=seed_text("urn:example:grown", owners))
+    made = Run(tmp_path / "grown", [owners, staff, *later], seed=seed_text("urn:example:grown", owners))
     first = {
         "document": owners.name,
         "object_types": [
@@ -232,6 +233,11 @@ def test_grown_run_stays_at_review_without_replaying_rounds(tmp_path):
         path = tmp_path / f"reply-{i}.json"
         path.write_text(json.dumps(reply))
         made.grow(path, f"round-{i}")
+    return made
+
+
+def test_grown_run_stays_at_review_without_replaying_rounds(tmp_path):
+    made = _grow_divisions(tmp_path)
     record = made.record.read_bytes()
     assert made.status()["next"] == "review" and "division" in _gaps(made)
     decision = _decision(made)
@@ -415,3 +421,102 @@ def test_undo_before_first_confirmation_is_bound_to_evidence(divisions):
     assert restored["object_types"] == before["object_types"]
     assert _gaps(divisions) == ["division"]
     assert divisions.status()["next"] == "grow"
+
+
+def _postcode_reply(tmp_path, unit, *, owner="North", seed=None):
+    doc = tmp_path / "location.md"
+    text = f"{owner}'s Corporate division has one postcode, 30303. West's Corporate division has one postcode, 40404."
+    doc.write_text(text)
+    made = (_grow_divisions(tmp_path, doc) if seed is None else
+            Run(tmp_path / "continued", [doc], seed=seed))
+    _apply(made, _decision(made))
+    reply = {"document": doc.name,
+             "constraints": [{"host": "location", "basis": "text-cue", "cue": "one postcode",
+                              "constraint": {"type": "uniqueness", "roles": ["branch"]},
+                              "quote": text, "rationale": "One postcode per division."}],
+             "object_types": [{"id": "postcode", "kind": "value", "name": "Postcode", "primitive": "String",
+                               "quote": text}],
+             "fact_types": [{"id": "location", "reading": "{Division} has {Postcode}", "quote": text,
+                             "roles": [{"role_name": "branch", "object_type": "division"},
+                                       {"role_name": "code", "object_type": "postcode"}],
+                             "rows": [{"values": {"branch": unit, "code": "30303"}, "quote": text},
+                                      {"values": {"branch": "west-1", "code": "40404"}, "quote": text}]}]}
+    return made, made.write("location.reply.json", reply)
+
+
+@pytest.mark.parametrize("unit", ["Corporate", "north-1"])
+def test_growth_requires_all_rekey_components_before_publication(tmp_path, unit):
+    made, reply = _postcode_reply(tmp_path, unit)
+    before = made.model.read_bytes(), made.record.read_bytes()
+    result = made.from_reply(reply, "location")
+    assert result.returncode == 3 and "incomplete identifier" in result.stderr
+    assert "division" in result.stderr and "location" in result.stderr and unit not in result.stderr
+    assert not (made.folder / "location.proposal.json").exists()
+    assert not (made.folder / "location.round.json").exists()
+    assert (made.model.read_bytes(), made.record.read_bytes()) == before
+
+
+def test_growth_can_reuse_reviewed_instance_from_pinned_facts(tmp_path):
+    made, reply = _postcode_reply(tmp_path, "east-1", owner="East")
+    rules = decisions.pending_rules(made.model)
+    code, _, reason = _decide(made, *[{"proposal": rule["proposal"], "decision": "confirm",
+                                      "modality": "alethic"} for rule in rules])
+    assert code == 0, reason
+    made.grow(reply, "location")
+    assert made.status()["documents_completed"] == 3
+    assert made.status()["next"] == "review"
+    runrecord.checkpoint(made.record)
+
+
+def test_checkpoint_rechecks_earlier_growth_with_an_unknown_instance(tmp_path, divisions, monkeypatch):
+    made, reply = _postcode_reply(tmp_path, "Corporate", seed=divisions.model)
+    # Replay an earlier run that had already cleared review without the coverage check.
+    with monkeypatch.context() as patch:
+        patch.setattr(rekey, "check_rekeyed_samples", lambda *args: None)
+        made.grow(reply, "location")
+        rules = decisions.pending_rules(made.model)
+        code, _, reason = _decide(made, *[{"proposal": rule["proposal"], "decision": "confirm",
+                                          "modality": "alethic"} for rule in rules])
+        assert code == 0, reason
+        assert made.checkpoint("--record-review")[0] == 0
+        assert made.status()["next"] == "verify"
+    before = made.record.read_bytes()
+    status = made.status()
+    assert status["next"] == "review" and "incomplete-identifier" in status["due"]
+    code, summary, packet = made.checkpoint()
+    assert code == 1 and summary["held"] and packet["held"]
+    assert "location.branch" in packet["due"]["identifier_issue"]
+    assert "Corporate" not in packet["due"]["identifier_issue"]
+    with pytest.raises(runrecord.RunError, match="incomplete identifier"):
+        runrecord.checkpoint(made.record, record_review=True)
+    assert not runrecord.readiness(made.record)[1]
+    assert made.record.read_bytes() == before
+
+
+@pytest.mark.parametrize("cycles", [1, 2])
+def test_corrected_rekey_after_byte_exact_undo(divisions, cycles):
+    model = json.loads(divisions.model.read_text())
+    model["constraints"] = []
+    seed = candidate_text(json.loads(json.dumps(model, sort_keys=True)))
+    made = Run(divisions.folder.parent / "sorted", sorted((divisions.folder / "spec").glob("*.md")), seed=seed)
+    for i in range(cycles):
+        change = _decision(made)
+        change["rekey"].update(proposal_id=f"split-{i}")
+        change["rekey"]["mapping"][0]["new"] = f"east-{i}"
+        _apply(made, change)
+        inverse = _undo(made)
+        inverse["rekey"].update(undo_proposal_id=f"split-{i}", proposal_id=f"restore-{i}")
+        _apply(made, inverse)
+        assert made.model.read_text() == seed
+    corrected = _decision(made)
+    corrected["rekey"].update(proposal_id="corrected")
+    corrected["rekey"]["mapping"][0]["new"] = "east-corrected"
+    completed = _apply(made, corrected)
+    assert len(consolidation.journal_entries(made.model)) == 2 * cycles + 1
+    assert made.status()["next"] == "grow"
+    assert runrecord.checkpoint(made.record)[0]["model_sha256"] == completed["after"]
+    assert runrecord.readiness(made.record)[0]["model_sha256"] == completed["after"]
+    assert _decide(made, _confirm("model"))[0] == 0
+    assert made.status()["next"] == "grow"
+    made.model.write_bytes(made.model.read_bytes() + b"\n")
+    assert made.status()["next"] == "reconcile"

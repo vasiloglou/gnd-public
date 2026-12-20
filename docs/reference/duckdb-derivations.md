@@ -88,9 +88,10 @@ closure, including through a covered anti-join. Mutual recursion, arithmetic
 recursion, and other recursive shapes refuse as unsupported-feature.
 
 Install the optional pinned runtime in the active GND environment with
-`python -m pip install "duckdb==1.5.5"` (or `uv sync --group dev` for a
-development checkout). A missing or different version refuses as
-`missing-runtime`. The worker loads only the base relations referenced by
+`python -m pip install "duckdb==1.5.5"`. If you work from the GND repository,
+`uv sync --locked --group dev` installs the same version. If DuckDB is missing
+or the version differs, GND returns `missing-runtime`.
+The worker loads only the base relations referenced by
 the model from the validated private snapshot. It never reads caller SQL or
 a caller database.
 

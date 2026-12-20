@@ -785,14 +785,18 @@ def test_shadowed_inspection_is_unresolved(tmp_path: Path) -> None:
     assert inventory.frontier[0].reason == "dynamic-construct"
 
 
-@pytest.mark.skipif(sys.version_info < (3, 12), reason="PEP 695 requires Python 3.12")
 def test_explicit_aliases_and_decorated_types_keep_written_spans(tmp_path: Path) -> None:
+    aliases = (
+        "type Local = list[str]\ntype Pending = External\n"
+        if sys.version_info >= (3, 12)
+        else "Local: TypeAlias = list[str]\nPending: TypeAlias = External\n"
+    )
     (tmp_path / "types.py").write_text(
         "from dataclasses import dataclass\n"
         "from enum import Enum\n"
+        "from typing import TypeAlias\n"
         "from missing import External\n"
-        "type Local = list[str]\n"
-        "type Pending = External\n"
+        f"{aliases}"
         "class Flag(Enum):\n    OPEN = 1\n"
         "@dataclass\nclass Record:\n    flags: Local\n"
         "    async def first(self): return self.flags[0]\n"
@@ -802,13 +806,13 @@ def test_explicit_aliases_and_decorated_types_keep_written_spans(tmp_path: Path)
         item.locator.symbol: (item.locator.line_start, item.locator.line_end, item.syntax_only)
         for item in inventory.evidence
     } == {
-        "Local": (4, 4, False),
-        "Pending": (5, 5, True),
-        "Flag": (6, 7, False),
-        "Flag.OPEN": (7, 7, False),
-        "Record": (9, 11, False),
-        "Record.flags": (10, 10, False),
-        "Record.first": (11, 11, False),
+        "Local": (5, 5, False),
+        "Pending": (6, 6, True),
+        "Flag": (7, 8, False),
+        "Flag.OPEN": (8, 8, False),
+        "Record": (10, 12, False),
+        "Record.flags": (11, 11, False),
+        "Record.first": (12, 12, False),
     }
 
 

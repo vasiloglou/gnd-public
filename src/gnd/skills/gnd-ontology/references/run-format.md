@@ -122,7 +122,11 @@ the authorized workflow. Do not edit a pinned file in place.
 
 After a re-key, every inline occurrence must have a value for each identifier
 component, including when the component facts move into a reviewed include.
-Growth checks this before publishing a proposal. Status repeats the check
+The ordered roles must resolve to the reviewed key, each component must
+remain functional, and distinct instances must have distinct tuples.
+Growth checks this before publishing a proposal, additive preview and
+apply repeat it, and recording a round verifies the resulting model.
+Status repeats the check
 and reports `identifier_issue` on failure. The checkpoint includes this
 message under `due` and stays held, so readiness cannot pass. Review
 the cited fact and its source before continuing. Undo cannot overwrite

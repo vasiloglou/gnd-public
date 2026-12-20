@@ -64,11 +64,11 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: Host class agreement goes through measure.agreement; synthetic corpora come from subsystem.synth.
 
 ### subsystem.evolve
-- does: Preview, apply and finalize explicit model changes with blast-radius review, reading-collision diagnostics, bounded substitution witnesses and linked conformance evidence.
+- does: Preview, apply and finalize explicit model changes with blast-radius review, reviewed identifier checks during growth, reading-collision diagnostics, bounded substitution witnesses and linked conformance evidence.
 - verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal, cite the shared reference type in text, retain operation verdicts on no-change
 - status: canonical
 - components: cli.evolve_command, evolve.command, evolve.service, model.loading, evolve.population_check, evolve.policy, evolve.shape_matches, evolve.operation_outcomes, evolve.round_summary, evolve.schema
-- members_uses: check.population_structure, checker.evaluate, cli.arguments, conformance.report, conformance.service, discover.reply_translation, evolve.candidates, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, … +14 more (graph.md)
+- members_uses: check.population_structure, checker.evaluate, cli.arguments, conformance.report, conformance.service, discover.reply_translation, evolve.candidates, evolve.consolidation, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, … +15 more (graph.md)
 - flow: cli.evolve_command -> evolve.command -> evolve.service -> model.loading -> evolve.population_check -> evolve.policy -> evolve.shape_matches -> evolve.operation_outcomes -> evolve.schema
 - notes: Apply writes staged evidence before one model compare-and-swap. Finalize reruns conformance on linked projects.
 
@@ -1004,13 +1004,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### evolve.service
-- does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService]. Replay supplies the authenticated before-model captures for nested dependencies.
+- does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService]. Additive preview and apply verify active identifiers against consolidation history. Replay supplies the authenticated before-model captures for nested dependencies.
 - verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings, revalidate the baseline seed before apply, unchanged proposal refusal, bind requested outcomes to no-change refusals
 - in: Current model bytes, explicit EvolutionProposal or reviewed EvolutionPreview, evidence root, allowed project root.
 - out: EvolutionPreview, pending EvolutionFinalizationState, immutable EvolutionRecord and staged publication evidence.
 - status: canonical
 - modules: src/gnd/evolve/service.py, src/gnd/evolve/__init__.py, src/gnd/evolve/_includes.py
-- uses: conformance.report, conformance.service, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.schema, evolve.shape_matches, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.document, model.extraction_vocabulary, model.loading, model.query_index, model.reference_binding, model.reference_resolution, model.validation, model.verbalization
+- uses: conformance.report, conformance.service, evolve.consolidation, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.schema, evolve.shape_matches, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.document, model.extraction_vocabulary, model.loading, model.query_index, model.reference_binding, model.reference_resolution, model.validation, model.verbalization
 - used_by: discover.narrow, discover.output, discover.reply_translation, discover.service, evolve.command, evolve.consolidation, examples.expense_evolution, export.ilp_service
 - part_of: subsystem.evolve
 - tests: tests/test_growth_feedback_repairs.py, tests/test_model_evolution.py, tests/test_evolution_conformance.py, tests/test_evolve_loading.py, tests/test_public_evolution_legacy_readers.py, tests/test_public_evolution_drift_readers.py
@@ -1034,7 +1034,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### evolve.policy
-- does: Classify additive model changes against populated fact types and report refused operations, clearing a populated-constraint refusal on a population check's pass [additive_policy_issues]. Admit a rule's changed spans when each added span cites a document the model or the proposal declares.
+- does: Classify additive model changes against populated fact types and report refused operations, clearing a populated-constraint refusal on a population check's pass [additive_policy_issues]. Share the object scope of constraints with consolidation through ConstraintSubjects. Admit a rule's changed spans when each added span cites a document the model or the proposal declares.
 - verbs: additive policy, populated facts, preserve existing data, strengthening constraint, weaken constraint, constraint change, allowed metadata, refuse rename, refuse delete, effective_populated, diff_paths, constraint_change, policy issues, constraint subjects, population outcomes, source document cells, fail closed on unknown locator kind, a rule's spans follow its amended document, spans of a declared document
 - in: Validated before-model, explicit proposal operations, effective populated fact-type identifiers, optional population-check outcome words by operation index.
 - out: Ordered PolicyIssue records; effective populated identifiers, the subjects of a constraint operation (ConstraintSubjects) and structural change classifications.
@@ -1052,11 +1052,11 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: consolidate model, publication_step, source-scoped identity, project type-wide value restrictions, render attributed source definitions, preserve equivalent type descriptions, choose the shared entity display name, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, enforce pinned fact ownership, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave, preserve a pinned entity survivor when merging object types, re-key a name-keyed entity, restructure a fact group, introduce a missing entity type, rewire a role, preview only, journal_entries, select a group by id
 - in: An ordinary model or verified source bundle, review directory, mappings, publication choices, source documents and destination.
 - out: Next group, bounded stop reason, inspectable preview, or a validated destination with a recoverable receipt, source projections and per-source deontic notes attributed to their root or included file.
-- tests: tests/test_consolidation_rekey.py, tests/test_oq3c_restructure.py, tests/test_source_scoped_constraints.py, tests/test_carried_derivations.py, tests/test_consolidation_publication.py, tests/test_consolidation_measurement_review.py, tests/test_authored_model_acceptance.py, tests/test_consolidation_loop.py, tests/test_cross_model_consolidation.py
+- tests: tests/test_consolidation_rekey.py, tests/test_rekey_transitions.py, tests/test_oq3c_restructure.py, tests/test_source_scoped_constraints.py, tests/test_carried_derivations.py, tests/test_consolidation_publication.py, tests/test_consolidation_measurement_review.py, tests/test_authored_model_acceptance.py, tests/test_consolidation_loop.py, tests/test_cross_model_consolidation.py
 - status: canonical
 - modules: src/gnd/evolve/consolidation.py, src/gnd/evolve/rekey.py, src/gnd/evolve/restructure.py, src/gnd/evolve/cross_review.py, src/gnd/evolve/publication.py, src/gnd/evolve/publication_checks.py, src/gnd/evolve/publication_keys.py, src/gnd/evolve/publication_model.py, src/gnd/evolve/publication_rules.py
 - uses: check.universe, checker.evaluate, discover.output, evolve.candidates, evolve.policy, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, model.address, model.document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation, model.verbalization
-- used_by: check.run_record, discover.reply_translation
+- used_by: check.decisions, check.run_record, discover.reply_translation, evolve.service
 
 ### evolve.candidates
 - does: Discover consolidation candidates, resolve source-qualified entity and scalar nominations, preview named role mappings and inventory YAML and JSON sample-row coordinates within the discovery bounds [discover_candidates]. Load each retained seed from the authenticated source closure, including intermediate seeds. Report fact types whose role players contain another's, join entity substitutions of one reading pattern into one group, accept nominations of fact types and proposals of a missing entity, and leave out groups a reviewer has kept while their evidence stands. A nominated group of fact types allows a restructuring, and a kept row carries its kind and signal.
@@ -2901,7 +2901,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: The root, reviewed include and log with recoverable publication, report gnd-decide-report-v1, DecisionsError for a refusal
 - status: experimental
 - modules: src/gnd/decisions.py
-- uses: infra.artifacts, infra.data_file, infra.errors, infra.exit_codes, infra.safe_filesystem, model.query_index, model.reference_resolution, model.reference_schemes, model.validation
+- uses: evolve.consolidation, infra.artifacts, infra.data_file, infra.errors, infra.exit_codes, infra.safe_filesystem, model.query_index, model.reference_resolution, model.reference_schemes, model.validation
 - used_by: check.gap_report, check.run_record, cli.ontology_command
 - tests: tests/test_oq2c_decisions.py
 - reread: 2026-12-15, compared with a3d23770. The shared SHA-256 helper preserves the decision file and log digests.

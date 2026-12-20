@@ -168,40 +168,59 @@ def active_rekeys(journal):
     """The last unreversed change for each entity in verified journal order."""
     active = {}
     for entry in journal:
-        summary = entry.get("rekey")
-        if entry["action"] != "rekey" or not isinstance(summary, dict):
+        if entry["action"] != "rekey":
             continue
-        entity = summary.get("entity")
-        if not isinstance(entity, str):
-            continue
+        summary = entry["rekey"]
+        entity = summary["entity"]
         if "undo_proposal_id" in summary:
-            active.pop(entity, None)
+            previous = active.pop(entity, None)
+            if previous is None or previous["proposal_id"] != summary["undo_proposal_id"]:
+                raise ValueError("restore the rekey history matching the recorded undo")
         else:
+            if entity in active:
+                raise ValueError("restore the missing undo before the next rekey")
             active[entity] = entry
     return active
 
 
+def _subject_unique(fact, subject):
+    return any(rule.get("type") == "uniqueness" and rule.get("scope") != "external"
+               and ModelIndex.constraint_roles(rule) == [subject] for rule in fact.get("constraints") or ())
+
+
 def check_rekeyed_samples(model, journal):
-    """A later fact may reuse an instance only if every component identifies it."""
+    """Validate the effective model against every still-active reviewed identifier."""
     active = active_rekeys(journal)
     if not active:
         return
     index = ModelIndex.for_model(model)
     players = index.role_object_types()
+    preferred = [rule.get("role_refs") for _, rule, host in index.iter_constraints_shared()
+                 if host is None and rule.get("type") == "uniqueness" and rule.get("scope") == "external"
+                 and rule.get("preferred")]
     complete = {}
-    for entity in active:
+    for entity, entry in active.items():
         _check_scope(model, index, entity)
         kind, refs = reference_identity(entity, model)
-        if kind != "composite":
+        expected = entry["rekey"]["identifier"]
+        if (kind != "composite" or expected not in preferred
+                or [{"fact_type": ref["fact_type"], "role": ref["role"]} for ref in refs] != expected):
             raise ValueError(f"cannot resolve the reviewed identifier of {entity}")
         components = []
         for ref in refs:
             name, partner = ref["fact_type"], ref["role"]
-            subjects = [role for role, player in players[name].items() if player == entity and role != partner]
-            if len(subjects) != 1:
+            roles = players[name]
+            subjects = [role for role, player in roles.items() if player == entity]
+            if len(roles) != 2 or len(subjects) != 1 or partner in subjects:
                 raise ValueError(f"cannot resolve the identifier component {name} of {entity}")
-            components.append(set(_component_values(index.fact_type(name), subjects[0], partner)))
-        complete[entity] = set.intersection(*components)
+            fact = index.fact_type(name)
+            if not _subject_unique(fact, subjects[0]):
+                raise ValueError(f"the reviewed identifier of {entity} requires uniqueness on {name}.{subjects[0]}")
+            components.append(_component_values(fact, subjects[0], partner))
+        keys = set.intersection(*(set(component) for component in components))
+        if len({tuple(component[key] for component in components) for key in keys}) != len(keys):
+            raise ValueError(f"duplicate compound identifier for {entity}")
+        complete[entity] = keys
     for fact in index.iter_fact_types_shared():
         for role, entity in players[fact["id"]].items():
             if entity not in complete:
@@ -231,8 +250,7 @@ def _identifier(body, facts, keys):
             raise ValueError("an identifier component is missing for an instance")
         evidence = located_spans(fact.get("provenance"))[0]
         spans.extend(evidence)
-        if not any(rule.get("type") == "uniqueness" and rule.get("scope") != "external"
-                   and ModelIndex.constraint_roles(rule) == subjects for rule in fact.get("constraints") or ()):
+        if not _subject_unique(fact, subjects[0]):
             fact.setdefault("constraints", []).append({**_proposed(body, evidence), "roles": subjects})
     if body.name_fact and body.name_fact not in seen:
         raise ValueError("the projected name must participate in the identifier")
@@ -240,13 +258,8 @@ def _identifier(body, facts, keys):
             "role_refs": [ref.model_dump() for ref in body.identifier]}
 
 
-def check_identity(before, candidate, body):
-    """A proposed preferred rule may lose to an earlier external uniqueness."""
-    kind, resolved = reference_identity(body.entity, candidate)
-    if kind != "composite" or [(ref["fact_type"], ref["role"]) for ref in resolved] != [
-            (ref.fact_type, ref.role) for ref in body.identifier]:
-        raise ValueError("the model does not resolve the reviewed identifier. Check competing keys and nested composites")
-    # A different entity may now have a nested composite through this one.
+def check_dependents(before, candidate):
+    """A different entity may now have a nested composite through the rekeyed one."""
     for oid, obj in ModelIndex.for_model(before).object_types_by_id().items():
         if ((obj.get("reference") or {}).get("mode") == "external"
                 and reference_identity(oid, before)[0] == "composite"

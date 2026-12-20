@@ -497,7 +497,7 @@ def _closure(model: Any, document: dict[str, Any], fact_types: set[str],
     return facts, objects
 
 
-def _check_external_keys(model, document, moving, grouped, chosen):
+def _check_external_keys(model, document, moving, grouped, chosen, active):
     """An external entity needs its identifying rule in the same reviewed include."""
     from gnd.refscheme import anchors_on
 
@@ -512,9 +512,10 @@ def _check_external_keys(model, document, moving, grouped, chosen):
         oid = obj["id"]
         actions = {chosen.get(key, {}).get("decision") for key, refs in keys.items() if anchors_on(refs, oid, model)}
         if actions and (actions == {"reject"} or (oid in moving and "confirm" not in actions)):
+            hint = (" To reverse a rekey, preview a rekey decision with undo_proposal_id before confirming."
+                    if oid in active else "")
             raise DecisionsError("$.decisions", f"{oid} needs an external identifier. Confirm it with dependent "
-                                 "rules or defer those confirmations. To reverse a rekey, preview a rekey decision "
-                                 "with undo_proposal_id before confirming.")
+                                 f"rules or defer those confirmations.{hint}")
 
 
 def _confirmed(rule: dict[str, Any], modality: str, proposal: str, checkpoint: int) -> dict[str, Any]:
@@ -633,7 +634,14 @@ def _derive(root: Path, parsed: dict[str, Any], state: _State, held: bytes | Non
         logged.append(record)
     move_facts, move_objects = _closure(state.model, document, move_facts, move_objects)
 
-    _check_external_keys(state.model, document, move_objects, grouped, chosen)
+    from gnd.evolve.consolidation import journal_entries
+    from gnd.evolve.rekey import active_rekeys, check_rekeyed_samples
+
+    try:
+        journal = journal_entries(root)
+    except (ValueError, ArtifactError) as error:
+        raise DecisionsError("consolidation journal", "restore the journal and matching evolution records") from error
+    _check_external_keys(state.model, document, move_objects, grouped, chosen, active_rekeys(journal))
 
     # Take the decided rules out of the root, then move the elements.
     for proposal, decision in chosen.items():
@@ -682,7 +690,11 @@ def _derive(root: Path, parsed: dict[str, Any], state: _State, held: bytes | Non
     changed = any(decision["decision"] != "keep" for decision in chosen.values())
     new_root = _bytes(document, root.name) if changed else state.data  # a checkpoint of keeps alone leaves the root's bytes
 
-    _validate_staged(root, document, pin, reviewed_bytes)
+    candidate = _validate_staged(root, document, pin, reviewed_bytes)
+    try:
+        check_rekeyed_samples(candidate, journal)
+    except ValueError as error:
+        raise DecisionsError("$.decisions", str(error)) from error
 
     now_kept = {**kept, **{proposal: grouped[proposal][0].identity for proposal, decision in chosen.items()
                            if decision["decision"] == "keep"}}

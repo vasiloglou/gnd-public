@@ -1,0 +1,353 @@
+"""Issue 463. Exercise the same reviewed key across independent writers and recovery."""
+
+import copy
+import hashlib
+import json
+from datetime import datetime
+
+import pytest
+import test_evolve_additive_policy as policy
+import test_oq3c_restructure as restructure
+from support.oq_run import ACTOR, AT, Run, run, seed_text
+from test_consolidation_rekey import _apply, _confirm, _decide, _decision, _undo
+from test_consolidation_rekey import divisions as divisions  # noqa: PLC0414 - pytest fixture
+
+from gnd import decisions, runrecord
+from gnd.datafile import load_model_file
+from gnd.discover import from_reply, output
+from gnd.evolve import consolidation, rekey
+from gnd.evolve.models import CommittedText
+from gnd.rmap import map_model
+
+
+def _confirm_all(made, *, reject=None):
+    choices = [{"proposal": row["proposal"], **({"decision": "reject"} if row["host"] == reject else
+                                               {"decision": "confirm", "modality": "alethic"})}
+               for row in decisions.pending_rules(made.model)]
+    return _decide(made, *choices)
+
+
+@pytest.mark.parametrize("host", ["ownership", "has_label"])
+@pytest.mark.parametrize("pinned", [False, True])
+def test_identifier_cannot_lose_a_functional_component(divisions, host, pinned):
+    _apply(divisions, _decision(divisions))
+    if pinned:
+        assert _decide(divisions, _confirm("model"))[0] == 0
+    paths = [divisions.model, *decisions.reviewed_paths(divisions.model)]
+    before = {path: path.read_bytes() for path in paths if path.exists()}
+    code, _, reason = _confirm_all(divisions, reject=host)
+    assert code == 3 and "requires uniqueness" in reason and host in reason
+    assert {path: path.read_bytes() for path in paths if path.exists()} == before
+    assert _confirm_all(divisions)[0] == 0
+    tables = map_model(load_model_file(divisions.model)).tables
+    assert {table.name: table.primary_key for table in tables}["division"] == ("owner", "value")
+
+
+def test_reused_proposal_cannot_strand_pending_decision(divisions):
+    _apply(divisions, _decision(divisions))
+    _apply(divisions, _undo(divisions))
+    journal, = divisions.folder.glob(".gnd-consolidation/*/decisions.json")
+    before = journal.read_bytes(), divisions.model.read_bytes()
+    change = _decision(divisions)
+    change["rekey"]["mapping"][0]["new"] = "corrected"
+    for preview in (True, False):
+        with pytest.raises(ValueError, match="fresh proposal id"):
+            consolidation.step(divisions.model, decision=change, preview_only=preview)
+        assert (journal.read_bytes(), divisions.model.read_bytes()) == before
+    change["rekey"]["proposal_id"] = "correction"
+    _apply(divisions, change)
+    assert divisions.status()["next"] == "grow"
+
+
+def test_selection_is_bounded_without_spending_pairs(divisions):
+    selected = consolidation.step(divisions.model, rekey="division", max_pairs=0)
+    assert selected["reason"] == "needs-decision" and selected["work"]["pairs"] == 0
+    count = selected["work"]["items"]
+    assert count > 1
+    partial = consolidation.step(divisions.model, rekey="division", max_items=count - 1)
+    assert partial["reason"] == "items-limit"
+    decision = _decision(divisions)
+    preview = consolidation.step(divisions.model, decision=decision, max_pairs=0, max_items=count, preview_only=True)
+    decision["rekey"]["accepted_blast_radius_sha256"] = preview["rekey"]["blast_radius_sha256"]
+    done = consolidation.step(divisions.model, decision=decision, max_pairs=0, max_items=count)
+    assert done["decision"]["work"] == selected["work"]
+
+
+def _start_corpus(tmp_path, extra):
+    owners = tmp_path / "owners.md"
+    owners.write_text("East has a Corporate division. West has a Corporate division.")
+    reports = tmp_path / "reports.md"
+    reports.write_text("East Corporate reports Sales of 51 for 2025. West Corporate reports Sales of 82 for 2025.")
+    docs = [owners, reports]
+    for number in range(extra):
+        doc = tmp_path / f"org-{number}.md"
+        doc.write_text(f"Org {number} has a Corporate division. Its Corporate division reports Sales of {100+number} for 2025.")
+        docs.append(doc)
+    made = Run(tmp_path / "corpus", docs, seed=seed_text("urn:example:reports", owners))
+
+    def value(name, doc, primitive="String"):
+        return {"id": name, "name": name.title(), "kind": "value", "primitive": primitive, "quote": doc.read_text()}
+
+    def fact(name, doc, reading, roles, rows, key):
+        return {
+            "document": doc.name,
+            "fact_types": [{"id": name, "reading": reading, "quote": doc.read_text(),
+                            "roles": [{"role_name": role, "object_type": player} for role, player in roles.items()],
+                            "rows": [{"values": row, "quote": quote} for row, quote in rows]}],
+            "constraints": [{"host": name, "basis": "rows", "cue": doc.read_text(),
+                             "constraint": {"type": "uniqueness", "roles": key},
+                             "quote": doc.read_text(), "rationale": "One observation per key."}],
+        }
+
+    first = fact("ownership", owners, "{Division} belongs to {Organization}",
+                 {"unit": "division", "owner": "organization"},
+                 [({"unit": "Corporate", "owner": org}, f"{org} has a Corporate division.") for org in ("East", "West")],
+                 ["unit"])
+    first["object_types"] = [{"id": "division", "name": "Division", "kind": "entity", "quote": owners.read_text(),
+                              "reference": {"mode": "popular", "value_type": "label"}},
+                             value("label", owners), value("organization", owners)]
+    second = fact("report", reports, "{Division} reports {Line} of {Amount} for {Period}",
+                  {"unit": "division", "line": "line", "amount": "amount", "period": "period"},
+                  [({"unit": "Corporate", "line": "Sales", "amount": amount, "period": 2025},
+                    f"{org} Corporate reports Sales of {amount} for 2025.") for org, amount in (("East", 51), ("West", 82))],
+                  ["unit", "line", "period"])
+    second["object_types"] = [value("line", reports), value("amount", reports, "Integer"), value("period", reports, "Integer")]
+    for i, reply in enumerate((first, second)):
+        made.grow(made.write(f"reply-{i}.json", reply), f"round-{i}")
+    assert "division" in [row["item"] for row in made.gap_report()[1]["kinds"]["name-keyed-entities"]["items"]]
+    before = made.record.read_bytes()
+    decision = _decision(made)
+    for entry in decision["rekey"]["mapping"]:
+        entry["at"][1]["fact_type"] = "report"
+    _apply(made, decision)
+    assert made.record.read_bytes() == before
+    return made, docs[2:]
+
+
+def _append(made, doc, number, *, damage=None):
+    """One source-backed additive proposal extends the existing component and report facts together."""
+    rid = f"add-{number}"
+    reply = made.write(f"{rid}.reply.json", {"document": doc.name})
+    raw = made.model.read_text()
+    model = json.loads(raw)
+    proposal, _ = from_reply.build(raw, model, from_reply.read_reply(reply)[0], doc.read_bytes(),
+                                   proposal_id=rid, actor=ACTOR, origin=from_reply.DEFAULT_ORIGIN,
+                                   requested_at=datetime.fromisoformat(AT))
+    digest = hashlib.sha256(doc.read_bytes()).hexdigest()
+    span = {"document_sha256": digest, "start": 0, "end": len(doc.read_text()), "excerpt_sha256": digest}
+    unit = f"org-{number}-corporate"
+    additions = {"ownership": {"unit": unit, "owner": f"Org {number}"},
+                 "has_label": {"subject": unit, "value": "Corporate"},
+                 "report": {"unit": unit, "line": "Sales", "period": 2025, "amount": 100 + number}}
+    if damage == "duplicate":
+        additions["ownership"]["owner"] = "East"
+    elif damage == "untracked":
+        del additions["ownership"]
+    elif damage in ("ownership", "has_label"):
+        del additions[damage]
+    operations = list(proposal.operations)
+    for original in model["fact_types"]:
+        name = original["id"]
+        if name in additions:
+            after = copy.deepcopy(original)
+            after["provenance"]["sample_spans"].append({"row": len(after["sample_population"]), "span": span})
+            after["sample_population"].append(additions[name])
+            operations.append(policy._op("modify", policy._element("fact_types", name), operation_id=f"append-{name}",
+                                         before=original, after=after))
+    candidate = output.candidate_text(output.candidate_document(model, operations))
+    built = proposal.model_copy(update={"candidate_model": CommittedText.from_text(candidate, media_type="application/yaml"),
+                                        "operations": tuple(operations)})
+    path = made.folder / f"{rid}.proposal.json"
+    path.write_text(from_reply.proposal_text(built))
+    preview = made.folder / f"{rid}.preview.json"
+    common = ["--workspace", made.folder, "--records", made.folder / "records", "--policy", "additive",
+              "--sample-document", made.document(doc.name)]
+    if damage == "untracked":
+        common = ["--workspace", made.folder, "--records", made.folder / "records"]
+    before = made.model.read_bytes(), made.record.read_bytes()
+    result = run("evolve", "preview", made.model, path, *common, "--out", preview, cwd=made.folder)
+    if damage in ("ownership", "has_label", "duplicate"):
+        assert result.returncode == 3 and "identifier" in result.stderr and unit not in result.stderr
+        assert not preview.exists() and (made.model.read_bytes(), made.record.read_bytes()) == before
+        return
+    assert result.returncode == 0, result.stderr
+    if damage == "lost":
+        record, = made.folder.glob(".gnd-consolidation/*/split-divisions/record.json")
+        backup = record.with_name("backup.json")
+        record.rename(backup)
+        result = run("evolve", "apply", made.model, path, *common, "--preview", preview, cwd=made.folder)
+        assert result.returncode == 3 and "restore" in result.stderr
+        assert (made.model.read_bytes(), made.record.read_bytes()) == before
+        backup.rename(record)
+    result = run("evolve", "apply", made.model, path, *common, "--preview", preview, cwd=made.folder)
+    assert result.returncode == 0, result.stderr
+    result = made.record_round(reply, rid, round_file=False)
+    if damage == "untracked":
+        assert result.returncode == 3 and "incomplete identifier" in result.stderr
+        assert made.record.read_bytes() == before[1] and made.status()["next"] == "reconcile"
+    else:
+        assert result.returncode == 0, result.stderr
+
+
+def test_nine_document_corpus(tmp_path):
+    made, docs = _start_corpus(tmp_path, 7)
+    for number, doc in enumerate(docs):
+        _append(made, doc, number)
+        assert made.status()["documents_completed"] == number + 3
+    model = json.loads(made.model.read_text())
+    facts = {fact["id"]: fact for fact in model["fact_types"]}
+    expected = {"east-1": ("East", 51), "west-1": ("West", 82)}
+    expected.update({f"org-{i}-corporate": (f"Org {i}", 100 + i) for i in range(7)})
+    assert {row["unit"]: row["owner"] for row in facts["ownership"]["sample_population"]} == {
+        key: owner for key, (owner, _) in expected.items()}
+    assert {row["unit"]: row["amount"] for row in facts["report"]["sample_population"]} == {
+        key: amount for key, (_, amount) in expected.items()}
+    for fact in model["fact_types"]:
+        spans = fact["provenance"]["sample_spans"]
+        assert len(fact["sample_population"]) == len(spans) == 9
+        assert [s["span"]["document_sha256"] for s in spans[2:]] == [
+            hashlib.sha256(doc.read_bytes()).hexdigest() for doc in docs]
+    assert _confirm_all(made)[0] == 0
+    assert made.checkpoint("--record-review")[0] == 0
+    assert made.status()["next"] == "verify"
+    assert len(json.loads(made.record.read_text())["rounds"]) == 9
+    assert {t.name: t.primary_key for t in map_model(load_model_file(made.model)).tables}["division"] == ("owner", "value")
+
+
+@pytest.mark.parametrize("damage", ["ownership", "has_label", "duplicate", "lost", "untracked"])
+def test_append_transition_guards(tmp_path, damage):
+    made, docs = _start_corpus(tmp_path, 1)
+    _append(made, docs[0], 0, damage=damage)
+
+
+def _with_dispatch(divisions):
+    """An independent unsampled family can still be consolidated after the split."""
+    model = json.loads(divisions.model.read_text())
+    extra = restructure._dispatch_model()
+    model.pop("source")
+    model["object_types"].extend(extra["object_types"])
+    model["fact_types"].extend(extra["fact_types"])
+    divisions.model.write_text(json.dumps(model))
+    _apply(divisions, _decision(divisions))
+    path = divisions.model
+    groups = consolidation.discover_candidates(load_model_file(path))["groups"]
+    group = next(g for g in groups if {"parcel_sent_by", "parcel_billed_to"} <= set(g["members"]))
+    return consolidation.step(path, group_id=group["group_id"])
+
+
+@pytest.mark.parametrize("inherited", [False, True])
+def test_restructure_preserves_existing_keys(divisions, inherited):
+    info = _with_dispatch(divisions)
+    path = divisions.model
+    body = copy.deepcopy(restructure.DISPATCH)
+    if inherited:
+        body["entity"].pop("reference")
+        body["entity"].update(subtype_of=["division"], inherits_reference=True)
+        before = path.read_bytes()
+        with pytest.raises(ValueError, match="subtype identities"):
+            restructure._accepted(path, info, body)
+        assert path.read_bytes() == before
+    else:
+        decision = restructure._accepted(path, info, body)
+        result = consolidation.step(path, decision=decision, group_id=info["group"]["group_id"])
+        assert result["reason"] == "completed"
+        rekey.check_rekeyed_samples(load_model_file(path), consolidation.journal_entries(path))
+
+
+@pytest.mark.parametrize("unit", ["east-1", "Corporate"])
+def test_merge_cannot_insert_an_unidentified_instance(divisions, unit):
+    model = json.loads(divisions.model.read_text())
+    model.pop("source")
+    for name in ("listed", "archived"):
+        model["fact_types"].append({"id": name, "reading": "{Division} is listed",
+                                    "roles": [{"role_name": "unit", "object_type": "division"}]})
+    path = divisions.model
+    path.write_text(json.dumps(model))
+    _apply(divisions, _decision(divisions))
+    groups = consolidation.discover_candidates(load_model_file(path))["groups"]
+    group = next(g for g in groups if {"listed", "archived"} <= set(g["members"]))
+    info = consolidation.step(path, group_id=group["group_id"])
+    facts = {f["id"]: f for f in json.loads(path.read_text())["fact_types"]}
+    ops = (policy._op("delete", policy._element("fact_types", "archived"), before=facts["archived"]),
+           policy._op("modify", policy._element("fact_types", "listed"), before=facts["listed"],
+                      after=dict(facts["listed"], sample_population=[{"unit": unit}]), operation_id="retain"))
+    proposal = policy._proposal(path.read_text(), ops)
+    service = consolidation.EvolutionService(model_path=path, evidence_root=path.parent, allowed_project_root=path.parent)
+    preview = service.preview(proposal)
+    approved = service.preview(proposal, accepted_blast_radius_sha256=preview.blast_radius.report_sha256)
+    decision = restructure._decision(info, None, action="merge", preview=approved.model_dump(mode="json"))
+    decision["actor"] = proposal.audit.actor_id
+    before = path.read_bytes()
+    if unit == "Corporate":
+        with pytest.raises(ValueError, match="incomplete identifier"):
+            consolidation.step(path, decision=decision, group_id=group["group_id"])
+        assert path.read_bytes() == before and len(consolidation.journal_entries(path)) == 1
+    else:
+        assert consolidation.step(path, decision=decision, group_id=group["group_id"])["reason"] == "completed"
+        rekey.check_rekeyed_samples(load_model_file(path), consolidation.journal_entries(path))
+
+
+@pytest.mark.parametrize("damage", ["different-key", "orphan-undo"])
+def test_history_must_match_the_evolution_operations(divisions, damage):
+    _apply(divisions, _decision(divisions))
+    if damage == "orphan-undo":
+        _apply(divisions, _undo(divisions))
+    journal, = divisions.folder.glob(".gnd-consolidation/*/decisions.json")
+    state = json.loads(journal.read_text())
+    if damage == "orphan-undo":
+        state["completed"].pop(0)
+    else:
+        state["completed"][0]["rekey"]["identifier"].reverse()
+    journal.write_text(json.dumps(state))
+    assert divisions.status()["next"] == "reconcile"
+    with pytest.raises(runrecord.RunError, match="restore"):
+        runrecord.checkpoint(divisions.record, record_review=True)
+
+
+def test_changed_resolver_choice_cannot_replace_the_reviewed_key(divisions):
+    _apply(divisions, _decision(divisions))
+    model = json.loads(divisions.model.read_text())
+    other = copy.deepcopy(model["constraints"][0])
+    other.update(preferred=False, role_refs=[{"fact_type": "staffing", "role": "staff"},
+                                             {"fact_type": "ownership", "role": "owner"}])
+    model["constraints"].insert(0, other)
+    divisions.model.write_text(json.dumps(model))
+    with pytest.raises(ValueError, match="reviewed identifier"):
+        rekey.check_rekeyed_samples(load_model_file(divisions.model), consolidation.journal_entries(divisions.model))
+
+
+@pytest.mark.parametrize("first", ["division", "team"])
+def test_undo_preserves_another_active_key(divisions, first):
+    model = json.loads(divisions.model.read_text())
+    team = copy.deepcopy(model["object_types"][0])
+    team.update(id="team", name="Team")
+    model["object_types"].append(team)
+    membership = copy.deepcopy(model["fact_types"][0])
+    membership.update(id="membership", reading="{Team} belongs to {Organization}")
+    membership["roles"][0]["object_type"] = "team"
+    model["fact_types"].append(membership)
+    made = Run(divisions.folder.parent / "two-keys", sorted((divisions.folder / "spec").glob("*.md")),
+               seed=json.dumps(model))
+
+    for entity in (first, "team" if first == "division" else "division"):
+        decision = _decision(made)
+        if entity == "team":
+            info = consolidation.step(made.model, rekey=entity)
+            decision.update(group_id=info["group"]["group_id"], evidence_sha256=info["group"]["evidence_sha256"])
+            body = decision["rekey"]
+            body.update(entity=entity, proposal_id="split-teams", name_fact="team_name")
+            body["identifier"][0]["fact_type"] = "membership"
+            body["identifier"][1]["fact_type"] = "team_name"
+            for row, entry in enumerate(body["mapping"]):
+                entry["at"] = [{"fact_type": "membership", "row": row, "role": "unit"}]
+        _apply(made, decision)
+    assert made.status()["next"] == "grow"
+    _apply(made, _undo(made))
+    journal = consolidation.journal_entries(made.model)
+    assert set(rekey.active_rekeys(journal)) == {"team"}
+    assert made.status()["next"] == "grow"
+    current = json.loads(made.model.read_text())
+    declarations = {obj["id"]: obj for obj in current["object_types"]}
+    assert declarations["team"]["reference"]["mode"] == "external"
+    assert declarations["division"]["reference"]["mode"] == "popular"
+    rekey.check_rekeyed_samples(load_model_file(made.model), journal)

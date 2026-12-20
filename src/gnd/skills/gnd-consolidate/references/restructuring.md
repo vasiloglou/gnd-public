@@ -66,6 +66,9 @@ Select the entity before confirming any rule that would move it or its
 facts to a reviewed include. This also applies at early checkpoints.
 An earlier confirmation requires separate review at the owning model.
 Select the entity directly, even if the finder has no pair to review.
+Direct selection spends no pair budget. It charges the item budget for
+declarations, roles, sample rows and any supplied nomination evidence.
+Use a fresh proposal ID for every change, including a correction after undo.
 
 ```sh
 python -m gnd.evolve.consolidation MODEL --rekey division
@@ -137,8 +140,19 @@ the checkpoint and any separate populations used to check the new keys.
 In later rounds, reuse a mapped key only when the evidence identifies
 that instance. For example, a row about West’s Corporate division uses
 `west-1`. A row about a third organization’s Corporate division needs
-its own ownership and name facts. Defer the row until those facts are
-available. The growth driver refuses an unknown instance key.
+its own ownership and name facts. A normal growth reply adds new fact
+types and drops repeated declarations. For existing root-owned facts,
+use [located sample appends](../../gnd-model-evolve/references/evolution-contract.md#additive-policy).
+Submit the component rows and dependent observations in one additive
+proposal, with a citation for each new row. Pass `--sample-document` to
+both preview and apply. Record the resulting proposal with the document's
+round. If a component belongs to a pinned include, defer the row for a
+reviewed amendment at the owning model.
+
+Growth and subsequent consolidation decisions must preserve the reviewed
+component roles, their subject uniqueness and a distinct, complete tuple
+for every instance. The same checks apply when decisions move rules into
+the reviewed include and when a run records a round or checks an old model.
 Subtype relationships involving a re-keyed entity still require separate
 review. Growth refuses those links because an inherited compound reference
 cannot be resolved. An older run with such a link stays held at review.

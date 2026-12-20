@@ -27,6 +27,7 @@ from gnd.exits import EXIT_CONSOLIDATION_PARTIAL
 from gnd.model import load_model_bytes_composed
 from gnd.model._unattended import _is_int
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
 from gnd.values import identity_key
 
 from .candidates import (
@@ -45,10 +46,17 @@ from .models import (
     RoleLocator,
     canonical_sha256,
 )
-from .nominations import read_nomination_file
-from .policy import _object_scoped_types
+from .nominations import read_nomination_file, resolve_assessments, resolve_missing_entities
 from .population_check import sample_population_report
-from .rekey import Rekey, UndoRekey, active_rekeys, check_identity, group_for, undo
+from .rekey import (
+    Rekey,
+    UndoRekey,
+    active_rekeys,
+    check_dependents,
+    check_rekeyed_samples,
+    group_for,
+    undo,
+)
 from .rekey import build as build_rekey
 from .restructure import Restructure
 from .restructure import build as build_restructure
@@ -357,7 +365,7 @@ def _check_samples(after, affected, *, rekey_from=None):
         touched = subjects.for_constraint(constraint, host["id"] if host else None)
         if rekey_from and not touched and constraint.get("type") in ("value", "cardinality", "subtype-partition"):
             # A resolved object scope can have no players. Unknown dependencies still fail closed.
-            scope = _object_scoped_types(constraint)
+            scope = subjects.object_scope(constraint)
             if scope and rekey_from not in scope and all(index.object_type(oid) is not None for oid in scope):
                 continue
         if rekey_from and touched & affected and constraint.get("status") != "proposed":
@@ -365,7 +373,7 @@ def _check_samples(after, affected, *, rekey_from=None):
         if not touched or (
             touched & affected and (touched.difference(facts) or results.get(ref) != "pass")
         ):
-            raise ValueError("candidate samples do not establish an affected constraint")
+            raise ValueError(f"candidate samples do not establish an affected constraint at {ref}")
 
 
 def step(
@@ -405,7 +413,14 @@ def step(
         os.close(descriptor)
 
 
-def _built_preview(supplied, group, model, raw, report, service, path, root):
+def _check_transition(candidate, journal, change=None):
+    """Check the post-decision identities before publishing or resuming a mutation."""
+    if change is not None:
+        journal = [*journal, {"action": "rekey", "rekey": change}]
+    check_rekeyed_samples(candidate, journal)
+
+
+def _built_preview(supplied, group, model, raw, report, service, path, root, journal):
     """Build the candidate from the reviewed instructions and bind the acceptance to its preview."""
     body = supplied.rekey if supplied.action == "rekey" else supplied.restructure
     if body is None or supplied.preview or supplied.moves or supplied.supersedes or supplied.supersession_reason is not None:
@@ -448,13 +463,28 @@ def _built_preview(supplied, group, model, raw, report, service, path, root):
     candidate = load_model_bytes_composed(preview.candidate_model.text.encode(), source=path, root=root)
     if model._included != candidate._included:
         raise ValueError("mutation changed pinned includes")
+    _check_transition(candidate, journal, summary if supplied.action == "rekey" else None)
     if isinstance(body, Rekey):
-        check_identity(model, candidate, body)
+        check_dependents(model, candidate)
         _check_samples(candidate, set(summary["affected_facts"]), rekey_from=group["evidence"]["name_type"])
     # Both edits change stored identities, whatever the operation kinds say.
     summary.update(breaking=True, blast_radius_sha256=preview.blast_radius.report_sha256,
                    candidate_model_sha256=preview.candidate_model.sha256)
     return preview, summary, body.accepted_blast_radius_sha256
+
+
+def _selection_work(model, limit, *, nominations=(), missing_entities=(), document_paths=()):
+    """Validate any supplied citations and bound a direct selection without comparing pairs."""
+    _, admission = resolve_assessments(model, nominations, document_paths, DEFAULT_MAX_ITEMS)
+    resolve_missing_entities(model, missing_entities, document_paths)
+    count = admission + ModelIndex.declaration_count(model)
+    if count <= limit:
+        for fact in ModelIndex.for_model(model).iter_fact_types_shared():
+            count += len(ordered_declared_roles(fact)) + len(fact.get("sample_population") or ())
+            if count > limit:
+                break
+    return {"complete": count <= limit, "reason": "items-limit" if count > limit else None,
+            "groups": [], "work": {"items": min(count, limit), "pairs": 0}}
 
 
 def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths,
@@ -485,6 +515,7 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
         stamp = publish_leaf_atomic(root, journal, payload, expected=stamp)
 
     pending = state["pending"]
+    recovering = pending is not None
     supplied = Decision.model_validate(decision) if decision is not None else None
     decision_id = (
         sha256_hex(canonical_json_bytes(_payload(supplied))) if supplied else None
@@ -525,15 +556,18 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
         if nominations_path is not None:
             options["nominations"], options["missing_entities"] = read_nomination_file(nominations_path, observed.sha256)
             options["document_paths"] = document_paths
-        report = discover_candidates(model, max_items=available["items"], max_pairs=available["pairs"], **options)
+        if rekey is not None:
+            report = _selection_work(model, available["items"], **options)
+        else:
+            report = discover_candidates(model, max_items=available["items"], max_pairs=available["pairs"], **options)
         if not report["complete"]:
             return {
                 "reason": report["reason"],
                 "work": report["work"],
                 "budget": {"limit": limits, "completed": spent, "available_at_start": available},
             }
-        # Keep an explicit single-entity selection out of the pairwise discovery queue.
-        groups = ([group_for(model, rekey, previous=active_rekeys(journal_entries(path)).get(rekey))]
+        verified = journal_entries(path) if rekey is not None or supplied else []
+        groups = ([group_for(model, rekey, previous=active_rekeys(verified).get(rekey))]
                   if rekey is not None else report["groups"])
         superseded = {ref for d in state["completed"] for ref in d.get("supersedes", ())}
         leaves = [d for d in state["completed"] if d["action"] == "leave" and d["id"] not in superseded]
@@ -573,11 +607,14 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
         built = None
         if supplied.action != "restructure" and supplied.restructure is not None:
             raise ValueError("only a restructuring carries a restructure body")
+        intent = supplied.rekey or supplied.restructure or (preview and preview.proposal)
+        if intent and any(row.get("proposal_id") == intent.proposal_id for row in state["completed"]):
+            raise ValueError("use a fresh proposal id for each consolidation change")
         if supplied.action == "leave":
             if preview or supplied.moves or supplied.supersedes or supplied.supersession_reason is not None:
                 raise ValueError("a leave cannot carry a mutation")
         elif supplied.action in ("restructure", "rekey"):
-            built, summary, acceptance = _built_preview(supplied, group, model, raw, report, service, path, root)
+            built, summary, acceptance = _built_preview(supplied, group, model, raw, report, service, path, root, verified)
             if preview_only:
                 return {"reason": "preview", "model_sha256": observed.sha256, "group_id": group["group_id"],
                         supplied.action: summary}
@@ -598,6 +635,7 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             )
             _check_assessed_mutation(supplied, group, contrary, model, candidate)
             _check_mutation(supplied, group, model, candidate)
+            _check_transition(candidate, verified)
             if supplied.action == "merge" and group["kind"] == "object" and leaves:
                 chosen = set(group["members"])
                 survivors = chosen & ModelIndex.for_model(candidate).object_types_by_id().keys()
@@ -658,6 +696,9 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             raise ValueError(
                 "model changed after evolution evidence was staged; reconcile the recorded proposal"
             )
+        if recovering:
+            candidate = load_model_bytes_composed(reviewed.candidate_model.text.encode(), source=path, root=root)
+            _check_transition(candidate, journal_entries(path), pending.get("rekey"))
         record = service.finalize(service.apply(reviewed))
         result = {
             "after": record.new_model_sha256,
@@ -702,7 +743,12 @@ def _check_rekey_record(summary, record):
         change, = changes
         external = change.before if "undo_proposal_id" in summary else change.after
         if change.locator.element_id == summary.get("entity") and external.get("reference") == {"mode": "external"}:
-            return
+            if "undo_proposal_id" in summary:
+                return
+            keys = [op.after.get("role_refs") for op in record.operations if isinstance(op.locator, ConstraintLocator)
+                    and op.locator.host == "model" and op.kind == "add" and op.after.get("preferred")]
+            if len(keys) == 1 and keys[0] and canonical_sha256(keys[0]) == canonical_sha256(summary.get("identifier")):
+                return
     raise ValueError("restore the rekey entry matching the recorded reference change")
 
 
@@ -761,6 +807,7 @@ def journal_entries(model_path):
             proven.append(entry)
         elif rekey:
             raise ValueError("restore the rekey evolution record matching the consolidation journal")
+    active_rekeys(proven)  # An undo needs the original decision in the same verified history.
     return proven
 
 

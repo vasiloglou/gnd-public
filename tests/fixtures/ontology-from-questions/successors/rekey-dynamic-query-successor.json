@@ -39,7 +39,7 @@
   [
    "src/gnd/evolve/consolidation.py",
    "_step_locked",
-   "active_rekeys(journal_entries(path)).get(rekey)",
+   "active_rekeys(verified).get(rekey)",
    1
   ],
   [
@@ -159,6 +159,12 @@
   [
    "src/gnd/evolve/rekey.py",
    "check_rekeyed_samples",
+   "component[key]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "check_rekeyed_samples",
    "players[fact['id']]",
    1
   ],
@@ -187,6 +193,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10261,
- "result_occurrences": 12713
+ "result_distinct_rows": 10262,
+ "result_occurrences": 12714
 }

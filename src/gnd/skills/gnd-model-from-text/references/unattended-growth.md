@@ -102,7 +102,10 @@ One round is one document, in four moves.
    key in every role. Check that the cited passage supports the same
    instance and that the model supplies every component of its identifier.
    A shared name alone cannot establish this. If the evidence points to a
-   new instance, defer that row until its component facts are available.
+   new instance, submit the [located appends](../../gnd-model-evolve/references/evolution-contract.md#additive-policy)
+   for all existing root-owned component facts together with the new
+   observation in one additive proposal. Defer the row when the evidence
+   is incomplete or a pinned component requires a separate amendment.
    `gnd evolve from-reply` refuses an incomplete identifier before it writes
    the proposal or round file. Defer subtype links involving a re-keyed
    entity for separate review. If the journal or an evolution record is

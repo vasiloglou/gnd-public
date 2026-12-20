@@ -333,6 +333,8 @@ class ConstraintSubjects:
     object type it ranges over without a role.
     """
 
+    object_scope = staticmethod(_object_scoped_types)
+
     def __init__(self, index: ModelIndex) -> None:
         self._index = index
         self._players: dict[str, set[str]] | None = None
@@ -365,7 +367,7 @@ class ConstraintSubjects:
     def for_constraint(self, constraint: Any, host_id: str | None) -> set[str]:
         subjects = {host_id} if host_id is not None else set()
         _role_ref_fact_types(constraint, subjects)
-        return subjects | self._playing(_object_scoped_types(constraint))
+        return subjects | self._playing(self.object_scope(constraint))
 
     def of(self, operation: Any) -> set[str]:
         locator = operation.locator

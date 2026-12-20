@@ -1817,6 +1817,8 @@ class EvolutionService:
         # review R8): its policy requirement, then the read.
         if check_population is not None and policy is None:
             raise EvolutionError("invalid request: --check-population requires --policy additive")
+        if policy is not None:
+            self._check_growth_identity(candidate_model)
         policy_values = self._policy_values(
             before_loaded_model,
             proposal,
@@ -1980,6 +1982,16 @@ class EvolutionService:
         if validation != preview.validation or text != preview.verbalization.text or radius != preview.blast_radius:
             raise EvolutionIncludeError('include review evidence changed before publication')
         return before, document, candidate, candidate_document, validation, declared, placed
+
+    def _check_growth_identity(self, candidate):
+        """Located appends and direct additive proposals obey the same keys as growth replies."""
+        from .consolidation import journal_entries
+        from .rekey import check_rekeyed_samples
+
+        try:
+            check_rekeyed_samples(candidate, journal_entries(self._model_path))
+        except (ArtifactError, ValueError, OSError) as error:
+            raise EvolutionPopulationError(3, f"cannot verify the reviewed identifiers: {error}") from error
 
     def _policy_values(
         self,
@@ -2475,6 +2487,8 @@ class EvolutionService:
                     placed=placed,
                     document=declared_document,
                 )
+        if preview.policy is not None:
+            self._check_growth_identity(candidate_loaded_model)
         candidate_verbalization = render_model_verbalization(candidate_loaded_model)
         recomputed_blast_radius = _radius_for_models(
             proposal, before_loaded_model, candidate_loaded_model, before_document, candidate_document,

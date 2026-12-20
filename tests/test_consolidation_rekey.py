@@ -135,7 +135,7 @@ def test_joint_uniqueness_is_checked(divisions):
     model["fact_types"][0]["sample_population"][1]["owner"] = "East"
     divisions.model.write_text(json.dumps(model))
     decision = _decision(divisions)
-    with pytest.raises(ValueError, match="affected constraint"):
+    with pytest.raises(ValueError, match="duplicate compound identifier"):
         consolidation.step(divisions.model, decision=decision, preview_only=True)
 
 

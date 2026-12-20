@@ -20,7 +20,8 @@ from collections import defaultdict, deque
 from pathlib import Path, PurePosixPath
 from typing import Any, Final
 
-from gnd.artifacts import canonical_json_bytes, sha256_hex as _sha
+from gnd.artifacts import canonical_json_bytes
+from gnd.artifacts import sha256_hex as _sha
 from gnd.datafile import DataFileError, parse_data
 
 __all__ = [
@@ -524,8 +525,14 @@ def add_round(run_path: str | Path, *, reply: str | Path, round_id: str, proposa
     elif proposal is not None:
         raise RunError("a held round has no proposal")
     from gnd.datafile import load_model_file
+    from gnd.evolve.rekey import check_rekeyed_samples
 
-    counts = _signals(load_model_file(_inside(base, run["model"]["path"])), run, [])
+    model = load_model_file(_inside(base, run["model"]["path"]))
+    try:
+        check_rekeyed_samples(model, journal)
+    except ValueError as error:
+        raise RunError(str(error)) from error
+    counts = _signals(model, run, [])
     entry: dict[str, Any] = {"round": round_id, "document": document["id"], "reply_sha256": reply_sha,
                              "outcome": "held" if gap is not None else "applied", "model_sha256": now,
                              "reused": {"object_types": [], "fact_types": []}, "host_drops": [],

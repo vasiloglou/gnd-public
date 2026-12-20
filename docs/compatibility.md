@@ -5,6 +5,7 @@ Distribution `get-nick-done`, import and CLI `gnd` remain stable. Versions
 on 2026-12-02). Version 0.7.2 is a GitHub tag only and is not published on the
 package index. Version 0.7.3 is a GitHub tag only and is not published on the
 package index. Version 0.7.4 is a GitHub tag only and is not published on the
+package index. Version 0.7.5 is a GitHub tag only and is not published on the
 package index. For the next version, confirm service ownership and that the
 version is still free before candidate freeze and again before any upload.
 Milestone numbers are not package versions.

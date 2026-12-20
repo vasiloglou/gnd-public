@@ -4,11 +4,28 @@ Version 0.7.1, published on 2026-12-02, is the latest release; 0.7.0, 0.6.0,
 0.5.0, 0.4.0, 0.3.0, 0.2.0 and 0.1.0 came before it. Version 0.7.2 is a GitHub
 tag only and is not published on the package index. Version 0.7.3 is a GitHub
 tag only and is not published on the package index. Version 0.7.4 is a GitHub
+tag only and is not published on the package index. Version 0.7.5 is a GitHub
 tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
-## Unreleased
+## 0.7.5 (tagged 2026-12-20, not published on PyPI)
+
+[Python recovery](guides/evolution-and-recovery.md#recover-a-model-from-an-existing-repository)
+now keeps independent declarations when an import is missing or an expression
+is dynamic. A `partial` census row links the evidence and diagnostics for that
+file. A declaration marked `syntax_only` can inform review but cannot support
+a confirmed claim. Select handwritten code under an output directory with
+`--source src/demo/build`. Broader scans still skip that directory.
+
+Upgrade inventory readers before using `partial` rows. If verification reports
+changed observations, regenerate the inventory and review the affected bindings.
+
+Use `api.prepare_derivations` to reuse a validated model and population.
+Python remains the default. You can select DuckDB, PyRel or Soufflé for
+supported derivations. The [approvals example](guides/data-and-transitions.md#check-selected-rules-on-a-prepared-snapshot)
+shows how to check a specific constraint or an operation precondition
+at the step where it runs.
 
 A [batch example](../examples/prepared_derivations.py) shows how to query up to
 64 derived heads per call from one prepared model and population. The
@@ -17,6 +34,12 @@ links the reproducible synthetic comparison at 6,200 and 620,000 asserted
 rows. Its timing and correctness evidence applies to that workload only.
 The reference labels whole-pipeline and evaluate-call p95 values separately.
 A separate fixture checks arithmetic overflow refusal.
+
+Install this tag with the following command.
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.7.5"
+```
 
 ## 0.7.4 (tagged 2026-12-15, not published on PyPI)
 

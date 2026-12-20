@@ -73,7 +73,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: Apply writes staged evidence before one model compare-and-swap. Finalize reruns conformance on linked projects.
 
 ### subsystem.recovery
-- does: Recover a reviewable model from a codebase through a bounded static inventory and verify the recovered bundle.
+- does: Recover a reviewable model from bounded static evidence, retain partial Python observations and verify the bundle against the same roots.
 - verbs: gnd recovery, recover model from code, inventory repository, brownfield model, verify recovery, verbalize recovered declarations in shared vocabulary order
 - status: canonical
 - components: cli.recovery_command, recovery.command, recovery.inventory, recovery.schema, recovery.verify, model.loading, model.verbalization
@@ -1142,7 +1142,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### recovery.inventory
-- does: Scan explicit codebase roots into bounded static evidence, ambiguous proposals, frontier gaps, and a selected-path census.
+- does: Scan selected roots for static evidence and proposals. Preserve independent Python declarations alongside unresolved imports and dynamic expressions in the same census row.
 - verbs: scan_recovery_scope, recovery inventory, brownfield inventory, static analysis, source declarations, test assertions, config evidence, schema evidence, selected roots, excluded roots, path census, ambiguous proposal, unsupported language, frontier gaps, bounded scan
 - in: Repository root, categorized selected roots, explicit exclusions, and file/count/aggregate byte budgets.
 - out: RecoveryInventory containing digest-bound locators, ambiguities, exclusions, frontier records, and census dispositions.
@@ -1157,7 +1157,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### recovery.schema
-- does: Validate recovery evidence locators, claim provenance, exact census references, and three-artifact report bindings.
+- does: Validate recovery evidence, partial census references and three-artifact bindings. Reject modeled claims backed by syntax-only observations.
 - verbs: recovery schema, RecoveryReport, RecoveryInventory, evidence locator, Python symbol, line span, JSON pointer, YAML path, claim provenance, proposed deontic, owner confirmation, census closure, output digest, verification result
 - in: Structured inventory records, modeled-element mappings, retained proposals, and canonical output declarations.
 - out: Closed frozen recovery models with cross-record reference and output-shape validation.
@@ -1172,7 +1172,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### recovery.verify
-- does: Verify recovered model, verbalization, evidence locators, provenance mappings, and a rescanned census [verify_recovery_bundle].
+- does: Verify the model, verbalization and provenance against a rescanned census using the inventory’s Python declaration reader for symbol spans [verify_recovery_bundle].
 - verbs: verify recovery bundle, recovery report check, source evidence digest, resolve locator, complete verbalization, model pointer, constraint provenance, rejection history, confirmed proposal, exact census, rescan roots, stale inventory, missing artifact, fail closed
 - in: Canonical three-artifact recovery bundle root and optional expected root identity.
 - out: RecoveryVerificationResult with artifact digests, verified evidence/census identifiers, or classified errors.

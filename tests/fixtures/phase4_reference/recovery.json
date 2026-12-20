@@ -77,7 +77,10 @@
           {"evidence_id": "ev-order-test", "path": "tests/test_domain.py", "sha256": "4d227e7783dbc41ec146f688285e67c6ce42ebc051f968f19d99a2a9bff7b7be", "excerpt_sha256": "4d227e7783dbc41ec146f688285e67c6ce42ebc051f968f19d99a2a9bff7b7be", "locator": {"kind": "python-symbol", "symbol": "test_order_identity_is_stable", "line_start": 1, "line_end": 2}},
           {"evidence_id": "ev-order-doc", "path": "docs/domain.md", "sha256": "868d46030f64dac75e0748db98175043070abbcf1c754e37443d99529dfe3698", "excerpt_sha256": "cb1c5d8f38bbb590b1cc850d856f86d331255ed1ed20ee0e9a5e8e80ea1c369c", "locator": {"kind": "line", "line_start": 3, "line_end": 3}},
           {"evidence_id": "ev-status-config", "path": "config/domain.yaml", "sha256": "a645240c004d31382dda90540f39bb26bbf3bd9151a56d8ecf6a3e9e7e6f2475", "excerpt_sha256": "3a2a12f577d7f4303e469d969c3af61c3522f1fe294d32d7ec0f92c05706ebd0", "locator": {"kind": "yaml-path", "path": ["order", "statuses"]}},
-          {"evidence_id": "ev-order-schema", "path": "schema/domain.schema.json", "sha256": "342dab67d2868cd72f88f8d3609d596020935965e5af061d2ef84cd15bd5d4ce", "excerpt_sha256": "3a2a12f577d7f4303e469d969c3af61c3522f1fe294d32d7ec0f92c05706ebd0", "locator": {"kind": "json-pointer", "pointer": "/$defs/Order/properties/status/enum"}}
+          {"evidence_id": "ev-order-schema", "path": "schema/domain.schema.json", "sha256": "342dab67d2868cd72f88f8d3609d596020935965e5af061d2ef84cd15bd5d4ce", "excerpt_sha256": "3a2a12f577d7f4303e469d969c3af61c3522f1fe294d32d7ec0f92c05706ebd0", "locator": {"kind": "json-pointer", "pointer": "/$defs/Order/properties/status/enum"}},
+          {"evidence_id": "ev-status-open-attribute", "path": "src/domain.py", "sha256": "bcf781b06ca8e323d494ae24f6e7fda00b23e2c0ebdf2d8fe0929b5ae5746b29", "excerpt_sha256": "c95c35017d5501ad78df1dc6314067fde51a33016d7730312c581c37cadcd1c4", "locator": {"kind": "python-symbol", "symbol": "Status.OPEN", "line_start": 5, "line_end": 5}},
+          {"evidence_id": "ev-order-order-id-field", "path": "src/domain.py", "sha256": "bcf781b06ca8e323d494ae24f6e7fda00b23e2c0ebdf2d8fe0929b5ae5746b29", "excerpt_sha256": "a5012aabbfa5ce64583290442cd966a24da14444a13a274692c2cedeb716e1f6", "locator": {"kind": "python-symbol", "symbol": "Order.order_id", "line_start": 9, "line_end": 9}},
+          {"evidence_id": "ev-order-status-field", "path": "src/domain.py", "sha256": "bcf781b06ca8e323d494ae24f6e7fda00b23e2c0ebdf2d8fe0929b5ae5746b29", "excerpt_sha256": "557fc13e273d91467a6b1a0dff7d1fa5f37b93dc850211fc596f9a42d0123470", "locator": {"kind": "python-symbol", "symbol": "Order.status", "line_start": 10, "line_end": 10}}
         ],
         "modeled_elements": [
           {"element_id": "object:order", "element_kind": "object-type", "model_pointer": "/object_types/0", "evidence_ids": ["ev-order-class", "ev-order-schema"]},
@@ -94,7 +97,7 @@
           {"path": "config/domain.yaml", "disposition": "parsed", "reference_ids": ["ev-status-config"]},
           {"path": "docs/domain.md", "disposition": "parsed", "reference_ids": ["ev-order-doc"]},
           {"path": "schema/domain.schema.json", "disposition": "parsed", "reference_ids": ["ev-order-schema"]},
-          {"path": "src/domain.py", "disposition": "parsed", "reference_ids": ["ev-order-class", "ev-status-assertion", "ev-status-enum"]},
+          {"path": "src/domain.py", "disposition": "parsed", "reference_ids": ["ev-order-class", "ev-order-order-id-field", "ev-order-status-field", "ev-status-assertion", "ev-status-enum", "ev-status-open-attribute"]},
           {"path": "tests/test_domain.py", "disposition": "parsed", "reference_ids": ["ev-order-test"]}
         ],
         "outputs": [
@@ -208,7 +211,10 @@
       ],
       "selected_paths": ["src/dynamic.py", "src/mixed.py", "src/unresolved.py", "src/unsupported.rs"],
       "expected": {
-        "evidence": [],
+        "evidence": [
+          {"evidence_id": "ev-name-assignment", "path": "src/dynamic.py", "sha256": "946560767779692bac0de2d287953d3bf3afedbbab1b446eafb6ce4085878eba", "excerpt_sha256": "9d4468ac8c011a356a476c56c58eb535941ba90d98d6aa88c5d464d9ecb9c5c1", "locator": {"kind": "python-symbol", "symbol": "name", "line_start": 1, "line_end": 1}, "syntax_only": true},
+          {"evidence_id": "ev-customer-id-function", "path": "src/unresolved.py", "sha256": "4b5a597ae7db178af93ad8731cd23da0647e5685a88611cae51e6eb85851d4bb", "excerpt_sha256": "8a58d7dcdef49ede873298a7897094185243b04692cd761a3e70ef6a58691636", "locator": {"kind": "python-symbol", "symbol": "customer_id", "line_start": 3, "line_end": 4}, "syntax_only": true}
+        ],
         "modeled_elements": [],
         "ambiguities": [],
         "frontier": [
@@ -219,9 +225,9 @@
         ],
         "exclusions": [],
         "census": [
-          {"path": "src/dynamic.py", "disposition": "frontier", "reference_ids": ["frontier:dynamic"]},
+          {"path": "src/dynamic.py", "disposition": "partial", "reference_ids": ["ev-name-assignment", "frontier:dynamic"]},
           {"path": "src/mixed.py", "disposition": "frontier", "reference_ids": ["frontier:mixed"]},
-          {"path": "src/unresolved.py", "disposition": "frontier", "reference_ids": ["frontier:unresolved"]},
+          {"path": "src/unresolved.py", "disposition": "partial", "reference_ids": ["ev-customer-id-function", "frontier:unresolved"]},
           {"path": "src/unsupported.rs", "disposition": "frontier", "reference_ids": ["frontier:unsupported"]}
         ],
         "outputs": [
@@ -285,7 +291,8 @@
       "selected_paths": ["src/alias.py", "src/loop", "src/nested/domain.py", "vendor/lib.py"],
       "expected": {
         "evidence": [
-          {"evidence_id": "ev-domain-event-class", "path": "src/nested/domain.py", "sha256": "274d3a71cac2906d6d60c2f4ec5bad387b0a2b48bb78fceaf93f7c7ef68209f7", "excerpt_sha256": "274d3a71cac2906d6d60c2f4ec5bad387b0a2b48bb78fceaf93f7c7ef68209f7", "locator": {"kind": "python-symbol", "symbol": "DomainEvent", "line_start": 1, "line_end": 2}}
+          {"evidence_id": "ev-domain-event-class", "path": "src/nested/domain.py", "sha256": "274d3a71cac2906d6d60c2f4ec5bad387b0a2b48bb78fceaf93f7c7ef68209f7", "excerpt_sha256": "274d3a71cac2906d6d60c2f4ec5bad387b0a2b48bb78fceaf93f7c7ef68209f7", "locator": {"kind": "python-symbol", "symbol": "DomainEvent", "line_start": 1, "line_end": 2}},
+          {"evidence_id": "ev-domain-event-event-id-field", "path": "src/nested/domain.py", "sha256": "274d3a71cac2906d6d60c2f4ec5bad387b0a2b48bb78fceaf93f7c7ef68209f7", "excerpt_sha256": "9f5b4fa71e7d563c42c05c65c6047dbdf0b05a7d3319410888dcce9c4169df8a", "locator": {"kind": "python-symbol", "symbol": "DomainEvent.event_id", "line_start": 2, "line_end": 2}}
         ],
         "modeled_elements": [
           {"element_id": "object:domain-event", "element_kind": "object-type", "model_pointer": "/object_types/0", "evidence_ids": ["ev-domain-event-class"]}
@@ -301,7 +308,7 @@
         "census": [
           {"path": "src/alias.py", "disposition": "frontier", "reference_ids": ["frontier:alias-symlink"]},
           {"path": "src/loop", "disposition": "frontier", "reference_ids": ["frontier:loop-symlink"]},
-          {"path": "src/nested/domain.py", "disposition": "parsed", "reference_ids": ["ev-domain-event-class"]},
+          {"path": "src/nested/domain.py", "disposition": "parsed", "reference_ids": ["ev-domain-event-class", "ev-domain-event-event-id-field"]},
           {"path": "vendor/lib.py", "disposition": "excluded", "reference_ids": ["exclusion:vendor"]}
         ],
         "outputs": [

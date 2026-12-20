@@ -96,6 +96,11 @@ a selected root:
 | `build` | `build`, `dist`, `out`, `target` |
 | `sensitive-tree` | `.env`, `.aws`, `.ssh` |
 
+An explicit `--source` path may include a `build` or `generated` category
+basename. Only those components of the named root override the default.
+Subtrees below it retain their defaults. Sensitive trees, dependencies,
+caches, vendored paths and controller reservations retain their protections.
+
 An explicit `--exclude` can add an existing relative subtree using one of the
 same six reasons. Default, explicit, or controller-reserved exclusions remain
 visible in the census; the scanner never traverses their descendants. Missing
@@ -126,15 +131,33 @@ closed by their containing record.
   max_file_bytes, max_total_bytes, max_files)` records the denominator and
   caller bounds. Its `repository_root` is diagnostic only; argv `ROOT` remains
   the authority when replaying or verifying.
-- `CensusDisposition` is exactly `parsed`, `excluded`, `ambiguous`, or
+- `CensusDisposition` is exactly `parsed`, `excluded`, `ambiguous`, `partial`, or
   `frontier`.
 - `CensusEntry(path, disposition, reference_ids)` gives every selected path
   exactly one disposition and only the IDs belonging to that disposition.
 
 The census is sorted, unique, and complete. `parsed` rows reference evidence;
 `excluded` rows reference exclusions; `ambiguous` rows reference proposals;
-`frontier` rows reference frontier items. No selected path may be absent or
-appear in two families.
+`frontier` rows reference frontier items. A `partial` row references the exact
+union of Python evidence and diagnostics for the same file digest. Only
+`unresolved-import` and `dynamic-construct` support partial recovery.
+Every path still has exactly one row. Import details identify written modules
+and one-based line and UTF-8 byte column of the import statement. Relative
+imports stay inside the selected source root. A local module candidate does
+not establish that it loads successfully or exports a particular value.
+
+Declarations include functions, methods, classes, named assignments,
+annotated fields and explicit type aliases supported by the host Python.
+Locations describe written syntax. Never infer generated methods, decorator
+effects, evaluated annotations or the value returned by an attribute read.
+Ordinary unshadowed type checks and literal-name reads do not by themselves
+create a gap. Computed names and namespace construction remain unresolved.
+A wildcard binding or unbounded namespace write can affect the entire file.
+A file with gaps cannot create a proposal from a comment.
+
+Readers that predate `partial` must reject that disposition. Existing reports
+with unchanged observations still verify. Regenerate inventories whose
+diagnostics, declarations or scope dispositions differ before rebinding.
 
 ### Evidence and locators
 
@@ -142,8 +165,11 @@ appear in two families.
   `text/plain`, `application/json`, `application/schema+json`,
   `application/yaml`, `application/sql`, or `application/octet-stream`.
 - `EvidenceRecord(evidence_id, path, sha256, byte_length, media_type,
-  encoding, locator, excerpt_sha256)` binds a UTF-8 regular file and one exact
-  observation without serializing source text.
+  encoding, locator, excerpt_sha256, syntax_only=False)` binds a UTF-8 regular file and one exact
+  observation without serializing source text. When true, `syntax_only`
+  marks a declaration affected by an unresolved dependency or operation.
+  It may support a proposed or rejected interpretation, never a modeled
+  element or confirmed proposal. False is omitted on the wire.
 - `EvidenceLocator` is the discriminated union of the four locator records
   below, selected by their required `kind` literal.
 - `PythonSymbolLocator(kind="python-symbol", symbol, line_start, line_end)`

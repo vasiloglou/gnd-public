@@ -17,6 +17,7 @@ import json
 import os
 import socket
 import subprocess
+import sys
 import urllib.request
 from collections.abc import Iterator
 from pathlib import Path
@@ -128,6 +129,7 @@ def test_fixture_selected_path_census_is_exactly_once_and_referentially_closed()
         for row in expected["census"]:
             assert row["disposition"] in {
                 "parsed",
+                "partial",
                 "excluded",
                 "ambiguous",
                 "frontier",
@@ -196,7 +198,7 @@ def test_fixture_ambiguity_is_one_inert_two_digest_proposal_not_an_asserted_fact
     }
 
 
-def test_fixture_third_row_is_the_exact_closed_false_negative_frontier() -> None:
+def test_fixture_third_row_retains_only_syntax_alongside_unresolved_gaps() -> None:
     case = _case("recovery-unsupported-dynamic-mixed-frontier")
     assert case["selected_paths"] == [
         "src/dynamic.py",
@@ -210,7 +212,11 @@ def test_fixture_third_row_is_the_exact_closed_false_negative_frontier() -> None
         ("src/unresolved.py", "unresolved-import"),
         ("src/unsupported.rs", "unsupported-language"),
     }
-    assert case["expected"]["evidence"] == []
+    assert {item["locator"]["symbol"] for item in case["expected"]["evidence"]} == {
+        "name",
+        "customer_id",
+    }
+    assert all(item["syntax_only"] for item in case["expected"]["evidence"])
     assert case["expected"]["modeled_elements"] == []
     assert case["expected"]["ambiguities"] == []
 
@@ -347,8 +353,8 @@ def test_unsupported_dynamic_unresolved_and_mixed_inputs_do_not_disappear(
         (entry["path"], entry["reason"]) for entry in case["expected"]["frontier"]
     }
     assert list(_census(inventory)) == case["selected_paths"]
-    assert {row["disposition"] for row in _census(inventory).values()} == {"frontier"}
-    assert inventory.evidence == ()
+    assert {row["disposition"] for row in _census(inventory).values()} == {"partial", "frontier"}
+    assert all(item.syntax_only for item in inventory.evidence)
 
 
 def test_nested_file_is_parsed_but_vendor_and_symlinks_are_never_followed(
@@ -687,3 +693,141 @@ def test_scanner_source_has_no_execution_or_live_probe_escape_hatch() -> None:
     assert "rai-pyrel-coding" not in text
     assert "Step 10" not in text
     assert "NULL-rate" not in text
+
+
+def test_local_inspection_and_dynamic_expressions_in_one_module(tmp_path: Path) -> None:
+    (tmp_path / "rules.py").write_text(
+        "from builtins import type as inspect_type\n"
+        "def inspect(x):\n"
+        "    return (inspect_type(x), isinstance(x, str), issubclass(type(x), str),\n"
+        "            hasattr(x, 'code'), getattr(x, 'code'), getattr(x, 'label', None))\n"
+        "def unknown(x, name): return getattr(x, name)\n"
+        "def factory(): return type('Dynamic', (), {})\n"
+        "def packed(args): return type(*args)\n"
+        "async def independent(): return None\n"
+    )
+    inventory = scan_recovery_scope(tmp_path, (SelectedRoot(category="source", path="."),))
+    assert {item.locator.symbol: item.syntax_only for item in inventory.evidence} == {
+        "inspect": False,
+        "unknown": True,
+        "factory": True,
+        "packed": True,
+        "independent": False,
+    }
+    assert [item.reason for item in inventory.frontier] == ["dynamic-construct"]
+
+
+@pytest.mark.parametrize("root", ["build", "generated", "pkg/dist", "out", "target/sub"])
+def test_selected_output_root_never_opens_nested_exclusions(tmp_path: Path, root: str) -> None:
+    from gnd.recovery import ExcludedRoot
+
+    directory = tmp_path / root
+    for name in ("generated", "build", ".ssh", "vendor", "private"):
+        (directory / name).mkdir(parents=True)
+        (directory / name / "ignored.py").write_text("def ignored(): pass\n")
+    (directory / "local.py").write_text("def local(): pass\n")
+    inventory = scan_recovery_scope(
+        tmp_path,
+        (SelectedRoot(category="source", path=root),),
+        excluded_roots=(
+            ExcludedRoot(exclusion_id="private", reason="vendored", path=f"{root}/private"),
+        ),
+    )
+    assert [item.path for item in inventory.evidence] == [f"{root}/local.py"]
+    assert len(inventory.scope.excluded_roots) == 5
+
+
+def test_relative_optional_aliased_and_nested_imports_stay_bounded(tmp_path: Path) -> None:
+    package = tmp_path / "src/pkg"
+    package.mkdir(parents=True)
+    (package / "local.py").write_text("X = 1\n")
+    (tmp_path / "outside.py").write_text("raise RuntimeError\n")
+    (package / "rules.py").write_text(
+        "from .local import X\n"
+        "from . import local\n"
+        "from ...outside import secret\n"
+        "try:\n    import optional as opt, another\nexcept ImportError:\n    opt = None\n"
+        "def nested():\n    from .missing import X2\n    return X2\n"
+        "def indirect(): return opt.check()\n"
+        "def independent(): return local.X == X\n"
+    )
+    inventory = scan_recovery_scope(tmp_path, (SelectedRoot(category="source", path="src"),))
+    assert [item.detail for item in inventory.frontier] == [
+        "...outside at 3:1; optional at 5:5; another at 5:5; .missing at 9:5"
+    ]
+    assert {item.locator.symbol: item.syntax_only for item in inventory.evidence} == {
+        "X": False,
+        "nested": True,
+        "indirect": True,
+        "independent": False,
+    }
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "from unknown import *\n",
+        "run = exec\nrun(payload)\n",
+        "globals()['name'] = value\n",
+    ],
+)
+def test_unbounded_namespace_effects_withhold_claims(tmp_path: Path, code: str) -> None:
+    (tmp_path / "rules.py").write_text(code + "def local(): return True\n")
+    inventory = scan_recovery_scope(tmp_path, (SelectedRoot(category="source", path="."),))
+    assert inventory.frontier
+    assert inventory.evidence and all(entry.syntax_only for entry in inventory.evidence)
+
+
+def test_shadowed_inspection_is_unresolved(tmp_path: Path) -> None:
+    (tmp_path / "rules.py").write_text("def read(getattr, x): return getattr(x, 'value')\n")
+    inventory = scan_recovery_scope(tmp_path, (SelectedRoot(category="source", path="."),))
+    assert inventory.evidence[0].syntax_only
+    assert inventory.frontier[0].reason == "dynamic-construct"
+
+
+def test_explicit_aliases_and_decorated_types_keep_written_spans(tmp_path: Path) -> None:
+    aliases = (
+        "type Local = list[str]\ntype Pending = External\n"
+        if sys.version_info >= (3, 12)
+        else "Local: TypeAlias = list[str]\nPending: TypeAlias = External\n"
+    )
+    (tmp_path / "types.py").write_text(
+        "from dataclasses import dataclass\n"
+        "from enum import Enum\n"
+        "from typing import TypeAlias\n"
+        "from missing import External\n"
+        f"{aliases}"
+        "class Flag(Enum):\n    OPEN = 1\n"
+        "@dataclass\nclass Record:\n    flags: Local\n"
+        "    async def first(self): return self.flags[0]\n"
+    )
+    inventory = scan_recovery_scope(tmp_path, (SelectedRoot(category="source", path="."),))
+    assert {
+        item.locator.symbol: (item.locator.line_start, item.locator.line_end, item.syntax_only)
+        for item in inventory.evidence
+    } == {
+        "Local": (5, 5, False),
+        "Pending": (6, 6, True),
+        "Flag": (7, 8, False),
+        "Flag.OPEN": (8, 8, False),
+        "Record": (10, 12, False),
+        "Record.flags": (11, 11, False),
+        "Record.first": (12, 12, False),
+    }
+
+
+def test_uncertainty_reaches_conditional_bindings_and_class_members(tmp_path: Path) -> None:
+    (tmp_path / "conditional.py").write_text(
+        "from missing import Base, enabled\n"
+        "if enabled:\n    limit = 3\nelse:\n    limit = 4\n"
+        "def uses_limit(): return limit\n"
+        "class Derived(Base):\n    code = 1\n"
+        "def unaffected(): return 3\n"
+    )
+    inventory = scan_recovery_scope(tmp_path, (SelectedRoot(category="source", path="."),))
+    assert {entry.locator.symbol: entry.syntax_only for entry in inventory.evidence} == {
+        "uses_limit": True,
+        "Derived": True,
+        "Derived.code": True,
+        "unaffected": False,
+    }

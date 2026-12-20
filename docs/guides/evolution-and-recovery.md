@@ -70,6 +70,17 @@ The following contextual invocation assumes the named directories exist:
 gnd recovery inventory . --source src --tests tests --docs docs --out recovery-inventory.json
 ```
 
+A Python file can have a `partial` census row. For example, if a file
+imports a missing validator and defines two functions, the inventory can
+retain both definitions. The function that calls the validator is marked
+`syntax_only`. Its source location remains available for review, while the
+independent function can support a modeled claim. Check `frontier` for the
+module and import location. Verification rechecks both halves of the row.
+
+To include handwritten source under a conventional output directory, select
+it directly with `--source src/demo/build`. A scan of `--source src` still
+skips that directory. Nested output trees and explicit exclusions stay excluded.
+
 An agent using `gnd-model-from-code` reads that inventory, authors the model
 and full verbalization, and records evidence and uncertainty in
 `model.recovery.json`. You review the interpretation. Then verify the bundle:

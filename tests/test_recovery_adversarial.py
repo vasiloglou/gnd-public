@@ -20,6 +20,7 @@ from gnd.recovery.report import (
     ExcludedRoot,
     ModeledElementEvidence,
     OutputArtifact,
+    RecoveryInventory,
     RecoveryReport,
     RecoveryVerificationResult,
     SelectedRoot,
@@ -1686,3 +1687,121 @@ def test_model_from_code_skill_excludes_upstream_and_continuing_authority() -> N
     assert "gnd codegen" not in combined
     assert "gnd conformance" not in combined
     assert "http://" not in combined and "https://" not in combined
+
+
+def test_terra_scopes_recover_independent_declarations_and_replay(tmp_path: Path) -> None:
+    source = tmp_path / "src/demo"
+    (source / "build").mkdir(parents=True)
+    (tmp_path / "tests").mkdir()
+    (source / "build/checkpoint.py").write_text("def checkpoint(): return True\n")
+    (source / "types_found.py").write_text("def classify(x): return type(x) is str\n")
+    (source / "field.py").write_text('def read(x): return getattr(x, "code", None)\n')
+    for name in ("flags", "domains"):
+        (source / f"{name}.py").write_text(
+            "import outside_scope\n\ndef local_rule(x): return x is None\n"
+        )
+        (tmp_path / f"tests/test_{name}.py").write_text(
+            "import pytest\n\ndef test_local(): assert True\n"
+        )
+
+    def inventory(*options: str) -> dict[str, Any]:
+        output = tmp_path / "inventory.json"
+        assert main(["recovery", "inventory", str(tmp_path), *options, "--out", str(output)]) == 0
+        result = json.loads(output.read_text())
+        output.unlink()
+        scope = RecoveryInventory.model_validate(result).scope
+        replay = scan_recovery_scope(
+            tmp_path,
+            scope.selected_roots,
+            excluded_roots=scope.excluded_roots,
+            max_files=scope.max_files,
+            max_file_bytes=scope.max_file_bytes,
+            max_total_bytes=scope.max_total_bytes,
+            require_controller_reservations=True,
+        )
+        assert replay.model_dump(mode="json") == result
+        return result
+
+    broad = inventory("--source", "src", "--tests", "tests", "--max-files", "7")
+    assert sorted(item["locator"]["symbol"] for item in broad["evidence"]) == [
+        "classify",
+        "local_rule",
+        "local_rule",
+        "read",
+        "test_local",
+        "test_local",
+    ]
+    assert {item["path"] for item in broad["scope"]["excluded_roots"]} == {"src/demo/build"}
+    assert sorted(item["detail"] for item in broad["frontier"]) == [
+        "outside_scope at 1:1",
+        "outside_scope at 1:1",
+        "pytest at 1:1",
+        "pytest at 1:1",
+    ]
+    assert len(broad["census"]) == 7
+    assert sum(row["disposition"] == "partial" for row in broad["census"]) == 4
+    explicit = inventory("--source", "src/demo/build", "--max-files", "1")
+    assert [item["locator"]["symbol"] for item in explicit["evidence"]] == ["checkpoint"]
+    assert not explicit["frontier"]
+
+
+def test_partial_bundle_preserves_dependencies_and_rejects_tampering(tmp_path: Path) -> None:
+    from pydantic import ValidationError
+
+    (tmp_path / "src").mkdir()
+    module = tmp_path / "src/rules.py"
+    module.write_text(
+        "from missing import validate as check\n"
+        "alias = check\n"
+        "def valid(x): return alias(x)\n"
+        "def wrapper(x): return valid(x)\n"
+        "def local(x): return x is None\n"
+        "def read(x, field): return getattr(x, field)\n"
+        "class Config:\n    enabled = True\n"
+    )
+    report = _write_bundle(tmp_path)
+    observations = {
+        item.locator.symbol: item
+        for item in report.inventory.evidence
+        if item.path == "src/rules.py"
+    }
+    assert {name for name, item in observations.items() if item.syntax_only} == {
+        "alias",
+        "valid",
+        "wrapper",
+        "read",
+    }
+    assert {name for name, item in observations.items() if not item.syntax_only} == {
+        "local",
+        "Config",
+        "Config.enabled",
+    }
+    assert {gap.reason for gap in report.inventory.frontier} == {
+        "unresolved-import",
+        "dynamic-construct",
+    }
+    assert main(_verify_argv(tmp_path)) == 0
+    data = report.model_dump(mode="json")
+    data["modeled_elements"][0]["evidence_ids"] = [observations["valid"].evidence_id]
+    with pytest.raises(ValidationError, match="syntax-only"):
+        RecoveryReport.model_validate(data)
+
+    output = tmp_path / "model.recovery.json"
+    data = report.model_dump(mode="json")
+    next(entry for entry in data["inventory"]["evidence"] if entry.get("syntax_only")).pop(
+        "syntax_only"
+    )
+    output.write_text(json.dumps(data))
+    assert main(_verify_argv(tmp_path)) != 0
+
+    data = report.model_dump(mode="json")
+    row = next(row for row in data["inventory"]["census"] if row["path"] == "src/rules.py")
+    removed = data["inventory"]["frontier"].pop()
+    with pytest.raises(ValidationError, match="references"):
+        RecoveryReport.model_validate(data)
+    row["reference_ids"].remove(removed["frontier_id"])
+    output.write_text(json.dumps(data))
+    assert main(_verify_argv(tmp_path)) != 0
+    output.write_text(report.model_dump_json())
+    module.write_text(module.read_text().replace("enabled = True", "enabled = False"))
+    assert main(_verify_argv(tmp_path)) != 0

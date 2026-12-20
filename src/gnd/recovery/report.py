@@ -175,6 +175,7 @@ class Modality(StrEnum):
 
 class CensusDisposition(StrEnum):
     PARSED = "parsed"
+    PARTIAL = "partial"
     EXCLUDED = "excluded"
     AMBIGUOUS = "ambiguous"
     FRONTIER = "frontier"
@@ -309,6 +310,8 @@ class EvidenceRecord(_ClosedFrozenModel):
     encoding: Literal["utf-8"] = "utf-8"
     locator: EvidenceLocator
     excerpt_sha256: Sha256
+    # Keep existing evidence serialized identically when no dependency is pending.
+    syntax_only: bool = Field(default=False, strict=True, exclude_if=lambda value: not value)
 
 
 class ModeledElementEvidence(_ClosedFrozenModel):
@@ -493,8 +496,10 @@ class RecoveryInventory(_ClosedFrozenModel):
             frontiers = frontier_by_path[row.path]
             exclusions = exclusion_by_path[row.path]
             ambiguities = ambiguity_by_path[row.path]
+            if not frontiers and any(evidence_by_id[key].syntax_only for key in parsed):
+                raise ValueError("syntax-only evidence requires a diagnostic")
             active_families = sum(bool(items) for items in (frontiers, exclusions, ambiguities))
-            if active_families > 1 or (parsed and (frontiers or exclusions)):
+            if active_families > 1 or (parsed and exclusions):
                 raise ValueError(f"inventory record families conflict for {row.path}")
             if ambiguities and parsed != ambiguity_evidence_by_path[row.path]:
                 raise ValueError(
@@ -503,6 +508,28 @@ class RecoveryInventory(_ClosedFrozenModel):
             if exclusions:
                 expected_disposition = CensusDisposition.EXCLUDED
                 expected = exclusions
+            elif parsed and frontiers:
+                gaps = [frontier_by_id[key] for key in frontiers]
+                if (
+                    any(
+                        gap.reason
+                        not in {FrontierReason.UNRESOLVED_IMPORT, FrontierReason.DYNAMIC_CONSTRUCT}
+                        or not gap.detail
+                        or gap.sha256 is None
+                        for gap in gaps
+                    )
+                    or any(
+                        evidence_by_id[key].media_type is not MediaType.PYTHON
+                        or evidence_by_id[key].sha256 != gaps[0].sha256
+                        for key in parsed
+                    )
+                    or any(gap.sha256 != gaps[0].sha256 for gap in gaps)
+                ):
+                    raise ValueError(
+                        "partial recovery requires matching Python evidence and diagnostics"
+                    )
+                expected_disposition = CensusDisposition.PARTIAL
+                expected = parsed | frontiers
             elif frontiers:
                 expected_disposition = CensusDisposition.FRONTIER
                 expected = frontiers
@@ -549,6 +576,14 @@ class RecoveryReport(_ClosedFrozenModel):
             raise ValueError("a recovery report requires a nonempty selected-path census")
 
         evidence_ids = {entry.evidence_id for entry in self.inventory.evidence}
+        syntax_only = {entry.evidence_id for entry in self.inventory.evidence if entry.syntax_only}
+        if any(syntax_only.intersection(entry.evidence_ids) for entry in self.modeled_elements):
+            raise ValueError("syntax-only evidence cannot support a modeled claim")
+        if any(
+            entry.status is ClaimStatus.CONFIRMED and syntax_only.intersection(entry.evidence_ids)
+            for entry in self.proposals
+        ):
+            raise ValueError("syntax-only evidence cannot confirm a proposal")
         modeled_ids = [entry.element_id for entry in self.modeled_elements]
         if len(modeled_ids) != len(set(modeled_ids)):
             raise ValueError("modeled element_id values must be unique")

@@ -2,7 +2,7 @@
 
 The repository is untrusted.  Traversal is descriptor-bound and no-follow,
 source is parsed only as data, and every selected leaf is represented in the
-closed census as parsed evidence, an exclusion, an ambiguity, or frontier.
+closed census as evidence, an exclusion, an ambiguity, a gap, or partial recovery.
 No source from the inspected tree is imported or executed.
 """
 
@@ -17,7 +17,7 @@ import stat
 import sys
 import unicodedata
 from collections import Counter, defaultdict, deque
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
@@ -91,6 +91,9 @@ _DYNAMIC_CALLS = frozenset(
         "exec",
         "globals",
         "getattr",
+        "hasattr",
+        "isinstance",
+        "issubclass",
         "import_module",
         "locals",
         "make_dataclass",
@@ -444,11 +447,6 @@ def _evidence_id(path: str, label: str, kind: str, used: set[str]) -> str:
     return candidate
 
 
-def _line_bytes(data: bytes, start: int, end: int) -> bytes:
-    lines = data.splitlines(keepends=True)
-    return b"".join(lines[start - 1 : end])
-
-
 def _python_symbols(tree: ast.Module) -> list[tuple[str, ast.AST, str]]:
     observations: list[tuple[str, ast.AST, str]] = []
 
@@ -468,6 +466,16 @@ def _python_symbols(tree: ast.Module) -> list[tuple[str, ast.AST, str]]:
                 observations.append(
                     (qualname, node, "test" if node.name.startswith("test_") else "function")
                 )
+            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                name = ".".join((*prefix, node.target.id))
+                observations.append((name, node, "field" if prefix else "variable"))
+            elif isinstance(node, ast.Assign):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        name = ".".join((*prefix, target.id))
+                        observations.append((name, node, "attribute" if prefix else "assignment"))
+            elif isinstance(node, getattr(ast, "TypeAlias", ())):
+                observations.append((".".join((*prefix, node.name.id)), node, "type-alias"))
             elif isinstance(node, ast.Assert):
                 observations.append(("assertion", node, "assertion"))
 
@@ -483,7 +491,41 @@ def _iter_ast_nodes(tree: ast.AST) -> Iterator[ast.AST]:
         pending.extend(ast.iter_child_nodes(node))
 
 
-def _has_dynamic_construct(tree: ast.Module) -> bool:
+def _binding_names(node: ast.AST) -> Iterator[str]:
+    if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+        yield node.id
+    elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        yield node.name
+    elif isinstance(node, ast.arg):
+        yield node.arg
+    elif isinstance(node, (ast.Import, ast.ImportFrom)):
+        for alias in node.names:
+            yield alias.asname or alias.name.partition(".")[0]
+    elif isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and node.name:
+        yield node.name
+    elif isinstance(node, ast.MatchMapping) and node.rest:
+        yield node.rest
+
+
+def _ordinary_inspection(call: ast.Call, builtins: dict[str, str]) -> bool:
+    if not isinstance(call.func, ast.Name):
+        return False
+    if call.keywords or any(isinstance(arg, ast.Starred) for arg in call.args):
+        return False
+    name = builtins.get(call.func.id)
+    if name == "type":
+        return len(call.args) == 1
+    if name in {"isinstance", "issubclass"}:
+        return len(call.args) == 2
+    return (
+        name in {"getattr", "hasattr"}
+        and (len(call.args) == 2 or (name == "getattr" and len(call.args) == 3))
+        and isinstance(call.args[1], ast.Constant)
+        and isinstance(call.args[1].value, str)
+    )
+
+
+def _dynamic_nodes(tree: ast.Module) -> set[ast.AST]:
     nodes = tuple(_iter_ast_nodes(tree))
     alias_edges: dict[str, set[str]] = defaultdict(set)
     dynamic_aliases = set(_DYNAMIC_CALLS)
@@ -589,7 +631,7 @@ def _has_dynamic_construct(tree: ast.Module) -> bool:
         else:
             continue
         if edge_cap_exceeded:
-            return True
+            return {tree}
 
     pending = deque(dynamic_aliases)
     while pending:
@@ -599,23 +641,34 @@ def _has_dynamic_construct(tree: ast.Module) -> bool:
                 dynamic_aliases.add(alias)
                 pending.append(alias)
 
+    bindings = Counter(name for node in nodes for name in _binding_names(node))
+    builtins = {name: name for name in _DYNAMIC_CALLS if not bindings[name]}
+    for node in nodes:
+        if isinstance(node, ast.ImportFrom) and not node.level and node.module == "builtins":
+            for alias in node.names:
+                name = alias.asname or alias.name
+                if bindings[name] == 1:
+                    builtins[name] = alias.name
+    dynamic: set[ast.AST] = set()
     for node in nodes:
         if isinstance(node, ast.ClassDef) and any(
             keyword.arg == "metaclass" for keyword in node.keywords
         ):
-            return True
+            dynamic.add(node)
         if not isinstance(node, ast.Call):
+            continue
+        if _ordinary_inspection(node, builtins):
             continue
         target = node.func
         if isinstance(target, ast.Name) and target.id in dynamic_aliases:
-            return True
+            dynamic.add(node)
         if isinstance(target, ast.Attribute) and target.attr in _DYNAMIC_CALLS:
-            return True
+            dynamic.add(node)
         if isinstance(target, ast.NamedExpr) and (
             isinstance(target.target, ast.Name) and target.target.id in dynamic_aliases
         ):
-            return True
-    return False
+            dynamic.add(node)
+    return dynamic
 
 
 def _assertion_label(node: ast.Assert) -> str:
@@ -629,24 +682,32 @@ def _assertion_label(node: ast.Assert) -> str:
 
 
 def _module_exists(
-    repository_fd: int, source_roots: tuple[tuple[str, ...], ...], module: str
+    repository_fd: int,
+    source_roots: tuple[tuple[str, ...], ...],
+    module: str,
+    excluded: Callable[[str], bool],
 ) -> bool:
     module_parts = tuple(part for part in module.split(".") if part)
     if not module_parts:
         return True
     for source_root in source_roots:
         parent_parts = (*source_root, *module_parts[:-1])
+        if parent_parts and excluded("/".join(parent_parts)):
+            continue
         parent = -1
         try:
             parent = _descend(repository_fd, parent_parts)
             leaf = module_parts[-1]
             for candidate in (leaf, f"{leaf}.py"):
+                if excluded("/".join((*parent_parts, candidate))):
+                    continue
                 try:
                     info = os.stat(candidate, dir_fd=parent, follow_symlinks=False)
                 except OSError:
                     continue
                 if not stat.S_ISLNK(info.st_mode) and (
-                    stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode)
+                    (candidate == leaf and stat.S_ISDIR(info.st_mode))
+                    or (candidate != leaf and stat.S_ISREG(info.st_mode))
                 ):
                     return True
         except (OSError, RecoveryInventoryError):
@@ -657,27 +718,126 @@ def _module_exists(
     return False
 
 
-def _has_unresolved_import(
+def _unresolved_imports(
     tree: ast.Module,
+    path: str,
     repository_fd: int,
     source_roots: tuple[tuple[str, ...], ...],
-) -> bool:
+    excluded: Callable[[str], bool],
+) -> Iterator[tuple[ast.Import | ast.ImportFrom, str, tuple[str, ...]]]:
+    """Locate written imports only. A local candidate never authorizes execution."""
+    parent = PurePosixPath(path).parent.parts
     for node in _iter_ast_nodes(tree):
-        modules: list[str] = []
-        if isinstance(node, ast.Import):
-            modules.extend(alias.name for alias in node.names)
-        elif isinstance(node, ast.ImportFrom):
-            if node.level:
-                return True
-            if node.module:
-                modules.append(node.module)
-        for module in modules:
-            root = module.split(".", 1)[0]
-            if root in sys.stdlib_module_names:
+        if not isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        level = node.level if isinstance(node, ast.ImportFrom) else 0
+        roots = source_roots
+        if level:
+            # One dot is the containing package. Never ascend past a source root.
+            base = parent[: len(parent) - level + 1] if level <= len(parent) + 1 else ()
+            roots = (
+                (base,)
+                if level <= len(parent) + 1
+                and any(base[: len(root)] == root for root in source_roots)
+                else ()
+            )
+        # One from-import can have thousands of bindings for the same module.
+        # Resolve and format each written module just once per statement.
+        modules: dict[str, list[str]] = defaultdict(list)
+        for alias in node.names:
+            module = (node.module if isinstance(node, ast.ImportFrom) else None) or alias.name
+            modules[module].append(alias.asname or alias.name.partition(".")[0])
+        for module, bindings in modules.items():
+            if "*" not in bindings and (
+                (not level and module.partition(".")[0] in sys.stdlib_module_names)
+                or _module_exists(repository_fd, roots, module, excluded)
+            ):
                 continue
-            if not _module_exists(repository_fd, source_roots, module):
-                return True
-    return False
+            yield node, "." * level + module, tuple(bindings)
+
+
+def _dependent_nodes(
+    tree: ast.Module, dynamic: set[ast.AST], missing: set[str], imports: set[ast.AST]
+) -> set[ast.AST]:
+    """Propagate uncertainty through containment, aliases and local references.
+
+    Names are deliberately over-approximated across scopes. A shadowed reference
+    can withhold evidence, never clear an unresolved dependency.
+    """
+    consumers: dict[ast.AST | str, set[ast.AST | str]] = defaultdict(set)
+    for node in _iter_ast_nodes(tree):
+        for child in ast.iter_child_nodes(node):
+            consumers[child].add(node)
+            # Conditional declarations inherit unresolved control flow. A
+            # class with an unknown base or decorator cannot certify members.
+            if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case)) and not isinstance(
+                node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef)
+            ):
+                consumers[node].add(child)
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+            consumers[node.id].add(node)
+        elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
+            consumers[node.attr].add(node)
+        elif isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            consumers[node].add(node.name)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr, ast.For)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            for target in targets:
+                for part in _iter_ast_nodes(target):
+                    consumers[node].update(_binding_names(part))
+        elif isinstance(node, getattr(ast, "TypeAlias", ())):
+            consumers[node].add(node.name.id)
+    pending: list[ast.AST | str] = [*dynamic, *missing, *imports]
+    seen: set[ast.AST | str] = set()
+    while pending:
+        current = pending.pop()
+        if current not in seen:
+            seen.add(current)
+            pending.extend(consumers[current])
+    return {item for item in seen if isinstance(item, ast.AST)}
+
+
+def _python_gaps(
+    tree: ast.Module,
+    path: str,
+    repository_fd: int,
+    source_roots: tuple[tuple[str, ...], ...],
+    excluded: Callable[[str], bool],
+) -> tuple[dict[str, str], set[ast.AST]]:
+    """Return per-reason diagnostics and the declarations they limit."""
+    dynamic = _dynamic_nodes(tree)
+    missing = list(_unresolved_imports(tree, path, repository_fd, source_roots, excluded))
+    gaps: dict[str, str] = {}
+    if dynamic:
+        lines = sorted({getattr(node, "lineno", 1) for node in dynamic})
+        gaps["dynamic-construct"] = "unsupported dynamic operation at lines " + ", ".join(
+            map(str, lines)
+        )
+    if missing:
+        missing.sort(key=lambda entry: (entry[0].lineno, entry[0].col_offset))
+        gaps["unresolved-import"] = "; ".join(
+            f"{module} at {node.lineno}:{node.col_offset + 1}" for node, module, _ in missing
+        )
+    if not gaps:
+        return {}, set()
+    names = {name for _, _, bindings in missing for name in bindings}
+    # Unknown aliases, namespace writes and wildcard imports can change every name.
+    if (
+        tree in dynamic
+        or "*" in names
+        or any(
+            isinstance(node, ast.Call)
+            and (
+                not isinstance(node.func, ast.Name)
+                or node.func.id not in _DYNAMIC_CALLS
+                or node.func.id
+                in {"exec", "eval", "globals", "locals", "vars", "setattr", "delattr"}
+            )
+            for node in dynamic
+        )
+    ):
+        return gaps, set(_iter_ast_nodes(tree))
+    return gaps, _dependent_nodes(tree, dynamic, names, {node for node, _, _ in missing})
 
 
 def _first_nonempty_line(data: bytes) -> tuple[int, bytes]:
@@ -787,8 +947,12 @@ def _json_pointer(parts: tuple[str | int, ...]) -> str:
     return "" if not encoded else "/" + "/".join(encoded)
 
 
-def _default_exclusion(path_parts: tuple[str, ...]) -> tuple[str, str] | None:
-    for part in path_parts:
+def _default_exclusion(
+    path_parts: tuple[str, ...], selected_depth: int = 0
+) -> tuple[str, str] | None:
+    for index, part in enumerate(path_parts):
+        if index < selected_depth and _DEFAULT_EXCLUSIONS.get(part) in {"build", "generated"}:
+            continue
         if part in _DEFAULT_EXCLUSIONS:
             return part, _DEFAULT_EXCLUSIONS[part]
     return None
@@ -882,7 +1046,9 @@ def scan_recovery_scope(
         for excluded_path, entry in explicit_by_path.items():
             if path == excluded_path or path.startswith(f"{excluded_path}/"):
                 return entry.exclusion_id, str(entry.reason)
-        default = _default_exclusion(PurePosixPath(path).parts)
+        parts = PurePosixPath(path).parts
+        depth = next((len(root) for root in source_roots if parts[: len(root)] == root), 0)
+        default = _default_exclusion(parts, depth)
         if default is None:
             return None
         marker, reason = default
@@ -900,10 +1066,17 @@ def scan_recovery_scope(
         actual_exclusions[path] = entry
         census.append(CensusEntry(path=path, disposition="excluded", reference_ids=(identifier,)))
 
-    def add_frontier(path: str, reason: str, digest: str | None, detail: str) -> None:
+    def record_frontier(path: str, reason: str, digest: str | None, detail: str) -> str:
         identifier = _frontier_id(path, reason)
         if identifier in used_frontier_ids:
-            identifier = f"{identifier}-{sha256_hex(path.encode())[:8]}"
+            base = f"{identifier}-{sha256_hex(path.encode())[:8]}"
+            identifier = base
+            ordinal = 2
+            while identifier in used_frontier_ids:
+                identifier = f"{base}-{ordinal}"
+                ordinal += 1
+        if len(frontier) >= MAX_OBSERVATIONS:
+            raise RecoveryInventoryError("recovery diagnostics exceed the observation cap")
         used_frontier_ids.add(identifier)
         frontier.append(
             FrontierItem(
@@ -914,6 +1087,10 @@ def scan_recovery_scope(
                 detail=detail,
             )
         )
+        return identifier
+
+    def add_frontier(path: str, reason: str, digest: str | None, detail: str) -> None:
+        identifier = record_frontier(path, reason, digest, detail)
         census.append(CensusEntry(path=path, disposition="frontier", reference_ids=(identifier,)))
 
     # Only deterministic controller reservations are prospective declarations.
@@ -932,18 +1109,21 @@ def scan_recovery_scope(
         media_type: str,
         locator: Any,
         excerpt: bytes,
+        syntax_only: bool = False,
+        digest: str | None = None,
     ) -> str:
         identifier = _evidence_id(path, label, kind, used_evidence_ids)
         evidence.append(
             EvidenceRecord(
                 evidence_id=identifier,
                 path=path,
-                sha256=sha256_hex(data),
+                sha256=digest or sha256_hex(data),
                 byte_length=len(data),
                 media_type=media_type,
                 encoding="utf-8",
                 locator=locator,
                 excerpt_sha256=sha256_hex(excerpt),
+                syntax_only=syntax_only,
             )
         )
         return identifier
@@ -976,6 +1156,8 @@ def scan_recovery_scope(
         if path.endswith(".schema.json"):
             media_type = "application/schema+json"
 
+        gaps: dict[str, str] = {}
+        dependent: set[ast.AST] = set()
         tree: ast.Module | None = None
         structured: Any = None
         if suffix == ".py":
@@ -989,7 +1171,7 @@ def scan_recovery_scope(
                 return "handled", ()
             try:
                 tree = ast.parse(text, filename=path)
-            except (SyntaxError, ValueError) as error:
+            except (SyntaxError, ValueError, RecursionError) as error:
                 add_frontier(
                     path,
                     "parse-error",
@@ -1007,22 +1189,9 @@ def scan_recovery_scope(
                     "Python syntax exceeds the static observation cap",
                 )
                 return "handled", ()
-            if _has_dynamic_construct(tree):
-                add_frontier(
-                    path,
-                    "dynamic-construct",
-                    digest,
-                    "dynamic namespace construction cannot be recovered statically",
-                )
-                return "handled", ()
-            if _has_unresolved_import(tree, repository_fd, source_roots):
-                add_frontier(
-                    path,
-                    "unresolved-import",
-                    digest,
-                    "an imported project module cannot be resolved statically in the selected source roots",
-                )
-                return "handled", ()
+            gaps, dependent = _python_gaps(
+                tree, path, repository_fd, source_roots, lambda name: exclusion_for(name) is not None
+            )
         elif suffix in {".yaml", ".yml"}:
             try:
                 structured = _load_yaml_static(text)
@@ -1081,7 +1250,15 @@ def scan_recovery_scope(
         refs: list[str] = []
         if tree is not None:
             observations = _python_symbols(tree)
-            if len(observations) > MAX_OBSERVATIONS or (
+            # A proposal refers to the original enclosing declaration. Adding
+            # fields must not silently broaden its frozen set of supporting IDs.
+            if marker_rows and not gaps:
+                observations = [
+                    row
+                    for row in observations
+                    if row[2] not in {"field", "attribute", "assignment", "variable", "type-alias"}
+                ]
+            if len(observations) + len(gaps) > MAX_OBSERVATIONS or (
                 len(evidence) + len(observations) > MAX_OBSERVATIONS
             ):
                 add_frontier(
@@ -1091,11 +1268,20 @@ def scan_recovery_scope(
                     "Python declarations exceed the observation cap",
                 )
                 return "handled", ()
+            source_lines = data.splitlines(keepends=True)
             symbol_counts = Counter(symbol for symbol, _node, _kind in observations)
             for symbol, node, observation_kind in observations:
                 start = int(getattr(node, "lineno", 1))
                 end = int(getattr(node, "end_lineno", start))
                 label = symbol.split(".", 1)[0]
+                if observation_kind in {
+                    "field",
+                    "attribute",
+                    "type-alias",
+                    "variable",
+                    "assignment",
+                }:
+                    label = symbol
                 if observation_kind == "test" and symbol.startswith("test_"):
                     label = symbol.removeprefix("test_").split("_", 1)[0]
                 elif observation_kind == "assertion" and isinstance(node, ast.Assert):
@@ -1117,7 +1303,9 @@ def scan_recovery_scope(
                                 line_end=end,
                             )
                         ),
-                        excerpt=_line_bytes(data, start, end),
+                        excerpt=b"".join(source_lines[start - 1 : end]),
+                        digest=digest,
+                        syntax_only=node in dependent,
                     )
                 )
         elif suffix in {".md", ".rst", ".txt"}:
@@ -1204,6 +1392,18 @@ def scan_recovery_scope(
                     excerpt=line,
                 )
             )
+        if gaps:
+            # Never manufacture fallback line evidence or attach a proposal to
+            # a partially understood file. Bind all observations in one row.
+            ids = [record_frontier(path, reason, digest, detail) for reason, detail in gaps.items()]
+            census.append(
+                CensusEntry(
+                    path=path,
+                    disposition="partial" if refs else "frontier",
+                    reference_ids=tuple(sorted([*ids, *refs])),
+                )
+            )
+            return "handled", ()
         if not refs:
             if marker_rows:
                 _, (line_number, line) = min(marker_rows.items())

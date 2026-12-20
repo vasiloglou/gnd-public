@@ -662,6 +662,7 @@ def test_verifier_calls_canonical_loader_checks_full_verbalization_and_returns_r
         "ev-status-config",
         "ev-order-doc",
         "ev-order-id-class",
+        "ev-order-order-id-field",
     }
     assert result.verified_census_paths == (
         "config/domain.yaml",

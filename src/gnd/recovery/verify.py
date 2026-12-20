@@ -7,6 +7,7 @@ import json
 import os
 import stat
 import tempfile
+from functools import cached_property
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
@@ -22,6 +23,7 @@ from gnd.model_verbalization import VerbalizationError, render_model_verbalizati
 from gnd.recovery.inventory import (
     RecoveryInventoryError,
     _load_yaml_static,
+    _python_symbols,
     _reject_json_constant,
     _validate_structured_data,
     scan_recovery_scope,
@@ -198,48 +200,44 @@ def _json_pointer(document: Any, pointer: str, *, code: str) -> Any:
     return current
 
 
-def _line_excerpt(data: bytes, start: int, end: int) -> bytes:
-    lines = data.splitlines(keepends=True)
-    if start < 1 or end < start or end > len(lines):
-        raise _VerificationFailure(
-            "unresolved-locator", f"line span {start}:{end} is outside the evidence file"
-        )
-    return b"".join(lines[start - 1 : end])
+class _EvidenceFile:
+    """Share the bounded bytes and parsed index across one path's locators."""
+
+    def __init__(self, path: str, data: bytes) -> None:
+        self.path = path
+        self.data = data
+        self.digest = _sha256(data)
+
+    @cached_property
+    def lines(self) -> list[bytes]:
+        return self.data.splitlines(keepends=True)
+
+    def excerpt(self, start: int, end: int) -> bytes:
+        if start < 1 or end < start or end > len(self.lines):
+            raise _VerificationFailure(
+                "unresolved-locator", f"line span {start}:{end} is outside the evidence file"
+            )
+        return b"".join(self.lines[start - 1 : end])
+
+    @cached_property
+    def symbols(self) -> dict[str, ast.AST]:
+        try:
+            tree = ast.parse(self.data.decode("utf-8"), filename=self.path)
+        except (UnicodeDecodeError, SyntaxError, ValueError, RecursionError) as error:
+            raise _VerificationFailure(
+                "unresolved-locator", f"Python evidence {self.path} cannot be parsed"
+            ) from error
+        return {name: node for name, node, kind in _python_symbols(tree) if kind != "assertion"}
 
 
-def _python_nodes(tree: ast.Module) -> dict[str, ast.AST]:
-    found: dict[str, ast.AST] = {}
-
-    def visit(body: list[ast.stmt], prefix: tuple[str, ...] = ()) -> None:
-        for node in body:
-            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
-                qualname = ".".join((*prefix, node.name))
-                found[qualname] = node
-                if isinstance(node, ast.ClassDef):
-                    for member in node.body:
-                        if isinstance(member, ast.AnnAssign) and isinstance(
-                            member.target, ast.Name
-                        ):
-                            found[f"{qualname}.{member.target.id}"] = member
-                    visit(node.body, (*prefix, node.name))
-
-    visit(tree.body)
-    return found
-
-
-def _resolve_locator(evidence: EvidenceRecord, data: bytes) -> bytes:
+def _resolve_locator(evidence: EvidenceRecord, data: bytes | _EvidenceFile) -> bytes:
+    file = data if isinstance(data, _EvidenceFile) else _EvidenceFile(evidence.path, data)
+    data = file.data
     locator = evidence.locator
     if isinstance(locator, LineLocator):
-        return _line_excerpt(data, locator.line_start, locator.line_end)
+        return file.excerpt(locator.line_start, locator.line_end)
     if isinstance(locator, PythonSymbolLocator):
-        try:
-            source = data.decode("utf-8")
-            tree = ast.parse(source, filename=evidence.path)
-        except (UnicodeDecodeError, SyntaxError, ValueError) as error:
-            raise _VerificationFailure(
-                "unresolved-locator", f"Python evidence {evidence.path} cannot be parsed"
-            ) from error
-        node = _python_nodes(tree).get(locator.symbol)
+        node = file.symbols.get(locator.symbol)
         if node is None:
             raise _VerificationFailure(
                 "unresolved-locator", f"Python symbol {locator.symbol!r} is absent"
@@ -251,7 +249,7 @@ def _resolve_locator(evidence: EvidenceRecord, data: bytes) -> bytes:
                 "unresolved-locator",
                 f"Python symbol {locator.symbol!r} moved from its recorded line span",
             )
-        return _line_excerpt(data, start, end)
+        return file.excerpt(start, end)
     if isinstance(locator, JsonPointerLocator):
         try:
             document = _rf7_input.loads(data.decode("utf-8"), parse_constant=_reject_json_constant)
@@ -613,22 +611,27 @@ def verify_recovery_bundle(
         _verify_proposal_transitions(report, model_document)
 
         verified_ids: list[str] = []
+        observed_file: _EvidenceFile | None = None
         for evidence in report.inventory.evidence:
-            evidence_bytes = _read(
-                root,
-                evidence.path,
-                cap=report.inventory.scope.max_file_bytes,
-                artifact_name=evidence.path,
-                root_identity=root_identity,
-            )
+            if observed_file is None or observed_file.path != evidence.path:
+                observed_file = _EvidenceFile(
+                    evidence.path,
+                    _read(
+                        root,
+                        evidence.path,
+                        cap=report.inventory.scope.max_file_bytes,
+                        artifact_name=evidence.path,
+                        root_identity=root_identity,
+                    ),
+                )
             if (
-                len(evidence_bytes) != evidence.byte_length
-                or _sha256(evidence_bytes) != evidence.sha256
+                len(observed_file.data) != evidence.byte_length
+                or observed_file.digest != evidence.sha256
             ):
                 raise _VerificationFailure(
                     "stale-digest", f"evidence {evidence.evidence_id} bytes differ from report"
                 )
-            excerpt = _resolve_locator(evidence, evidence_bytes)
+            excerpt = _resolve_locator(evidence, observed_file)
             if _sha256(excerpt) != evidence.excerpt_sha256:
                 raise _VerificationFailure(
                     "unresolved-locator",

@@ -53,7 +53,10 @@ The inventory file is transient controller input, not a fourth bundle
 artifact. Do not select an implicit root, expand scope from imports, follow a
 symlink, or discover files outside the five explicit categories. Every
 selected path must receive exactly one closed census disposition: `parsed`,
-`excluded`, `ambiguous`, or `frontier`. An unsupported language, dynamic or
+`excluded`, `ambiguous`, `partial`, or `frontier`. For a `partial` Python file,
+inspect both its evidence and its diagnostics. A `syntax_only` observation can
+support a question for review. Never bind it to a modeled element or confirm
+a proposal from it. An unsupported language, dynamic or
 unresolved construct, binary, parse failure, limit refusal, or mixed-language
 file remains visible in `frontier`; it never disappears and never becomes a
 guessed fact.

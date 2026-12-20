@@ -15,8 +15,8 @@ Conservative static inventory for one-time brownfield model recovery.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `RecoveryInventoryError` | class(ValueError) | 145 | The requested recovery scope cannot be inventoried safely or fully. |
-| `scan_recovery_scope(repository_root, selected_roots, *, excluded_roots, max_file_bytes, max_total_b…` | function | 797 | Inventory explicit roots as inert bytes and closed static observations. |
+| `RecoveryInventoryError` | class(ValueError) | 148 | The requested recovery scope cannot be inventoried safely or fully. |
+| `scan_recovery_scope(repository_root, selected_roots, *, excluded_roots, max_file_bytes, max_total_b…` | function | 961 | Inventory explicit roots as inert bytes and closed static observations. |
 
 ## gnd.recovery.report — `src/gnd/recovery/report.py`
 Components: recovery.schema
@@ -31,24 +31,24 @@ Closed, immutable records for conservative codebase recovery.
 | `ClaimStatus` | class(StrEnum) | 165 | (no docstring) |
 | `Modality` | class(StrEnum) | 171 | (no docstring) |
 | `CensusDisposition` | class(StrEnum) | 176 | (no docstring) |
-| `ExclusionReason` | class(StrEnum) | 183 | (no docstring) |
-| `FrontierReason` | class(StrEnum) | 192 | (no docstring) |
-| `SelectedRoot` | class(_ClosedFrozenModel) | 206 | One explicitly selected repository subtree and its evidence category. |
-| `ExcludedRoot` | class(_ClosedFrozenModel) | 213 | One selected-scope entry deliberately excluded by a closed rule. |
-| `RecoveryScope` | class(_ClosedFrozenModel) | 221 | The explicit scan denominator and resource bounds. |
-| `PythonSymbolLocator` | class(_ClosedFrozenModel) | 251 | (no docstring) |
-| `LineLocator` | class(_ClosedFrozenModel) | 264 | (no docstring) |
-| `JsonPointerLocator` | class(_ClosedFrozenModel) | 276 | (no docstring) |
-| `YamlPathLocator` | class(_ClosedFrozenModel) | 281 | (no docstring) |
-| `EvidenceRecord` | class(_ClosedFrozenModel) | 301 | Digest-bound evidence with a re-resolvable locator and no source text. |
-| `ModeledElementEvidence` | class(_ClosedFrozenModel) | 314 | One model element and the concrete observations supporting it. |
-| `AmbiguousProposal` | class(_ClosedFrozenModel) | 350 | A semantic interpretation retained for explicit owner review. |
-| `FrontierItem` | class(_ClosedFrozenModel) | 387 | A selected path that static recovery could not safely interpret. |
-| `CensusEntry` | class(_ClosedFrozenModel) | 399 | Exactly one disposition for one path in the selected denominator. |
-| `RecoveryInventory` | class(_ClosedFrozenModel) | 413 | Complete selected-path census plus evidence and conservative gaps. |
-| `OutputArtifact` | class(_ClosedFrozenModel) | 526 | One canonical recovery output and its non-recursive digest binding. |
-| `RecoveryReport` | class(_ClosedFrozenModel) | 537 | Evidence-complete model recovery report. |
-| `RecoveryVerificationResult` | class(_ClosedFrozenModel) | 611 | Closed outcome of verifying all three recovery artifacts. |
+| `ExclusionReason` | class(StrEnum) | 184 | (no docstring) |
+| `FrontierReason` | class(StrEnum) | 193 | (no docstring) |
+| `SelectedRoot` | class(_ClosedFrozenModel) | 207 | One explicitly selected repository subtree and its evidence category. |
+| `ExcludedRoot` | class(_ClosedFrozenModel) | 214 | One selected-scope entry deliberately excluded by a closed rule. |
+| `RecoveryScope` | class(_ClosedFrozenModel) | 222 | The explicit scan denominator and resource bounds. |
+| `PythonSymbolLocator` | class(_ClosedFrozenModel) | 252 | (no docstring) |
+| `LineLocator` | class(_ClosedFrozenModel) | 265 | (no docstring) |
+| `JsonPointerLocator` | class(_ClosedFrozenModel) | 277 | (no docstring) |
+| `YamlPathLocator` | class(_ClosedFrozenModel) | 282 | (no docstring) |
+| `EvidenceRecord` | class(_ClosedFrozenModel) | 302 | Digest-bound evidence with a re-resolvable locator and no source text. |
+| `ModeledElementEvidence` | class(_ClosedFrozenModel) | 317 | One model element and the concrete observations supporting it. |
+| `AmbiguousProposal` | class(_ClosedFrozenModel) | 353 | A semantic interpretation retained for explicit owner review. |
+| `FrontierItem` | class(_ClosedFrozenModel) | 390 | A selected path that static recovery could not safely interpret. |
+| `CensusEntry` | class(_ClosedFrozenModel) | 402 | Exactly one disposition for one path in the selected denominator. |
+| `RecoveryInventory` | class(_ClosedFrozenModel) | 416 | Complete selected-path census plus evidence and conservative gaps. |
+| `OutputArtifact` | class(_ClosedFrozenModel) | 553 | One canonical recovery output and its non-recursive digest binding. |
+| `RecoveryReport` | class(_ClosedFrozenModel) | 564 | Evidence-complete model recovery report. |
+| `RecoveryVerificationResult` | class(_ClosedFrozenModel) | 646 | Closed outcome of verifying all three recovery artifacts. |
 
 ## gnd.recovery.service — `src/gnd/recovery/service.py`
 Components: recovery.command
@@ -63,4 +63,4 @@ Fail-closed verification of a complete code-recovery evidence bundle.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `verify_recovery_bundle(bundle_root, *, expected_root_identity) -> RecoveryVerificationResult` | function | 517 | Verify all bundle bytes, model elements, locators, and selected paths. |
+| `verify_recovery_bundle(bundle_root, *, expected_root_identity) -> RecoveryVerificationResult` | function | 515 | Verify all bundle bytes, model elements, locators, and selected paths. |

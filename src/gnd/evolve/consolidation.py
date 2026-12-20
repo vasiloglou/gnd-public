@@ -694,6 +694,18 @@ def _digest(value):
     return isinstance(value, str) and len(value) == 64 and set(value) <= _HEX
 
 
+def _check_rekey_record(summary, record):
+    """The journal must identify the entity and direction of the recorded change."""
+    changes = [op for op in record.operations if isinstance(op.locator, ElementLocator)
+               and op.locator.collection == "object_types" and op.kind == "modify"]
+    if isinstance(summary, dict) and len(changes) == 1:
+        change, = changes
+        external = change.before if "undo_proposal_id" in summary else change.after
+        if change.locator.element_id == summary.get("entity") and external.get("reference") == {"mode": "external"}:
+            return
+    raise ValueError("restore the rekey entry matching the recorded reference change")
+
+
 def journal_entries(model_path):
     """The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first.
 
@@ -701,9 +713,9 @@ def journal_entries(model_path):
     leave, it names the proposal that made the change, and the evolution
     record of that proposal, kept beside the journal, reads and gives the same
     proposal digest and the same model digests before and after. An entry
-    that fails any of this is left out: it accounts for nothing. A model
-    without a journal has none; a journal that does not read as one raises
-    ValueError.
+    that fails any of this accounts for nothing. An unverified rekey or
+    undo makes the active identifiers unknown, so refuse the journal
+    instead of silently disabling their checks.
     """
     from .service import read_evolution_record
 
@@ -715,6 +727,8 @@ def journal_entries(model_path):
     except (FileNotFoundError, ArtifactError) as error:
         if not _missing_artifact(error):
             raise
+        if (root / folder).is_dir():
+            raise ValueError("restore the missing consolidation journal before continuing") from error
         return []
     state = input_policy.loads(raw, max_bytes=64 * 1024 * 1024)
     completed = state.get("completed") if isinstance(state, dict) else None
@@ -723,19 +737,30 @@ def journal_entries(model_path):
     proven = []
     for entry in completed:
         name = entry.get("proposal_id")
+        rekey = entry.get("action") == "rekey"
+        if not rekey and "rekey" in entry:
+            raise ValueError("restore the invalid rekey entry in the consolidation journal")
         if (entry.get("action") not in MUTATIONS
                 or not all(_digest(entry.get(key)) for key in ("id", "model_sha256", "after", "proposal_sha256"))
                 or not isinstance(entry.get("group_id"), str)
                 or not isinstance(name, str) or not name or name in (".", "..") or "/" in name or "\\" in name):
+            if rekey:
+                raise ValueError("restore the invalid rekey entry in the consolidation journal")
             continue
         try:
             record = read_evolution_record(root / folder / name / "record.json", anchor=root,
                                            relative=f"{folder}/{name}/record.json")
-        except (EvolutionError, ArtifactError, ValueError, OSError):
+        except (EvolutionError, ArtifactError, ValueError, OSError) as error:
+            if rekey:
+                raise ValueError("restore the missing or unreadable rekey evolution record") from error
             continue
         if (record.proposal_id, record.proposal_sha256, record.old_model_sha256, record.new_model_sha256) == (
                 name, entry["proposal_sha256"], entry["model_sha256"], entry["after"]):
+            if rekey:
+                _check_rekey_record(entry.get("rekey"), record)
             proven.append(entry)
+        elif rekey:
+            raise ValueError("restore the rekey evolution record matching the consolidation journal")
     return proven
 
 

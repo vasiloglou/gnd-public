@@ -47,6 +47,13 @@ class UndoRekey(ReviewedEdit):
     undo_proposal_id: str = Field(min_length=1)
 
 
+def _check_scope(model, index, entity):
+    # An inherited composite is not resolvable by the reference reader. Keep
+    # the same boundary when later growth introduces a subtype link.
+    if model.reference_populations or index.descendants(entity) != {entity} or index.supertype_closure(entity):
+        raise ValueError(f"reference populations and subtype identities need separate review for {entity}")
+
+
 def group_for(model, entity, *, previous=None):
     """A single named entity can need review even when no pair is a merge candidate."""
     index = ModelIndex.for_model(model)
@@ -57,8 +64,7 @@ def group_for(model, entity, *, previous=None):
     simple = value and index.primitive(value, variant="strict") == "String"
     if not obj or obj.get("kind") != "entity" or not (undo or simple):
         raise ValueError("rekey needs an entity identified by a single text value")
-    if model.reference_populations or index.descendants(entity) != {entity} or index.supertype_closure(entity):
-        raise ValueError("reference populations and subtype identities need separate review")
+    _check_scope(model, index, entity)
     facts = sorted(index.facts_for_objects({entity}))
     foreign = {row.element_id for row in model._provenance if row.origin != "model"}
     if foreign.intersection({entity, *facts}):
@@ -184,6 +190,7 @@ def check_rekeyed_samples(model, journal):
     players = index.role_object_types()
     complete = {}
     for entity in active:
+        _check_scope(model, index, entity)
         kind, refs = reference_identity(entity, model)
         if kind != "composite":
             raise ValueError(f"cannot resolve the reviewed identifier of {entity}")

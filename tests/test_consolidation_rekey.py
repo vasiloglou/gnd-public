@@ -468,8 +468,35 @@ def test_growth_can_reuse_reviewed_instance_from_pinned_facts(tmp_path):
     runrecord.checkpoint(made.record)
 
 
-def test_checkpoint_rechecks_earlier_growth_with_an_unknown_instance(tmp_path, divisions, monkeypatch):
+def _inherit_division(reply):
+    payload = json.loads(reply.read_text())
+    fact, = payload["fact_types"]
+    quote = fact["quote"]
+    payload["object_types"].append({"id": "regional", "name": "Regional", "kind": "entity", "quote": quote})
+    payload["subtype_links"] = [{"subtype": "regional", "supertype": "division",
+                                 "inherits_reference": True, "quote": quote}]
+    fact["roles"][0]["object_type"] = "regional"
+    fact["reading"] = "{Regional} has {Postcode}"
+    reply.write_text(json.dumps(payload))
+
+
+@pytest.mark.parametrize("unit", ["Corporate", "east-1"])
+def test_growth_refuses_unsupported_subtype_identity(tmp_path, divisions, unit):
+    made, reply = _postcode_reply(tmp_path, unit, seed=divisions.model)
+    _inherit_division(reply)
+    before = made.model.read_bytes(), made.record.read_bytes()
+    result = made.from_reply(reply, "location")
+    assert result.returncode == 3 and "subtype identities" in result.stderr and unit not in result.stderr
+    assert not (made.folder / "location.proposal.json").exists()
+    assert not (made.folder / "location.round.json").exists()
+    assert (made.model.read_bytes(), made.record.read_bytes()) == before
+
+
+@pytest.mark.parametrize("inherited", [False, True])
+def test_checkpoint_rechecks_earlier_growth_with_an_unknown_instance(tmp_path, divisions, monkeypatch, inherited):
     made, reply = _postcode_reply(tmp_path, "Corporate", seed=divisions.model)
+    if inherited:
+        _inherit_division(reply)
     # Replay an earlier run that had already cleared review without the coverage check.
     with monkeypatch.context() as patch:
         patch.setattr(rekey, "check_rekeyed_samples", lambda *args: None)
@@ -485,12 +512,83 @@ def test_checkpoint_rechecks_earlier_growth_with_an_unknown_instance(tmp_path, d
     assert status["next"] == "review" and "incomplete-identifier" in status["due"]
     code, summary, packet = made.checkpoint()
     assert code == 1 and summary["held"] and packet["held"]
-    assert "location.branch" in packet["due"]["identifier_issue"]
+    expected = "subtype identities" if inherited else "incomplete identifier for division in location.branch"
+    assert expected in packet["due"]["identifier_issue"]
     assert "Corporate" not in packet["due"]["identifier_issue"]
-    with pytest.raises(runrecord.RunError, match="incomplete identifier"):
+    with pytest.raises(runrecord.RunError, match=expected):
         runrecord.checkpoint(made.record, record_review=True)
     assert not runrecord.readiness(made.record)[1]
     assert made.record.read_bytes() == before
+
+
+@pytest.mark.parametrize("damage", ["missing", "corrupt", "mismatch", "direction", "journal", "truncated", "directory"])
+def test_later_round_cannot_hide_missing_rekey_evidence(tmp_path, divisions, damage):
+    made, reply = _postcode_reply(tmp_path, "east-1", owner="East", seed=divisions.model)
+    made.grow(reply, "location")
+    assert made.checkpoint("--record-review")[0] == 0
+    assert made.status()["next"] == "verify"
+    journal, = made.folder.glob(".gnd-consolidation/*/decisions.json")
+    record = journal.parent / "split-divisions" / "record.json"
+    quote = "North's Corporate division is based in Vienna."
+    made.document("city.md").write_text(quote)
+    city = made.write("city.json", {
+        "document": "city.md",
+        "object_types": [{"id": "city", "name": "City", "kind": "value", "primitive": "String", "quote": quote}],
+        "fact_types": [{"id": "base", "reading": "{Division} is based in {City}", "quote": quote,
+                        "roles": [{"object_type": "division", "role_name": "unit"},
+                                  {"object_type": "city", "role_name": "place"}],
+                        "rows": [{"values": {"unit": "Corporate", "place": "Vienna"}, "quote": quote}]}]})
+    assert "incomplete identifier" in made.from_reply(city, "retry").stderr
+    # A run from before history pins must also detect a lost evolution record.
+    if damage == "missing":
+        legacy = json.loads(made.record.read_text())
+        assert len(legacy["model"].pop("rekey_history")) == 1
+        made.record.write_text(json.dumps(legacy))
+    before = made.model.read_bytes(), made.record.read_bytes()
+    target = record if damage in ("missing", "corrupt") else journal
+    if damage == "directory":
+        target = journal.parent
+    backup = target.with_name("saved")
+    target.rename(backup)
+    if damage == "corrupt":
+        target.write_text("{")
+    elif damage in ("truncated", "mismatch", "direction"):
+        state = json.loads(backup.read_text())
+        if damage == "truncated":
+            state["completed"].clear()
+        elif damage == "direction":
+            state["completed"][0]["rekey"]["undo_proposal_id"] = "unrelated"
+        else:
+            state["completed"][0]["proposal_sha256"] = "0" * 64
+        target.write_text(json.dumps(state))
+    status = made.status()
+    assert status["next"] == "reconcile" and "restore" in status["journal_issue"]
+    with pytest.raises(runrecord.RunError, match="restore"):
+        runrecord.checkpoint(made.record, record_review=True)
+    with pytest.raises(runrecord.RunError, match="restore"):
+        runrecord.readiness(made.record)
+    if damage not in ("truncated", "directory"):
+        result = made.from_reply(city, "retry")
+        assert result.returncode == 3 and "restore" in result.stderr
+        assert not (made.folder / "retry.proposal.json").exists()
+        assert not (made.folder / "retry.round.json").exists()
+    assert (made.model.read_bytes(), made.record.read_bytes()) == before
+    backup.replace(target)
+    assert made.status()["next"] == "verify"
+
+
+def test_history_accepts_an_undo_and_correction(divisions):
+    _apply(divisions, _decision(divisions))
+    assert divisions.checkpoint("--record-review")[0] == 0
+    first = json.loads(divisions.record.read_text())["model"]["rekey_history"]
+    _apply(divisions, _undo(divisions))
+    corrected = _decision(divisions)
+    corrected["rekey"]["proposal_id"] = "new-key"
+    _apply(divisions, corrected)
+    assert divisions.checkpoint("--record-review")[0] == 0
+    history = json.loads(divisions.record.read_text())["model"]["rekey_history"]
+    assert len(history) == 3 and history[:1] == first
+    assert divisions.status()["next"] == "grow"
 
 
 @pytest.mark.parametrize("cycles", [1, 2])

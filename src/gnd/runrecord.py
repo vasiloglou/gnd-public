@@ -20,7 +20,7 @@ from collections import defaultdict, deque
 from pathlib import Path, PurePosixPath
 from typing import Any, Final
 
-from gnd.artifacts import sha256_hex as _sha
+from gnd.artifacts import canonical_json_bytes, sha256_hex as _sha
 from gnd.datafile import DataFileError, parse_data
 
 __all__ = [
@@ -128,7 +128,7 @@ def parse_run(document: Any) -> dict[str, Any]:
                     ("needs", "document_type"))
     if root["format"] != RUN_FORMAT:
         raise _fail("run.format", f"expected {RUN_FORMAT!r}")
-    model = _mapping(root["model"], "run.model", ("path", "sha256_at_init"))
+    model = _mapping(root["model"], "run.model", ("path", "sha256_at_init"), ("rekey_history",))
     run: dict[str, Any] = {
         "format": RUN_FORMAT,
         "model": {"path": _relative(model["path"], "run.model.path"),
@@ -138,6 +138,9 @@ def parse_run(document: Any) -> dict[str, Any]:
         "document_type": _text(root["document_type"], "run.document_type", 256)
         if root.get("document_type") is not None else None,
         "documents": [], "rounds": [], "checkpoints": []}
+    if "rekey_history" in model:
+        history = _sequence(model["rekey_history"], "run.model.rekey_history", MAX_DOCUMENTS)
+        run["model"]["rekey_history"] = [_digest(item, "run.model.rekey_history") for item in history]
     seen: set[str] = set()
     for number, entry in enumerate(_sequence(root["documents"], "run.documents", MAX_DOCUMENTS)):
         path = f"run.documents[{number}]"
@@ -343,15 +346,24 @@ def _followed(base: Path, run: dict[str, Any], start: str, *, journal=None) -> l
     return reached
 
 
-def _journal(base: Path, run: dict[str, Any]) -> list[dict[str, Any]]:
-    """The completed consolidation mutations of the run's root that their records prove; none when the journal does not read."""
+def _journal(base: Path, run: dict[str, Any], *, pin: bool = False) -> list[dict[str, Any]]:
+    """Verify the journal, including rekeys preceding the most recent recorded round."""
     from gnd.artifacts import ArtifactError
     from gnd.evolve.consolidation import journal_entries
 
     try:
-        return journal_entries(_inside(base, run["model"]["path"]))
-    except (ValueError, OSError, RunError, ArtifactError):
-        return []
+        entries = journal_entries(_inside(base, run["model"]["path"]))
+    except (ValueError, OSError, ArtifactError) as error:
+        raise RunError("restore the consolidation journal and its matching evolution records") from error
+    # A later round anchors its own model digest. Keep the rekey history it
+    # relied on so deleting the journal cannot silently erase those checks.
+    history = [_sha(canonical_json_bytes(entry)) for entry in entries if entry["action"] == "rekey"]
+    expected = run["model"].get("rekey_history", [])
+    if len(history) < len(expected) or any(a != b for a, b in zip(expected, history)):
+        raise RunError("restore the recorded rekey history and its matching evolution records")
+    if pin and history:
+        run["model"]["rekey_history"] = history
+    return entries
 
 
 def _families(model: Any, finder: dict[str, Any], journal: list[dict[str, Any]], reached: set[str]) -> dict[str, Any]:
@@ -428,7 +440,7 @@ def _recorded_digest(base: Path, run: dict[str, Any], now: str, *, journal=None)
     return now if now in _followed(base, run, digest, journal=journal) else digest
 
 
-def _applied_by(base: Path, run: dict[str, Any], proposal: str | Path | None, round_id: str, now: str) -> None:
+def _applied_by(base: Path, run: dict[str, Any], proposal: str | Path | None, round_id: str, now: str, *, journal) -> None:
     """Refuse an applied round the record cannot tie to the model as it is.
 
     The round's PROPOSAL must start from a digest the record accounts for and
@@ -448,9 +460,9 @@ def _applied_by(base: Path, run: dict[str, Any], proposal: str | Path | None, ro
     if document["proposal_id"] != round_id:
         raise RunError(f"the proposal is {document['proposal_id']}, not the round {round_id}")
     known = [run["model"]["sha256_at_init"], *(entry["model_sha256"] for entry in run["rounds"])][-1]
-    if document["expected_model_sha256"] not in _followed(base, run, known):
+    if document["expected_model_sha256"] not in _followed(base, run, known, journal=journal):
         raise RunError("the proposal does not start from the model the run recorded: reconcile first")
-    if now not in _followed(base, run, candidate["sha256"]):
+    if now not in _followed(base, run, candidate["sha256"], journal=journal):
         raise RunError("the model is not the one the proposal makes: apply the proposal, or reconcile")
 
 
@@ -505,9 +517,10 @@ def add_round(run_path: str | Path, *, reply: str | Path, round_id: str, proposa
     except from_reply.ReplyError as error:
         raise RunError(f"reply refused: {error}") from None
     now = _model_digest(base, run)
-    recorded = _recorded_digest(base, run, now)
+    journal = _journal(base, run, pin=True)
+    recorded = _recorded_digest(base, run, now, journal=journal)
     if gap is None:
-        _applied_by(base, run, proposal, round_id, now)
+        _applied_by(base, run, proposal, round_id, now, journal=journal)
     elif proposal is not None:
         raise RunError("a held round has no proposal")
     from gnd.datafile import load_model_file
@@ -586,7 +599,11 @@ def status(run_path: str | Path) -> dict[str, Any]:
     base = path.absolute().parent
     run, raw = load_run(path)
     now = _model_digest(base, run)
-    journal = _journal(base, run)
+    journal_issue = None
+    try:
+        journal = _journal(base, run)
+    except RunError as error:
+        journal, journal_issue = [], str(error)
     recorded = _recorded_digest(base, run, now, journal=journal)
     completed = _completed(run)
     reviewed = run["checkpoints"][-1]["documents_reviewed"] if run["checkpoints"] else 0
@@ -602,7 +619,9 @@ def status(run_path: str | Path) -> dict[str, Any]:
                                                 "specification_gap") if key in entry} for entry in run["rounds"]],
         "interval": run["interval"], "documents_completed": len(completed), "documents_reviewed": reviewed,
         "held_rounds": [entry["round"] for entry in waiting], "due": []}
-    if now != recorded:
+    if journal_issue:
+        report["journal_issue"] = journal_issue
+    if now != recorded or journal_issue:
         report["next"] = "reconcile"
         return report
     model = load_model_file(_inside(base, run["model"]["path"]))
@@ -674,6 +693,8 @@ def checkpoint(run_path: str | Path, *, resolutions: str | Path | None = None, p
     run, raw = load_run(path)
     state = status(path)
     if state["next"] == "reconcile":
+        if "journal_issue" in state:
+            raise RunError(state["journal_issue"])
         raise RunError("the model's digest is not the one the run recorded: reconcile before a checkpoint")
     root = _inside(base, run["model"]["path"])
     model = load_model_file(root)
@@ -703,7 +724,7 @@ def checkpoint(run_path: str | Path, *, resolutions: str | Path | None = None, p
     except decisions.DecisionsError as error:
         raise RunError(f"the rules awaiting a decision could not be read: {error}") from None
     accounted = [run["model"]["sha256_at_init"], *(entry["model_sha256"] for entry in run["rounds"])]
-    journal = _journal(base, run)
+    journal = _journal(base, run, pin=record_review)
     reached = {digest for start in accounted for digest in _followed(base, run, start, journal=journal)}
     families = _families(model, finder, journal, reached)
     held = "identifier_issue" in state or report["uncleared"] > 0 or families["without_outcome"] > 0

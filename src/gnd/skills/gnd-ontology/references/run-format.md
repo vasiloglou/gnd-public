@@ -21,7 +21,7 @@ run's directory down to the file.
 | Key | Meaning |
 |---|---|
 | `format` | `gnd-run-v1` |
-| `model` | `path` of the authored root and `sha256_at_init`, its digest when the run began |
+| `model` | `path` of the authored root, `sha256_at_init` when the run began, and optional `rekey_history` for recorded key changes |
 | `interval` | completed documents between two reviews; default 10 |
 | `needs` | optional path of the run's needs file |
 | `document_type` | optional id of the object type that stands for a source document |
@@ -36,6 +36,13 @@ translation dropped, each with `kind`, `id` and `reason`), and `open_questions` 
 `note`, `quote` and an optional `step`). A held round also holds `specification_gap`, with its
 `note` and the located `span`. A rerun holds `rerun_of`, the id of the held round it answers.
 Every round entry holds `excess_entities`, the state of the entity-count signal after it.
+
+Recording a round or a review after a key change saves `model.rekey_history`.
+It lists the SHA-256 digests of the completed re-key and undo entries in
+journal order, each serialized as canonical JSON. The verified history must
+start with this sequence. New decisions may extend it. Older runs without
+this field still check the available journal and acquire the digests on
+their next recorded round or review.
 
 A record states a history that can have happened, and one that cannot is refused: a document
 has at most one applied round, a rerun names an earlier held round that no other round has
@@ -73,11 +80,15 @@ proposal and the same two model digests. An undo may return to an earlier
 digest. The run follows each recorded transition once, so a later correction
 from that same digest remains accounted for. A
 `leave` changes no model and accounts for no digest. A log or journal that does not read
-accounts for nothing.
+accounts for nothing. If the journal is unreadable, a re-key or undo lacks
+its matching evolution record, or the recorded history no longer matches,
+status reports `journal_issue` and requires reconciliation even when a
+later round accounts for the current model digest. Restore the journal and
+its original records before resuming growth or recording a review.
 
 | `next` | When |
 |---|---|
-| `reconcile` | the model's digest is not one the record accounts for |
+| `reconcile` | the model digest is unaccounted for or the journal evidence needs repair |
 | `incomplete` | more documents were completed since the last review than `interval` allows |
 | `review` | a review is due; `due` gives the reasons |
 | `held` | a held round waits for its rerun and no review is due |
@@ -90,7 +101,7 @@ accounts for nothing.
 | `shared-role-players` | a fact type of a document completed since the last review has the same role players as another fact type |
 | `excess-entities` | entity types outnumber fact types, and the last review did not record that state |
 | `end-of-documents` | no document is left to grow and none waits on a held round |
-| `incomplete-identifier` | a re-keyed instance lacks a complete identifier, even if an older run recorded a clear review |
+| `incomplete-identifier` | a re-keyed instance lacks a complete identifier or its entity now participates in an unsupported subtype relationship, even if an older run recorded a clear review |
 
 ## The checkpoint packet
 

@@ -98,6 +98,14 @@ for the root), `gap_report`, `pending_rules` (the rules that await a decision, a
 ontology run decide` identifies them), `families`, `without_outcome` and `held`. A root that
 is not unattended has no pending rules.
 
+At every checkpoint, including an interval or early review, resolve name-keyed
+entities **before** confirming rules that move them or their facts into the
+reviewed include. Use the [re-key procedure](../../gnd-consolidate/references/restructuring.md)
+while the root owns the declarations. Refresh the packet after applying or
+undoing a key change. If a previous confirmation already moved a declaration,
+review a separate amendment at the owning model and update the pin through
+the authorized workflow. Do not edit a pinned file in place.
+
 A family is a group of fact types that overlap: one the finder reports with the signal
 `role-players` or `contained-parts`, or one a nomination names. A group the finder reports
 by wording alone is not a family. The packet's finder reads the whole vocabulary of the root,

@@ -8,10 +8,13 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles
+from gnd.redaction import RedactionPolicy
+from gnd.refscheme import reference_identity
 from gnd.values import identity_key
 
 from .models import ConstraintLocator, ElementLocator, EvolutionOperation, canonical_sha256
 from .nominations import located_spans
+from .policy import ConstraintSubjects
 from .restructure import ReviewedEdit, _elements, build_proposal
 
 
@@ -39,21 +42,32 @@ class Rekey(ReviewedEdit):
     mapping: tuple[Assignment, ...] = Field(min_length=1)
 
 
-def group_for(model, entity):
+class UndoRekey(ReviewedEdit):
+    entity: str = Field(min_length=1)
+    undo_proposal_id: str = Field(min_length=1)
+
+
+def group_for(model, entity, *, previous=None):
     """A single named entity can need review even when no pair is a merge candidate."""
     index = ModelIndex.for_model(model)
     obj = index.object_type(entity)
-    value = ((obj or {}).get("reference") or {}).get("value_type")
-    if not obj or obj.get("kind") != "entity" or not value or index.primitive(value, variant="strict") != "String":
+    reference = (obj or {}).get("reference") or {}
+    value = reference.get("value_type")
+    undo = previous if reference.get("mode") == "external" else None
+    simple = value and index.primitive(value, variant="strict") == "String"
+    if not obj or obj.get("kind") != "entity" or not (undo or simple):
         raise ValueError("rekey needs an entity identified by a single text value")
     if model.reference_populations or index.descendants(entity) != {entity} or index.supertype_closure(entity):
         raise ValueError("reference populations and subtype identities need separate review")
     facts = sorted(index.facts_for_objects({entity}))
     foreign = {row.element_id for row in model._provenance if row.origin != "model"}
     if foreign.intersection({entity, *facts}):
-        raise ValueError("the root must own the entity and every fact it plays in")
+        raise ValueError("the root must own the entity and every fact it plays in. Rekey before confirming "
+                         "dependent rules or review the change separately at the owning root")
     group = {"kind": "object", "signal": "rekey", "members": [entity]}
     evidence = {"entity": entity, "name_type": value, "affected_facts": facts}
+    if undo:
+        evidence.update(undo_proposal_id=undo["proposal_id"], proposal_sha256=undo["proposal_sha256"])
     return {**group, "group_id": canonical_sha256(group), "evidence": evidence,
             "evidence_sha256": canonical_sha256(evidence), "allowed_actions": ["rekey"], "score": 100}
 
@@ -125,6 +139,12 @@ def _project_names(body, entity, value, old_by_key, citations):
             "sample_population": rows, **({"provenance": provenance} if provenance else {})}
 
 
+def _proposed(body, spans):
+    return {"type": "uniqueness", "source": "llm-inferred", "status": "proposed", "modality": "deontic",
+            "rationale": body.rationale, "provenance": {"rationale_world_fact": body.rationale,
+                                                       **({"spans": spans} if spans else {})}}
+
+
 def _identifier(body, facts, keys):
     """Each component must be a total function of the new instance. The checker verifies joint uniqueness."""
     seen = set()
@@ -148,46 +168,115 @@ def _identifier(body, facts, keys):
                 raise ValueError("an instance has conflicting identifier components")
         if values.keys() != keys:
             raise ValueError("an identifier component is missing for an instance")
-        spans.extend(located_spans(fact.get("provenance"))[0])
+        evidence = located_spans(fact.get("provenance"))[0]
+        spans.extend(evidence)
+        if not any(rule.get("type") == "uniqueness" and rule.get("scope") != "external"
+                   and ModelIndex.constraint_roles(rule) == subjects for rule in fact.get("constraints") or ()):
+            fact.setdefault("constraints", []).append({**_proposed(body, evidence), "roles": subjects})
     if body.name_fact and body.name_fact not in seen:
         raise ValueError("the projected name must participate in the identifier")
-    return {"type": "uniqueness", "scope": "external", "preferred": True,
-            "role_refs": [ref.model_dump() for ref in body.identifier],
-            "source": "llm-inferred", "status": "proposed", "modality": "deontic",
-            "rationale": body.rationale, "provenance": {"rationale_world_fact": body.rationale,
-                                                       **({"spans": spans} if spans else {})}}
+    return {**_proposed(body, spans), "scope": "external", "preferred": True,
+            "role_refs": [ref.model_dump() for ref in body.identifier]}
 
 
-def build(document, model_text, group, body, *, actor, taken, serialize):
+def check_identity(before, candidate, body):
+    """A proposed preferred rule may lose to an earlier external uniqueness."""
+    kind, resolved = reference_identity(body.entity, candidate)
+    if kind != "composite" or [(ref["fact_type"], ref["role"]) for ref in resolved] != [
+            (ref.fact_type, ref.role) for ref in body.identifier]:
+        raise ValueError("the model does not resolve the reviewed identifier. Check competing keys and nested composites")
+    # A different entity may now have a nested composite through this one.
+    for oid, obj in ModelIndex.for_model(before).object_types_by_id().items():
+        if ((obj.get("reference") or {}).get("mode") == "external"
+                and reference_identity(oid, before)[0] == "composite"
+                and reference_identity(oid, candidate)[0] == "unmatchable"):
+            raise ValueError(f"the reviewed identifier makes the reference for {oid} unmatchable")
+
+
+def build(document, model_text, group, body, *, model, actor, taken, serialize):
     if body.requested_at.tzinfo is None:
         raise ValueError("requested_at needs a UTC offset")
+    if group["evidence"].get("undo_proposal_id"):
+        raise ValueError("undo the previous rekey before selecting a new identifier")
     if body.name_fact in taken:
         raise ValueError("the new name fact needs an unused id")
     entity = next((obj for obj in _elements(document, "object_types") if obj["id"] == body.entity), None)
     affected = set(group["evidence"]["affected_facts"])
     originals = {fact["id"]: fact for fact in _elements(document, "fact_types") if fact["id"] in affected}
     if entity is None or originals.keys() != affected:
-        raise ValueError("the root must own the entity and every fact it plays in")
+        raise ValueError("the root must own the entity and every fact it plays in. Rekey before confirming "
+                         "dependent rules or review the change separately at the owning root")
     facts = deepcopy(originals)
     old_by_key, citations = _rewrite(facts, body)
+    if body.name_fact:
+        value = group["evidence"]["name_type"]
+        projected = _project_names(body, entity, value, old_by_key, citations)
+        players = ModelIndex.for_model(model).role_object_types()
+        if any(players.get(name, {}).get(role) == body.entity
+               for name, role in RedactionPolicy.from_model(model).effective_roles):
+            projected["redact"] = True
+        facts[body.name_fact] = projected
+    rule = _identifier(body, facts, old_by_key.keys())
     operations = [EvolutionOperation(
         operation_id="change-reference", kind="modify",
         locator=ElementLocator(collection="object_types", element_id=body.entity),
         before=entity, after={**entity, "reference": {"mode": "external"}})]
-    for name, fact in facts.items():
-        if fact != originals[name]:
+    for name, original in originals.items():
+        fact = facts[name]
+        if fact != original:
             operations.append(EvolutionOperation(
-                operation_id=f"remap-{name}", kind="modify", before=originals[name], after=fact,
+                operation_id=f"remap-{name}", kind="modify", before=original, after=fact,
                 locator=ElementLocator(collection="fact_types", element_id=name)))
     if body.name_fact:
-        value = group["evidence"]["name_type"]
-        facts[body.name_fact] = _project_names(body, entity, value, old_by_key, citations)
         operations.append(EvolutionOperation(
             operation_id="project-name", kind="add", after=facts[body.name_fact],
             locator=ElementLocator(collection="fact_types", element_id=body.name_fact)))
-    rule = _identifier(body, facts, old_by_key.keys())
     operations.append(EvolutionOperation(operation_id="add-identifier", kind="add", after=rule,
                                          locator=ConstraintLocator(host="model", family="uniqueness")))
     summary = {"entity": body.entity, "identifier": rule["role_refs"], "name_fact": body.name_fact,
                "instances": len(old_by_key), "affected_facts": sorted(facts)}
+    return build_proposal(document, model_text, operations, body, actor, serialize), summary
+
+
+def undo(document, model_text, group, body, prior, *, model, actor, serialize):
+    """Reverse only the verified rekey operations, leaving unrelated checkpoints intact."""
+    from .service import _parse_model_text
+
+    if body.requested_at.tzinfo is None or body.proposal_id == body.undo_proposal_id:
+        raise ValueError("undo needs a fresh proposal id and requested_at with a UTC offset")
+    evidence = group["evidence"]
+    if (prior.proposal.proposal_id != body.undo_proposal_id
+            or prior.proposal_sha256 != evidence.get("proposal_sha256")):
+        raise ValueError("undo needs the recorded rekey proposal")
+    expected = _parse_model_text(prior.candidate_model.text, "model")
+    names = set(evidence["affected_facts"])
+
+    def affected(doc):
+        return {fact["id"]: fact for fact in _elements(doc, "fact_types")
+                if any(role["object_type"] == body.entity for role in ordered_declared_roles(fact))}
+
+    subjects = ConstraintSubjects(ModelIndex.for_model(model))
+
+    def dependent_rules(doc):
+        return [rule for rule in _elements(doc, "constraints") if subjects.for_constraint(rule, None) & names]
+
+    original = affected(expected)
+    if (original.keys() != names or canonical_sha256(original) != canonical_sha256(affected(document))
+            or canonical_sha256(dependent_rules(expected)) != canonical_sha256(dependent_rules(document))):
+        raise ValueError("facts or rules changed since the rekey. Review later edits before undo")
+    operations = []
+    for operation in reversed(prior.proposal.operations):
+        locator = operation.locator
+        if isinstance(locator, ConstraintLocator) and locator.host == "model" and operation.kind == "add":
+            locator = ConstraintLocator(host="model", family="uniqueness",
+                                        canonical_before_sha256=operation.after_sha256)
+        elif not (isinstance(locator, ElementLocator) and (
+                (locator.collection == "object_types" and locator.element_id == body.entity and operation.kind == "modify")
+                or (locator.collection == "fact_types" and locator.element_id in names
+                    and operation.kind in ("add", "modify")))):
+            raise ValueError("operation outside the recorded rekey")
+        operations.append(EvolutionOperation(
+            operation_id=operation.operation_id, kind="delete" if operation.kind == "add" else "modify",
+            locator=locator, before=operation.after, after=operation.before))
+    summary = {"entity": body.entity, "undo_proposal_id": body.undo_proposal_id, "affected_facts": sorted(names)}
     return build_proposal(document, model_text, operations, body, actor, serialize), summary

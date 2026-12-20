@@ -55,11 +55,11 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Move` | class(BaseModel) | 57 | (no docstring) |
-| `Decision` | class(BaseModel) | 64 | (no docstring) |
-| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 364 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `journal_entries(model_path)` | function | 679 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
-| `main(argv)` | function | 724 | (no docstring) |
+| `Move` | class(BaseModel) | 58 | (no docstring) |
+| `Decision` | class(BaseModel) | 65 | (no docstring) |
+| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 371 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `journal_entries(model_path)` | function | 705 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
+| `main(argv)` | function | 750 | (no docstring) |
 
 ## gnd.evolve.consolidation_inputs — `src/gnd/evolve/consolidation_inputs.py`
 Components: evolve.candidates
@@ -333,12 +333,15 @@ Build a reviewed, occurrence-preserving change from a name to an external identi
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Component` | class(BaseModel) | 18 | (no docstring) |
-| `Occurrence` | class(Component) | 24 | (no docstring) |
-| `Assignment` | class(BaseModel) | 28 | (no docstring) |
-| `Rekey` | class(ReviewedEdit) | 35 | (no docstring) |
-| `group_for(model, entity)` | function | 42 | A single named entity can need review even when no pair is a merge candidate. |
-| `build(document, model_text, group, body, *, actor, taken, serialize)` | function | 161 | (no docstring) |
+| `Component` | class(BaseModel) | 21 | (no docstring) |
+| `Occurrence` | class(Component) | 27 | (no docstring) |
+| `Assignment` | class(BaseModel) | 31 | (no docstring) |
+| `Rekey` | class(ReviewedEdit) | 38 | (no docstring) |
+| `UndoRekey` | class(ReviewedEdit) | 45 | (no docstring) |
+| `group_for(model, entity, *, previous)` | function | 50 | A single named entity can need review even when no pair is a merge candidate. |
+| `check_identity(before, candidate, body)` | function | 182 | A proposed preferred rule may lose to an earlier external uniqueness. |
+| `build(document, model_text, group, body, *, model, actor, taken, serialize)` | function | 196 | (no docstring) |
+| `undo(document, model_text, group, body, prior, *, model, actor, serialize)` | function | 241 | Reverse only the verified rekey operations, leaving unrelated checkpoints intact. |
 
 ## gnd.evolve.restructure — `src/gnd/evolve/restructure.py`
 Components: evolve.consolidation

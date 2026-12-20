@@ -62,6 +62,9 @@ Corporate. Read the declarations, inline samples and their cited passages
 to establish which division each row describes. If the evidence cannot
 distinguish them, leave the gap open.
 
+Select the entity before confirming any rule that would move it or its
+facts to a reviewed include. This also applies at early checkpoints.
+An earlier confirmation requires separate review at the owning model.
 Select the entity directly, even if the finder has no pair to review.
 
 ```sh
@@ -109,13 +112,17 @@ Check the citations independently for each fact.
   fact. Each instance needs exactly one value for each component. The
   combination must be unique. To use the former name, give `name_fact` a
   fresh ID. The driver creates a fact with roles `subject` and `value`,
-  taking one cited name per instance. Omit `name_fact` when the component
+  taking one cited name per instance. If any source role for this entity
+  is effectively redacted, the whole projected fact is redacted. Omit `name_fact` when the component
   facts already exist.
 - The root must own the entity and every fact in which it plays. Subtype
   relationships, reference populations and confirmed rules affected by the
   change require separate review. The driver checks the inline samples and
-  adds a proposed, deontic, preferred external uniqueness rule. It leaves
-  existing proposals pending. Separate population files stay unchanged.
+  proposes preferred external uniqueness and any missing single-role
+  uniqueness on the entity side of each component. These proposals start
+  as deontic. The model must resolve the exact reviewed sequence of roles.
+  Resolve any competing identifier or nested composite before retrying.
+  Existing proposals stay pending. Separate population files stay unchanged.
 
 ```sh
 python -m gnd.evolve.consolidation MODEL --decision decision.json --preview-only
@@ -126,3 +133,34 @@ digest. After authorization, put the returned `rekey.blast_radius_sha256`
 in `rekey.accepted_blast_radius_sha256` and run the same command without
 `--preview-only`. Keep the journal beside the model. Refresh run status,
 the checkpoint and any separate populations used to check the new keys.
+
+Review the key before confirming a rule that moves the entity. The reviewed
+include must contain the identifying uniqueness. If the evidence supports
+an alethic key, confirm the external rule and the component subject
+uniqueness rules as alethic in the same decisions file so the relational
+mapper can use them. If uncertain, defer the dependent confirmations.
+
+### Undo a re-key
+
+A standalone rejection of the sole identifier would leave the external
+reference without a key. To withdraw the change, run `--rekey ENTITY` again
+before confirming dependent rules. Copy the fresh digests into a new
+`action: rekey` decision. Replace its entire `rekey` body with the following,
+using `group.evidence.undo_proposal_id` from the selection and a fresh
+proposal ID for the reversal.
+
+```json
+{
+  "entity": "division", "undo_proposal_id": "split-divisions",
+  "proposal_id": "restore-divisions", "requested_at": "2026-12-21T10:00:00Z",
+  "rationale": "Recheck which organization each cited division belongs to."
+}
+```
+
+Preview and authorize the reversal using the same steps as above. The
+driver checks the recorded proposal, restores the original reference,
+rows and component rules, and removes the generated identifier and any
+projected name fact. The original data can again show the conflict that
+prompted review. Unrelated decisions and pins stay in place. Changed
+affected facts or rules require a separate review. Keep both journal
+entries, refresh the checkpoint and use a new proposal ID for a corrected key.

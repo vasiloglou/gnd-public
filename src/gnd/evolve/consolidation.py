@@ -46,8 +46,9 @@ from .models import (
     canonical_sha256,
 )
 from .nominations import read_nomination_file
+from .policy import _object_scoped_types
 from .population_check import sample_population_report
-from .rekey import Rekey, group_for
+from .rekey import Rekey, UndoRekey, check_identity, group_for, undo
 from .rekey import build as build_rekey
 from .restructure import Restructure
 from .restructure import build as build_restructure
@@ -71,7 +72,7 @@ class Decision(BaseModel):
     preview: EvolutionPreview | None = None
     moves: tuple[Move, ...] = ()
     restructure: Restructure | None = None
-    rekey: Rekey | None = None
+    rekey: Rekey | UndoRekey | None = None
     supersedes: tuple[str, ...] = ()
     supersession_reason: str | None = None
 
@@ -347,13 +348,19 @@ def _check_mutation(decision, group, before, after):
         _check_samples(after, affected)
 
 
-def _check_samples(after, affected, *, require_proposed=False):
+def _check_samples(after, affected, *, rekey_from=None):
     if after.reference_populations:
         raise ValueError("a reference-bound population needs separate review")
     facts, results, subjects = sample_population_report(after)
-    for ref, constraint, host in ModelIndex.for_model(after).iter_constraints_shared():
+    index = ModelIndex.for_model(after)
+    for ref, constraint, host in index.iter_constraints_shared():
         touched = subjects.for_constraint(constraint, host["id"] if host else None)
-        if require_proposed and touched & affected and constraint.get("status") != "proposed":
+        if rekey_from and not touched and constraint.get("type") in ("value", "cardinality", "subtype-partition"):
+            # A resolved object scope can have no players. Unknown dependencies still fail closed.
+            scope = _object_scoped_types(constraint)
+            if scope and rekey_from not in scope and all(index.object_type(oid) is not None for oid in scope):
+                continue
+        if rekey_from and touched & affected and constraint.get("status") != "proposed":
             raise ValueError("rekey requires every affected rule to be proposed")
         if not touched or (
             touched & affected and (touched.difference(facts) or results.get(ref) != "pass")
@@ -419,8 +426,17 @@ def _built_preview(supplied, group, model, raw, report, service, path, root):
                 for row in report.get("missing_entities", ())}
     text = raw.decode("utf-8")
     document = _parse_model_text(text, "model")
-    if supplied.action == "rekey":
-        proposal, summary = build_rekey(document, text, group, body, actor=supplied.actor, taken=taken,
+    if isinstance(body, UndoRekey):
+        from .service import read_evolution_preview
+
+        recorded = group["evidence"].get("undo_proposal_id")
+        if recorded != body.undo_proposal_id:
+            raise ValueError("undo requires the most recent recorded rekey of the entity")
+        relative = f".gnd-consolidation/{sha256_hex(path.name.encode())}/{recorded}/preview.json"
+        prior = read_evolution_preview(root / relative, anchor=root, relative=relative)
+        proposal, summary = undo(document, text, group, body, prior, model=model, actor=supplied.actor, serialize=candidate_text)
+    elif supplied.action == "rekey":
+        proposal, summary = build_rekey(document, text, group, body, model=model, actor=supplied.actor, taken=taken,
                                         serialize=candidate_text)
     else:
         proposal, summary = build_restructure(document, text, group, body, actor=supplied.actor, taken=taken,
@@ -432,12 +448,21 @@ def _built_preview(supplied, group, model, raw, report, service, path, root):
     candidate = load_model_bytes_composed(preview.candidate_model.text.encode(), source=path, root=root)
     if model._included != candidate._included:
         raise ValueError("mutation changed pinned includes")
-    if supplied.action == "rekey":
-        _check_samples(candidate, set(summary["affected_facts"]), require_proposed=True)
+    if isinstance(body, Rekey):
+        check_identity(model, candidate, body)
+        _check_samples(candidate, set(summary["affected_facts"]), rekey_from=group["evidence"]["name_type"])
     # Both edits change stored identities, whatever the operation kinds say.
     summary.update(breaking=True, blast_radius_sha256=preview.blast_radius.report_sha256,
                    candidate_model_sha256=preview.candidate_model.sha256)
     return preview, summary, body.accepted_blast_radius_sha256
+
+
+def _previous_rekey(path, entity):
+    for entry in reversed(journal_entries(path)):
+        summary = entry.get("rekey")
+        if entry["action"] == "rekey" and isinstance(summary, dict) and summary.get("entity") == entity:
+            return None if "undo_proposal_id" in summary else entry
+    return None
 
 
 def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths,
@@ -516,7 +541,8 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
                 "budget": {"limit": limits, "completed": spent, "available_at_start": available},
             }
         # Keep an explicit single-entity selection out of the pairwise discovery queue.
-        groups = [group_for(model, rekey)] if rekey is not None else report["groups"]
+        groups = ([group_for(model, rekey, previous=_previous_rekey(path, rekey))]
+                  if rekey is not None else report["groups"])
         superseded = {ref for d in state["completed"] for ref in d.get("supersedes", ())}
         leaves = [d for d in state["completed"] if d["action"] == "leave" and d["id"] not in superseded]
         declined = {(d["group_id"], d["evidence_sha256"]) for d in leaves}

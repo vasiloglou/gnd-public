@@ -1,13 +1,17 @@
 """Issue 463. Keep a populated ontology run on its verified history across a key change."""
 
+import copy
 import hashlib
 import json
 
 import pytest
 from support.oq_run import Run, seed_text
 
-from gnd import runrecord
+from gnd import decisions, runrecord
+from gnd.datafile import load_model_file
 from gnd.evolve import consolidation
+from gnd.rmap import map_model
+from gnd.verbalize_population import render_witness
 
 
 @pytest.fixture
@@ -84,7 +88,7 @@ def test_split_shared_name_across_documents(divisions):
     assert made.status()["next"] == "grow"
     assert _gaps(made) == []
     assert runrecord.readiness(made.record)[0]["model_sha256"] == completed["after"]
-    assert len(runrecord.checkpoint(made.record)[0]["pending_rules"]) == 3
+    assert len(runrecord.checkpoint(made.record)[0]["pending_rules"]) == 4
     after = json.loads(made.model.read_text())
     assert after["object_types"][0]["reference"] == {"mode": "external"}
     assert after["constraints"][0]["preferred"] is True
@@ -241,3 +245,173 @@ def test_grown_run_stays_at_review_without_replaying_rounds(tmp_path):
     assert "division" not in _gaps(made)
     assert "org" in _gaps(made)
     assert runrecord.checkpoint(made.record)[0]["model_sha256"] == completed["after"]
+
+
+def _apply(made, decision):
+    preview = consolidation.step(made.model, decision=decision, preview_only=True)["rekey"]
+    decision["rekey"]["accepted_blast_radius_sha256"] = preview["blast_radius_sha256"]
+    return consolidation.step(made.model, decision=decision)["decision"]
+
+
+def _decide(made, *entries):
+    path = made.folder / "decisions.json"
+    path.write_text(json.dumps({"format": "gnd-decisions-v1",
+                                "root_sha256": hashlib.sha256(made.model.read_bytes()).hexdigest(),
+                                "decisions": list(entries)}))
+    return decisions.run(made.model, path)
+
+
+def _confirm(host):
+    return {"rule": {"host": host, "type": "uniqueness"}, "decision": "confirm", "modality": "alethic"}
+
+
+def test_rekey_precedes_confirmation(divisions):
+    assert _decide(divisions, _confirm("staffing"))[0] == 0
+    pin = decisions.reviewed_paths(divisions.model)[0]
+    before = pin.read_bytes()
+    with pytest.raises(ValueError, match="before confirming"):
+        consolidation.step(divisions.model, rekey="division")
+    assert pin.read_bytes() == before
+
+
+def test_joint_review_maps_the_selected_key(divisions):
+    model = json.loads(divisions.model.read_text())
+    del model["fact_types"][0]["constraints"]
+    divisions.model.write_text(json.dumps(model))
+    _apply(divisions, _decision(divisions))
+    rules = decisions.pending_rules(divisions.model)
+    assert len(rules) == 4
+    code, _, reason = _decide(divisions, *[{"proposal": rule["proposal"], "decision": "confirm",
+                                          "modality": "alethic"} for rule in rules])
+    assert code == 0, reason
+    tables = map_model(load_model_file(divisions.model)).tables
+    assert {table.name: table.primary_key for table in tables}["division"] == ("owner", "value")
+
+
+def _undo(made):
+    info = consolidation.step(made.model, rekey="division")
+    return {"action": "rekey", "actor": "agent:review", "model_sha256": info["model_sha256"],
+            "group_id": info["group"]["group_id"], "evidence_sha256": info["group"]["evidence_sha256"],
+            "rekey": {"entity": "division", "undo_proposal_id": "split-divisions",
+                      "proposal_id": "restore-divisions", "requested_at": "2026-12-21T10:00:00Z",
+                      "rationale": "Review the original evidence again."}}
+
+
+def test_reject_dependency_and_undo_preserve_unrelated_review(divisions):
+    model = json.loads(divisions.model.read_text())
+    other = copy.deepcopy(model["fact_types"][0])
+    other.update(id="count_at_org", reading="{Count} at {Organization}")
+    other["roles"][0]["object_type"] = "count"
+    for number, row in enumerate(other["sample_population"], 5):
+        row["unit"] = number
+    model["fact_types"].append(other)
+    made = Run(divisions.folder.parent / "other", list((divisions.folder / "spec").iterdir()), seed=json.dumps(model))
+    _apply(made, _decision(made))
+    assert _decide(made, _confirm("count_at_org"))[0] == 0
+    pin = decisions.reviewed_paths(made.model)[0]
+    before, reviewed = made.model.read_bytes(), pin.read_bytes()
+    key = {"host": "model", "type": "uniqueness", "scope": "external"}
+    for entries in ([{"rule": key, "decision": "reject"}],
+                    [_confirm("staffing"), {"rule": key, "decision": "keep", "reason": "Check the evidence."}]):
+        code, _, reason = _decide(made, *entries)
+        assert code == 3 and "undo_proposal_id" in reason
+        assert made.model.read_bytes() == before
+    undo = _undo(made)
+    with pytest.raises(ValueError, match="acceptance"):
+        consolidation.step(made.model, decision=undo)
+    completed = _apply(made, undo)
+    assert completed["rekey"]["undo_proposal_id"] == "split-divisions"
+    assert pin.read_bytes() == reviewed
+    restored = json.loads(made.model.read_text())
+    assert restored["fact_types"] == model["fact_types"][:2]
+    assert restored["object_types"][0] == model["object_types"][0]
+    assert not restored.get("constraints")
+    assert made.status()["next"] != "reconcile"
+    assert [entry["proposal_id"] for entry in consolidation.journal_entries(made.model)] == [
+        "split-divisions", "restore-divisions"]
+    corrected = _decision(made)
+    corrected["rekey"]["proposal_id"] = "corrected"
+    _apply(made, corrected)
+
+
+def test_undo_refuses_later_edits(divisions):
+    _apply(divisions, _decision(divisions))
+    model = json.loads(divisions.model.read_text())
+    model["fact_types"][1]["sample_population"][0]["staff"] = 42
+    divisions.model.write_text(json.dumps(model))
+    before = divisions.model.read_bytes()
+    with pytest.raises(ValueError, match="changed"):
+        consolidation.step(divisions.model, decision=_undo(divisions), preview_only=True)
+    assert divisions.model.read_bytes() == before
+
+
+@pytest.mark.parametrize("nested", [False, True])
+def test_resolver_must_select_the_reviewed_identifier(divisions, nested):
+    model = json.loads(divisions.model.read_text())
+    rule = {k: v for k, v in model["fact_types"][0]["constraints"][0].items() if k != "roles"}
+    refs = [{"fact_type": "ownership", "role": "owner"}, {"fact_type": "staffing", "role": "staff"}]
+    if nested:
+        org = model["object_types"][2]
+        del org["primitive"]
+        org.update(kind="entity", reference={"mode": "external"})
+        refs = []
+        for partner, values in (("country", ["US", "CA"]), ("code", ["A", "B"])):
+            item = copy.deepcopy(model["fact_types"][0])
+            item.update(id="org_" + partner, reading="{Organization} has {Label}",
+                        roles=[{"role_name": "company", "object_type": "organization"},
+                               {"role_name": partner, "object_type": "label"}],
+                        sample_population=[{"company": x, partner: y} for x, y in zip(("East", "West"), values)])
+            item["constraints"][0]["roles"] = ["company"]
+            model["fact_types"].append(item)
+            refs.append({"fact_type": item["id"], "role": partner})
+    model["constraints"] = [dict(rule, scope="external", preferred=nested, role_refs=refs)]
+    divisions.model.write_text(json.dumps(model))
+    before = divisions.model.read_bytes()
+    with pytest.raises(ValueError, match="reviewed identifier"):
+        consolidation.step(divisions.model, decision=_decision(divisions), preview_only=True)
+    assert divisions.model.read_bytes() == before
+
+
+@pytest.mark.parametrize("redaction", ["role", "fact", "one-source", "none"])
+def test_projected_name_keeps_redaction(divisions, redaction):
+    model = json.loads(divisions.model.read_text())
+    for fact in model["fact_types"]:
+        if redaction == "fact":
+            fact["redact"] = True
+        if redaction == "role" or (redaction == "one-source" and fact["id"] == "staffing"):
+            fact["roles"][0]["redact"] = True
+    divisions.model.write_text(json.dumps(model))
+    _apply(divisions, _decision(divisions))
+    after = load_model_file(divisions.model)
+    row = after.fact_types[-1]["sample_population"][0]
+    witness = render_witness(after, "has_label", row)
+    for value in row.values():
+        assert (value in witness) == (redaction == "none")
+
+
+def test_unplayed_currency_restriction_does_not_block_rekey(divisions):
+    model = json.loads(divisions.model.read_text())
+    model["object_types"].append(dict(model["object_types"][1], id="currency", name="Currency"))
+    rule = {k: v for k, v in model["fact_types"][0]["constraints"][0].items() if k != "roles"}
+    rule.update(type="value", object_type="currency", allowed=["EUR", "USD"], rationale="Allowed currencies.")
+    model["constraints"] = [rule]
+    divisions.model.write_text(json.dumps(model))
+    _apply(divisions, _decision(divisions))
+    assert json.loads(divisions.model.read_text())["constraints"][0] == rule
+
+
+def test_undo_before_first_confirmation_is_bound_to_evidence(divisions):
+    before = json.loads(divisions.model.read_text())
+    _apply(divisions, _decision(divisions))
+    code, _, reason = _decide(divisions, {"rule": {"host": "model", "type": "uniqueness"}, "decision": "reject"})
+    assert code == 3 and "undo_proposal_id" in reason
+    undo = _undo(divisions)
+    undo["rekey"]["undo_proposal_id"] = "unrelated"
+    with pytest.raises(ValueError, match="most recent recorded"):
+        consolidation.step(divisions.model, decision=undo, preview_only=True)
+    _apply(divisions, _undo(divisions))
+    restored = json.loads(divisions.model.read_text())
+    assert restored["fact_types"] == before["fact_types"]
+    assert restored["object_types"] == before["object_types"]
+    assert _gaps(divisions) == ["division"]
+    assert divisions.status()["next"] == "grow"

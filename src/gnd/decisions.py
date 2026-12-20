@@ -497,6 +497,26 @@ def _closure(model: Any, document: dict[str, Any], fact_types: set[str],
     return facts, objects
 
 
+def _check_external_keys(model, document, moving, grouped, chosen):
+    """An external entity needs its identifying rule in the same reviewed include."""
+    from gnd.refscheme import anchors_on
+
+    keys = {proposal: entries[0].rule["role_refs"] for proposal, entries in grouped.items()
+            if entries[0].place == "top" and entries[0].rule.get("type") == "uniqueness"
+            and entries[0].rule.get("scope") == "external"}
+    if not keys:
+        return
+    for obj in _section(document, _OBJECT_TYPES):
+        if (obj.get("reference") or {}).get("mode") != "external":
+            continue
+        oid = obj["id"]
+        actions = {chosen.get(key, {}).get("decision") for key, refs in keys.items() if anchors_on(refs, oid, model)}
+        if actions and (actions == {"reject"} or (oid in moving and "confirm" not in actions)):
+            raise DecisionsError("$.decisions", f"{oid} needs an external identifier. Confirm it with dependent "
+                                 "rules or defer those confirmations. To reverse a rekey, preview a rekey decision "
+                                 "with undo_proposal_id before confirming.")
+
+
 def _confirmed(rule: dict[str, Any], modality: str, proposal: str, checkpoint: int) -> dict[str, Any]:
     provenance: dict[str, Any] = {"added_at_step": f"checkpoint-{checkpoint}", "proposal": proposal}
     spans = rule["provenance"].get("spans") if isinstance(rule.get("provenance"), dict) else None
@@ -612,6 +632,8 @@ def _derive(root: Path, parsed: dict[str, Any], state: _State, held: bytes | Non
             record["reason"] = decision["reason"]
         logged.append(record)
     move_facts, move_objects = _closure(state.model, document, move_facts, move_objects)
+
+    _check_external_keys(state.model, document, move_objects, grouped, chosen)
 
     # Take the decided rules out of the root, then move the elements.
     for proposal, decision in chosen.items():

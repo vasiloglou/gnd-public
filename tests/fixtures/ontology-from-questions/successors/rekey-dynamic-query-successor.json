@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "reason": "Issue 463 binds reviewed assignments to sample roles, instance names and decision records during re-keying.",
+ "reason": "Issue 463 binds reviewed assignments, compound keys and verified undo operations to their source declarations and decision records.",
  "predecessor": "tests/fixtures/recovery/issue-460-dynamic-query-successor.json",
  "predecessor_sha256": "8443f27d5107d461b21d47d786f5e0140552d3e5132bf9341474786fdcb959e3",
  "removed": [
@@ -18,6 +18,12 @@
   ]
  ],
  "added": [
+  [
+   "src/gnd/decisions.py",
+   "_check_external_keys",
+   "chosen.get(key, {})",
+   1
+  ],
   [
    "src/gnd/evolve/consolidation.py",
    "Decision",
@@ -117,10 +123,22 @@
   [
    "src/gnd/evolve/rekey.py",
    "build",
-   "originals[name]",
-   2
+   "facts[name]",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "build",
+   "players.get(name, {})",
+   1
+  ],
+  [
+   "src/gnd/evolve/rekey.py",
+   "build",
+   "players.get(name, {}).get(role)",
+   1
   ]
  ],
- "result_distinct_rows": 10250,
- "result_occurrences": 12703
+ "result_distinct_rows": 10253,
+ "result_occurrences": 12705
 }

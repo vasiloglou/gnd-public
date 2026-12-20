@@ -477,8 +477,8 @@ The confirmation gate: an owner's decisions on the rules an unattended root prop
 | `proposal_ids(root) -> list[dict[str, Any]]` | function | 422 | Every proposal the root at ROOT owns, standing keeps included. |
 | `root_changes(root) -> list[tuple[str, str]]` | function | 427 | The root digests each finished checkpoint of ROOT's decision log led from and to, in order. |
 | `pending_rules(root) -> list[dict[str, Any]]` | function | 446 | The proposals of the root at ROOT that await a decision: those without a standing keep. |
-| `decide(root, decisions) -> dict[str, Any]` | function | 790 | Apply a validated decision, or finish its interrupted publication with the same input. |
-| `run(root, decisions) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 859 | ``decide`` for a command: the exit code, and the report or the reason there is none. |
+| `decide(root, decisions) -> dict[str, Any]` | function | 812 | Apply a validated decision, or finish its interrupted publication with the same input. |
+| `run(root, decisions) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 881 | ``decide`` for a command: the exit code, and the report or the reason there is none. |
 
 ## gnd.declared_adapter — `src/gnd/declared_adapter.py`
 Components: agent.declared_adapter

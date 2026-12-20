@@ -1041,21 +1041,21 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/evolve/policy.py
 - uses: evolve.schema, model.document, model.query_index
-- used_by: discover.reply_translation, evolve.population_check, evolve.service
+- used_by: discover.reply_translation, evolve.consolidation, evolve.population_check, evolve.service
 - part_of: subsystem.evolve
 - tests: tests/test_evolve_additive_policy.py, tests/test_evolve_population_check.py
 - notes: The one operation walk conservatively refuses include re-pins and includes owned included_fact_type hosts in populated subjects. Populated status combines sample rows, reference-population ownership, proposal population artifact references, and explicit arguments; this code never reads a population file. The population check's outcomes arrive as words; the walk stays free of I/O (UG2).
 - reread: 2026-11-26, beside the diff of its modules since 2dea8a8 (code at a223ac7); still accurate.
 
 ### evolve.consolidation
-- does: Publish reviewed entity and scalar equivalences across fully carried facts with internal keys or relation-scoped deontic constraints, mapped or explicitly approved source role signatures and their observations, test widened rules on the merged population and report their verdicts when source scope cannot be preserved, carry source-owned derivations with reversible references and verified sample answers, and recover an approved publication after interruption [publication_step]. For one model, re-key populated entities by mapping each occurrence to a reviewed compound identity, build a restructuring from a reviewed decision that introduces an entity type for fact types holding one thing in parts, preview it without writing, and journal each completed decision with the group it changed [journal_entries]. Nested publication keeps declaring-file paths and attributes rules and notes to their owners.
+- does: Publish reviewed entity and scalar equivalences across fully carried facts with internal keys or relation-scoped deontic constraints, mapped or explicitly approved source role signatures and their observations, test widened rules on the merged population and report their verdicts when source scope cannot be preserved, carry source-owned derivations with reversible references and verified sample answers, and recover an approved publication after interruption [publication_step]. For one model, re-key populated entities by mapping each occurrence to a reviewed compound identity, undo an unconfirmed key from its recorded preview, build a restructuring from a reviewed decision that introduces an entity type for fact types holding one thing in parts, preview it without writing, and journal each completed decision with the group it changed [journal_entries]. Nested publication keeps declaring-file paths and attributes rules and notes to their owners.
 - verbs: consolidate model, publication_step, source-scoped identity, project type-wide value restrictions, render attributed source definitions, preserve equivalent type descriptions, choose the shared entity display name, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, enforce pinned fact ownership, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave, preserve a pinned entity survivor when merging object types, re-key a name-keyed entity, restructure a fact group, introduce a missing entity type, rewire a role, preview only, journal_entries, select a group by id
 - in: An ordinary model or verified source bundle, review directory, mappings, publication choices, source documents and destination.
 - out: Next group, bounded stop reason, inspectable preview, or a validated destination with a recoverable receipt, source projections and per-source deontic notes attributed to their root or included file.
 - tests: tests/test_consolidation_rekey.py, tests/test_oq3c_restructure.py, tests/test_source_scoped_constraints.py, tests/test_carried_derivations.py, tests/test_consolidation_publication.py, tests/test_consolidation_measurement_review.py, tests/test_authored_model_acceptance.py, tests/test_consolidation_loop.py, tests/test_cross_model_consolidation.py
 - status: canonical
 - modules: src/gnd/evolve/consolidation.py, src/gnd/evolve/rekey.py, src/gnd/evolve/restructure.py, src/gnd/evolve/cross_review.py, src/gnd/evolve/publication.py, src/gnd/evolve/publication_checks.py, src/gnd/evolve/publication_keys.py, src/gnd/evolve/publication_model.py, src/gnd/evolve/publication_rules.py
-- uses: check.universe, checker.evaluate, discover.output, evolve.candidates, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.address, model.document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_resolution, model.scalar_identity, model.validation, model.verbalization
+- uses: check.universe, checker.evaluate, discover.output, evolve.candidates, evolve.policy, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, model.address, model.document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation, model.verbalization
 - used_by: check.run_record
 
 ### evolve.candidates
@@ -2732,7 +2732,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/refscheme.py
 - uses: check.universe, model.extraction_scope, model.query_index, model.reference_resolution, model.relational_mapping
-- used_by: check.question_rules, check.run_record, discover.fact_types, discover.type_evidence, evolve.candidates, evolve.shape_matches, extract.guidelines, extract.reference_schemes, extract.vocabulary, model.extraction_vocabulary, model.verbalization
+- used_by: check.decisions, check.question_rules, check.run_record, discover.fact_types, discover.type_evidence, evolve.candidates, evolve.consolidation, evolve.shape_matches, extract.guidelines, extract.reference_schemes, extract.vocabulary, model.extraction_vocabulary, … +1 more (graph.md)
 - tests: tests/test_evolve_shape_matches.py, tests/test_kind_growth_feedback.py
 - checked: partial
 - notes: Also owns role-player multiset signatures used by discovery and evolution; equal primitives do not collapse distinct object-type ids.
@@ -2895,13 +2895,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_oq1b_catalogue.py
 
 ### check.decisions
-- does: Read a decisions file bound to a root's bytes and move each confirmed proposed rule, with the root's own elements it needs, into a reviewed include that later unattended growth cannot change; keep a log of every decision beside it [decide]. Resume an interrupted checkpoint from verified original bytes and rederived outputs. Name the fact types a rule cites and the root digests each recorded checkpoint led from and to. Stage complete files for validation using the atomic file publisher.
+- does: Read a decisions file bound to a root's bytes and move each confirmed proposed rule, with the root's own elements it needs, into a reviewed include that later unattended growth cannot change; keep a log of every decision beside it [decide]. Require an external identifier when moving its entity. Resume an interrupted checkpoint from verified original bytes and rederived outputs. Name the fact types a rule cites and the root digests each recorded checkpoint led from and to. Stage complete files for validation using the atomic file publisher.
 - verbs: confirmation gate, confirm a proposed rule, reject a proposed rule, keep a rule proposed, decisions file, proposal id, reviewed include, confirmed rules, decision log, checkpoint of an unattended model, gnd-decisions-v1, proposal_ids, parse_decisions, fact types a rule names, root_changes, root digest before and after a checkpoint
 - in: Unattended root model path, decisions file path (gnd-decisions-v1)
 - out: The root, reviewed include and log with recoverable publication, report gnd-decide-report-v1, DecisionsError for a refusal
 - status: experimental
 - modules: src/gnd/decisions.py
-- uses: infra.artifacts, infra.data_file, infra.errors, infra.exit_codes, infra.safe_filesystem, model.query_index, model.reference_resolution, model.validation
+- uses: infra.artifacts, infra.data_file, infra.errors, infra.exit_codes, infra.safe_filesystem, model.query_index, model.reference_resolution, model.reference_schemes, model.validation
 - used_by: check.gap_report, check.run_record, cli.ontology_command
 - tests: tests/test_oq2c_decisions.py
 - reread: 2026-12-15, compared with a3d23770. The shared SHA-256 helper preserves the decision file and log digests.
@@ -3112,7 +3112,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/redaction.py
 - uses: check.branches, check.compiled_obligations, infra.artifacts, model.atom_bindings, model.loading, model.reference_resolution, model.scalar_terms
-- used_by: api.graph_paths, check.acceptance, check.catalogue, check.duckdb, check.extension_selection, check.needs_round_trip, check.prepared_derivations, check.question_rules, check.service, cli.api, cli.checking_command, discover.service, … +10 more (graph.md)
+- used_by: api.graph_paths, check.acceptance, check.catalogue, check.duckdb, check.extension_selection, check.needs_round_trip, check.prepared_derivations, check.question_rules, check.service, cli.api, cli.checking_command, discover.service, … +11 more (graph.md)
 - tests: tests/test_v62_phase1_redaction.py, tests/test_public_redaction_reports.py
 - checked: partial
 - notes: Projection copies the completed payload after verdict evaluation; project_failure builds a separate witness-free failure envelope.

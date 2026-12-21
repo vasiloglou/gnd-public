@@ -358,9 +358,10 @@ def _check_mutation(decision, group, before, after):
         _check_samples(after, affected)
 
 
-def _check_samples(after, affected, *, rekey_from=None, moving_rows=False):
+def _check_samples(after, affected, *, rekey_from=None, row_additions=None):
     if after.reference_populations:
         raise ValueError("a reference-bound population needs separate review")
+    moving_rows = row_additions is not None
     facts, results, subjects = sample_population_report(after)
     populated = {name for name, rows in facts.items() if rows}
     index = ModelIndex.for_model(after)
@@ -381,8 +382,16 @@ def _check_samples(after, affected, *, rekey_from=None, moving_rows=False):
         if moving_rows and touched and all(index.fact_type(name) is not None for name in missing):
             # Leave proposals on empty declarations pending. A vacuous join
             # involving populated subjects still needs evidence.
-            if verdict == "vacuous" and constraint.get("status") == "proposed" and populated.isdisjoint(touched):
-                continue
+            if verdict == "vacuous" and populated.isdisjoint(touched):
+                if constraint.get("status") == "proposed":
+                    continue
+                # New rules must be proposed. An existing object-wide restriction
+                # already covers empty additions. Vacuity supplies no new evidence.
+                if (host is None and constraint.get("type") == "value" and constraint.get("status") == "confirmed"
+                        and (touched & affected) <= row_additions):
+                    scope = subjects.object_scope(constraint)
+                    if scope and all(index.object_type(oid) is not None for oid in scope):
+                        continue
             # The checker decides containment with an empty left side. Omitted
             # samples there count like an explicit empty list only on a pass.
             if (verdict == "pass" and constraint.get("type") == "subset" and constraint.get("status") == "proposed"
@@ -490,7 +499,8 @@ def _built_preview(supplied, group, model, raw, report, service, path, root, jou
         _check_samples(candidate, set(summary["affected_facts"]), rekey_from=group["evidence"]["name_type"])
     elif isinstance(body, Restructure) and body.row_mapping:
         check_dependents(model, candidate)
-        _check_samples(candidate, set(summary["added"] + summary["rewired"]), moving_rows=True)
+        added = set(summary["added"])
+        _check_samples(candidate, added.union(summary["rewired"]), row_additions=added)
     # Both edits change stored identities, whatever the operation kinds say.
     summary.update(breaking=True, blast_radius_sha256=preview.blast_radius.report_sha256,
                    candidate_model_sha256=preview.candidate_model.sha256)

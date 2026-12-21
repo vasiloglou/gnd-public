@@ -200,6 +200,107 @@ def test_unplayed_currency_restriction_survives_row_move(offerings):
     assert json.loads(made.model.read_bytes())["constraints"] == [restriction]
 
 
+def _currency_dispatch(tmp_path, shape, observed=()):
+    model = cases._dispatch_model()
+    model["object_types"].append(_value("currency"))
+    model["constraints"] = [{"id": "currencies", "type": "value", "object_type": "currency",
+                             "allowed": ["EUR", "USD"], "modality": "alethic", "source": "explicit",
+                             "status": "confirmed", "provenance": {"user_quote": "Only EUR and USD are accepted."}}]
+    model["fact_types"][0]["sample_population"] = [{"parcel": "P", "sender": "S"}]
+    if observed:
+        model["fact_types"].append({"id": "depot_accepts", "reading": "{Depot} accepts {Currency}",
+                                    "roles": _roles(depot="depot", currency="currency"),
+                                    "sample_population": [{"depot": "A", "currency": code} for code in observed]})
+    path, info = cases._dispatch(tmp_path, model)
+    body = copy.deepcopy(cases.DISPATCH)
+    body["row_mapping"] = [{"fact_type": "parcel_sent_by", "assignments": [{"row": 0, "key": "D"}],
+                            "project": [{"fact_type": "dispatch_of_parcel", "roles": {"parcel": "parcel"}},
+                                        {"fact_type": "dispatch_by_sender", "roles": {"sender": "sender"}}]}]
+    if shape != "unplayed":
+        price = {"id": "priced_in", "reading": "{Dispatch} priced in {Currency}",
+                 "roles": _roles(event="dispatch", currency="currency")}
+        if shape == "empty":
+            price["sample_population"] = []
+        body["add"].append(price)
+    return path, info, body
+
+
+@pytest.mark.parametrize("shape, observed", [
+    ("unplayed", ()), ("omitted", ()), ("empty", ()),
+    ("omitted", ("EUR", "USD")), ("empty", ("EUR", "USD")),
+])
+def test_confirmed_currency_rule_survives_empty_addition(tmp_path, capsys, shape, observed):
+    path, info, body = _currency_dispatch(tmp_path, shape, observed)
+    before = cases._files(path.parent)
+    original = json.loads(path.read_bytes())
+    decision = cases._decision(info, body)
+    decision_path = cases._write(tmp_path, "decision.json", decision)
+    args = (path, "--group-id", info["group"]["group_id"], "--decision", decision_path)
+    code, preview, error = cases._main(capsys, *args, "--preview-only")
+    assert cases._files(path.parent) == before
+    assert code == 0, error
+    assert preview["restructure"]["added_rules"] == []
+    body["accepted_blast_radius_sha256"] = preview["restructure"]["blast_radius_sha256"]
+    cases._write(tmp_path, "decision.json", decision)
+    code, result, error = cases._main(capsys, *args)
+    assert code == 0 and result["reason"] == "completed", error
+    applied = json.loads(path.read_bytes())
+    assert applied["constraints"] == original["constraints"]
+    assert not any(f.get("constraints") for f in applied["fact_types"])
+    facts, verdicts, _ = consolidation.sample_population_report(load_model_file(path))
+    assert list(verdicts.values()) == ["pass" if observed else "vacuous"]
+    assert not facts.get("priced_in")
+    assert [row["currency"] for rows in facts.values() for row in rows if "currency" in row] == list(observed)
+    entry, = consolidation.journal_entries(path)
+    assert entry["restructure"] == preview["restructure"]
+
+
+@pytest.mark.parametrize("shape", ["omitted", "empty"])
+@pytest.mark.parametrize("damage", ["disallowed", "unresolved"])
+def test_confirmed_currency_rule_refusals_are_read_only(tmp_path, capsys, shape, damage):
+    path, info, body = _currency_dispatch(tmp_path, shape, ("GBP",) if damage == "disallowed" else ())
+    if damage == "unresolved":
+        body["add"][-1]["roles"].append({"role_name": "fee", "object_type": "unknown_fee"})
+        body["add"][-1]["reading"] += " with {UnknownFee}"
+    decision = cases._write(tmp_path, "decision.json", cases._decision(info, body))
+    before = cases._files(path.parent)
+    for flags in (("--preview-only",), ()):
+        code, _, error = cases._main(capsys, path, "--group-id", info["group"]["group_id"],
+                                     "--decision", decision, *flags)
+        assert code == 3, error
+        assert ("affected constraint" if damage == "disallowed" else "unknown_fee") in error, error
+        assert cases._files(path.parent) == before
+
+
+@pytest.mark.parametrize("guard, diagnostic", [
+    ("rewired", "affected constraint"), ("external", "reference-bound population"),
+])
+def test_empty_currency_addition_does_not_clear_other_review_requirements(tmp_path, guard, diagnostic):
+    path, _, body = _currency_dispatch(tmp_path, "omitted")
+    model = json.loads(path.read_bytes())
+    if guard == "rewired":
+        billed = next(f for f in model["fact_types"] if f["id"] == "parcel_billed_to")
+        billed["roles"].extend(_roles(currency="currency"))
+        billed["reading"] += " in {Currency}"
+        body["rewire"][0]["reading"] += " in {Currency}"
+    else:
+        population = cases._write(path.parent, "fixed.json", {
+            "population": {"model": path.name, "model_id": model["model_id"],
+                           "source": "fixture", "covers": ["depot_serves"]},
+            "facts": {"depot_serves": [{"depot": "B", "sender": "S"}]}})
+        model["reference_populations"] = [{"id": "fixed", "path": population.name,
+                                           "sha256": hashlib.sha256(population.read_bytes()).hexdigest(),
+                                           "fact_types": ["depot_serves"]}]
+    path.write_text(json.dumps(model))
+    report = discover_candidates(load_model_file(path))
+    group = next(g for g in report["groups"] if {"parcel_sent_by", "parcel_billed_to"} <= set(g["members"]))
+    info = consolidation.step(path, group_id=group["group_id"])
+    before = cases._files(path.parent)
+    with pytest.raises(ValueError, match=diagnostic):
+        cases._preview(path, info, body)
+    assert cases._files(path.parent) == before
+
+
 def test_projected_rows_must_still_satisfy_proposed_uniqueness(offerings):
     made, decision, options = offerings
     owner, proceeds = decision["restructure"]["add"]

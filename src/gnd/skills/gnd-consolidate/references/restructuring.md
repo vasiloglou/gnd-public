@@ -62,6 +62,11 @@ Corporate. Read the declarations, inline samples and their cited passages
 to establish which division each row describes. If the evidence cannot
 distinguish them, leave the gap open.
 
+Before the first re-key, upgrade every tool that reads or writes this run.
+The next recorded round or review adds `model.rekey_history`, which older
+readers reject even after an undo. Keep a copy of the complete run
+directory before re-keying if you may need to use an older version.
+
 Select the entity before confirming any rule that would move it or its
 facts to a reviewed include. This also applies at early checkpoints.
 An earlier confirmation requires separate review at the owning model.

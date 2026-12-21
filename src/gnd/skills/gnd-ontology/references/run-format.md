@@ -40,9 +40,19 @@ Every round entry holds `excess_entities`, the state of the entity-count signal 
 Recording a round or a review after a key change saves `model.rekey_history`.
 It lists the SHA-256 digests of the completed re-key and undo entries in
 journal order, each serialized as canonical JSON. The verified history must
-start with this sequence. New decisions may extend it. Older runs without
-this field still check the available journal and acquire the digests on
-their next recorded round or review.
+start with this sequence. New decisions may extend it.
+
+**Reader compatibility.** The format remains `gnd-run-v1`. This reader
+accepts older records without `model.rekey_history` and checks the available
+journal. Applying a re-key leaves the run record unchanged. The next
+recorded round or review saves the history, including any undo. Older
+readers that only recognize `path` and `sha256_at_init` reject the updated
+record with `run.model: has unknown keys rekey_history` (exit `3`).
+
+Upgrade every reader and writer that shares the run before the first
+re-key. If you need to return to an older version, restore a complete
+pre-re-key copy of the run directory, including the model and its evidence.
+Removing the field would discard the check for lost or replaced history.
 
 A record states a history that can have happened, and one that cannot is refused: a document
 has at most one applied round, a rerun names an earlier held round that no other round has

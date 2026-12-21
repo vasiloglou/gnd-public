@@ -368,3 +368,17 @@ def test_partial_tag_cannot_fall_through_to_plain_gate(partial):
         return {slot:"repair"} if candidate["fact_types"][0]["rows"][0].get("missing") else {}
     with pytest.raises(ValueError, match="both fact_type and row"):
         GrowthRowRepair(r, gate).retry({slot: partial})
+
+
+def test_appended_row_repairs_keep_the_target_and_other_observations():
+    good = {"fact_type": "reading", "values": {"sensor": "A", "distance": 5}, "quote": "A 5"}
+    bad = {"fact_type": "reading", "values": {"sensor": "B", "distance": "7"}, "quote": "B 7"}
+    reply = {"appended_rows": [bad, good]}
+    state = GrowthRowRepair.for_model(reply, lambda _: {}, _measurement_model("Integer"))
+    assert state.accepted_reply() == {"appended_rows": [good]}
+    patch = state.repair_request()
+    assert list(patch) == ["appended_rows[0]"]
+    assert patch["appended_rows[0]"]["fact_type"] == "reading"
+    patch["appended_rows[0]"]["row"]["values"]["distance"] = 7
+    fixed = state.retry(patch).accepted_reply()
+    assert fixed["appended_rows"] == [dict(bad, values={"sensor": "B", "distance": 7}), good]

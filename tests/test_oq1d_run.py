@@ -200,6 +200,10 @@ def _reply(**changes: Any) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("damage", [
+    {"appended_rows": [{"fact_type": "f", "values": {}}]},
+    {"appended_rows": [{"fact_type": "f", "quote": "x", "values": []}]},
+    {"appended_rows": [{"fact_type": "f", "quote": "x", "values": {}, "roles": []}]},
+    {"appended_rows": [{"fact_type": "", "quote": "x", "values": {}}]},
     {"extra": 1}, {"document": "../rules.md"}, {"document": ""}, {"object_types": "none"},
     {"object_types": [{"id": "x", "name": "X", "kind": "value"}]},  # no quote
     {"object_types": [{"id": 7, "quote": "A member borrows books"}]},
@@ -721,3 +725,66 @@ def test_p3_grow_again_after_rejection(tmp_path):
     assert decisions.pending_rules(root) == [proposal]
     assert json.loads(root.read_bytes())["includes"] == pin
     assert (reviewed.read_bytes(), log.read_bytes()) == (original, logged)
+
+
+def test_appended_rows_leave_pinned_and_unknown_facts_untouched():
+    row = {"fact_type": "pinned", "values": {"item": 1}, "quote": "one"}
+    reply = from_reply.parse_reply({"document": "page.txt", "appended_rows": [row, dict(row, fact_type="absent")]})
+    ops, log = from_reply.translate({}, reply, b"one", known={"fact_types": {"pinned"}})
+    assert [op.operation_id for op in ops] == ["declare-page.txt"]
+    assert log["reused"]["fact_types"] == ["pinned"]
+    assert [drop["reason"] for drop in log["host_drops"]] == ["the fact type belongs to an include", "names no fact type"]
+
+
+def test_appended_rows_bind_the_document_even_when_previously_declared(tmp_path):
+    made = _seeded(tmp_path)
+    made.grow(LENDING / "rules.reply.json", "first")
+    row = {"fact_type": "loan_has_term", "values": {"loan": "L1", "term": "short"},
+           "quote": "The term is short or long"}
+    reply = made.write("samples.json", {"document": "rules.md", "appended_rows": [
+        row, row, dict(row, values={"loan": "L2", "term": "other"}),
+        {"fact_type": "loan_of_book", "values": {"loan": "L1", "book": "B1"},
+         "quote": "Each loan is of one book by one member"}]})
+    result = made.from_reply(reply, "samples")
+    assert result.returncode == 0, result.stderr
+    proposal = made.folder / "samples.proposal.json"
+    built = json.loads(proposal.read_text())
+    assert [op["kind"] for op in built["operations"]] == ["modify", "modify"]
+    drops = json.loads(result.stdout)["host_drops"]
+    assert [d["id"] for d in drops] == ["loan_has_term#1", "loan_has_term#2"]
+    assert "value" in drops[1]["reason"]
+    doc = made.document("rules.md")
+    assert built["sample_document"] == {"path": "spec/rules.md", "sha256": case.sha256_file(doc)}
+    before = made.model.read_bytes()
+    preview = made.folder / "preview.json"
+    common = [made.model, proposal, "--workspace", made.folder, "--records", made.folder / "records"]
+    assert run("evolve", "preview", *common, "--out", preview, cwd=made.folder).returncode != 0
+    common += ["--policy", "additive"]
+    checked = run("evolve", "preview", *common, "--out", preview, cwd=made.folder)
+    assert checked.returncode == 0, checked.stderr
+    doc.write_text(doc.read_text() + " changed")
+    apply = run("evolve", "apply", *common, "--preview", preview, cwd=made.folder)
+    assert apply.returncode != 0 and "document has changed" in apply.stderr
+    assert made.model.read_bytes() == before
+
+
+def test_unrelated_drop_keeps_jointly_supported_appends(tmp_path):
+    made = _seeded(tmp_path)
+    rules = _reply()
+    quote = "Each loan is of one book by one member"
+    rules["constraints"].append({
+        "host": "model", "basis": "text-cue", "quote": quote, "cue": quote, "rationale": quote,
+        "constraint": {"type": "subset",
+                       "subset_role_seq": [{"fact_type": "loan_of_book", "role": "loan"}],
+                       "superset_role_seq": [{"fact_type": "loan_by_member", "role": "loan"}]},
+    })
+    made.grow(made.write("first.json", rules), "first")
+    reply = made.write("later.json", {"document": "rules.md", "appended_rows": [
+        {"fact_type": "loan_of_book", "values": {"loan": "L1", "book": "B1"}, "quote": quote},
+        {"fact_type": "loan_has_term", "values": {"loan": "L1", "term": "unknown"}, "quote": "A loan has a term"},
+        {"fact_type": "loan_by_member", "values": {"loan": "L1", "member": "M1"}, "quote": quote},
+    ]})
+    result = made.from_reply(reply, "later")
+    assert result.returncode == 0, result.stderr
+    assert [entry["id"] for entry in json.loads(result.stdout)["host_drops"]] == ["loan_has_term#1"]
+    made.apply("later")

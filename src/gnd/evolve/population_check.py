@@ -332,28 +332,35 @@ def _sample_identity(row):
 
 def verified_sample_appends(candidate, proposal, documents):
     """Collect exact operation indices that pass both citation and population admission."""
+    outcomes = sample_append_outcomes(candidate, proposal.operations, documents)
+    return frozenset(pos for pos, reason in outcomes.items() if reason is None)
+
+
+def sample_append_outcomes(candidate, operations, documents):
+    """Map each fact MODIFY to its first refusal or None, without disclosing row values."""
+    targets = {pos: op.locator.element_id for pos, op in enumerate(operations)
+               if op.kind is EvolutionOperationKind.MODIFY and op.locator.locator_kind == "element"
+               and op.locator.collection == "fact_types"}
     if candidate is None or candidate.source.get("mode") != "unattended" or candidate.reference_populations:
-        return frozenset()
-    eligible = {}
-    for pos, op in enumerate(proposal.operations):
-        if (op.kind is EvolutionOperationKind.MODIFY and op.locator.locator_kind == "element"
-                and op.locator.collection == "fact_types"
-                and _located_append(op.before, op.after, candidate.source, documents)):
-            eligible[pos] = op.locator.element_id
+        return {pos: "requires an unattended model without reference populations" for pos in targets}
+    issues = {pos: "requires a distinct, located sample append" for pos in targets
+              if not _located_append(operations[pos].before, operations[pos].after, candidate.source, documents)}
+    eligible = targets.keys() - issues.keys()
     if not eligible:
-        return frozenset()
+        return issues
     try:
         facts, results, subjects = sample_population_report(candidate)
     except PopulationLoadError:
-        return frozenset()
-    blocked = set()
+        return {**issues, **{pos: "invalid sample population" for pos in eligible}}
+    blocked = {}
     index = ModelIndex.for_model(candidate)
     for ref, constraint, host in index.iter_constraints_shared():
         affected = subjects.for_constraint(constraint, host["id"] if host else None)
         if not affected or results.get(ref) != "pass" or affected.difference(facts):
-            blocked.update(affected or eligible.values())
-    return frozenset(pos for pos, fact in eligible.items() if fact not in blocked)
-
+            reason = f"{constraint['type']} ({ref}) did not pass on the sample population"
+            for fact in affected or targets.values():
+                blocked.setdefault(fact, reason)
+    return {**issues, **{pos: blocked.get(targets[pos]) for pos in eligible}}
 
 
 def sample_population_report(candidate):

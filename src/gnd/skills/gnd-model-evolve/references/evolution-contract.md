@@ -236,8 +236,13 @@ constraint on a populated fact type is added or strengthened. This table and the
 are the policy's one normative home; `gnd.evolve.policy` implements them, and preview and apply
 share that implementation.
 
-**Located sample appends.** For an unattended root-owned fact, supply repeatable
-`--sample-document FILE` with additive preview and apply. Append to the existing
+**Located sample appends.** For an unattended root-owned fact, use
+[`appended_rows`](../../gnd-model-from-text/references/unattended-growth.md#the-reply-shape)
+in a growth reply. When appends survive, `from-reply` records the document's
+model-relative `path` and raw `sha256` in the version 3 proposal's optional
+`sample_document` field. Additive preview and apply reread that file inside
+the workspace and verify its digest. For a hand-built proposal, supply
+repeatable `--sample-document FILE` with both commands. Append to the existing
 `sample_population` and `provenance.sample_spans` lists in a fact element MODIFY.
 Keep every prior entry and the rest of the declaration intact. Each added row
 index needs a located excerpt from a supplied workspace file. GND rechecks the

@@ -117,4 +117,15 @@ gnd evolve preview model.orm.yaml proposal.json --workspace . --records records 
 The signature rule and the field layout are normative in the evolution
 contract (section "Shape report").
 
-For an unattended model, `--sample-document FILE` supplies the source for an append to locally owned samples. Repeat the option on apply. See the [evolution contract](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md) for admission and refusal rules.
+## Appending observations from a later document
+
+For an unattended model, put observations of existing root-owned facts in
+the reply's top-level `appended_rows` list. Give each row its `fact_type` id,
+role `values` and a verbatim `quote`. Use `quote_occurrence` to select a
+zero-based match if the passage repeats. Check the round file for drops.
+
+When a row is admitted, `gnd evolve from-reply` binds the document to the
+proposal. Keep it in the workspace at the same location relative to the
+model. Preview and apply both require `--policy additive` and verify the
+file automatically. For hand-built proposals, supply `--sample-document FILE`
+at both steps. See the [evolution contract](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md) for admission and refusal rules.

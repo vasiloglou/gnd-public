@@ -632,3 +632,63 @@ def test_corrected_rekey_after_byte_exact_undo(divisions, cycles):
     assert made.status()["next"] == "grow"
     made.model.write_bytes(made.model.read_bytes() + b"\n")
     assert made.status()["next"] == "reconcile"
+
+
+def test_growth_reply_appends_owner_rows_before_rekey(tmp_path):
+    """Two ordinary growth rounds supply all components for a later reviewed identifier."""
+    first, second = tmp_path / "one.txt", tmp_path / "two.txt"
+    first.write_text("Corporate belongs to East.")
+    second.write_text("Research belongs to West. Corporate belongs to West. Research belongs to West.")
+    made = Run(tmp_path / "growth", [first, second], seed=seed_text("urn:example:owners", first))
+    quote = first.read_text()
+    reply = tmp_path / "reply.json"
+    reply.write_text(json.dumps({
+        "document": first.name,
+        "object_types": [
+            {"id": "division", "name": "Division", "kind": "entity", "quote": quote,
+             "reference": {"mode": "popular", "value_type": "label"}},
+            {"id": "label", "name": "Label", "kind": "value", "primitive": "String", "quote": quote},
+            {"id": "organization", "name": "Organization", "kind": "value", "primitive": "String", "quote": quote},
+        ],
+        "fact_types": [{"id": "ownership", "reading": "{Division} belongs to {Organization}", "quote": quote,
+                        "roles": [{"role_name": "unit", "object_type": "division"},
+                                  {"role_name": "owner", "object_type": "organization"}],
+                        "rows": [{"values": {"unit": "Corporate", "owner": "East"}, "quote": quote}]}],
+        "constraints": [{"host": "ownership", "basis": "text-cue", "quote": quote,
+                         "cue": "One owner", "rationale": "One organization per division.",
+                         "constraint": {"type": "uniqueness", "roles": ["unit"]}}],
+    }))
+    made.grow(reply, "one")
+    prior = json.loads(made.model.read_text())["fact_types"][0]
+    row = {"fact_type": "ownership", "values": {"unit": "Research", "owner": "West"},
+           "quote": "Research belongs to West.", "quote_occurrence": 1}
+    reply.write_text(json.dumps({"document": second.name, "appended_rows": [
+        dict(row, quote="missing"), row,
+        {"fact_type": "ownership", "values": {"unit": "Corporate", "owner": "West"},
+         "quote": "Corporate belongs to West."},
+        dict(row, quote_occurrence=0),
+    ]}))
+    made.grow(reply, "two")
+    grown = json.loads(made.model.read_text())["fact_types"][0]
+    assert grown["sample_population"] == [*prior["sample_population"], row["values"], row["values"]]
+    spans = grown["provenance"]["sample_spans"]
+    assert spans[:1] == prior["provenance"]["sample_spans"]
+    assert [entry["row"] for entry in spans] == [0, 1, 2]
+    assert [entry["span"]["document_sha256"] for entry in spans] == [
+        hashlib.sha256(path.read_bytes()).hexdigest() for path in (first, second, second)]
+    assert spans[1]["span"]["start"] > spans[2]["span"]["start"] == 0
+    proposal = json.loads((made.folder / "two.proposal.json").read_text())
+    assert [op["kind"] for op in proposal["operations"]] == ["add", "modify"]
+    record = json.loads(made.record.read_text())["rounds"][-1]
+    assert record["reused"]["fact_types"] == ["ownership"]
+    assert record["model_sha256"] == proposal["candidate_model"]["sha256"]
+    drops = json.loads((made.folder / "two.round.json").read_text())["host_drops"]
+    assert record["host_drops"] == drops
+    assert [(d["kind"], d["id"]) for d in drops] == [("appended_rows", "ownership#0"), ("appended_rows", "ownership#2")]
+    assert "does not locate" in drops[0]["reason"]
+    assert "uniqueness" in drops[1]["reason"]
+    decision = _decision(made)
+    decision["rekey"]["mapping"] = [{"old": "Corporate", "new": "east-1"}, {"old": "Research", "new": "west-1"}]
+    preview = consolidation.step(made.model, decision=decision, preview_only=True)["rekey"]
+    decision["rekey"]["accepted_blast_radius_sha256"] = preview["blast_radius_sha256"]
+    assert consolidation.step(made.model, decision=decision)["decision"]["after"] == preview["candidate_model_sha256"]

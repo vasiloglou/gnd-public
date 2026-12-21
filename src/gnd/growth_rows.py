@@ -30,6 +30,21 @@ def _row_groups(reply: Reply):
                 if fact["rows"] and not isinstance(fact.get("id"), str):
                     raise ValueError(f"{collection}[{index}] needs a fact id for row repair")
                 yield collection, index, fact
+    appended = reply.get("appended_rows", [])
+    if not isinstance(appended, list):
+        raise TypeError("appended_rows must be a list")
+    for index, entry in enumerate(appended):
+        if not isinstance(entry, dict) or not isinstance(entry.get("fact_type"), str):
+            raise TypeError(f"appended_rows[{index}] needs a fact id for row repair")
+        # Keep the target outside the editable row just as for nested rows.
+        row = {key: value for key, value in entry.items() if key != "fact_type"}
+        yield "appended_rows", index, {"id": entry["fact_type"], "rows": [row]}
+
+
+def _slot(collection, index, row):
+    if collection == "appended_rows":
+        return f"appended_rows[{index}]"
+    return f"{collection}[{index}].rows[{row}]"
 
 
 @dataclass(frozen=True)
@@ -92,7 +107,7 @@ def _binding_issues(index, layouts, contracts, reply, host_drops):
         if layout is None:
             continue
         for i, row in enumerate(fact["rows"]):
-            slot = f"{collection}[{n}].rows[{i}]"
+            slot = _slot(collection, n, i)
             if slot in host_drops:
                 continue
             values = row.get("values") if isinstance(row, Mapping) else None
@@ -157,7 +172,7 @@ class GrowthRowRepair:
         self._gate = gate
         self._rejected = self._check(self._reply)
         self._slots = {
-            f"{collection}[{index}].rows[{i}]": (fact, i)
+            _slot(collection, index, i): (fact, i)
             for collection, index, fact in _row_groups(self._reply)
             for i in range(len(fact["rows"]))
         }
@@ -194,16 +209,21 @@ class GrowthRowRepair:
         # Rebuild each row-bearing path separately. A Python caller may reuse a
         # fact or rows list in another slot or in unrelated reply metadata.
         result = self._reply.copy()
+        if "appended_rows" in result:
+            result["appended_rows"] = []
         for collection, index, fact in _row_groups(self._reply):
             if result[collection] is self._reply[collection]:
                 result[collection] = list(result[collection])
             rows = []
             for i, row in enumerate(fact["rows"]):
-                slot = f"{collection}[{index}].rows[{i}]"
+                slot = _slot(collection, index, i)
                 if slot not in omit:
                     replacement = patch.get(slot, row) if patch is not None else row
                     rows.append(deepcopy(replacement))
-            result[collection][index] = {**fact, "rows": rows}
+            if collection == "appended_rows":
+                result[collection].extend({**row, "fact_type": fact["id"]} for row in rows)
+            else:
+                result[collection][index] = {**fact, "rows": rows}
         return result
 
     def repair_request(self) -> dict[str, dict[str, Any]]:

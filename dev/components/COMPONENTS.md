@@ -64,7 +64,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: Host class agreement goes through measure.agreement; synthetic corpora come from subsystem.synth.
 
 ### subsystem.evolve
-- does: Preview, apply and finalize explicit model changes with blast-radius review, reviewed identifier checks during growth, reading-collision diagnostics, bounded substitution witnesses and linked conformance evidence.
+- does: Preview, apply and finalize explicit model changes with blast-radius review, located sample appends and identifier checks during growth, reading-collision diagnostics, bounded substitution witnesses and linked conformance evidence.
 - verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal, cite the shared reference type in text, retain operation verdicts on no-change
 - status: canonical
 - components: cli.evolve_command, evolve.command, evolve.service, model.loading, evolve.population_check, evolve.policy, evolve.shape_matches, evolve.operation_outcomes, evolve.round_summary, evolve.schema
@@ -347,7 +347,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### discover.narrow
-- does: Cut a proposal down to the operations no gate refused, as a new proposal that is previewed and applied like any other [narrow_proposal].
+- does: Cut a proposal down to the operations no gate refused and preserve the round document for preview and apply [narrow_proposal].
 - verbs: narrow proposal, narrowed proposal, admitted part of a proposal, partial apply, drop refused operations, narrowed_from, keep unassessed operations, outcome report, operation outcomes, dependents closure
 - in: An EvolutionProposal and its preview or outcome report carrying operation_outcomes.
 - out: The narrowed EvolutionProposal (or none when nothing is kept) and one value-free reason per dropped operation.
@@ -1004,7 +1004,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### evolve.service
-- does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService]. Additive preview and apply verify active identifiers against consolidation history. Replay supplies the authenticated before-model captures for nested dependencies.
+- does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService]. Additive preview and apply verify the round document and active identifiers against consolidation history. Replay supplies the authenticated before-model captures for nested dependencies.
 - verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings, revalidate the baseline seed before apply, unchanged proposal refusal, bind requested outcomes to no-change refusals
 - in: Current model bytes, explicit EvolutionProposal or reviewed EvolutionPreview, evidence root, allowed project root.
 - out: EvolutionPreview, pending EvolutionFinalizationState, immutable EvolutionRecord and staged publication evidence.
@@ -1019,7 +1019,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### evolve.schema
-- does: Validate versioned evolution proposals, stable operation locators, preview digests, pending states, and final records. NestedIncludeSnapshot records a full include-id path and authenticated content. nested_snapshot_bytes and verify_nested_snapshots check the bounded tree.
+- does: Validate versioned evolution proposals, optional round document locators, stable operation locators, preview digests, pending states, and final records. NestedIncludeSnapshot records a full include-id path and authenticated content. nested_snapshot_bytes and verify_nested_snapshots check the bounded tree.
 - verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report, substituted fact readings, KindCitation, KindPurpose, KindReportV3, SeedFinding, SeedLocator, SeedReuse, name the no-change outcome refusal gate
 - in: Evolution JSON documents, operation before and after values, exact UTF-8 text, versioned linked-project records.
 - out: Closed frozen Pydantic evidence records and canonical identity digests.
@@ -1069,14 +1069,14 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: check.gap_report, check.run_record, discover.reply_translation, discover.service, evolve.consolidation, evolve.shape_matches, skills.merge_sanity
 
 ### evolve.population_check
-- does: Check supplied populations and located sample appends against the candidate model for additive policy admission [population_outcomes, verified_sample_appends].
+- does: Check supplied populations and located sample appends against the candidate model for additive policy admission and report failing sample rules [population_outcomes, verified_sample_appends, sample_append_outcomes].
 - verbs: check population, population-checked admission, clean population, check-population, admit constraint on populated fact type, population digest, uncovered subject, sample rows, constraint placement, workspace_relative, population outside workspace, stale population before apply, yaml population, not-located placement
 - in: Workspace anchor and relative population path, candidate and before models, the proposal, effective populated identifiers, replay placements of constraint objects.
 - out: The SHA-256 of the bytes read, the candidate model_id and an outcome word per constraint ADD/MODIFY operation; EvolutionPopulationError with a fixed message and exit band on refusal.
 - status: canonical
 - modules: src/gnd/evolve/population_check.py
 - uses: checker.evaluate, evolve.policy, evolve.schema, infra.artifacts, infra.errors, infra.exit_codes, model.address, model.document, model.loading, model.population_loading, model.query_index, model.scalar_identity
-- used_by: evolve.candidates, evolve.command, evolve.consolidation, evolve.service
+- used_by: discover.reply_translation, evolve.candidates, evolve.command, evolve.consolidation, evolve.service
 - part_of: subsystem.evolve
 - tests: tests/test_evolve_population_check.py
 - notes: Reuses the workspace-anchored artifact read with the population cap and load_population_bytes on the same bytes; decides no policy cell; emits no population value, count or checker message (UG2, UG-R6).
@@ -1927,7 +1927,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### model.growth_row_repair
-- does: Validates reused numeric values and source bindings, and retains accepted rows across sparse growth retries.
+- does: Validate reused numeric values and source bindings and retain accepted nested and appended rows across sparse growth retries.
 - verbs: retry rejected rows, retain accepted growth rows, validate units, validate segment IDs
 - status: canonical
 - modules: src/gnd/growth_rows.py
@@ -2907,15 +2907,15 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - reread: 2026-12-15, compared with a3d23770. The shared SHA-256 helper preserves the decision file and log digests.
 
 ### discover.reply_translation
-- does: Translate one growth reply about one document into an additive evolution proposal and a round file: locate each quote in the document's text, drop an entry whose quote does not locate or that restates an element, check the identifier components of re-keyed samples before publication, and report a reply that declares a specification gap as a held round with no proposal [run].
-- verbs: evolve from-reply, reply to proposal, growth reply, locate a quote, quote occurrence, host drops, reused elements, subtype link, specification gap, held round, round file, gnd-from-reply-v1, parse_reply, translate, locate, gap_of
+- does: Translate one growth reply about one document into an additive evolution proposal and a round file: locate each quote in the document's text, group appended_rows into located sample changes, log drops with their reasons, check the identifier components of re-keyed samples before publication, and report a reply that declares a specification gap as a held round with no proposal [run].
+- verbs: evolve from-reply, reply to proposal, growth reply, appended_rows, locate a quote, quote occurrence, host drops, reused elements, subtype link, specification gap, held round, round file, gnd-from-reply-v1, parse_reply, translate, locate, gap_of
 - in: Model path, reply path (JSON), the document the reply is about, proposal id, actor and audit time
 - out: The proposal file and the optional gnd-round file; report gnd-from-reply-v1 and an exit code; ReplyError for a refusal
 - status: experimental
 - modules: src/gnd/discover/from_reply.py
-- uses: check.decisions, discover.output, evolve.candidates, evolve.consolidation, evolve.policy, evolve.schema, evolve.service, infra.artifacts, infra.data_file, infra.errors, infra.input_policy, model.anchors, model.loading, model.query_index
+- uses: check.decisions, discover.output, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.data_file, infra.errors, infra.input_policy, model.anchors, model.loading, model.query_index
 - used_by: check.run_record, cli.evolve_command
-- tests: tests/test_oq1d_run.py
+- tests: tests/test_oq1d_run.py, tests/test_consolidation_rekey.py
 
 ### check.run_record
 - does: Keep the record of an ontology run: its ordered documents, one entry per round with the model digest it left, held rounds and their reruns, and reviewed checkpoints. Follow journal transitions across repeated model digests and check re-keyed samples at checkpoints. Say what the run owes next by the skill's due rule, and write the checkpoint packet with the finder's output, the gap report, the pending rules, active member ownership and one outcome per family of overlapping fact types (consolidated, tied by a rule, kept with a reason, or none) [run_command]. Report readiness: how many needs pass, fail or remain unchecked within the failures, what is uncleared and whether the checkpoint is held, with document support and kind grades as diagnostics [readiness]. Verify optional historical scores against the run and let the native policy decide readiness.

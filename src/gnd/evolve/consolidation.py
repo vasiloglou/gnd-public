@@ -358,23 +358,36 @@ def _check_mutation(decision, group, before, after):
         _check_samples(after, affected)
 
 
-def _check_samples(after, affected, *, rekey_from=None):
+def _check_samples(after, affected, *, rekey_from=None, moving_rows=False):
     if after.reference_populations:
         raise ValueError("a reference-bound population needs separate review")
     facts, results, subjects = sample_population_report(after)
+    populated = {name for name, rows in facts.items() if rows}
     index = ModelIndex.for_model(after)
     for ref, constraint, host in index.iter_constraints_shared():
         touched = subjects.for_constraint(constraint, host["id"] if host else None)
-        if rekey_from and not touched and constraint.get("type") in ("value", "cardinality", "subtype-partition"):
+        if touched and touched.isdisjoint(affected):
+            continue
+        verdict = results.get(ref)
+        allow_unplayed = bool(rekey_from) or (moving_rows and verdict == "vacuous")
+        if not touched and allow_unplayed and constraint.get("type") in ("value", "cardinality", "subtype-partition"):
             # A resolved object scope can have no players. Unknown dependencies still fail closed.
             scope = subjects.object_scope(constraint)
             if scope and rekey_from not in scope and all(index.object_type(oid) is not None for oid in scope):
                 continue
-        if rekey_from and touched & affected and constraint.get("status") != "proposed":
+        if rekey_from and touched and constraint.get("status") != "proposed":
             raise ValueError("rekey requires every affected rule to be proposed")
-        if not touched or (
-            touched & affected and (touched.difference(facts) or results.get(ref) != "pass")
-        ):
+        missing = touched.difference(facts)
+        if moving_rows and touched and all(index.fact_type(name) is not None for name in missing):
+            # Leave proposals on empty declarations pending. A vacuous join
+            # involving populated subjects still needs evidence.
+            if verdict == "vacuous" and constraint.get("status") == "proposed" and populated.isdisjoint(touched):
+                continue
+            # An object-wide value rule checks every observed value even if
+            # some other fact types played by the object have no samples.
+            if verdict == "pass" and constraint.get("type") == "value" and subjects.object_scope(constraint):
+                continue
+        if not touched or missing or verdict != "pass":
             raise ValueError(f"candidate samples do not establish an affected constraint at {ref}")
 
 
@@ -472,7 +485,7 @@ def _built_preview(supplied, group, model, raw, report, service, path, root, jou
         _check_samples(candidate, set(summary["affected_facts"]), rekey_from=group["evidence"]["name_type"])
     elif isinstance(body, Restructure) and body.row_mapping:
         check_dependents(model, candidate)
-        _check_samples(candidate, set(summary["added"] + summary["rewired"]))
+        _check_samples(candidate, set(summary["added"] + summary["rewired"]), moving_rows=True)
     # Both edits change stored identities, whatever the operation kinds say.
     summary.update(breaking=True, blast_radius_sha256=preview.blast_radius.report_sha256,
                    candidate_model_sha256=preview.candidate_model.sha256)

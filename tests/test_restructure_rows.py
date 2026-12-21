@@ -37,9 +37,18 @@ def _mapping(name, keys, *extra):
 
 @pytest.fixture
 def offerings(tmp_path):
+    return _offerings(tmp_path)
+
+
+def _offerings(tmp_path, *, repeated=False):
     dates, amounts, later = [tmp_path / name for name in ("dates.md", "amounts.md", "market.md")]
     dates.write_text("Acme issued 1 million shares on 2024-03-01.\nAcme issued 2 million shares on 2025-06-12.")
-    amounts.write_text("Acme raised 30 million in 2025.\nAcme raised 10 million in 2024.")
+    if repeated:
+        amounts.write_text("\n".join(f"Acme raised 10 million for tranche {i}." for i in range(1, 5)))
+        values, keys = [10] * 4, ["O1", "O2", "O1", "O2"]
+    else:
+        amounts.write_text("Acme raised 30 million in 2025.\nAcme raised 10 million in 2024.")
+        values, keys = [30, 10], ["O2", "O1"]
     later.write_text("O1 traded in Paris.")
     need = {"id": "event-totals", "question": "When and how much did each offering raise?",
             "parts": [{"name": "offering", "kind": "entity"},
@@ -57,7 +66,7 @@ def offerings(tmp_path):
                                     ["2024-03-01", "2025-06-12"]),
                             _source("issued_shares", dates, "{Organization} issued {Shares}", "shares", [1, 2])]}
     second = {"document": amounts.name, "object_types": [_value("amount", "Integer")],
-              "fact_types": [_source("raised", amounts, "{Organization} raised {Amount}", "amount", [30, 10])],
+              "fact_types": [_source("raised", amounts, "{Organization} raised {Amount}", "amount", values)],
               "constraints": [{"host": "raised", "basis": "rows", "cue": amounts.read_text(),
                                "constraint": {"type": "uniqueness", "roles": ["org", "value"]},
                                "quote": amounts.read_text(), "rationale": "One row per observation."}]}
@@ -90,7 +99,7 @@ def offerings(tmp_path):
                         "reading": "{Offering} occurred on {Day}"},
                        {"fact_type": "issued_shares", "role": "org", "reading": "{Offering} issued {Shares}"}],
             "row_mapping": [_mapping("issued_on", ["O1", "O2"]),
-                            _mapping("raised", ["O2", "O1"], {"fact_type": "proceeds", "roles": {"amount": "value"}}),
+                            _mapping("raised", keys, {"fact_type": "proceeds", "roles": {"amount": "value"}}),
                             _mapping("issued_shares", ["O1", "O2"])],
             "proposal_id": "split-offerings", "requested_at": "2026-12-21T00:00:00Z",
             "rationale": "Distinguish successive offerings by the same issuer."}
@@ -105,6 +114,67 @@ def _accept(made, decision, options):
     summary = _preview(made, decision, options)
     decision["restructure"]["accepted_blast_radius_sha256"] = summary["blast_radius_sha256"]
     return summary
+
+
+def _rebind(made, decision, options, document):
+    made.model.write_text(json.dumps(document))
+    digest = hashlib.sha256(made.model.read_bytes()).hexdigest()
+    path = options["nominations_path"]
+    nomination = json.loads(path.read_bytes())
+    path.write_text(json.dumps({**nomination, "model_sha256": digest}))
+    return cases._decision(consolidation.step(made.model, **options), decision["restructure"])
+
+
+@pytest.mark.parametrize("allowed, accepted", [(None, True), (["O1", "O2"], True), (["O1"], False)])
+def test_empty_added_fact_keeps_its_proposed_rule(offerings, allowed, accepted):
+    made, decision, options = offerings
+    body = decision["restructure"]
+    body["add"].append({"id": "listed_on", "reading": "{Offering} listed by {Organization}",
+                        "roles": _roles(event="offering", venue="organization"),
+                        "provenance": body["object_types"][0]["provenance"],
+                        "constraints": copy.deepcopy(body["add"][1]["constraints"])})
+    if allowed:
+        body["constraints"] = [_value_rule(body, "code", allowed)]
+    if not accepted:
+        before = cases._files(made.folder)
+        with pytest.raises(ValueError, match="affected constraint"):
+            _preview(made, decision, options)
+        assert cases._files(made.folder) == before
+        return
+    _accept(made, decision, options)
+    consolidation.step(made.model, decision=decision, **options)
+    listed = next(f for f in json.loads(made.model.read_bytes())["fact_types"] if f["id"] == "listed_on")
+    assert not listed.get("sample_population")
+    assert listed["constraints"][0]["status"] == "proposed"
+
+
+def _value_rule(body, player, allowed):
+    rule = body["add"][1]["constraints"][0]
+    metadata = {k: v for k, v in rule.items() if k != "roles"}
+    return dict(metadata, type="value", object_type=player, allowed=allowed)
+
+
+def test_unplayed_currency_restriction_survives_row_move(offerings):
+    made, decision, options = offerings
+    document = json.loads(made.model.read_bytes())
+    organization = next(obj for obj in document["object_types"] if obj["id"] == "organization")
+    document["object_types"].append(dict(organization, id="currency", name="Currency"))
+    restriction = _value_rule(decision["restructure"], "currency", ["EUR", "USD"])
+    document["constraints"] = [restriction]
+    decision = _rebind(made, decision, options, document)
+    _accept(made, decision, options)
+    consolidation.step(made.model, decision=decision, **options)
+    assert json.loads(made.model.read_bytes())["constraints"] == [restriction]
+
+
+def test_projected_rows_must_still_satisfy_proposed_uniqueness(offerings):
+    made, decision, options = offerings
+    owner, proceeds = decision["restructure"]["add"]
+    owner["constraints"] = [dict(proceeds["constraints"][0], roles=["issuer"])]
+    before = cases._files(made.folder)
+    with pytest.raises(ValueError, match="affected constraint"):
+        _preview(made, decision, options)
+    assert cases._files(made.folder) == before
 
 
 def test_offerings_survive_review_and_growth(offerings):
@@ -219,22 +289,24 @@ def test_invalid_move_is_a_read_only_cli_refusal(offerings, capsys, tmp_path, da
     assert cases._files(made.folder) == before
 
 
-@pytest.mark.parametrize("same_candidate", [True, False])
-def test_acceptance_binds_row_mapping_even_for_same_candidate(offerings, same_candidate):
-    made, decision, options = offerings
+@pytest.mark.parametrize("change", ["reorder", "swap", "swap-equal"])
+def test_acceptance_binds_row_mapping_even_for_same_candidate(tmp_path, change):
+    made, decision, options = _offerings(tmp_path, repeated=change == "swap-equal")
     before = cases._files(made.folder)
     original = _accept(made, decision, options)
     body = decision["restructure"]
     entries = body["row_mapping"][1]["assignments"]
-    if same_candidate:
+    if change == "reorder":
         entries.reverse()
     else:
-        entries[0]["key"], entries[1]["key"] = entries[1]["key"], entries[0]["key"]
+        # With repeated evidence, the first two rows still supply the primary citations.
+        left, right = entries[-2:]
+        left["key"], right["key"] = right["key"], left["key"]
     with pytest.raises(consolidation.EvolutionError, match="accepted blast radius"):
         consolidation.step(made.model, decision=decision, **options)
     del body["accepted_blast_radius_sha256"]
     changed = _preview(made, decision, options)
-    assert (original["candidate_model_sha256"] == changed["candidate_model_sha256"]) == same_candidate
+    assert (original["candidate_model_sha256"] == changed["candidate_model_sha256"]) == (change != "swap")
     assert changed["blast_radius_sha256"] != original["blast_radius_sha256"]
     assert before == cases._files(made.folder)
 
@@ -305,13 +377,7 @@ def test_scrambled_citations_bind_by_row_and_record_every_contributor(offerings)
     raised = next(f for f in document["fact_types"] if f["id"] == "raised")
     spans = raised["provenance"]["sample_spans"]
     spans.reverse()
-    made.model.write_text(json.dumps(document))
-    digest = hashlib.sha256(made.model.read_bytes()).hexdigest()
-    path = options["nominations_path"]
-    nomination = json.loads(path.read_bytes())
-    path.write_text(json.dumps({**nomination, "model_sha256": digest}))
-    info = consolidation.step(made.model, **options)
-    decision = cases._decision(info, decision["restructure"])
+    decision = _rebind(made, decision, options, document)
     preview = _accept(made, decision, options)
     assert preview["projected_rows"]["raised"] == {"offered_by": [1, 0], "proceeds": [0, 1]}
     consolidation.step(made.model, decision=decision, **options)

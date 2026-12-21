@@ -96,8 +96,11 @@ If a decision backup remains or the root matches the input of a logged
 decision that changed it, status reports `reconcile`. Retry `decide` with
 the same decisions file before growing or recording another round. If the
 root was restored from an older backup, restore the root, reviewed file
-and decision log together from one known checkpoint. A
-`leave` changes no model and accounts for no digest. A log or journal that does not read
+and decision log together from one known checkpoint.
+Growth refuses a candidate that would recreate the exact input of a
+decision that changed the root, such as re-proposing an identical rejected
+rule. The current model stays usable. Revise the proposal before retrying.
+A `leave` changes no model and accounts for no digest. A log or journal that does not read
 accounts for nothing. If the first journal write stops before publication,
 an empty directory or leftover staging files alone allow a retry. A missing
 journal alongside evolution records requires restoration. If the journal is unreadable, a re-key or undo lacks

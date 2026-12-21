@@ -475,7 +475,7 @@ Read the decision log shared by confirmation, growth and run recovery.
 | `reviewed_paths(root) -> tuple[Path, Path]` | function | 103 | Where the reviewed model file and the decision log of ROOT live: beside it, named after it. |
 | `recovery_path(root) -> Path` | function | 139 | The temporary backup kept until all three checkpoint writes finish. |
 | `unfinished(checkpoint, digest) -> bool` | function | 144 | A keep-only checkpoint leaves the same bytes and is already complete. |
-| `require_complete(root, digest) -> None` | function | 149 | Do not let a new write strand a recoverable decision or a restored root. |
+| `require_complete(root, digest, *, candidate) -> None` | function | 149 | Refuse growth from or into a state indistinguishable from an unfinished decision. |
 
 ## gnd.decisions — `src/gnd/decisions.py`
 Components: check.decisions

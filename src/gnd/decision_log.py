@@ -146,8 +146,8 @@ def unfinished(checkpoint: dict[str, Any], digest: str) -> bool:
     return checkpoint["root_before"] == digest != checkpoint["root_after"]
 
 
-def require_complete(root: Path, digest: str) -> None:
-    """Do not let a new write strand a recoverable decision or a restored root."""
+def require_complete(root: Path, digest: str, *, candidate: str | None = None) -> None:
+    """Refuse growth from or into a state indistinguishable from an unfinished decision."""
     backup = recovery_path(root)
     try:
         backup.lstat()
@@ -174,3 +174,8 @@ def require_complete(root: Path, digest: str) -> None:
             raise DecisionsError(path.name, f"reconcile before growth: checkpoint {checkpoint['checkpoint']} did not "
                                  "finish or the root was restored. Retry decide with the same decisions file "
                                  "or restore the root, reviewed file and decision log together")
+    if candidate is not None:
+        for checkpoint in reversed(log["checkpoints"]):
+            if unfinished(checkpoint, candidate):
+                raise DecisionsError(path.name, f"candidate would recreate the model before checkpoint "
+                                     f"{checkpoint['checkpoint']} and look like a rollback. Revise the proposal")

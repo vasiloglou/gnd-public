@@ -510,7 +510,7 @@ def _checked(model_path: Path, raw_model: bytes, built: EvolutionProposal, befor
                                               root=model_path.parent)
     except (ModelLoadError, ModelValidationError) as error:
         raise ReplyError(f"the reply makes a model that does not validate: {error}") from None
-    require_complete(model_path, built.expected_model_sha256)
+    require_complete(model_path, built.expected_model_sha256, candidate=built.candidate_model.sha256)
     check_rekeyed_samples(candidate, journal_entries(model_path))
     issues = additive_policy_issues(before, built, populated=effective_populated(before, built, populated_args=()))
     if issues:

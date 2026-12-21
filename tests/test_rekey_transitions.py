@@ -102,6 +102,44 @@ def test_growth_cannot_strand_an_unfinished_decision(tmp_path, options):
     assert made.status()["documents_completed"] == 3
 
 
+@pytest.mark.parametrize("options", [(), ("--policy", "additive")], ids=["default", "additive"])
+def test_reproposing_rejected_rule_cannot_recreate_pre_decision_root(tmp_path, divisions, options):
+    seed = json.loads(divisions.model.read_bytes())
+    ownership = next(fact for fact in seed["fact_types"] if fact["id"] == "ownership")
+    # Adding a rule to an unpopulated fact type is valid under either policy.
+    del ownership["constraints"], ownership["sample_population"], ownership["provenance"]["sample_spans"]
+    east = tmp_path / "East.md"
+    made = Run(tmp_path / "review", [east, tmp_path / "West.md"], seed=json.dumps(seed))
+    assert _decide(made, _confirm("staffing"))[0] == 0
+    original = made.model.read_bytes()
+    rule = {"host": "ownership", "basis": "text-cue", "cue": "East has a Corporate division",
+            "constraint": {"type": "uniqueness", "roles": ["unit"]}, "quote": east.read_text(),
+            "rationale": "One organization per division."}
+    reply = made.write("rule.json", {"document": east.name, "constraints": [rule]})
+    # Save a second preview while both proposals are still valid.
+    assert made.from_reply(reply, "saved").returncode == 0
+    args = [made.model, made.folder / "saved.proposal.json", "--workspace", made.folder,
+            "--records", made.folder / "records", *options]
+    preview = made.folder / "saved.preview.json"
+    assert run("evolve", "preview", *args, "--out", preview, cwd=made.folder).returncode == 0
+    assert made.from_reply(reply, "first").returncode == 0
+    made.apply("first")
+    assert _decide(made, {"rule": {"host": "ownership", "type": "uniqueness"}, "decision": "reject"})[0] == 0
+    assert made.model.read_bytes() == original
+    record = made.record.read_bytes()
+    for result in (made.from_reply(reply, "again"),
+                   run("evolve", "preview", *args, "--out", made.folder / "again.preview.json", cwd=made.folder),
+                   run("evolve", "apply", *args, "--preview", preview, cwd=made.folder)):
+        assert result.returncode == 3 and "checkpoint 2" in result.stderr and "candidate" in result.stderr
+    assert not list(made.folder.glob("again.*"))
+    assert made.model.read_bytes() == original and made.record.read_bytes() == record
+    assert made.status()["next"] == "grow"
+    alternative = {**rule, "constraint": {"type": "mandatory", "role": "unit"},
+                   "rationale": "Every division has an owner."}
+    revised = made.write("revised.json", {"document": east.name, "constraints": [alternative]})
+    assert made.grow(revised, "revised")["outcome"] == "applied"
+
+
 @pytest.mark.parametrize("host", ["ownership", "has_label"])
 @pytest.mark.parametrize("pinned", [False, True])
 def test_identifier_cannot_lose_a_functional_component(divisions, host, pinned):

@@ -9,10 +9,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from gnd import input_policy
+from gnd import decision_log, input_policy
 from gnd.artifacts import (
     ArtifactError,
     canonical_json_bytes,
+    has_publication_evidence,
     publish_leaf_atomic,
     read_regular_bounded,
     sha256_hex,
@@ -27,6 +28,7 @@ from gnd.exits import EXIT_CONSOLIDATION_PARTIAL
 from gnd.model import load_model_bytes_composed
 from gnd.model._unattended import _is_int
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
 from gnd.values import identity_key
 
 from .candidates import (
@@ -45,8 +47,18 @@ from .models import (
     RoleLocator,
     canonical_sha256,
 )
-from .nominations import read_nomination_file
+from .nominations import read_nomination_file, resolve_assessments, resolve_missing_entities
 from .population_check import sample_population_report
+from .rekey import (
+    Rekey,
+    UndoRekey,
+    active_rekeys,
+    check_dependents,
+    check_rekeyed_samples,
+    group_for,
+    undo,
+)
+from .rekey import build as build_rekey
 from .restructure import Restructure
 from .restructure import build as build_restructure
 from .service import EvolutionError, EvolutionService, _missing_artifact, _parse_model_text
@@ -61,7 +73,7 @@ class Move(BaseModel):
 
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
-    action: Literal["leave", "merge", "demote-to-row", "link-subtype", "restructure"]
+    action: Literal["leave", "merge", "demote-to-row", "link-subtype", "restructure", "rekey"]
     actor: str = Field(min_length=1)
     model_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     group_id: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -69,6 +81,7 @@ class Decision(BaseModel):
     preview: EvolutionPreview | None = None
     moves: tuple[Move, ...] = ()
     restructure: Restructure | None = None
+    rekey: Rekey | UndoRekey | None = None
     supersedes: tuple[str, ...] = ()
     supersession_reason: str | None = None
 
@@ -77,6 +90,8 @@ def _payload(decision, *, exclude=()):
     omitted = set(exclude)
     if not decision.supersedes and decision.supersession_reason is None:
         omitted.update(("supersedes", "supersession_reason"))
+    if decision.rekey is None:
+        omitted.add("rekey")
     if decision.restructure is None:
         # Left out when unset, so every earlier decision keeps its identity.
         omitted.add("restructure")
@@ -339,15 +354,27 @@ def _check_mutation(decision, group, before, after):
     ):
         raise ValueError("demotion requires a surviving fact to acquire a sample row")
     if new_facts and affected:
-        if after.reference_populations:
-            raise ValueError("a reference-bound population needs separate review")
-        facts, results, subjects = sample_population_report(after)
-        for ref, constraint, host in new.iter_constraints_shared():
-            touched = subjects.for_constraint(constraint, host["id"] if host else None)
-            if not touched or (
-                touched & affected and (touched.difference(facts) or results.get(ref) != "pass")
-            ):
-                raise ValueError("candidate samples do not establish an affected constraint")
+        _check_samples(after, affected)
+
+
+def _check_samples(after, affected, *, rekey_from=None):
+    if after.reference_populations:
+        raise ValueError("a reference-bound population needs separate review")
+    facts, results, subjects = sample_population_report(after)
+    index = ModelIndex.for_model(after)
+    for ref, constraint, host in index.iter_constraints_shared():
+        touched = subjects.for_constraint(constraint, host["id"] if host else None)
+        if rekey_from and not touched and constraint.get("type") in ("value", "cardinality", "subtype-partition"):
+            # A resolved object scope can have no players. Unknown dependencies still fail closed.
+            scope = subjects.object_scope(constraint)
+            if scope and rekey_from not in scope and all(index.object_type(oid) is not None for oid in scope):
+                continue
+        if rekey_from and touched & affected and constraint.get("status") != "proposed":
+            raise ValueError("rekey requires every affected rule to be proposed")
+        if not touched or (
+            touched & affected and (touched.difference(facts) or results.get(ref) != "pass")
+        ):
+            raise ValueError(f"candidate samples do not establish an affected constraint at {ref}")
 
 
 def step(
@@ -361,13 +388,14 @@ def step(
     max_items=DEFAULT_MAX_ITEMS,
     max_pairs=DEFAULT_MAX_PAIRS,
     group_id=None,
+    rekey=None,
     preview_only=False,
 ):
     """Recover a pending decision, apply one supplied decision, or return the next group.
 
     GROUP_ID selects a group other than the first eligible one. With
-    PREVIEW_ONLY a restructuring decision is built and previewed, and nothing
-    is written.
+    PREVIEW_ONLY a restructuring or rekey decision is previewed without writes.
+    REKEY selects an entity independently of pairwise discovery.
     """
     from fcntl import LOCK_EX, flock
 
@@ -380,18 +408,27 @@ def step(
         flock(descriptor, LOCK_EX)
         return _step_locked(
             path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths,
-            group_id, preview_only,
+            group_id, preview_only, rekey,
         )
     finally:
         os.close(descriptor)
 
 
-def _restructured(supplied, group, model, raw, report, service, path, root):
-    """The preview of a restructuring decision, built here, and the lists a reviewer reads."""
-    body = supplied.restructure
+def _check_transition(candidate, journal, change=None):
+    """Check the post-decision identities before publishing or resuming a mutation."""
+    if change is not None:
+        journal = [*journal, {"action": "rekey", "rekey": change}]
+    check_rekeyed_samples(candidate, journal)
+
+
+def _built_preview(supplied, group, model, raw, report, service, path, root, journal):
+    """Build the candidate from the reviewed instructions and bind the acceptance to its preview."""
+    body = supplied.rekey if supplied.action == "rekey" else supplied.restructure
     if body is None or supplied.preview or supplied.moves or supplied.supersedes or supplied.supersession_reason is not None:
+        if supplied.action == "rekey":
+            raise ValueError("a rekey carries its rekey body and no preview, row move or supersession")
         raise ValueError("a restructuring carries its restructure body and no preview, row move or supersession")
-    if "restructure" not in group.get("allowed_actions", ("restructure",)):
+    if supplied.action not in group.get("allowed_actions", ("restructure",)):
         raise ValueError("action conflicts with entity assessment or pinned ownership")
     from gnd.discover.output import candidate_text
 
@@ -404,9 +441,22 @@ def _restructured(supplied, group, model, raw, report, service, path, root):
     passages = {row["id"]: [entry["span"] for entry in row["evidence"] if entry["bearing"] == "supports"]
                 for row in report.get("missing_entities", ())}
     text = raw.decode("utf-8")
-    proposal, summary = build_restructure(
-        _parse_model_text(text, "model"), text, group, body, actor=supplied.actor, taken=taken, passages=passages,
-        serialize=candidate_text)
+    document = _parse_model_text(text, "model")
+    if isinstance(body, UndoRekey):
+        from .service import read_evolution_preview
+
+        recorded = group["evidence"].get("undo_proposal_id")
+        if recorded != body.undo_proposal_id:
+            raise ValueError("undo requires the most recent recorded rekey of the entity")
+        relative = f".gnd-consolidation/{sha256_hex(path.name.encode())}/{recorded}/preview.json"
+        prior = read_evolution_preview(root / relative, anchor=root, relative=relative)
+        proposal, summary = undo(document, text, group, body, prior, model=model, actor=supplied.actor, serialize=candidate_text)
+    elif supplied.action == "rekey":
+        proposal, summary = build_rekey(document, text, group, body, model=model, actor=supplied.actor, taken=taken,
+                                        serialize=candidate_text)
+    else:
+        proposal, summary = build_restructure(document, text, group, body, actor=supplied.actor, taken=taken,
+                                              passages=passages, serialize=candidate_text)
     preview = service.preview(proposal)
     if preview.breaking and body.accepted_blast_radius_sha256 is not None:
         # The service takes an acceptance only for what its operation kinds call breaking; the driver asks for one always.
@@ -414,14 +464,32 @@ def _restructured(supplied, group, model, raw, report, service, path, root):
     candidate = load_model_bytes_composed(preview.candidate_model.text.encode(), source=path, root=root)
     if model._included != candidate._included:
         raise ValueError("mutation changed pinned includes")
-    # Removing a fact type or giving a role another player changes what stored facts mean, whatever the operation kinds say.
+    _check_transition(candidate, journal, summary if supplied.action == "rekey" else None)
+    if isinstance(body, Rekey):
+        check_dependents(model, candidate)
+        _check_samples(candidate, set(summary["affected_facts"]), rekey_from=group["evidence"]["name_type"])
+    # Both edits change stored identities, whatever the operation kinds say.
     summary.update(breaking=True, blast_radius_sha256=preview.blast_radius.report_sha256,
                    candidate_model_sha256=preview.candidate_model.sha256)
-    return preview, summary
+    return preview, summary, body.accepted_blast_radius_sha256
+
+
+def _selection_work(model, limit, *, nominations=(), missing_entities=(), document_paths=()):
+    """Validate any supplied citations and bound a direct selection without comparing pairs."""
+    _, admission = resolve_assessments(model, nominations, document_paths, DEFAULT_MAX_ITEMS)
+    resolve_missing_entities(model, missing_entities, document_paths)
+    count = admission + ModelIndex.declaration_count(model)
+    if count <= limit:
+        for fact in ModelIndex.for_model(model).iter_fact_types_shared():
+            count += len(ordered_declared_roles(fact)) + len(fact.get("sample_population") or ())
+            if count > limit:
+                break
+    return {"complete": count <= limit, "reason": "items-limit" if count > limit else None,
+            "groups": [], "work": {"items": min(count, limit), "pairs": 0}}
 
 
 def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths,
-                 group_id=None, preview_only=False):
+                 group_id=None, preview_only=False, rekey=None):
     if min(max_decisions, max_items, max_pairs, minimum_score) < 0 or minimum_score > 100:
         raise ValueError("invalid consolidation limits")
     folder = ".gnd-consolidation/" + sha256_hex(path.name.encode())
@@ -448,12 +516,21 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
         stamp = publish_leaf_atomic(root, journal, payload, expected=stamp)
 
     pending = state["pending"]
+    recovering = pending is not None
     supplied = Decision.model_validate(decision) if decision is not None else None
     decision_id = (
         sha256_hex(canonical_json_bytes(_payload(supplied))) if supplied else None
     )
-    if preview_only and (supplied is None or supplied.action != "restructure"):
-        raise ValueError("--preview-only reads a restructuring decision")
+    if preview_only and (supplied is None or supplied.action not in ("restructure", "rekey")):
+        raise ValueError("--preview-only reads a restructuring decision or a rekey decision")
+    if supplied and supplied.action == "rekey":
+        if supplied.rekey is None or rekey not in (None, supplied.rekey.entity):
+            raise ValueError("a rekey needs a body for the selected entity")
+        rekey = supplied.rekey.entity
+    elif supplied and (rekey is not None or supplied.rekey is not None):
+        raise ValueError("only a rekey decision may select an entity for rekeying")
+    if pending and rekey is not None and (pending["decision"].get("rekey") or {}).get("entity") != rekey:
+        raise ValueError("recover the pending decision before selecting another entity")
     if pending and (preview_only or (supplied and pending["id"] != decision_id)):
         raise ValueError("recover the pending decision before submitting another")
     if pending and group_id is not None and pending["decision"].get("group_id") != group_id:
@@ -464,6 +541,7 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
         if len(state["completed"]) >= max_decisions:
             return {"reason": "decision-limit", "completed": len(state["completed"])}
         raw, observed = read_regular_bounded(root, path.name, max_bytes=input_policy.MAX_BYTES)
+        decision_log.require_complete(path, observed.sha256)
         model = load_model_bytes_composed(raw, source=path, root=root)
         spent = {
             counter: sum(entry["work"][counter] for entry in state["completed"])
@@ -480,20 +558,26 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
         if nominations_path is not None:
             options["nominations"], options["missing_entities"] = read_nomination_file(nominations_path, observed.sha256)
             options["document_paths"] = document_paths
-        report = discover_candidates(model, max_items=available["items"], max_pairs=available["pairs"], **options)
+        if rekey is not None:
+            report = _selection_work(model, available["items"], **options)
+        else:
+            report = discover_candidates(model, max_items=available["items"], max_pairs=available["pairs"], **options)
         if not report["complete"]:
             return {
                 "reason": report["reason"],
                 "work": report["work"],
                 "budget": {"limit": limits, "completed": spent, "available_at_start": available},
             }
+        verified = journal_entries(path) if rekey is not None or supplied else []
+        groups = ([group_for(model, rekey, previous=active_rekeys(verified).get(rekey))]
+                  if rekey is not None else report["groups"])
         superseded = {ref for d in state["completed"] for ref in d.get("supersedes", ())}
         leaves = [d for d in state["completed"] if d["action"] == "leave" and d["id"] not in superseded]
         declined = {(d["group_id"], d["evidence_sha256"]) for d in leaves}
         group = next(
             (
                 g
-                for g in report["groups"]
+                for g in groups
                 if g["score"] >= minimum_score
                 and (g["group_id"], g["evidence_sha256"]) not in declined
                 and group_id in (None, g["group_id"])
@@ -525,15 +609,18 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
         built = None
         if supplied.action != "restructure" and supplied.restructure is not None:
             raise ValueError("only a restructuring carries a restructure body")
+        intent = supplied.rekey or supplied.restructure or (preview and preview.proposal)
+        if intent and any(row.get("proposal_id") == intent.proposal_id for row in state["completed"]):
+            raise ValueError("use a fresh proposal id for each consolidation change")
         if supplied.action == "leave":
             if preview or supplied.moves or supplied.supersedes or supplied.supersession_reason is not None:
                 raise ValueError("a leave cannot carry a mutation")
-        elif supplied.action == "restructure":
-            built, summary = _restructured(supplied, group, model, raw, report, service, path, root)
+        elif supplied.action in ("restructure", "rekey"):
+            built, summary, acceptance = _built_preview(supplied, group, model, raw, report, service, path, root, verified)
             if preview_only:
                 return {"reason": "preview", "model_sha256": observed.sha256, "group_id": group["group_id"],
-                        "restructure": summary}
-            if supplied.restructure.accepted_blast_radius_sha256 != built.blast_radius.report_sha256:
+                        supplied.action: summary}
+            if acceptance != built.blast_radius.report_sha256:
                 raise ValueError("mutation needs acceptance of the reviewed blast radius")
         else:
             if not preview or preview.before_model.sha256 != observed.sha256:
@@ -550,6 +637,7 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             )
             _check_assessed_mutation(supplied, group, contrary, model, candidate)
             _check_mutation(supplied, group, model, candidate)
+            _check_transition(candidate, verified)
             if supplied.action == "merge" and group["kind"] == "object" and leaves:
                 chosen = set(group["members"])
                 survivors = chosen & ModelIndex.for_model(candidate).object_types_by_id().keys()
@@ -575,14 +663,14 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             "decision": _payload(supplied),
             # What a later reader needs to say which declarations this decision consolidated, and into what.
             **({"group": {"kind": group["kind"], "signal": group["signal"], "members": group["members"],
-                          "into": summary["introduced"][:1] if built is not None
+                          "into": summary["introduced"][:1] if supplied.action == "restructure"
                           else sorted(after_ids.intersection(group["members"]))}}
                if supplied.action != "leave" else {}),
             **({"superseded_evidence": [r for r in contrary if r["id"] in supplied.supersedes]}
                if supplied.supersedes else {}),
             **({"redirected": redirected} if redirected else {}),
             **({"assessment": group["assessment"]} if "assessment" in group else {}),
-            **({"preview": built.model_dump(mode="json"), "restructure": summary} if built is not None else {}),
+            **({"preview": built.model_dump(mode="json"), supplied.action: summary} if built is not None else {}),
             "work": report["work"],
         }
         state["pending"] = pending
@@ -590,10 +678,11 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
     accepted = Decision.model_validate(pending["decision"])
     if pending["id"] != sha256_hex(canonical_json_bytes(_payload(accepted))):
         raise ValueError("pending decision identity differs from its contents")
-    # A restructuring's preview is built by the driver and journalled with the pending decision.
+    # A restructuring or rekey preview is built by the driver and journalled with the pending decision.
     reviewed = accepted.preview or (EvolutionPreview.model_validate(pending["preview"]) if "preview" in pending else None)
     if reviewed:
         _, live = read_regular_bounded(root, path.name, max_bytes=input_policy.MAX_BYTES)
+        decision_log.require_complete(path, live.sha256)
         if live.sha256 not in (accepted.model_sha256, reviewed.candidate_model.sha256):
             relative = folder + "/" + reviewed.proposal.proposal_id + "/proposal.json"
             try:
@@ -610,6 +699,9 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             raise ValueError(
                 "model changed after evolution evidence was staged; reconcile the recorded proposal"
             )
+        if recovering:
+            candidate = load_model_bytes_composed(reviewed.candidate_model.text.encode(), source=path, root=root)
+            _check_transition(candidate, journal_entries(path), pending.get("rekey"))
         record = service.finalize(service.apply(reviewed))
         result = {
             "after": record.new_model_sha256,
@@ -620,9 +712,9 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
     else:
         result = {"after": accepted.model_sha256}
     completed = {
-        **_payload(accepted, exclude={"preview", "moves", "restructure"}),
+        **_payload(accepted, exclude={"preview", "moves", "restructure", "rekey"}),
         **({"assessment": pending["assessment"]} if "assessment" in pending else {}),
-        **({"restructure": pending["restructure"]} if "restructure" in pending else {}),
+        **({accepted.action: pending[accepted.action]} if "preview" in pending else {}),
         **({"group": pending["group"]} if "group" in pending else {}),
         **({"superseded_evidence": pending["superseded_evidence"]} if "superseded_evidence" in pending else {}),
         **result,
@@ -639,11 +731,28 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
 
 _HEX = frozenset("0123456789abcdef")
 #: The actions of a decision that change the model.
-MUTATIONS = ("merge", "demote-to-row", "link-subtype", "restructure")
+MUTATIONS = ("merge", "demote-to-row", "link-subtype", "restructure", "rekey")
 
 
 def _digest(value):
     return isinstance(value, str) and len(value) == 64 and set(value) <= _HEX
+
+
+def _check_rekey_record(summary, record):
+    """The journal must identify the entity and direction of the recorded change."""
+    changes = [op for op in record.operations if isinstance(op.locator, ElementLocator)
+               and op.locator.collection == "object_types" and op.kind == "modify"]
+    if isinstance(summary, dict) and len(changes) == 1:
+        change, = changes
+        external = change.before if "undo_proposal_id" in summary else change.after
+        if change.locator.element_id == summary.get("entity") and external.get("reference") == {"mode": "external"}:
+            if "undo_proposal_id" in summary:
+                return
+            keys = [op.after.get("role_refs") for op in record.operations if isinstance(op.locator, ConstraintLocator)
+                    and op.locator.host == "model" and op.kind == "add" and op.after.get("preferred")]
+            if len(keys) == 1 and keys[0] and canonical_sha256(keys[0]) == canonical_sha256(summary.get("identifier")):
+                return
+    raise ValueError("restore the rekey entry matching the recorded reference change")
 
 
 def journal_entries(model_path):
@@ -653,9 +762,9 @@ def journal_entries(model_path):
     leave, it names the proposal that made the change, and the evolution
     record of that proposal, kept beside the journal, reads and gives the same
     proposal digest and the same model digests before and after. An entry
-    that fails any of this is left out: it accounts for nothing. A model
-    without a journal has none; a journal that does not read as one raises
-    ValueError.
+    that fails any of this accounts for nothing. An unverified rekey or
+    undo makes the active identifiers unknown, so refuse the journal
+    instead of silently disabling their checks.
     """
     from .service import read_evolution_record
 
@@ -667,6 +776,8 @@ def journal_entries(model_path):
     except (FileNotFoundError, ArtifactError) as error:
         if not _missing_artifact(error):
             raise
+        if has_publication_evidence(root, folder + "/decisions.json"):
+            raise ValueError("restore the missing consolidation journal before continuing") from error
         return []
     state = input_policy.loads(raw, max_bytes=64 * 1024 * 1024)
     completed = state.get("completed") if isinstance(state, dict) else None
@@ -675,19 +786,31 @@ def journal_entries(model_path):
     proven = []
     for entry in completed:
         name = entry.get("proposal_id")
+        rekey = entry.get("action") == "rekey"
+        if not rekey and "rekey" in entry:
+            raise ValueError("restore the invalid rekey entry in the consolidation journal")
         if (entry.get("action") not in MUTATIONS
                 or not all(_digest(entry.get(key)) for key in ("id", "model_sha256", "after", "proposal_sha256"))
                 or not isinstance(entry.get("group_id"), str)
                 or not isinstance(name, str) or not name or name in (".", "..") or "/" in name or "\\" in name):
+            if rekey:
+                raise ValueError("restore the invalid rekey entry in the consolidation journal")
             continue
         try:
             record = read_evolution_record(root / folder / name / "record.json", anchor=root,
                                            relative=f"{folder}/{name}/record.json")
-        except (EvolutionError, ArtifactError, ValueError, OSError):
+        except (EvolutionError, ArtifactError, ValueError, OSError) as error:
+            if rekey:
+                raise ValueError("restore the missing or unreadable rekey evolution record") from error
             continue
         if (record.proposal_id, record.proposal_sha256, record.old_model_sha256, record.new_model_sha256) == (
                 name, entry["proposal_sha256"], entry["model_sha256"], entry["after"]):
+            if rekey:
+                _check_rekey_record(entry.get("rekey"), record)
             proven.append(entry)
+        elif rekey:
+            raise ValueError("restore the rekey evolution record matching the consolidation journal")
+    active_rekeys(proven)  # An undo needs the original decision in the same verified history.
     return proven
 
 
@@ -698,8 +821,9 @@ def main(argv=None):
     parser.add_argument("--review-dir", type=Path, help="shared decision directory for multiple sources")
     parser.add_argument("--mappings", type=Path, help="source-bound proposed fact and role mappings")
     parser.add_argument("--group-id", help="select a group by id; for several sources, a qualified group")
+    parser.add_argument("--rekey", metavar="ENTITY", help="select a name-keyed entity for review")
     parser.add_argument("--preview-only", action="store_true",
-                        help="build and print the preview of a restructuring decision; write nothing")
+                        help="build and print the preview of a restructuring or rekey decision; write nothing")
     parser.add_argument("--document", action="append", default=[], help="source document for cited passages (repeatable)")
     parser.add_argument("--nominations", type=Path, help="model-bound entity assessments")
     parser.add_argument("--decision", type=Path, help="one reviewed JSON decision")
@@ -730,8 +854,10 @@ def main(argv=None):
         if publication and not args.review_dir:
             raise ValueError("publication requires --review-dir")
         multiple = bool(args.other_models or args.review_dir)
+        if multiple and args.rekey is not None:
+            raise ValueError("--rekey requires one model")
         if multiple and args.preview_only:
-            raise ValueError("--preview-only reads a restructuring decision on one model")
+            raise ValueError("--preview-only reads a restructuring decision on one model or a rekey decision")
         if multiple:
             from gnd.evolve.consolidation_inputs import envelope_at
             from gnd.evolve.cross_review import step_bundle
@@ -749,7 +875,7 @@ def main(argv=None):
         else:
             if args.mappings:
                 raise ValueError("--mappings requires a multiple-source review directory")
-            result = step(args.model, group_id=args.group_id, preview_only=args.preview_only, **options)
+            result = step(args.model, group_id=args.group_id, rekey=args.rekey, preview_only=args.preview_only, **options)
     except (
         OSError,
         ValueError,

@@ -43,6 +43,7 @@ __all__ = [
     "canonical_json_bytes",
     "canonical_json_text",
     "canonical_report_text",
+    "has_publication_evidence",
     "inventory_tree",
     "is_sha256_hex",
     "json_pointer",
@@ -1405,6 +1406,41 @@ def _exchange_paths_atomic(
         raise OSError(code, os.strerror(code), second_name)
 
 
+def _staging_prefix(name: str) -> str:
+    return f".gnd-staging-{name}-"
+
+
+def has_publication_evidence(root: Path, relative: str) -> bool:
+    """Does the leaf's parent contain more than unfinished first-write staging files?
+
+    Call after a missing leaf read. A crash before the initial link may
+    leave the parent and temporary files, but never a committed sibling.
+    """
+    parts = _safe_parts(relative)
+    root_fd = _open_root(root)
+    try:
+        try:
+            parent = _descend(root_fd, parts[:-1])
+        except ArtifactError as error:
+            if isinstance(error.__cause__, FileNotFoundError):
+                return False
+            raise
+    finally:
+        os.close(root_fd)
+    try:
+        prefix = _staging_prefix(parts[-1])
+        with os.scandir(parent) as entries:
+            for entry in entries:
+                suffix = entry.name.removeprefix(prefix)
+                if (not entry.name.startswith(prefix) or len(suffix) != 16
+                        or not set(suffix) <= set("0123456789abcdef")
+                        or not entry.is_file(follow_symlinks=False)):
+                    return True
+        return False
+    finally:
+        os.close(parent)
+
+
 def publish_leaf_atomic(
     root: str | Path,
     relative: str,
@@ -1426,7 +1462,7 @@ def publish_leaf_atomic(
         expected_root=expected_root,
     )
     name = parts[-1]
-    staging = f".gnd-staging-{name}-{secrets.token_hex(8)}"
+    staging = _staging_prefix(name) + secrets.token_hex(8)
     backup = f".gnd-staging-previous-{name}-{secrets.token_hex(8)}"
     descriptor = -1
     staging_contains_new = True

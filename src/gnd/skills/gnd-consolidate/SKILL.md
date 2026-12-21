@@ -13,7 +13,7 @@ For multiple roots, run `gnd consolidate candidates A B [C ...] --inventory`. An
 
 After publication, a request to check the merge or reason from it uses [merge sanity](../gnd-merge-sanity/SKILL.md) on the relevant premises. Keep the original models, includes, documents and receipt digest available for that check.
 
-For fact types that hold one event in parts, see [restructuring](references/restructuring.md): the driver builds the proposal from a reviewed decision that introduces the missing entity type.
+For a populated entity that needs a compound identifier, select `--rekey ENTITY`. For fact types that hold one event in parts, use `restructure` to introduce the missing entity type. For both actions the driver builds the proposal from the [reviewed decision](references/restructuring.md).
 
 ## Discover correspondences
 

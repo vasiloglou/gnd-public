@@ -55,11 +55,11 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Move` | class(BaseModel) | 55 | (no docstring) |
-| `Decision` | class(BaseModel) | 62 | (no docstring) |
-| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 353 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `journal_entries(model_path)` | function | 649 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
-| `main(argv)` | function | 694 | (no docstring) |
+| `Move` | class(BaseModel) | 67 | (no docstring) |
+| `Decision` | class(BaseModel) | 74 | (no docstring) |
+| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 380 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `journal_entries(model_path)` | function | 758 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
+| `main(argv)` | function | 817 | (no docstring) |
 
 ## gnd.evolve.consolidation_inputs — `src/gnd/evolve/consolidation_inputs.py`
 Components: evolve.candidates
@@ -256,9 +256,9 @@ The additive policy for ``gnd evolve preview --policy additive`` (MG2).
 | `diff_paths(before, after) -> list[tuple[str, Any, Any]]` | function | 146 | (no docstring) |
 | `constraint_change(path, before, after, *, family) -> str` | function | 196 | The closed strengthening/weakening list (plan §2.2, MG-D3 (a), (p1) F). |
 | `ConstraintSubjects` | class | 326 | The fact types a constraint operation ranges over, before and after (MG2). |
-| `ConstraintSubjects.for_constraint(self, constraint, host_id) -> set[str]` | method | 365 | (no docstring) |
-| `ConstraintSubjects.of(self, operation) -> set[str]` | method | 370 | (no docstring) |
-| `additive_policy_issues(before, proposal, *, populated, population_outcomes, verified_appends) -> tu…` | function | 402 | Every operation the additive policy refuses, in proposal order. |
+| `ConstraintSubjects.for_constraint(self, constraint, host_id) -> set[str]` | method | 367 | (no docstring) |
+| `ConstraintSubjects.of(self, operation) -> set[str]` | method | 372 | (no docstring) |
+| `additive_policy_issues(before, proposal, *, populated, population_outcomes, verified_appends) -> tu…` | function | 404 | Every operation the additive policy refuses, in proposal order. |
 
 ## gnd.evolve.population_check — `src/gnd/evolve/population_check.py`
 Components: evolve.population_check
@@ -327,6 +327,24 @@ Scope checked type and role correspondences for constraint publication.
 | `scoped_mandatory_rules(builder, domains)` | function | 247 | Each original domain role must project into the original required role. |
 | `lifted_rules(builder, group, general, player_types, result_role)` | function | 278 | (no docstring) |
 
+## gnd.evolve.rekey — `src/gnd/evolve/rekey.py`
+Components: evolve.consolidation
+Build a reviewed, occurrence-preserving change from a name to an external identifier.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Component` | class(BaseModel) | 21 | (no docstring) |
+| `Occurrence` | class(Component) | 27 | (no docstring) |
+| `Assignment` | class(BaseModel) | 31 | (no docstring) |
+| `Rekey` | class(ReviewedEdit) | 38 | (no docstring) |
+| `UndoRekey` | class(ReviewedEdit) | 45 | (no docstring) |
+| `group_for(model, entity, *, previous)` | function | 57 | A single named entity can need review even when no pair is a merge candidate. |
+| `active_rekeys(journal)` | function | 167 | The last unreversed change for each entity in verified journal order. |
+| `check_rekeyed_samples(model, journal)` | function | 191 | Validate the effective model against every still-active reviewed identifier. |
+| `check_dependents(before, candidate)` | function | 261 | A different entity may now have a nested composite through the rekeyed one. |
+| `build(document, model_text, group, body, *, model, actor, taken, serialize)` | function | 270 | (no docstring) |
+| `undo(document, model_text, group, body, prior, *, model, actor, serialize)` | function | 315 | Reverse only the verified rekey operations, leaving unrelated checkpoints intact. |
+
 ## gnd.evolve.restructure — `src/gnd/evolve/restructure.py`
 Components: evolve.consolidation
 Build the proposal of one reviewed fact-level restructuring.
@@ -334,8 +352,10 @@ Build the proposal of one reviewed fact-level restructuring.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `Rewire` | class(BaseModel) | 39 | One role of a surviving member that the introduced entity type plays from now on. |
-| `Restructure` | class(BaseModel) | 49 | (no docstring) |
-| `build(document, model_text, group, body, *, actor, taken, passages, serialize) -> tuple[EvolutionPr…` | function | 111 | The proposal for BODY over DOCUMENT, and the lists a reviewer reads: added, removed, rewired. |
+| `ReviewedEdit` | class(BaseModel) | 49 | (no docstring) |
+| `Restructure` | class(ReviewedEdit) | 57 | (no docstring) |
+| `build(document, model_text, group, body, *, actor, taken, passages, serialize) -> tuple[EvolutionPr…` | function | 114 | The proposal for BODY over DOCUMENT, and the lists a reviewer reads: added, removed, rewired. |
+| `build_proposal(document, model_text, operations, body, actor, serialize) -> EvolutionProposal` | function | 262 | Replay a driver-built edit once to bind its candidate text to the reviewed operations. |
 
 ## gnd.evolve.service — `src/gnd/evolve/service.py`
 Components: evolve.service
@@ -361,12 +381,12 @@ Validated, evidence-first model evolution with a raw-byte CAS commit point.
 | `EvolutionService` | class | 1552 | Preview, apply, and finalize one explicit model evolution proposal. |
 | `EvolutionService.seed_snapshot(self, locator, outputs)` | method | 1661 | (no docstring) |
 | `EvolutionService.preview(self, proposal, *, accepted_blast_radius_sha256, policy, populated, shape_…` | method | 1678 | Validate and bind a proposal without changing any publication leaf. |
-| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2271 | Report one staged pending finalization that has no completed record. |
-| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2325 | Refuse to start a *new* evolution over an incomplete published one. |
-| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2347 | Stage immutable evidence and publish only the candidate model CAS. |
-| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2608 | (no docstring) |
-| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2614 | (no docstring) |
-| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2618 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
+| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2292 | Report one staged pending finalization that has no completed record. |
+| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2346 | Refuse to start a *new* evolution over an incomplete published one. |
+| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2368 | Stage immutable evidence and publish only the candidate model CAS. |
+| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2632 | (no docstring) |
+| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2638 | (no docstring) |
+| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2642 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
 
 ## gnd.evolve.shapes — `src/gnd/evolve/shapes.py`
 Components: evolve.shape_matches

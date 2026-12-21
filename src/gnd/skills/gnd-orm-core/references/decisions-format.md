@@ -95,6 +95,16 @@ whose moved elements need an element of another include: the reviewed file
 would not validate on its own, and the decide is refused with nothing
 written.
 
+An external entity needs its identifier in the reviewed file. Decide the
+identifying uniqueness together with any confirmation that moves the entity.
+Defer those confirmations while the identifier is pending. Rejecting the
+sole identifying rule alone would leave a dangling external reference.
+For a re-keyed entity, each component fact must retain a uniqueness rule
+on its subject. Rejecting the last such rule is refused even when the
+external identifier has already moved to the reviewed file.
+For a mistaken re-key, [undo the change](../../gnd-consolidate/references/restructuring.md#undo-a-re-key)
+before confirming dependent rules, then refresh the decisions file.
+
 **Keep.** The rule stays proposed in the root. The reason is logged. A kept
 rule is no longer pending; a later decisions file may still decide it.
 

@@ -46,18 +46,21 @@ class Rewire(BaseModel):
     reading: str = Field(min_length=1)
 
 
-class Restructure(BaseModel):
+class ReviewedEdit(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+    proposal_id: str = Field(min_length=1)
+    requested_at: datetime
+    rationale: str = Field(min_length=1)
+    accepted_blast_radius_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+
+
+class Restructure(ReviewedEdit):
     entity: dict[str, Any]
     object_types: tuple[dict[str, Any], ...] = ()
     add: tuple[dict[str, Any], ...] = Field(min_length=1)
     constraints: tuple[dict[str, Any], ...] = ()
     remove: tuple[str, ...] = ()
     rewire: tuple[Rewire, ...] = ()
-    proposal_id: str = Field(min_length=1)
-    requested_at: datetime
-    rationale: str = Field(min_length=1)
-    accepted_blast_radius_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 def _identifier(element: Any, label: str) -> str:
@@ -249,17 +252,22 @@ def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body
             operation_id=f"add-rule-{number}", kind=EvolutionOperationKind.ADD,
             locator=ConstraintLocator(host="model", family=rule["type"]), after=rule))
 
+    proposal = build_proposal(document, model_text, operations, body, actor, serialize)
+    summary = {"introduced": [item["id"] for item in new_objects], "added": [fact["id"] for fact in new_facts],
+               "removed": list(body.remove), "rewired": rewired, "dropped_proposed_rules": dropped,
+               "added_rules": [{key: rule[key] for key in ("id", "type") if key in rule} for rule in rules]}
+    return proposal, summary
+
+
+def build_proposal(document, model_text, operations, body, actor, serialize) -> EvolutionProposal:
+    """Replay a driver-built edit once to bind its candidate text to the reviewed operations."""
     from hashlib import sha256
 
     from .service import _apply_declared_operations
 
     candidate = _apply_declared_operations(document, tuple(operations))
-    proposal = EvolutionProposal(
+    return EvolutionProposal(
         proposal_id=body.proposal_id, expected_model_sha256=sha256(model_text.encode("utf-8")).hexdigest(),
         candidate_model=CommittedText.from_text(serialize(candidate), media_type="application/yaml"),
         operations=tuple(operations), rationale=body.rationale,
         audit=EvolutionOperationAudit(actor_id=actor, origin=ORIGIN, requested_at=body.requested_at))
-    summary = {"introduced": [item["id"] for item in new_objects], "added": [fact["id"] for fact in new_facts],
-               "removed": list(body.remove), "rewired": rewired, "dropped_proposed_rules": dropped,
-               "added_rules": [{key: rule[key] for key in ("id", "type") if key in rule} for rule in rules]}
-    return proposal, summary

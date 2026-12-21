@@ -21,7 +21,7 @@ run's directory down to the file.
 | Key | Meaning |
 |---|---|
 | `format` | `gnd-run-v1` |
-| `model` | `path` of the authored root and `sha256_at_init`, its digest when the run began |
+| `model` | `path` of the authored root, `sha256_at_init` when the run began, and optional `rekey_history` for recorded key changes |
 | `interval` | completed documents between two reviews; default 10 |
 | `needs` | optional path of the run's needs file |
 | `document_type` | optional id of the object type that stands for a source document |
@@ -37,6 +37,23 @@ translation dropped, each with `kind`, `id` and `reason`), and `open_questions` 
 `note` and the located `span`. A rerun holds `rerun_of`, the id of the held round it answers.
 Every round entry holds `excess_entities`, the state of the entity-count signal after it.
 
+Recording a round or a review after a key change saves `model.rekey_history`.
+It lists the SHA-256 digests of the completed re-key and undo entries in
+journal order, each serialized as canonical JSON. The verified history must
+start with this sequence. New decisions may extend it.
+
+**Reader compatibility.** The format remains `gnd-run-v1`. This reader
+accepts older records without `model.rekey_history` and checks the available
+journal. Applying a re-key leaves the run record unchanged. The next
+recorded round or review saves the history, including any undo. Older
+readers that only recognize `path` and `sha256_at_init` reject the updated
+record with `run.model: has unknown keys rekey_history` (exit `3`).
+
+Upgrade every reader and writer that shares the run before the first
+re-key. If you need to return to an older version, restore a complete
+pre-re-key copy of the run directory, including the model and its evidence.
+Removing the field would discard the check for lost or replaced history.
+
 A record states a history that can have happened, and one that cannot is refused: a document
 has at most one applied round, a rerun names an earlier held round that no other round has
 answered, and a checkpoint counts no more documents than have an applied round and no fewer
@@ -50,8 +67,8 @@ an existing one. `gnd ontology run round RUN --reply REPLY --round ID [--proposa
 [--round-file FILE]` records one round after its proposal was applied; the reply is read
 again, so a reply that `gnd evolve from-reply` refuses is refused here. An applied round
 names its proposal with `--proposal`: the proposal's id is the round's, it starts from a
-model digest the record accounts for, and the model as it is must be the one the proposal
-makes, directly or through decisions the root's own decision log records. A model changed
+model digest at the end of the recorded changes, and the model as it is must be the one the proposal
+makes, including any later recorded decisions or consolidations. A model changed
 any other way is never recorded as a round's; a held round names no proposal. A document is counted once. A reply that
 declares a specification gap is recorded as `held`, and the model must not have moved. A
 later round answers it with `--rerun-of ID`; a later reply about the held document itself is
@@ -64,18 +81,37 @@ rerun cites.
 the record accounts for, the documents with `completed`, the rounds, `documents_completed`,
 `documents_reviewed`, `held_rounds`, the `signals`, the `due` reasons and `next`.
 
-The record accounts for the digest the last round left, and for a digest reached from it by
+Starting from the last applied round's digest (or the initial digest), follow
 the checkpoints of the root's decision log ([decisions format](../../gnd-orm-core/references/decisions-format.md))
-or by a completed decision in the root's consolidation journal, such as a
-[restructuring](../../gnd-consolidate/references/restructuring.md). A journal entry counts
-only when it is a completed merge, supersession or restructuring and the evolution record of
-its proposal, beside the journal, states the same proposal and the same two model digests. A
-`leave` changes no model and accounts for no digest. A log or journal that does not read
-accounts for nothing.
+and completed decisions in the root's consolidation journal, including a
+[restructuring or re-key](../../gnd-consolidate/references/restructuring.md). A journal entry counts
+only for a completed mutation whose evolution record beside the journal states the same
+proposal and the same two model digests. An undo may return to an earlier
+digest. The run follows each recorded transition in order at most once.
+The path must account for held rounds and the latest review since that
+growth, and reach the end of any consolidation history it traverses.
+Only the final digest is current. Restoring an intermediate model from a
+backup requires reconciliation, even if that version once passed review.
+If a decision backup remains or the root matches the input of a logged
+decision that changed it, status reports `reconcile`. Retry `decide` with
+the same decisions file before growing or recording another round. If the
+root was restored from an older backup, restore the root, reviewed file
+and decision log together from one known checkpoint.
+Growth refuses a candidate that would recreate the exact input of a
+decision that changed the root, such as re-proposing an identical rejected
+rule. The current model stays usable. Revise the proposal before retrying.
+A `leave` changes no model and accounts for no digest. A log or journal that does not read
+accounts for nothing. If the first journal write stops before publication,
+an empty directory or leftover staging files alone allow a retry. A missing
+journal alongside evolution records requires restoration. If the journal is unreadable, a re-key or undo lacks
+its matching evolution record, or the recorded history no longer matches,
+status reports `journal_issue` and requires reconciliation even when a
+later round accounts for the current model digest. Restore the journal and
+its original records before resuming growth or recording a review.
 
 | `next` | When |
 |---|---|
-| `reconcile` | the model's digest is not one the record accounts for |
+| `reconcile` | the model digest is unaccounted for or the journal evidence needs repair |
 | `incomplete` | more documents were completed since the last review than `interval` allows |
 | `review` | a review is due; `due` gives the reasons |
 | `held` | a held round waits for its rerun and no review is due |
@@ -88,6 +124,7 @@ accounts for nothing.
 | `shared-role-players` | a fact type of a document completed since the last review has the same role players as another fact type |
 | `excess-entities` | entity types outnumber fact types, and the last review did not record that state |
 | `end-of-documents` | no document is left to grow and none waits on a held round |
+| `incomplete-identifier` | a re-keyed instance lacks a complete identifier or its entity now participates in an unsupported subtype relationship, even if an older run recorded a clear review |
 
 ## The checkpoint packet
 
@@ -97,6 +134,26 @@ accounts for nothing.
 for the root), `gap_report`, `pending_rules` (the rules that await a decision, as `gnd
 ontology run decide` identifies them), `families`, `without_outcome` and `held`. A root that
 is not unattended has no pending rules.
+
+At every checkpoint, including an interval or early review, resolve name-keyed
+entities **before** confirming rules that move them or their facts into the
+reviewed include. Use the [re-key procedure](../../gnd-consolidate/references/restructuring.md)
+while the root owns the declarations. Refresh the packet after applying or
+undoing a key change. If a previous confirmation already moved a declaration,
+review a separate amendment at the owning model and update the pin through
+the authorized workflow. Do not edit a pinned file in place.
+
+After a re-key, every inline occurrence must have a value for each identifier
+component, including when the component facts move into a reviewed include.
+The ordered roles must resolve to the reviewed key, each component must
+remain functional, and distinct instances must have distinct tuples.
+Growth checks this before publishing a proposal, additive preview and
+apply repeat it, and recording a round verifies the resulting model.
+Status repeats the check
+and reports `identifier_issue` on failure. The checkpoint includes this
+message under `due` and stays held, so readiness cannot pass. Review
+the cited fact and its source before continuing. Undo cannot overwrite
+later changes to affected facts.
 
 A family is a group of fact types that overlap: one the finder reports with the signal
 `role-players` or `contained-parts`, or one a nomination names. A group the finder reports
@@ -125,8 +182,9 @@ The packet reports the following outcomes.
 `without_outcome` counts the rows whose outcome is null. A proposed rule ties nothing, and
 neither does a rule on one member alone.
 
-The packet is `held` while the gap report has an uncleared item or a family has no outcome,
-and the command then exits `1` and prints the items and both counts. Otherwise it exits `0`.
+The packet is `held` while the gap report has an uncleared item, a family has no outcome
+or a re-keyed instance has an incomplete identifier. The command then exits `1` and prints
+the items, counts and review reasons. Otherwise it exits `0`.
 `--record-review` appends a
 checkpoint entry to the record and is refused while the packet is held. The packet is
 written first: a packet that cannot be written records no review. `--out` may not name the

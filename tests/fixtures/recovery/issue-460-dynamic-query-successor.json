@@ -1,0 +1,384 @@
+{
+ "schema_version": 1,
+ "reason": "Account for Python inventory, report and verification lookups shipped in #461 at the 0.7.5 baseline.",
+ "predecessor": "tests/fixtures/rule_backends/phase-3/dynamic-query-successor.json",
+ "predecessor_sha256": "749124d7773992a62ee3c63646f2d87b22472af95c8bd1ccbb7381d298d46878",
+ "removed": [
+  [
+   "src/gnd/recovery/inventory.py",
+   "_has_dynamic_construct",
+   "alias_edges[source]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_has_dynamic_construct",
+   "dict[str, set[str]]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_has_dynamic_construct",
+   "imported.name.rsplit('.', 1)[-1]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_has_dynamic_construct",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_has_unresolved_import",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_has_unresolved_import",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_has_unresolved_import",
+   "tuple[tuple[str, ...], ...]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_line_bytes",
+   "lines[start - 1:end]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "add_frontier",
+   "sha256_hex(path.encode())[:8]",
+   1
+  ],
+  [
+   "src/gnd/recovery/verify.py",
+   "_line_excerpt",
+   "lines[start - 1:end]",
+   1
+  ],
+  [
+   "src/gnd/recovery/verify.py",
+   "_python_nodes",
+   "dict[str, ast.AST]",
+   2
+  ],
+  [
+   "src/gnd/recovery/verify.py",
+   "_resolve_locator",
+   "_python_nodes(tree).get(locator.symbol)",
+   1
+  ],
+  [
+   "src/gnd/recovery/verify.py",
+   "visit",
+   "list[ast.stmt]",
+   1
+  ],
+  [
+   "src/gnd/recovery/verify.py",
+   "visit",
+   "tuple[str, ...]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/recovery/inventory.py",
+   "_binding_names",
+   "Iterator[str]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_default_exclusion",
+   "_DEFAULT_EXCLUSIONS.get(part)",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dependent_nodes",
+   "consumers[child]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dependent_nodes",
+   "consumers[current]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dependent_nodes",
+   "consumers[node.attr]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dependent_nodes",
+   "consumers[node.id]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dependent_nodes",
+   "consumers[node]",
+   4
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dependent_nodes",
+   "dict[ast.AST | str, set[ast.AST | str]]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dependent_nodes",
+   "list[ast.AST | str]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dependent_nodes",
+   "set[ast.AST | str]",
+   2
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dependent_nodes",
+   "set[ast.AST]",
+   3
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dependent_nodes",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dynamic_nodes",
+   "alias_edges[source]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dynamic_nodes",
+   "bindings[name]",
+   2
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dynamic_nodes",
+   "dict[str, set[str]]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dynamic_nodes",
+   "imported.name.rsplit('.', 1)[-1]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dynamic_nodes",
+   "set[ast.AST]",
+   2
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_dynamic_nodes",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_module_exists",
+   "Callable[[str], bool]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_ordinary_inspection",
+   "builtins.get(call.func.id)",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_ordinary_inspection",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_python_gaps",
+   "Callable[[str], bool]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_python_gaps",
+   "dict[str, str]",
+   2
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_python_gaps",
+   "set[ast.AST]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_python_gaps",
+   "tuple[dict[str, str], set[ast.AST]]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_python_gaps",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_python_gaps",
+   "tuple[tuple[str, ...], ...]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_unresolved_imports",
+   "Callable[[str], bool]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_unresolved_imports",
+   "Iterator[tuple[ast.Import | ast.ImportFrom, str, tuple[str, ...]]]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_unresolved_imports",
+   "base[:len(root)]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_unresolved_imports",
+   "dict[str, list[str]]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_unresolved_imports",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_unresolved_imports",
+   "modules[module]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_unresolved_imports",
+   "parent[:len(parent) - level + 1]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_unresolved_imports",
+   "tuple[ast.Import | ast.ImportFrom, str, tuple[str, ...]]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_unresolved_imports",
+   "tuple[str, ...]",
+   2
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "_unresolved_imports",
+   "tuple[tuple[str, ...], ...]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "classify_file",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "classify_file",
+   "set[ast.AST]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "classify_file",
+   "source_lines[start - 1:end]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "exclusion_for",
+   "parts[:len(root)]",
+   1
+  ],
+  [
+   "src/gnd/recovery/inventory.py",
+   "record_frontier",
+   "sha256_hex(path.encode())[:8]",
+   1
+  ],
+  [
+   "src/gnd/recovery/report.py",
+   "_inventory_is_referentially_closed",
+   "evidence_by_id[key]",
+   3
+  ],
+  [
+   "src/gnd/recovery/report.py",
+   "_inventory_is_referentially_closed",
+   "frontier_by_id[key]",
+   1
+  ],
+  [
+   "src/gnd/recovery/verify.py",
+   "_resolve_locator",
+   "file.symbols.get(locator.symbol)",
+   1
+  ],
+  [
+   "src/gnd/recovery/verify.py",
+   "excerpt",
+   "self.lines[start - 1:end]",
+   1
+  ],
+  [
+   "src/gnd/recovery/verify.py",
+   "lines",
+   "list[bytes]",
+   1
+  ],
+  [
+   "src/gnd/recovery/verify.py",
+   "symbols",
+   "dict[str, ast.AST]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10235,
+ "result_occurrences": 12687
+}

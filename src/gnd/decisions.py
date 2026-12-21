@@ -21,10 +21,28 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Final
 
-from gnd import model_queries, safefs
-from gnd.artifacts import ArtifactError, ArtifactIdentityError
+from gnd import decision_log, model_queries, safefs
+from gnd.artifacts import ArtifactError
 from gnd.artifacts import sha256_hex as _sha
 from gnd.datafile import DataFileError, parse_data, plain, read_data_file
+from gnd.decision_log import (
+    _RESTORE,
+    DECISIONS,
+    INCLUDE_ID,
+    LOG_FORMAT,
+    MAX_BYTES,
+    MAX_DECISIONS,
+    MAX_LOG_BYTES,
+    MODALITIES,
+    DecisionsError,
+    _choice,
+    _digest,
+    _mapping,
+    _parsed_log,
+    _read_leaf,
+    _text,
+    reviewed_paths,
+)
 from gnd.model._parsing import MAX_MODEL_BYTES
 from gnd.model_queries import named_elements
 
@@ -47,72 +65,22 @@ __all__ = [
     "run",
 ]
 
+# Preserve the original lookup names for callers of the decisions module.
+MAX_TEXT = decision_log.MAX_TEXT
+_HEX = decision_log._HEX
+_MODEL_SUFFIXES = decision_log._MODEL_SUFFIXES
+_parse_log = decision_log._parse_log
+
 DECISIONS_FORMAT: Final = "gnd-decisions-v1"
-LOG_FORMAT: Final = "gnd-decision-log-v1"
 REPORT_FORMAT: Final = "gnd-decide-report-v1"
-INCLUDE_ID: Final = "confirmed"
-MAX_BYTES: Final = 1024 * 1024
-MAX_LOG_BYTES: Final = 8 * MAX_BYTES
 _LIMITS: Final = (MAX_LOG_BYTES, MAX_MODEL_BYTES, MAX_MODEL_BYTES)
 _HEADER: Final = 1024
 _BACKUP_LIMIT: Final = sum(_LIMITS) + _HEADER
-_RESTORE: Final = ("restore the root, reviewed file and decision log from the same known checkpoint "
-                   "and set aside the recovery file before retrying")
-MAX_DECISIONS: Final = 1000
-MAX_TEXT: Final = 2000
-DECISIONS: Final = ("confirm", "keep", "reject")
-MODALITIES: Final = ("alethic", "deontic")
 
 #: The fields of a rule that say who claims it and why, not what it claims.
 _CLAIM_FIELDS: Final = frozenset({"source", "status", "modality", "rationale", "provenance"})
-_MODEL_SUFFIXES: Final = (".orm.yaml", ".orm.yml", ".orm.json", ".yaml", ".yml", ".json")
-_HEX: Final = frozenset("0123456789abcdef")
 _FACT_TYPES: Final = "fact_types"
 _OBJECT_TYPES: Final = "object_types"
-
-
-class DecisionsError(ValueError):
-    """A decisions file, a decision log or a root this tool refuses; ``path`` locates it."""
-
-    def __init__(self, path: str, message: str) -> None:
-        super().__init__(f"{path}: {message}")
-        self.path = path
-
-
-# --- the files -------------------------------------------------------------
-
-def _mapping(value: Any, path: str, required: tuple[str, ...], optional: tuple[str, ...] = ()) -> dict[str, Any]:
-    if not isinstance(value, dict) or not all(isinstance(key, str) for key in value):
-        raise DecisionsError(path, "not a mapping with string keys")
-    missing = [key for key in required if key not in value]
-    unknown = sorted(set(value) - set(required) - set(optional))
-    if missing:
-        raise DecisionsError(path, f"lacks {missing[0]}")
-    if unknown:
-        raise DecisionsError(path, f"has the unknown key {unknown[0]!r}"[:200])
-    return value
-
-
-def _text(value: Any, path: str) -> str:
-    if not isinstance(value, str) or not value.strip() or len(value) > MAX_TEXT:
-        raise DecisionsError(path, f"not a non-empty string of at most {MAX_TEXT} characters")
-    try:
-        value.encode("utf-8")
-    except UnicodeEncodeError as error:
-        raise DecisionsError(path, "not text that UTF-8 can carry") from error
-    return value
-
-
-def _digest(value: Any, path: str) -> str:
-    if not isinstance(value, str) or len(value) != 64 or not set(value) <= _HEX:
-        raise DecisionsError(path, "not a SHA-256 in lowercase hexadecimal")
-    return value
-
-
-def _choice(value: Any, path: str, allowed: tuple[str, ...]) -> str:
-    if not isinstance(value, str) or value not in allowed:
-        raise DecisionsError(path, "not one of " + ", ".join(allowed))
-    return value
 
 
 def parse_decisions(document: Any) -> dict[str, Any]:
@@ -160,41 +128,6 @@ def load_decisions(path: str | Path) -> dict[str, Any]:
         return parse_decisions(read_data_file(path, max_bytes=MAX_BYTES))
     except DataFileError as error:
         raise DecisionsError("$", str(error)) from error
-
-
-def _parse_log(document: Any) -> dict[str, Any]:
-    document = _mapping(document, "$", ("format", "include", "checkpoints"))
-    if document["format"] != LOG_FORMAT:
-        raise DecisionsError("$.format", f"not {LOG_FORMAT}")
-    include = _mapping(document["include"], "$.include", ("id", "path"))
-    _text(include["id"], "$.include.id")
-    _text(include["path"], "$.include.path")
-    if not isinstance(document["checkpoints"], list) or len(document["checkpoints"]) > MAX_DECISIONS:
-        raise DecisionsError("$.checkpoints", "not a list of checkpoints")
-    for position, checkpoint in enumerate(document["checkpoints"]):
-        path = f"$.checkpoints[{position}]"
-        checkpoint = _mapping(checkpoint, path, ("checkpoint", "root_before", "root_after", "reviewed_sha256", "decisions"))
-        if type(checkpoint["checkpoint"]) is not int or checkpoint["checkpoint"] != position + 1:
-            raise DecisionsError(f"{path}.checkpoint", "not numbered from 1 in order")
-        for key in ("root_before", "root_after", "reviewed_sha256"):
-            _digest(checkpoint[key], f"{path}.{key}")
-        if not isinstance(checkpoint["decisions"], list) or not 1 <= len(checkpoint["decisions"]) <= MAX_DECISIONS:
-            raise DecisionsError(f"{path}.decisions", f"not a list of 1 to {MAX_DECISIONS} decisions")
-        for index, entry in enumerate(checkpoint["decisions"]):
-            where = f"{path}.decisions[{index}]"
-            entry = _mapping(entry, where, ("proposal", "host", "decision", "rule"), ("modality", "reason"))
-            _text(entry["proposal"], f"{where}.proposal")
-            _text(entry["host"], f"{where}.host")
-            decision = _choice(entry["decision"], f"{where}.decision", DECISIONS)
-            if not isinstance(entry["rule"], dict) or not entry["rule"]:
-                raise DecisionsError(f"{where}.rule", "not a non-empty mapping")
-            if (decision == "confirm") != ("modality" in entry) or (decision == "keep") > ("reason" in entry):
-                raise DecisionsError(where, "a confirm gives a modality and a keep a reason")
-            if "modality" in entry:
-                _choice(entry["modality"], f"{where}.modality", MODALITIES)
-            if "reason" in entry:
-                _text(entry["reason"], f"{where}.reason")
-    return document
 
 
 # --- the root's rules ------------------------------------------------------
@@ -292,17 +225,6 @@ def _described(entry: _Rule) -> dict[str, Any]:
 
 # --- reading the root ------------------------------------------------------
 
-def reviewed_paths(root: str | Path) -> tuple[Path, Path]:
-    """Where the reviewed model file and the decision log of ROOT live: beside it, named after it."""
-    root = Path(root)
-    name = root.name
-    for suffix in _MODEL_SUFFIXES:
-        if name.endswith(suffix) and len(name) > len(suffix):
-            name = name[: -len(suffix)]
-            break
-    return root.with_name(f"{name}.confirmed.orm.json"), root.with_name(f"{name}.decisions.json")
-
-
 @dataclass
 class _State:
     """The root as read: its bytes, its authored document, the composed model and its log."""
@@ -313,24 +235,6 @@ class _State:
     log: dict[str, Any] | None      # without a last checkpoint that did not finish
     log_bytes: bytes | None
     unfinished: dict[str, Any] | None
-
-
-def _read_leaf(path: Path, limit: int) -> bytes | None:
-    """Read a bounded regular sibling without following a link, distinguishing absence."""
-    try:
-        path.lstat()
-    except FileNotFoundError:
-        return None
-    if path.is_symlink():
-        raise DecisionsError(path.name, f"is a symbolic link; {_RESTORE}")
-    try:
-        return safefs.artifact_read_regular_bounded(path.parent, path.name, max_bytes=limit)[0]
-    except ArtifactIdentityError as error:
-        raise safefs.InstallError(f"{path.name} changed during the read; {_RESTORE}") from error
-    except ArtifactError as error:
-        if isinstance(error.__cause__, OSError):
-            raise OSError(f"cannot read {path.name}; {_RESTORE}") from error
-        raise DecisionsError(path.name, f"expected a regular file of at most {limit} bytes; {_RESTORE}") from error
 
 
 def _read_state(root: Path, *, prior: tuple[bytes | None, ...] | None = None) -> _State:
@@ -360,7 +264,7 @@ def _read_state(root: Path, *, prior: tuple[bytes | None, ...] | None = None) ->
         if log["include"] != {"id": INCLUDE_ID, "path": reviewed_path.name}:
             raise DecisionsError("decision log", f"{log_path.name} is not the log of this root's reviewed file")
         last = log["checkpoints"][-1] if log["checkpoints"] else None
-        if last is not None and last["root_before"] == _sha(data) != last["root_after"]:
+        if last is not None and decision_log.unfinished(last, _sha(data)):
             # The log is written first: a checkpoint whose root never arrived did not happen.
             unfinished, log = last, {**log, "checkpoints": log["checkpoints"][:-1]}
     if prior is not None:
@@ -392,13 +296,6 @@ def _authored(data: bytes, root: Path, parse: Any) -> Any:
         return plain(copy.deepcopy(parse(data, source=root)))
     except parse_failures() as error:
         raise ModelLoadError("not a model file this reader accepts") from error
-
-
-def _parsed_log(data: bytes, path: Path) -> dict[str, Any]:
-    try:
-        return _parse_log(parse_data(data, source=path, max_bytes=MAX_LOG_BYTES))
-    except DataFileError as error:
-        raise DecisionsError("decision log", str(error)) from error
 
 
 def _own_include(document: dict[str, Any], reviewed: Path, log: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -495,6 +392,27 @@ def _closure(model: Any, document: dict[str, Any], fact_types: set[str],
             facts.add(needed)
             pending_facts.append(needed)
     return facts, objects
+
+
+def _check_external_keys(model, document, moving, grouped, chosen, active):
+    """An external entity needs its identifying rule in the same reviewed include."""
+    from gnd.refscheme import anchors_on
+
+    keys = {proposal: entries[0].rule["role_refs"] for proposal, entries in grouped.items()
+            if entries[0].place == "top" and entries[0].rule.get("type") == "uniqueness"
+            and entries[0].rule.get("scope") == "external"}
+    if not keys:
+        return
+    for obj in _section(document, _OBJECT_TYPES):
+        if (obj.get("reference") or {}).get("mode") != "external":
+            continue
+        oid = obj["id"]
+        actions = {chosen.get(key, {}).get("decision") for key, refs in keys.items() if anchors_on(refs, oid, model)}
+        if actions and (actions == {"reject"} or (oid in moving and "confirm" not in actions)):
+            hint = (" To reverse a rekey, preview a rekey decision with undo_proposal_id before confirming."
+                    if oid in active else "")
+            raise DecisionsError("$.decisions", f"{oid} needs an external identifier. Confirm it with dependent "
+                                 f"rules or defer those confirmations.{hint}")
 
 
 def _confirmed(rule: dict[str, Any], modality: str, proposal: str, checkpoint: int) -> dict[str, Any]:
@@ -613,6 +531,15 @@ def _derive(root: Path, parsed: dict[str, Any], state: _State, held: bytes | Non
         logged.append(record)
     move_facts, move_objects = _closure(state.model, document, move_facts, move_objects)
 
+    from gnd.evolve.consolidation import journal_entries
+    from gnd.evolve.rekey import active_rekeys, check_rekeyed_samples
+
+    try:
+        journal = journal_entries(root)
+    except (ValueError, ArtifactError) as error:
+        raise DecisionsError("consolidation journal", "restore the journal and matching evolution records") from error
+    _check_external_keys(state.model, document, move_objects, grouped, chosen, active_rekeys(journal))
+
     # Take the decided rules out of the root, then move the elements.
     for proposal, decision in chosen.items():
         if decision["decision"] in ("confirm", "reject"):
@@ -660,7 +587,11 @@ def _derive(root: Path, parsed: dict[str, Any], state: _State, held: bytes | Non
     changed = any(decision["decision"] != "keep" for decision in chosen.values())
     new_root = _bytes(document, root.name) if changed else state.data  # a checkpoint of keeps alone leaves the root's bytes
 
-    _validate_staged(root, document, pin, reviewed_bytes)
+    candidate = _validate_staged(root, document, pin, reviewed_bytes)
+    try:
+        check_rekeyed_samples(candidate, journal)
+    except ValueError as error:
+        raise DecisionsError("$.decisions", str(error)) from error
 
     now_kept = {**kept, **{proposal: grouped[proposal][0].identity for proposal, decision in chosen.items()
                            if decision["decision"] == "keep"}}
@@ -791,7 +722,7 @@ def decide(root: str | Path, decisions: str | Path) -> dict[str, Any]:
     """Apply a validated decision, or finish its interrupted publication with the same input."""
     root = Path(root)
     parsed = load_decisions(decisions)
-    backup = root.with_name(f".{root.name}.decide")
+    backup = decision_log.recovery_path(root)
     saved = _read_leaf(backup, _BACKUP_LIMIT)
     if saved is None:
         state = _read_state(root)

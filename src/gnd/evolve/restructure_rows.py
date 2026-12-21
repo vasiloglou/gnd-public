@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from operator import itemgetter
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from gnd import exact_numbers
 from gnd.artifacts import canonical_json_bytes
 from gnd.model_queries import ordered_declared_roles
 from gnd.values import identity_key
@@ -32,6 +35,8 @@ class Projection(_Entry):
 
     fact_type: str = Field(min_length=1)
     roles: dict[str, str] = Field(min_length=1)
+    # Omit the default so earlier approvals and journal entries retain their identities.
+    multiple: bool = Field(default=False, strict=True, exclude_if=lambda value: not value)
 
 
 class RowMapping(_Entry):
@@ -85,16 +90,20 @@ def _citations(fact, count):
 
 
 class _Target:
-    """One added fact. Shared evidence for the same event must agree on its values."""
+    """One added fact, indexed by event or by complete typed tuple."""
 
-    def __init__(self, fact, entity):
+    def __init__(self, fact, entity, *, multiple, index):
         self.fact = fact
+        self.multiple = multiple
         self.players = _players(fact)
         events = [role for role, player in self.players.items() if player == entity]
         if len(events) != 1:
             raise ValueError(f"row target {fact['id']} needs exactly one event role")
         self.event = events[0]
         del self.players[self.event]
+        # Read in destination order even when sources list their mappings differently.
+        self.fields = [(itemgetter(role), index.primitive(player, variant="strict"))
+                       for role, player in self.players.items()] if multiple else []
         self.positions = {}
         self.rows = []
         self.spans = {}
@@ -105,12 +114,23 @@ class _Target:
         for span in spans:
             self.spans.setdefault(canonical_json_bytes(span), span)
 
+    def _tuple_key(self, key, values):
+        # Normalize only for comparison. The cited row keeps its original spelling.
+        cells = []
+        for read, primitive in self.fields:
+            value = read(values)
+            if primitive in exact_numbers.KINDS and isinstance(value, str):
+                value = exact_numbers.parse(primitive, value)
+            cells.append(value)
+        return identity_key((key, *cells))
+
     def add(self, key, values, span):
         row = {self.event: key, **values}
-        position = self.positions.setdefault(key, len(self.rows))
+        identity = self._tuple_key(key, values) if self.multiple else key
+        position = self.positions.setdefault(identity, len(self.rows))
         if position == len(self.rows):
             self.rows.append(row)
-        elif identity_key(self.rows[position]) != identity_key(row):
+        elif not self.multiple and identity_key(self.rows[position]) != identity_key(row):
             raise ValueError(f"conflicting values for the same event in {self.fact['id']}")
         if span is not None:
             # U6 allows one binding per row. Keep all evidence, including secondary
@@ -151,20 +171,26 @@ def _projections(mapping, source, players, displaced, targets, redacted):
     return selected
 
 
-def move_rows(body, facts, added, redacted):
+def move_rows(body, facts, added, redacted, *, index):
     """Fill only the private candidate copies. Return rewired rows and source-to-output bindings."""
     rewires = {entry.fact_type: entry for entry in body.rewire}
     required = {name for name in (*body.remove, *rewires) if facts[name].get("sample_population")}
     names = [entry.fact_type for entry in body.row_mapping]
     if set(names) != required or len(names) != len(required):
         raise ValueError("row mapping must name every populated removed or rewired fact exactly once")
-    projected = {part.fact_type for mapping in body.row_mapping for part in mapping.project}
+    single, multiple = set(), set()
+    for mapping in body.row_mapping:
+        for part in mapping.project:
+            (multiple if part.multiple else single).add(part.fact_type)
+    inconsistent = single & multiple
+    if inconsistent:
+        raise ValueError(f"all projections must agree on multiple for {', '.join(sorted(inconsistent))}")
     targets = {}
     for fact in added:
         if _provenance(fact).get("sample_spans"):
             raise ValueError("added sample spans must come from the mapped rows")
-        if fact["id"] in projected:
-            targets[fact["id"]] = _Target(fact, body.entity["id"])
+        if fact["id"] in single or fact["id"] in multiple:
+            targets[fact["id"]] = _Target(fact, body.entity["id"], multiple=fact["id"] in multiple, index=index)
     rewritten, destinations = {}, {}
     for mapping in body.row_mapping:
         name = mapping.fact_type

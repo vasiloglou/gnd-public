@@ -120,7 +120,7 @@ def movement_id(summary):
     return f"introduce-{canonical_sha256(movement)}"
 
 
-def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body: Restructure, *, actor: str,
+def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body: Restructure, *, index, actor: str,
           taken: set[str], passages: dict[str, list[Any]], serialize, redacted=frozenset()) -> tuple[EvolutionProposal, dict[str, Any]]:
     """The proposal for BODY over DOCUMENT, and the lists a reviewer reads: added, removed, rewired.
 
@@ -222,7 +222,7 @@ def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body
     movement = {}
     rewritten = {}
     if body.row_mapping:
-        rewritten, destinations = move_rows(body, facts, new_facts, redacted)
+        rewritten, destinations = move_rows(body, facts, new_facts, redacted, index=index)
         movement = {"row_mapping": [item.model_dump(mode="json") for item in body.row_mapping],
                     "projected_rows": destinations}
     operations: list[EvolutionOperation] = [

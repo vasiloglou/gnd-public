@@ -475,7 +475,7 @@ def _built_preview(supplied, group, model, raw, report, service, path, root, jou
                                         serialize=candidate_text)
     else:
         redacted = RedactionPolicy.from_model(model).effective_roles if body.row_mapping else frozenset()
-        proposal, summary = build_restructure(document, text, group, body, actor=supplied.actor, taken=taken,
+        proposal, summary = build_restructure(document, text, group, body, index=index, actor=supplied.actor, taken=taken,
                                               passages=passages, serialize=candidate_text, redacted=redacted)
     preview = service.preview(proposal)
     if preview.breaking and body.accepted_blast_radius_sha256 is not None:

@@ -89,7 +89,7 @@ other **destination role to its source role** with the same player type.
 Project every role of a removed fact exactly once. For a rewire, project
 only the displaced role. All other values stay in their rows.
 
-For each added fact, sources describing the same key must agree on
+By default, sources describing the same key in an added fact must agree on
 the projected values. The three Acme links for O1 therefore produce
 one row. The first citation binds that row in `sample_spans`. The fact's
 `provenance.spans` retains all contributing citations. The preview and
@@ -100,6 +100,45 @@ the original rows and their bindings.
 Use proposed rules for the new facts and identifier. Review any external
 reference population separately. This action changes only root-owned
 inline samples and leaves standalone population files alone.
+
+### Project several values for one event
+
+Suppose the cited amounts are 30 million for O2 and two distinct tranches
+of 10 and 5 million for O1. Replace the `raised` entry above with the
+following mapping. Set `multiple` only on the projection into `proceeds`.
+
+```json
+{
+  "fact_type": "raised",
+  "assignments": [
+    {"row": 0, "key": "O2"},
+    {"row": 1, "key": "O1"},
+    {"row": 2, "key": "O1"}
+  ],
+  "project": [
+    {"fact_type": "offered_by", "roles": {"issuer": "org"}},
+    {"fact_type": "proceeds", "roles": {"amount": "value"}, "multiple": true}
+  ]
+}
+```
+
+Check the preview for three proceeds rows, `(O2, 30)`, `(O1, 10)` and
+`(O1, 5)`. In `projected_rows.raised`, expect `proceeds` to be `[0, 1, 2]`
+and `offered_by` to be `[1, 0, 0]`. Each offering still has one issuer link.
+
+Use `multiple: true` only when the evidence supports distinct values.
+Every projection into that destination must agree on the choice. Omission
+and `false` both require agreement on one tuple per event, even without a
+uniqueness rule. A uniqueness rule on the event still forbids a second
+distinct tuple. Changing the choice requires fresh approval.
+
+Another citation of `(O1, 10)` points to proceeds row 1 and adds its
+evidence to the fact. In multiple mode, the event and every projected role
+must match to share a row. For a Decimal role, `"10"` and `"10.0"` share
+a value, as do `"10/1"` and `"20/2"` for Rational. A String role keeps
+these spellings distinct. The first spelling and row binding stay in place. To distinguish
+two separate 10 million tranches of O1, include a tranche identifier in
+the source and map it to a role in the destination.
 
 ## Preview, then apply
 

@@ -57,9 +57,9 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 | --- | --- | --- | --- |
 | `Move` | class(BaseModel) | 68 | (no docstring) |
 | `Decision` | class(BaseModel) | 75 | (no docstring) |
-| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 381 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `journal_entries(model_path)` | function | 781 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
-| `main(argv)` | function | 842 | (no docstring) |
+| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 399 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `journal_entries(model_path)` | function | 799 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
+| `main(argv)` | function | 860 | (no docstring) |
 
 ## gnd.evolve.consolidation_inputs — `src/gnd/evolve/consolidation_inputs.py`
 Components: evolve.candidates
@@ -355,7 +355,7 @@ Build the proposal of one reviewed fact-level restructuring.
 | `ReviewedEdit` | class(BaseModel) | 50 | (no docstring) |
 | `Restructure` | class(ReviewedEdit) | 58 | (no docstring) |
 | `movement_id(summary)` | function | 117 | Bind reviewed assignments and output row indices even when the candidate bytes are identical. |
-| `build(document, model_text, group, body, *, actor, taken, passages, serialize, redacted) -> tuple[E…` | function | 123 | The proposal for BODY over DOCUMENT, and the lists a reviewer reads: added, removed, rewired. |
+| `build(document, model_text, group, body, *, index, actor, taken, passages, serialize, redacted) -> …` | function | 123 | The proposal for BODY over DOCUMENT, and the lists a reviewer reads: added, removed, rewired. |
 | `build_proposal(document, model_text, operations, body, actor, serialize) -> EvolutionProposal` | function | 295 | Replay a driver-built edit once to bind its candidate text to the reviewed operations. |
 
 ## gnd.evolve.restructure_rows — `src/gnd/evolve/restructure_rows.py`
@@ -364,10 +364,10 @@ Project cited source rows into an event's facts during a reviewed restructuring.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Assignment` | class(_Entry) | 16 | One occurrence, addressed within its source fact at the reviewed digest. |
-| `Projection` | class(_Entry) | 30 | Map every non-event target role to the source role supplying its value. |
-| `RowMapping` | class(_Entry) | 37 | The event of each row and the destinations of its displaced roles. |
-| `move_rows(body, facts, added, redacted)` | function | 154 | Fill only the private candidate copies. Return rewired rows and source-to-output bindings. |
+| `Assignment` | class(_Entry) | 19 | One occurrence, addressed within its source fact at the reviewed digest. |
+| `Projection` | class(_Entry) | 33 | Map every non-event target role to the source role supplying its value. |
+| `RowMapping` | class(_Entry) | 42 | The event of each row and the destinations of its displaced roles. |
+| `move_rows(body, facts, added, redacted, *, index)` | function | 174 | Fill only the private candidate copies. Return rewired rows and source-to-output bindings. |
 
 ## gnd.evolve.service — `src/gnd/evolve/service.py`
 Components: evolve.service

@@ -125,14 +125,18 @@ def _rebind(made, decision, options, document):
     return cases._decision(consolidation.step(made.model, **options), decision["restructure"])
 
 
-@pytest.mark.parametrize("allowed, accepted", [(None, True), (["O1", "O2"], True), (["O1"], False)])
-def test_empty_added_fact_keeps_its_proposed_rule(offerings, allowed, accepted):
-    made, decision, options = offerings
-    body = decision["restructure"]
+def _add_empty_listing(body):
     body["add"].append({"id": "listed_on", "reading": "{Offering} listed by {Organization}",
                         "roles": _roles(event="offering", venue="organization"),
                         "provenance": body["object_types"][0]["provenance"],
                         "constraints": copy.deepcopy(body["add"][1]["constraints"])})
+
+
+@pytest.mark.parametrize("allowed, accepted", [(None, True), (["O1", "O2"], True), (["O1"], False)])
+def test_empty_added_fact_keeps_its_proposed_rule(offerings, allowed, accepted):
+    made, decision, options = offerings
+    body = decision["restructure"]
+    _add_empty_listing(body)
     if allowed:
         body["constraints"] = [_value_rule(body, "code", allowed)]
     if not accepted:
@@ -148,10 +152,38 @@ def test_empty_added_fact_keeps_its_proposed_rule(offerings, allowed, accepted):
     assert listed["constraints"][0]["status"] == "proposed"
 
 
-def _value_rule(body, player, allowed):
+@pytest.mark.parametrize("explicit_empty", [False, True])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_proposed_subset_with_empty_listing(offerings, explicit_empty, reverse):
+    made, decision, options = offerings
+    body = decision["restructure"]
+    _add_empty_listing(body)
+    if explicit_empty:
+        body["add"][-1]["sample_population"] = []
+    left, right = ("offered_by", "listed_on") if reverse else ("listed_on", "offered_by")
+    rule = dict(_rule_metadata(body), type="subset",
+                subset_role_seq=[{"fact_type": left, "role": "event"}],
+                superset_role_seq=[{"fact_type": right, "role": "event"}])
+    body["constraints"] = [rule]
+    before = cases._files(made.folder)
+    if reverse:
+        with pytest.raises(ValueError, match="affected constraint"):
+            _preview(made, decision, options)
+        assert cases._files(made.folder) == before
+        return
+    _accept(made, decision, options)
+    assert cases._files(made.folder) == before
+    consolidation.step(made.model, decision=decision, **options)
+    assert json.loads(made.model.read_bytes())["constraints"] == [rule]
+
+
+def _rule_metadata(body):
     rule = body["add"][1]["constraints"][0]
-    metadata = {k: v for k, v in rule.items() if k != "roles"}
-    return dict(metadata, type="value", object_type=player, allowed=allowed)
+    return {k: v for k, v in rule.items() if k not in ("type", "roles")}
+
+
+def _value_rule(body, player, allowed):
+    return dict(_rule_metadata(body), type="value", object_type=player, allowed=allowed)
 
 
 def test_unplayed_currency_restriction_survives_row_move(offerings):

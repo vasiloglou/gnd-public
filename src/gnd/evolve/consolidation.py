@@ -28,7 +28,7 @@ from gnd.exits import EXIT_CONSOLIDATION_PARTIAL
 from gnd.model import load_model_bytes_composed
 from gnd.model._unattended import _is_int
 from gnd.model_index import ModelIndex
-from gnd.model_queries import ordered_declared_roles
+from gnd.model_queries import named_fact_types, ordered_declared_roles
 from gnd.redaction import RedactionPolicy
 from gnd.values import identity_key
 
@@ -382,6 +382,11 @@ def _check_samples(after, affected, *, rekey_from=None, moving_rows=False):
             # Leave proposals on empty declarations pending. A vacuous join
             # involving populated subjects still needs evidence.
             if verdict == "vacuous" and constraint.get("status") == "proposed" and populated.isdisjoint(touched):
+                continue
+            # The checker decides containment with an empty left side. Omitted
+            # samples there count like an explicit empty list only on a pass.
+            if (verdict == "pass" and constraint.get("type") == "subset" and constraint.get("status") == "proposed"
+                    and missing <= named_fact_types(constraint.get("subset_role_seq"))):
                 continue
             # An object-wide value rule checks every observed value even if
             # some other fact types played by the object have no samples.

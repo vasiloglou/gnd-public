@@ -55,11 +55,11 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Move` | class(BaseModel) | 66 | (no docstring) |
-| `Decision` | class(BaseModel) | 73 | (no docstring) |
-| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 379 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `journal_entries(model_path)` | function | 755 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
-| `main(argv)` | function | 814 | (no docstring) |
+| `Move` | class(BaseModel) | 67 | (no docstring) |
+| `Decision` | class(BaseModel) | 74 | (no docstring) |
+| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 380 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `journal_entries(model_path)` | function | 756 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
+| `main(argv)` | function | 815 | (no docstring) |
 
 ## gnd.evolve.consolidation_inputs — `src/gnd/evolve/consolidation_inputs.py`
 Components: evolve.candidates

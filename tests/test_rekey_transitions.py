@@ -1,8 +1,10 @@
 """Issue 463. Exercise the same reviewed key across independent writers and recovery."""
 
 import copy
+import errno
 import hashlib
 import json
+import os
 from datetime import datetime
 
 import pytest
@@ -73,7 +75,75 @@ def test_selection_is_bounded_without_spending_pairs(divisions):
     assert done["decision"]["work"] == selected["work"]
 
 
-def _start_corpus(tmp_path, extra):
+def test_first_restructure_can_retry_after_failed_journal_link(tmp_path, monkeypatch):
+    path, info = restructure._dispatch(tmp_path)
+    decision = restructure._accepted(path, info, restructure.DISPATCH)
+    original = path.read_bytes()
+    link = os.link
+
+    def no_space(source, destination, **kwargs):
+        if destination == "decisions.json":
+            raise OSError(errno.ENOSPC, "disk full")
+        return link(source, destination, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "link", no_space)
+        with pytest.raises(OSError, match="disk full"):
+            consolidation.step(path, decision=decision, group_id=info["group"]["group_id"])
+    assert path.read_bytes() == original
+    assert consolidation.journal_entries(path) == []
+    assert consolidation.step(path, decision=decision, group_id=info["group"]["group_id"])["reason"] == "completed"
+    assert len(consolidation.journal_entries(path)) == 1
+
+
+@pytest.mark.parametrize("staged", [False, True])
+def test_first_write_residue_does_not_hide_lost_journal(divisions, staged):
+    folder = divisions.folder / ".gnd-consolidation" / hashlib.sha256(divisions.model.name.encode()).hexdigest()
+    folder.mkdir(parents=True)
+    if staged:
+        (folder / ".gnd-staging-decisions.json-0123456789abcdef").write_bytes(b"{")
+    assert divisions.status()["next"] == "grow"
+    runrecord.checkpoint(divisions.record)
+    runrecord.readiness(divisions.record)
+    _apply(divisions, _decision(divisions))
+    # There is no run history pin yet. The evolution directory alone proves
+    # we got past first publication, even with a stale staging file present.
+    (folder / "decisions.json").unlink()
+    assert divisions.status()["next"] == "reconcile"
+    with pytest.raises(ValueError, match="missing consolidation journal"):
+        consolidation.step(divisions.model, rekey="division")
+
+
+def test_held_round_inside_exact_undo_cycle(divisions):
+    model = json.loads(divisions.model.read_text())
+    model["constraints"] = []
+    seed = output.candidate_text(json.loads(json.dumps(model, sort_keys=True)))
+    docs = sorted((divisions.folder / "spec").glob("*.md"))
+    made = Run(divisions.folder.parent / "held", docs, seed=seed)
+    _apply(made, _decision(made))
+    old = made.model.read_bytes()
+    gap = made.write("gap.json", {"document": docs[0].name,
+                                 "specification_gap": {"note": "Check staffing.", "quote": docs[0].read_text()}})
+    assert runrecord.add_round(made.record, reply=gap, round_id="waiting")["outcome"] == "held"
+    _apply(made, _undo(made))
+    assert made.model.read_text() == seed
+    assert made.status()["next"] == "held"
+    correction = _decision(made)
+    correction["rekey"]["proposal_id"] = "corrected"
+    correction["rekey"]["mapping"][0]["new"] = "east-corrected"
+    completed = _apply(made, correction)
+    assert made.status()["model"]["recorded_sha256"] == completed["after"]
+    made.model.write_bytes(old)
+    assert made.status()["next"] == "reconcile"
+    reply = made.write("reply.json", {"document": docs[1].name})
+    stale = hashlib.sha256(old).hexdigest()
+    proposal = made.write("proposal.json", {"proposal_id": "later", "expected_model_sha256": stale,
+                                            "candidate_model": {"sha256": stale}})
+    with pytest.raises(runrecord.RunError, match="does not start"):
+        runrecord.add_round(made.record, reply=reply, proposal=proposal, round_id="later")
+
+
+def _start_corpus(tmp_path, extra, *, swapped=False):
     owners = tmp_path / "owners.md"
     owners.write_text("East has a Corporate division. West has a Corporate division.")
     reports = tmp_path / "reports.md"
@@ -119,9 +189,42 @@ def _start_corpus(tmp_path, extra):
     decision = _decision(made)
     for entry in decision["rekey"]["mapping"]:
         entry["at"][1]["fact_type"] = "report"
+        if swapped:
+            entry["at"][1]["row"] = 1 - entry["at"][1]["row"]
     _apply(made, decision)
     assert made.record.read_bytes() == before
     return made, docs[2:]
+
+
+@pytest.mark.parametrize("confirm", [False, True])
+def test_restoring_reversed_assignment_requires_reconciliation(tmp_path, confirm):
+    made, _ = _start_corpus(tmp_path, 0, swapped=True)
+    swapped = made.model.read_bytes()
+    _apply(made, _undo(made))
+    undone = made.model.read_bytes()
+    correction = _decision(made)
+    correction["rekey"]["proposal_id"] = "corrected"
+    for item in correction["rekey"]["mapping"]:
+        item["at"][1]["fact_type"] = "report"
+    _apply(made, correction)
+    if confirm:
+        assert _confirm_all(made)[0] == 0
+    assert made.checkpoint("--record-review")[0] == 0
+    current = made.model.read_bytes()
+    record = made.record.read_bytes()
+    assert made.status()["next"] == "verify"
+    for stale in (swapped, undone):
+        made.model.write_bytes(stale)
+        status = made.status()
+        assert status["next"] == "reconcile"
+        assert status["model"]["recorded_sha256"] != status["model"]["sha256"]
+        with pytest.raises(runrecord.RunError, match="reconcile"):
+            runrecord.checkpoint(made.record, record_review=True)
+        with pytest.raises(runrecord.RunError, match="reconcile"):
+            runrecord.readiness(made.record)
+        assert made.record.read_bytes() == record
+    made.model.write_bytes(current)
+    assert made.status()["next"] == "verify"
 
 
 def _append(made, doc, number, *, damage=None):

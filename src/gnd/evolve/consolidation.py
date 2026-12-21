@@ -13,6 +13,7 @@ from gnd import input_policy
 from gnd.artifacts import (
     ArtifactError,
     canonical_json_bytes,
+    has_publication_evidence,
     publish_leaf_atomic,
     read_regular_bounded,
     sha256_hex,
@@ -773,7 +774,7 @@ def journal_entries(model_path):
     except (FileNotFoundError, ArtifactError) as error:
         if not _missing_artifact(error):
             raise
-        if (root / folder).is_dir():
+        if has_publication_evidence(root, folder + "/decisions.json"):
             raise ValueError("restore the missing consolidation journal before continuing") from error
         return []
     state = input_policy.loads(raw, max_bytes=64 * 1024 * 1024)

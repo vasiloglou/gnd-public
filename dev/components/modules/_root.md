@@ -201,35 +201,36 @@ Bounded, no-follow artifact reads and publication primitives.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ArtifactError` | class(Exception) | 77 | An artifact path, identity, bound, or publication invariant failed. |
-| `ArtifactSizeError` | class(ArtifactError) | 81 | A regular file exceeds the caller's byte budget. |
-| `ArtifactIdentityError` | class(ArtifactError) | 85 | A descriptor-bound leaf changed from an identity already budgeted. |
-| `LeafSnapshot` | class(BaseModel) | 89 | Stable identity observed while one regular leaf descriptor was open. |
-| `TreeFile` | class(BaseModel) | 104 | One regular leaf in a complete tree inventory. |
-| `TrackedRegularEntry` | class(BaseModel) | 116 | One LISTED regular leaf, observed while its descriptor was open. |
-| `TrackedSymlinkEntry` | class(BaseModel) | 131 | One LISTED symlink leaf, described by its LEXICAL target, never followed. |
-| `TreeInventory` | class(BaseModel) | 145 | Canonical identity of all regular leaves beneath one real directory. |
-| `is_sha256_hex(value) -> bool` | function | 170 | Whether value is an unprefixed lowercase ASCII SHA-256 hex string. |
-| `canonical_json_bytes(value, *, exact_numbers) -> bytes` | function | 179 | Return the one canonical JSON document form every stored digest is over. |
-| `json_pointer(parts) -> str` | function | 221 | The RFC 6901 JSON pointer for PARTS: each part after a ``/``, with ``~`` written |
-| `canonical_json_text(value) -> str` | function | 227 | Return the canonical JSON form as text, without the trailing newline. |
-| `sha256_hex(data) -> str` | function | 237 | Return the lowercase hex content digest of ``data``. |
-| `tree_sha256_from_inventory(files) -> str` | function | 249 | Return the tree identity of a *declared* file inventory. |
-| `read_regular_file_bytes(root, relative, *, label, max_bytes, expected_root) -> bytes` | function | 262 | Read one regular leaf from an explicitly trusted directory anchor. |
-| `tree_sha256_from_directory(root, *, label, max_entries, max_bytes, relative) -> str` | function | 292 | Return the tree identity of a real directory root, by walking descriptors. |
-| `read_regular_bounded_at(root_fd, relative, *, max_bytes, expected, expected_stat) -> tuple[bytes, L…` | function | 731 | Read one leaf beneath a caller-owned retained root descriptor. |
-| `stat_leaf_at(root_fd, relative) -> os.stat_result` | function | 755 | No-follow stat one leaf beneath a caller-owned root descriptor. |
-| `readlink_at(root_fd, relative, *, expected_stat) -> str` | function | 789 | No-follow read of one symlink's VERBATIM target, re-statted after reading. |
-| `snapshot_tracked_roster(root, roster, *, label, relative, max_entries, max_file_bytes, max_total_by…` | function | 843 | Observe exactly the leaves a caller listed, and return their identity. |
-| `read_regular_bounded(root, relative, *, max_bytes, expected, expected_root) -> tuple[bytes, LeafSna…` | function | 922 | Read one contained regular leaf through no-follow descriptors. |
-| `inventory_tree(root, *, max_files, max_file_bytes, max_total_bytes, max_depth, expected_root) -> Tr…` | function | 1092 | Inventory every regular leaf beneath ``root`` in stable POSIX order. |
-| `remove_regular_if_unchanged(root, relative, *, expected, expected_root) -> None` | function | 1303 | Remove one regular leaf only while it has the identity already read. |
-| `publish_leaf_atomic(root, relative, data, *, expected, expected_root, mode) -> LeafSnapshot` | function | 1408 | Publish one complete leaf, requiring absence or an exact prior identity. |
-| `publish_directory_once(root, relative, files, *, manifest_name, max_files, max_file_bytes, max_tota…` | function | 1539 | Publish one descriptor-bound directory, writing its manifest leaf last. |
-| `canonical_report_text(payload) -> str` | function | 1758 | The payload as canonical JSON: sorted keys, no NaN, stable separators. |
-| `reject_json_constant(token) -> None` | function | 1769 | (no docstring) |
-| `reject_json_duplicate_pairs(pairs) -> dict[str, Any]` | function | 1773 | (no docstring) |
-| `reject_json_duplicate_pairs_result(pairs) -> dict[str, Any]` | function | 1782 | (no docstring) |
+| `ArtifactError` | class(Exception) | 78 | An artifact path, identity, bound, or publication invariant failed. |
+| `ArtifactSizeError` | class(ArtifactError) | 82 | A regular file exceeds the caller's byte budget. |
+| `ArtifactIdentityError` | class(ArtifactError) | 86 | A descriptor-bound leaf changed from an identity already budgeted. |
+| `LeafSnapshot` | class(BaseModel) | 90 | Stable identity observed while one regular leaf descriptor was open. |
+| `TreeFile` | class(BaseModel) | 105 | One regular leaf in a complete tree inventory. |
+| `TrackedRegularEntry` | class(BaseModel) | 117 | One LISTED regular leaf, observed while its descriptor was open. |
+| `TrackedSymlinkEntry` | class(BaseModel) | 132 | One LISTED symlink leaf, described by its LEXICAL target, never followed. |
+| `TreeInventory` | class(BaseModel) | 146 | Canonical identity of all regular leaves beneath one real directory. |
+| `is_sha256_hex(value) -> bool` | function | 171 | Whether value is an unprefixed lowercase ASCII SHA-256 hex string. |
+| `canonical_json_bytes(value, *, exact_numbers) -> bytes` | function | 180 | Return the one canonical JSON document form every stored digest is over. |
+| `json_pointer(parts) -> str` | function | 222 | The RFC 6901 JSON pointer for PARTS: each part after a ``/``, with ``~`` written |
+| `canonical_json_text(value) -> str` | function | 228 | Return the canonical JSON form as text, without the trailing newline. |
+| `sha256_hex(data) -> str` | function | 238 | Return the lowercase hex content digest of ``data``. |
+| `tree_sha256_from_inventory(files) -> str` | function | 250 | Return the tree identity of a *declared* file inventory. |
+| `read_regular_file_bytes(root, relative, *, label, max_bytes, expected_root) -> bytes` | function | 263 | Read one regular leaf from an explicitly trusted directory anchor. |
+| `tree_sha256_from_directory(root, *, label, max_entries, max_bytes, relative) -> str` | function | 293 | Return the tree identity of a real directory root, by walking descriptors. |
+| `read_regular_bounded_at(root_fd, relative, *, max_bytes, expected, expected_stat) -> tuple[bytes, L…` | function | 732 | Read one leaf beneath a caller-owned retained root descriptor. |
+| `stat_leaf_at(root_fd, relative) -> os.stat_result` | function | 756 | No-follow stat one leaf beneath a caller-owned root descriptor. |
+| `readlink_at(root_fd, relative, *, expected_stat) -> str` | function | 790 | No-follow read of one symlink's VERBATIM target, re-statted after reading. |
+| `snapshot_tracked_roster(root, roster, *, label, relative, max_entries, max_file_bytes, max_total_by…` | function | 844 | Observe exactly the leaves a caller listed, and return their identity. |
+| `read_regular_bounded(root, relative, *, max_bytes, expected, expected_root) -> tuple[bytes, LeafSna…` | function | 923 | Read one contained regular leaf through no-follow descriptors. |
+| `inventory_tree(root, *, max_files, max_file_bytes, max_total_bytes, max_depth, expected_root) -> Tr…` | function | 1093 | Inventory every regular leaf beneath ``root`` in stable POSIX order. |
+| `remove_regular_if_unchanged(root, relative, *, expected, expected_root) -> None` | function | 1304 | Remove one regular leaf only while it has the identity already read. |
+| `has_publication_evidence(root, relative) -> bool` | function | 1413 | Does the leaf's parent contain more than unfinished first-write staging files? |
+| `publish_leaf_atomic(root, relative, data, *, expected, expected_root, mode) -> LeafSnapshot` | function | 1444 | Publish one complete leaf, requiring absence or an exact prior identity. |
+| `publish_directory_once(root, relative, files, *, manifest_name, max_files, max_file_bytes, max_tota…` | function | 1575 | Publish one descriptor-bound directory, writing its manifest leaf last. |
+| `canonical_report_text(payload) -> str` | function | 1794 | The payload as canonical JSON: sorted keys, no NaN, stable separators. |
+| `reject_json_constant(token) -> None` | function | 1805 | (no docstring) |
+| `reject_json_duplicate_pairs(pairs) -> dict[str, Any]` | function | 1809 | (no docstring) |
+| `reject_json_duplicate_pairs_result(pairs) -> dict[str, Any]` | function | 1818 | (no docstring) |
 
 ## gnd.assurance_claims — `src/gnd/assurance_claims.py`
 Components: assurance.claims
@@ -1402,11 +1403,11 @@ The record of an ontology run: its documents, its rounds and its checkpoints.
 | `parse_run(document) -> dict[str, Any]` | function | 126 | DOCUMENT as a checked run record; raises RunError naming the first key it refuses. |
 | `load_run(path) -> tuple[dict[str, Any], bytes]` | function | 249 | The checked run record at PATH and its bytes. |
 | `init(run_path, *, model, documents, interval, needs, document_type) -> dict[str, Any]` | function | 293 | Write a new run record at RUN_PATH for MODEL over DOCUMENTS, in order. |
-| `add_round(run_path, *, reply, round_id, proposal, round_file, rerun_of, amended_document, amends) -…` | function | 470 | Record one round of the run from its REPLY; returns the round as recorded. |
-| `status(run_path) -> dict[str, Any]` | function | 600 | What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``). |
-| `checkpoint(run_path, *, resolutions, population, keeps, nominations, documents, record_review) -> t…` | function | 674 | The checkpoint packet of the run, whether the checkpoint is held, and the step that records the review. |
-| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports, scores…` | function | 779 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
-| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 866 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
+| `add_round(run_path, *, reply, round_id, proposal, round_file, rerun_of, amended_document, amends) -…` | function | 504 | Record one round of the run from its REPLY; returns the round as recorded. |
+| `status(run_path) -> dict[str, Any]` | function | 636 | What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``). |
+| `checkpoint(run_path, *, resolutions, population, keeps, nominations, documents, record_review) -> t…` | function | 716 | The checkpoint packet of the run, whether the checkpoint is held, and the step that records the review. |
+| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports, scores…` | function | 821 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
+| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 908 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
 
 ## gnd.safefs — `src/gnd/safefs.py`
 Components: infra.safe_filesystem

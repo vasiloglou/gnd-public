@@ -328,23 +328,35 @@ def _followed(base: Path, run: dict[str, Any], start: str, *, journal=None) -> l
     from gnd import decisions
 
     reached = [start]
-    changes: list[tuple[str, str]] = []
     try:
-        changes += decisions.root_changes(_inside(base, run["model"]["path"]))
+        decisions_log = decisions.root_changes(_inside(base, run["model"]["path"]))
     except (decisions.DecisionsError, RunError, OSError):
-        pass
+        decisions_log = []
     if journal is None:
         journal = _journal(base, run)
-    changes.extend((entry["model_sha256"], entry["after"]) for entry in journal)
-    # Undo can restore the exact bytes of an earlier root. Consume each
-    # recorded transition once, including a return to a known digest.
-    following = defaultdict(deque)
-    for before, after in changes:
-        if before != after:
-            following[before].append(after)
-    while destinations := following.get(reached[-1]):
-        reached.append(destinations.popleft())
-    return reached
+    # An undo can restore earlier bytes. Never replay a transition preceding
+    # that undo, even when a held round starts us in the middle of the cycle.
+    # If both logs leave the same digest, the reversible journal steps come
+    # first: a decision advances the reviewed include and cannot be undone.
+    streams = ([(row["model_sha256"], row["after"]) for row in journal], decisions_log)
+    following = [defaultdict(deque) for _ in streams]
+    positions = [0 for _ in streams]
+    for stream, changes in zip(following, streams):
+        for position, (before, after) in enumerate(changes):
+            if before != after:
+                stream[before].append((position, after))
+    while True:
+        for index, stream in enumerate(following):
+            choices = stream.get(reached[-1])
+            while choices and choices[0][0] < positions[index]:
+                choices.popleft()
+            if choices:
+                position, after = choices.popleft()
+                positions[index] = position + 1
+                reached.append(after)
+                break
+        else:
+            return reached
 
 
 def _journal(base: Path, run: dict[str, Any], *, pin: bool = False) -> list[dict[str, Any]]:
@@ -435,13 +447,34 @@ def _families(model: Any, finder: dict[str, Any], journal: list[dict[str, Any]],
     return {"families": rows, "without_outcome": sum(1 for row in rows if row["outcome"] is None)}
 
 
-def _recorded_digest(base: Path, run: dict[str, Any], now: str, *, journal=None) -> str:
-    """The model digest the record expects: NOW when the record accounts for it, else the last it knows."""
-    digest = [run["model"]["sha256_at_init"], *(entry["model_sha256"] for entry in run["rounds"])][-1]
-    return now if now in _followed(base, run, digest, journal=journal) else digest
+def _recorded_path(base: Path, run: dict[str, Any], *, journal) -> list[str]:
+    """Follow the changes since the last growth. Held rounds never change the root."""
+    digest = next((row["model_sha256"] for row in reversed(run["rounds"]) if row["outcome"] == "applied"),
+                  run["model"]["sha256_at_init"])
+    return _followed(base, run, digest, journal=journal)
 
 
-def _applied_by(base: Path, run: dict[str, Any], proposal: str | Path | None, round_id: str, now: str, *, journal) -> None:
+def _check_history(run, journal, reached, *, candidate=()):
+    """A missing decision-log link must not turn a historical prefix into a live root."""
+    known = set(reached)
+    for row in reversed(run["rounds"]):
+        if row["outcome"] == "applied":
+            break
+        if row["model_sha256"] not in known:
+            raise RunError("restore the changes leading to the held round and reconcile")
+    if run["checkpoints"]:
+        last = run["checkpoints"][-1]
+        if last["documents_reviewed"] == len(_completed(run)) and last["model_sha256"] not in known:
+            raise RunError("restore the changes leading to the recorded review and reconcile")
+    # An applied proposal can bridge the old and new roots before its round
+    # is recorded. Once this path touches the journal it must reach its end.
+    known.update(candidate)
+    if journal and journal[-1]["after"] not in known and any(row["after"] in known for row in journal):
+        raise RunError("restore the changes leading to the latest consolidation and reconcile")
+
+
+def _applied_by(base: Path, run: dict[str, Any], proposal: str | Path | None, round_id: str, now: str, *,
+                reached: list[str], journal) -> None:
     """Refuse an applied round the record cannot tie to the model as it is.
 
     The round's PROPOSAL must start from a digest the record accounts for and
@@ -460,10 +493,11 @@ def _applied_by(base: Path, run: dict[str, Any], proposal: str | Path | None, ro
         raise RunError("proposal refused: it is not an evolution proposal")
     if document["proposal_id"] != round_id:
         raise RunError(f"the proposal is {document['proposal_id']}, not the round {round_id}")
-    known = [run["model"]["sha256_at_init"], *(entry["model_sha256"] for entry in run["rounds"])][-1]
-    if document["expected_model_sha256"] not in _followed(base, run, known, journal=journal):
+    if document["expected_model_sha256"] != reached[-1]:
         raise RunError("the proposal does not start from the model the run recorded: reconcile first")
-    if now not in _followed(base, run, candidate["sha256"], journal=journal):
+    applied = _followed(base, run, candidate["sha256"], journal=journal)
+    _check_history(run, journal, reached, candidate=applied)
+    if now != applied[-1]:
         raise RunError("the model is not the one the proposal makes: apply the proposal, or reconcile")
 
 
@@ -519,11 +553,13 @@ def add_round(run_path: str | Path, *, reply: str | Path, round_id: str, proposa
         raise RunError(f"reply refused: {error}") from None
     now = _model_digest(base, run)
     journal = _journal(base, run, pin=True)
-    recorded = _recorded_digest(base, run, now, journal=journal)
+    reached = _recorded_path(base, run, journal=journal)
     if gap is None:
-        _applied_by(base, run, proposal, round_id, now, journal=journal)
+        _applied_by(base, run, proposal, round_id, now, reached=reached, journal=journal)
     elif proposal is not None:
         raise RunError("a held round has no proposal")
+    else:
+        _check_history(run, journal, reached)
     from gnd.datafile import load_model_file
     from gnd.evolve.rekey import check_rekeyed_samples
 
@@ -540,7 +576,7 @@ def add_round(run_path: str | Path, *, reply: str | Path, round_id: str, proposa
                              "open_questions": [{key: question[key] for key in ("note", "quote", "step") if key in question}
                                                 for question in parsed["open_questions"]]}
     if gap is not None:
-        if now != recorded:
+        if now != reached[-1]:
             raise RunError("a held round leaves the model as it was, and the model's digest has moved")
         if rerun_of is not None:
             raise RunError("a rerun that declares a gap is a new held round: give no --rerun-of")
@@ -611,7 +647,13 @@ def status(run_path: str | Path) -> dict[str, Any]:
         journal = _journal(base, run)
     except RunError as error:
         journal, journal_issue = [], str(error)
-    recorded = _recorded_digest(base, run, now, journal=journal)
+    reached = _recorded_path(base, run, journal=journal)
+    recorded = reached[-1]
+    if not journal_issue:
+        try:
+            _check_history(run, journal, reached)
+        except RunError as error:
+            journal_issue = str(error)
     completed = _completed(run)
     reviewed = run["checkpoints"][-1]["documents_reviewed"] if run["checkpoints"] else 0
     since = completed[reviewed:]

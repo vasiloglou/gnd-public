@@ -57,8 +57,8 @@ an existing one. `gnd ontology run round RUN --reply REPLY --round ID [--proposa
 [--round-file FILE]` records one round after its proposal was applied; the reply is read
 again, so a reply that `gnd evolve from-reply` refuses is refused here. An applied round
 names its proposal with `--proposal`: the proposal's id is the round's, it starts from a
-model digest the record accounts for, and the model as it is must be the one the proposal
-makes, directly or through decisions the root's own decision log records. A model changed
+model digest at the end of the recorded changes, and the model as it is must be the one the proposal
+makes, including any later recorded decisions or consolidations. A model changed
 any other way is never recorded as a round's; a held round names no proposal. A document is counted once. A reply that
 declares a specification gap is recorded as `held`, and the model must not have moved. A
 later round answers it with `--rerun-of ID`; a later reply about the held document itself is
@@ -71,16 +71,21 @@ rerun cites.
 the record accounts for, the documents with `completed`, the rounds, `documents_completed`,
 `documents_reviewed`, `held_rounds`, the `signals`, the `due` reasons and `next`.
 
-The record accounts for the digest the last round left, and for a digest reached from it by
+Starting from the last applied round's digest (or the initial digest), follow
 the checkpoints of the root's decision log ([decisions format](../../gnd-orm-core/references/decisions-format.md))
-or by a completed decision in the root's consolidation journal, including a
+and completed decisions in the root's consolidation journal, including a
 [restructuring or re-key](../../gnd-consolidate/references/restructuring.md). A journal entry counts
 only for a completed mutation whose evolution record beside the journal states the same
 proposal and the same two model digests. An undo may return to an earlier
-digest. The run follows each recorded transition once, so a later correction
-from that same digest remains accounted for. A
+digest. The run follows each recorded transition in order at most once.
+The path must account for held rounds and the latest review since that
+growth, and reach the end of any consolidation history it traverses.
+Only the final digest is current. Restoring an intermediate model from a
+backup requires reconciliation, even if that version once passed review. A
 `leave` changes no model and accounts for no digest. A log or journal that does not read
-accounts for nothing. If the journal is unreadable, a re-key or undo lacks
+accounts for nothing. If the first journal write stops before publication,
+an empty directory or leftover staging files alone allow a retry. A missing
+journal alongside evolution records requires restoration. If the journal is unreadable, a re-key or undo lacks
 its matching evolution record, or the recorded history no longer matches,
 status reports `journal_issue` and requires reconciliation even when a
 later round accounts for the current model digest. Restore the journal and

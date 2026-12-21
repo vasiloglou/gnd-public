@@ -313,6 +313,7 @@ def test_reject_dependency_and_undo_preserve_unrelated_review(divisions):
     model["fact_types"].append(other)
     made = Run(divisions.folder.parent / "other", list((divisions.folder / "spec").iterdir()), seed=json.dumps(model))
     _apply(made, _decision(made))
+    before_confirmation = made.model.read_bytes()
     assert _decide(made, _confirm("count_at_org"))[0] == 0
     pin = decisions.reviewed_paths(made.model)[0]
     before, reviewed = made.model.read_bytes(), pin.read_bytes()
@@ -337,7 +338,20 @@ def test_reject_dependency_and_undo_preserve_unrelated_review(divisions):
         "split-divisions", "restore-divisions"]
     corrected = _decision(made)
     corrected["rekey"]["proposal_id"] = "corrected"
+    corrected["rekey"]["mapping"][0]["new"] = "corrected-east"
     _apply(made, corrected)
+    current = made.model.read_bytes()
+    # Restoring the root without its include makes the intervening decision
+    # look unfinished. The later correction still rules out this prefix.
+    for reviewed in (False, True):
+        if reviewed:
+            assert made.checkpoint("--record-review")[0] == 0
+        made.model.write_bytes(before_confirmation)
+        assert made.status()["next"] == "reconcile"
+        with pytest.raises(runrecord.RunError, match="reconcile"):
+            runrecord.checkpoint(made.record)
+        made.model.write_bytes(current)
+        assert made.status()["next"] == "grow"
 
 
 def test_undo_refuses_later_edits(divisions):

@@ -2103,7 +2103,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### infra.artifacts
 - does: Read bounded filesystem artifacts and publish files or manifest-last directories with identity checks and optional owner-only access.
-- verbs: read_regular_bounded, publish_leaf_atomic, publish_directory_once, canonical JSON, JSON pointer, RFC 6901 pointer, json_pointer, serialize bytes, hash content, digest tree, inventory files, no follow, reject symlinks, compare and swap, atomic publication, snapshot roster, bounded read
+- verbs: read_regular_bounded, publish_leaf_atomic, has_publication_evidence, publish_directory_once, canonical JSON, JSON pointer, RFC 6901 pointer, json_pointer, serialize bytes, hash content, digest tree, inventory files, no follow, reject symlinks, compare and swap, atomic publication, snapshot roster, bounded read
 - in: trusted root and relative paths; bytes or file inventories
 - out: bytes and LeafSnapshot; published TreeInventory
 - status: canonical

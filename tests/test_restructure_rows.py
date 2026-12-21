@@ -1,0 +1,409 @@
+"""Issue 465. A decision, never the order of observations, joins facts into events."""
+
+import copy
+import hashlib
+import json
+
+import pytest
+import test_oq3c_restructure as cases
+from support.oq_run import Run, seed_text
+from test_consolidation_rekey import _confirm, _decide
+
+from gnd import runrecord
+from gnd.datafile import load_model_file
+from gnd.evolve import consolidation
+from gnd.evolve.candidates import discover_candidates
+
+
+def _roles(**players):
+    return [{"role_name": name, "object_type": player} for name, player in players.items()]
+
+
+def _value(name, primitive="String"):
+    return {"id": name, "name": name.title(), "kind": "value", "primitive": primitive}
+
+
+def _source(name, doc, reading, player, values):
+    return {"id": name, "reading": reading, "quote": doc.read_text(),
+            "roles": _roles(org="organization", value=player),
+            "rows": [{"values": {"org": "Acme", "value": value}, "quote": line}
+                     for value, line in zip(values, doc.read_text().splitlines(), strict=True)]}
+
+
+def _mapping(name, keys, *extra):
+    return {"fact_type": name, "assignments": [{"row": i, "key": key} for i, key in enumerate(keys)],
+            "project": [{"fact_type": "offered_by", "roles": {"issuer": "org"}}, *extra]}
+
+
+@pytest.fixture
+def offerings(tmp_path):
+    dates, amounts, later = [tmp_path / name for name in ("dates.md", "amounts.md", "market.md")]
+    dates.write_text("Acme issued 1 million shares on 2024-03-01.\nAcme issued 2 million shares on 2025-06-12.")
+    amounts.write_text("Acme raised 30 million in 2025.\nAcme raised 10 million in 2024.")
+    later.write_text("O1 traded in Paris.")
+    need = {"id": "event-totals", "question": "When and how much did each offering raise?",
+            "parts": [{"name": "offering", "kind": "entity"},
+                      {"name": "day", "kind": "value", "primitive": "Date"},
+                      {"name": "amount", "kind": "value", "primitive": "Integer"}],
+            "grain": "offering", "rows_per_instance": "many",
+            "binding": {"body": [{"fact_type": "issued_on", "bind": {"event": "$event", "value": "$day"}},
+                                 {"fact_type": "proceeds", "bind": {"event": "$event", "amount": "$amount"}}],
+                        "head": {"offering": "$event", "day": "$day", "amount": "$amount"}}}
+    made = Run(tmp_path / "run", [dates, amounts, later], seed=seed_text("urn:example:offerings", dates),
+               needs={"format": "gnd-needs-v1", "needs": [need]})
+    first = {"document": dates.name,
+             "object_types": [_value("organization"), _value("day", "Date"), _value("shares", "Integer")],
+             "fact_types": [_source("issued_on", dates, "{Organization} issued on {Day}", "day",
+                                    ["2024-03-01", "2025-06-12"]),
+                            _source("issued_shares", dates, "{Organization} issued {Shares}", "shares", [1, 2])]}
+    second = {"document": amounts.name, "object_types": [_value("amount", "Integer")],
+              "fact_types": [_source("raised", amounts, "{Organization} raised {Amount}", "amount", [30, 10])],
+              "constraints": [{"host": "raised", "basis": "rows", "cue": amounts.read_text(),
+                               "constraint": {"type": "uniqueness", "roles": ["org", "value"]},
+                               "quote": amounts.read_text(), "rationale": "One row per observation."}]}
+    for doc, reply in ((dates, first), (amounts, second)):
+        for obj in reply["object_types"]:
+            obj["quote"] = doc.read_text()
+        made.grow(made.write(doc.stem + ".json", reply), doc.stem)
+
+    members = ["issued_on", "raised", "issued_shares"]
+    groups = [{"members": members, "relation": "overlap", "rationale": "These describe the same two offerings.",
+               "evidence": [{"member": name, "declaration": name, "bearing": "supports"} for name in members]}]
+    path = made.write("nominate.json", {"version": 1, "model_sha256": hashlib.sha256(made.model.read_bytes()).hexdigest(),
+                                       "groups": groups})
+    report = discover_candidates(load_model_file(made.model), nominations=groups)
+    group = next(g for g in report["groups"] if g["signal"] == "nominated")
+    options = {"nominations_path": path, "group_id": group["group_id"]}
+    info = consolidation.step(made.model, **options)
+    facts = {f["id"]: f for f in json.loads(made.model.read_bytes())["fact_types"]}
+    citation = copy.deepcopy(facts["issued_on"]["provenance"]["spans"])
+    body = {"entity": {"id": "offering", "name": "Offering", "kind": "entity",
+                       "reference": {"mode": "popular", "value_type": "code"}},
+            "object_types": [{**_value("code"), "provenance": {"spans": citation}}],
+            "add": [{"id": "offered_by", "reading": "{Offering} is by {Organization}",
+                     "roles": _roles(event="offering", issuer="organization")},
+                    {"id": "proceeds", "reading": "{Offering} raised {Amount}",
+                     "roles": _roles(event="offering", amount="amount"),
+                     "constraints": [{**facts["raised"]["constraints"][0], "roles": ["event"]}]}],
+            "remove": ["raised"],
+            "rewire": [{"fact_type": "issued_on", "role": "org", "role_name": "event",
+                        "reading": "{Offering} occurred on {Day}"},
+                       {"fact_type": "issued_shares", "role": "org", "reading": "{Offering} issued {Shares}"}],
+            "row_mapping": [_mapping("issued_on", ["O1", "O2"]),
+                            _mapping("raised", ["O2", "O1"], {"fact_type": "proceeds", "roles": {"amount": "value"}}),
+                            _mapping("issued_shares", ["O1", "O2"])],
+            "proposal_id": "split-offerings", "requested_at": "2026-12-21T00:00:00Z",
+            "rationale": "Distinguish successive offerings by the same issuer."}
+    return made, cases._decision(info, body), options
+
+
+def _preview(made, decision, options):
+    return consolidation.step(made.model, decision=decision, preview_only=True, **options)["restructure"]
+
+
+def _accept(made, decision, options):
+    summary = _preview(made, decision, options)
+    decision["restructure"]["accepted_blast_radius_sha256"] = summary["blast_radius_sha256"]
+    return summary
+
+
+def test_offerings_survive_review_and_growth(offerings):
+    made, decision, options = offerings
+    before = cases._files(made.folder)
+    old = {f["id"]: f for f in json.loads(made.model.read_bytes())["fact_types"]}
+    preview = _accept(made, decision, options)
+    assert before == cases._files(made.folder)
+    assert preview["row_mapping"] == decision["restructure"]["row_mapping"]
+    assert preview["dropped_proposed_rules"][0]["fact_type"] == "raised"
+    assert preview["added_rules"][0]["fact_type"] == "proceeds"
+    result = consolidation.step(made.model, decision=decision, **options)
+    assert result["decision"]["restructure"] == preview
+    assert result["reason"] == "completed"
+    facts = {f["id"]: f for f in json.loads(made.model.read_bytes())["fact_types"]}
+    assert "raised" not in facts
+    assert facts["proceeds"]["constraints"][0]["status"] == "proposed"
+    for name, role, field, expected in (
+        ("issued_on", "event", "value", {"O1": "2024-03-01", "O2": "2025-06-12"}),
+        ("issued_shares", "org", "value", {"O1": 1, "O2": 2}),
+        ("proceeds", "event", "amount", {"O1": 10, "O2": 30}),
+        ("offered_by", "event", "issuer", {"O1": "Acme", "O2": "Acme"}),
+    ):
+        rows = facts[name]["sample_population"]
+        assert len(rows) == 2 and {r[role]: r[field] for r in rows} == expected
+    for source, target in (("issued_on", "issued_on"), ("issued_shares", "issued_shares"), ("raised", "proceeds")):
+        assert facts[target]["provenance"]["sample_spans"] == old[source]["provenance"]["sample_spans"]
+        for item in old[source]["provenance"]["sample_spans"]:
+            assert item["span"] in facts["offered_by"]["provenance"]["spans"]
+    assert made.status()["next"] != "reconcile"
+    packet = runrecord.checkpoint(made.record)[0]
+    assert any(f["group_id"] == options["group_id"] and f["outcome"] == "consolidated" for f in packet["families"])
+    assert packet["model_sha256"] == result["decision"]["after"]
+    # Only a separate reviewer decision establishes one amount per offering.
+    assert _decide(made, _confirm("proceeds"))[0] == 0
+    resolutions = made.write("reviewed-gaps.json", {"format": "gnd-resolutions-v1", "kept": [
+        {"kind": "name-keyed-entities", "item": "offering",
+         "reason": "The reviewer assigned a unique code to each event across both documents."},
+        *[{"kind": "unconstrained-fact-types", "item": name,
+           "reason": "These observations do not establish a general cardinality rule."}
+          for name in ("issued_on", "issued_shares", "offered_by")]]})
+    assert made.checkpoint("--record-review", "--resolutions", resolutions)[0] == 0
+    readiness, ready = runrecord.readiness(made.record, resolutions=resolutions)
+    assert ready and readiness["needs"] == [{"need": "event-totals", "outcome": "pass"}]
+    quote = made.document("market.md").read_text()
+    reply = {"document": "market.md", "object_types": [{**_value("market"), "quote": quote}],
+             "fact_types": [{"id": "listed", "reading": "{Offering} traded on {Market}", "quote": quote,
+                             "roles": _roles(event="offering", market="market"),
+                             "rows": [{"values": {"event": "O1", "market": "Paris"}, "quote": quote}]}]}
+    assert made.grow(made.write("later.json", reply), "later")["outcome"] == "applied"
+    assert made.status()["documents_completed"] == 3
+
+
+@pytest.mark.parametrize("damage, diagnostic", [
+    ("missing-fact", "every populated"), ("extra-fact", "every populated"), ("duplicate-fact", "every populated"),
+    ("missing-row", "every row"), ("duplicate-row", "duplicate assignment"), ("unknown-row", "unknown row"),
+    ("boolean-row", "assignments"), ("empty-key", "key"), ("numeric-key", "key"), ("untrimmed", "key"),
+    ("conflict", "conflicting values"), ("wrong-type", "invalid or repeated role"),
+    ("missing-role", "unmapped roles"), ("unknown-role", "non-event role"),
+    ("reused-role", "invalid or repeated role"), ("foreign-target", "unknown or repeated projection"),
+    ("injected-row", "holds rows"), ("injected-binding", "sample spans"), ("confirmed", "confirmed"),
+    ("invalid-identifier", "Integer"), ("no-acceptance", "acceptance"), ("stale-model", "differs"),
+])
+def test_invalid_move_is_a_read_only_cli_refusal(offerings, capsys, tmp_path, damage, diagnostic):
+    made, decision, options = offerings
+    body = decision["restructure"]
+    mapping = body["row_mapping"]
+    rows = mapping[1]["assignments"]
+    projects = mapping[1]["project"]
+    if damage == "missing-fact":
+        mapping.pop()
+    elif damage == "extra-fact":
+        mapping.append(_mapping("elsewhere", ["E"]))
+    elif damage == "duplicate-fact":
+        mapping.append(mapping[0])
+    elif damage == "missing-row":
+        rows.pop()
+    elif damage == "duplicate-row":
+        rows[1]["row"] = 0
+    elif damage == "unknown-row":
+        rows[1]["row"] = 2
+    elif damage == "boolean-row":
+        rows[0]["row"] = False
+    elif damage in ("empty-key", "numeric-key", "untrimmed", "conflict"):
+        rows[0]["key"] = {"empty-key": "", "numeric-key": 3, "untrimmed": " O1", "conflict": "O1"}[damage]
+    elif damage == "wrong-type":
+        projects[0]["roles"]["issuer"] = "value"
+    elif damage == "missing-role":
+        projects.pop()
+    elif damage == "unknown-role":
+        projects[0]["roles"] = {"nonexistent": "org"}
+    elif damage == "reused-role":
+        projects[1]["roles"]["amount"] = "org"
+    elif damage == "foreign-target":
+        projects[0]["fact_type"] = "issued_on"
+    elif damage == "injected-row":
+        body["add"][0]["sample_population"] = [{"event": "O3", "issuer": "Other"}]
+    elif damage == "injected-binding":
+        body["add"][0]["provenance"] = {"sample_spans": [{"row": 0}]}
+    elif damage == "confirmed":
+        body["add"][1]["constraints"][0]["status"] = "confirmed"
+    elif damage == "invalid-identifier":
+        body["object_types"][0]["primitive"] = "Integer"
+    elif damage == "stale-model":
+        _accept(made, decision, options)
+        decision["model_sha256"] = "a" * 64
+    before = cases._files(made.folder)
+    path = cases._write(tmp_path, "decision.json", decision)
+    code, _, error = cases._main(capsys, made.model, "--group-id", options["group_id"],
+                                 "--nominations", options["nominations_path"], "--decision", path)
+    assert code == 3 and diagnostic in error, error
+    assert cases._files(made.folder) == before
+
+
+@pytest.mark.parametrize("same_candidate", [True, False])
+def test_acceptance_binds_row_mapping_even_for_same_candidate(offerings, same_candidate):
+    made, decision, options = offerings
+    before = cases._files(made.folder)
+    original = _accept(made, decision, options)
+    body = decision["restructure"]
+    entries = body["row_mapping"][1]["assignments"]
+    if same_candidate:
+        entries.reverse()
+    else:
+        entries[0]["key"], entries[1]["key"] = entries[1]["key"], entries[0]["key"]
+    with pytest.raises(consolidation.EvolutionError, match="accepted blast radius"):
+        consolidation.step(made.model, decision=decision, **options)
+    del body["accepted_blast_radius_sha256"]
+    changed = _preview(made, decision, options)
+    assert (original["candidate_model_sha256"] == changed["candidate_model_sha256"]) == same_candidate
+    assert changed["blast_radius_sha256"] != original["blast_radius_sha256"]
+    assert before == cases._files(made.folder)
+
+
+@pytest.mark.parametrize("stage", ["before", "after", "finalized"])
+def test_retry_is_exactly_once(offerings, monkeypatch, stage):
+    made, decision, options = offerings
+    preview = _accept(made, decision, options)
+    method = "finalize" if stage == "finalized" else "apply"
+    original = getattr(consolidation.EvolutionService, method)
+
+    def interrupt(service, operation):
+        if stage != "before":
+            original(service, operation)
+        raise RuntimeError("interrupted")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(consolidation.EvolutionService, method, interrupt)
+        with pytest.raises(RuntimeError, match="interrupted"):
+            consolidation.step(made.model, decision=decision, **options)
+    wrong = copy.deepcopy(decision)
+    wrong["restructure"]["row_mapping"][0]["assignments"].reverse()
+    with pytest.raises(ValueError, match="pending"):
+        consolidation.step(made.model, decision=wrong, **options)
+    assert consolidation.step(made.model, decision=decision, **options)["reason"] == "completed"
+    assert hashlib.sha256(made.model.read_bytes()).hexdigest() == preview["candidate_model_sha256"]
+    before = cases._files(made.folder)
+    assert consolidation.step(made.model, decision=decision, **options)["reason"] == "already-completed"
+    assert cases._files(made.folder) == before
+    entry, = consolidation.journal_entries(made.model)
+    assert entry["restructure"] == preview
+    assert made.status()["next"] != "reconcile"
+
+
+def test_dispatch_keeps_unrelated_facts_and_redaction(tmp_path):
+    model = cases._dispatch_model()
+    facts = {fact["id"]: fact for fact in model["fact_types"]}
+    facts["parcel_sent_by"]["sample_population"] = [{"parcel": "P", "sender": "S"}]
+    facts["parcel_sent_by"]["roles"][1]["redact"] = True
+    facts["parcel_billed_to"]["sample_population"] = [{"parcel": "P", "sender": "B"}]
+    facts["parcel_sent_on"]["sample_population"] = [{"parcel": "P", "day": "2024-07-01"}]
+    path, info = cases._dispatch(tmp_path, model)
+    body = copy.deepcopy(cases.DISPATCH)
+    body["row_mapping"] = [
+        {"fact_type": name, "assignments": [{"row": 0, "key": "S-1"}],
+         "project": [{"fact_type": "dispatch_of_parcel", "roles": {"parcel": "parcel"}},
+                     *([{"fact_type": "dispatch_by_sender", "roles": {"sender": "sender"}}]
+                       if name == "parcel_sent_by" else [])]}
+        for name in ("parcel_billed_to", "parcel_sent_by")]
+    accepted = cases._accepted(path, info, body)
+    consolidation.step(path, decision=accepted, group_id=info["group"]["group_id"])
+    result = {f["id"]: f for f in json.loads(path.read_bytes())["fact_types"]}
+    assert result["parcel_sent_on"] == facts["parcel_sent_on"]
+    assert result["dispatch_by_sender"]["redact"] is True
+    assert result["dispatch_of_parcel"]["sample_population"] == [{"dispatch": "S-1", "parcel": "P"}]
+    assert result["parcel_billed_to"]["sample_population"] == [{"dispatch": "S-1", "sender": "B"}]
+
+
+def test_row_free_identity_is_unchanged(tmp_path):
+    path, info = cases._dispatch(tmp_path)
+    decision = cases._accepted(path, info, cases.DISPATCH)
+    assert "row_mapping" not in consolidation._payload(consolidation.Decision.model_validate(decision))["restructure"]
+
+
+def test_scrambled_citations_bind_by_row_and_record_every_contributor(offerings):
+    made, decision, options = offerings
+    document = json.loads(made.model.read_bytes())
+    raised = next(f for f in document["fact_types"] if f["id"] == "raised")
+    spans = raised["provenance"]["sample_spans"]
+    spans.reverse()
+    made.model.write_text(json.dumps(document))
+    digest = hashlib.sha256(made.model.read_bytes()).hexdigest()
+    path = options["nominations_path"]
+    nomination = json.loads(path.read_bytes())
+    path.write_text(json.dumps({**nomination, "model_sha256": digest}))
+    info = consolidation.step(made.model, **options)
+    decision = cases._decision(info, decision["restructure"])
+    preview = _accept(made, decision, options)
+    assert preview["projected_rows"]["raised"] == {"offered_by": [1, 0], "proceeds": [0, 1]}
+    consolidation.step(made.model, decision=decision, **options)
+    facts = {f["id"]: f for f in json.loads(made.model.read_bytes())["fact_types"]}
+    assert facts["proceeds"]["provenance"]["sample_spans"] == list(reversed(spans))
+    for entry in spans:
+        assert entry["span"] in facts["offered_by"]["provenance"]["spans"]
+
+
+@pytest.mark.parametrize("pending", [True, False])
+def test_journal_cannot_substitute_another_mapping(offerings, monkeypatch, pending):
+    made, decision, options = offerings
+    _accept(made, decision, options)
+    if pending:
+        def stop(*args):
+            raise RuntimeError("interrupted")
+        with monkeypatch.context() as patch:
+            patch.setattr(consolidation.EvolutionService, "apply", stop)
+            with pytest.raises(RuntimeError):
+                consolidation.step(made.model, decision=decision, **options)
+    else:
+        consolidation.step(made.model, decision=decision, **options)
+    journal, = (made.folder / ".gnd-consolidation").glob("*/decisions.json")
+    state = json.loads(journal.read_bytes())
+    entry = state["pending"] if pending else state["completed"][0]
+    entry["restructure"]["projected_rows"]["raised"]["offered_by"].reverse()
+    journal.write_text(json.dumps(state))
+    before = cases._files(made.folder)
+    with pytest.raises(ValueError, match="row mapping"):
+        if pending:
+            consolidation.step(made.model, **options)
+        else:
+            consolidation.journal_entries(made.model)
+    assert cases._files(made.folder) == before
+
+
+@pytest.mark.parametrize("damage", ["confirmed", "reader", "outside", "bad-provenance", "bad-span", "unused"])
+def test_populated_restructuring_keeps_existing_guards(tmp_path, damage):
+    model = cases._dispatch_model()
+    fact = model["fact_types"][0]
+    fact["sample_population"] = [{"parcel": "P", "sender": "S"}]
+    body = copy.deepcopy(cases.DISPATCH)
+    body["row_mapping"] = [{"fact_type": fact["id"], "assignments": [{"row": 0, "key": "D"}],
+                            "project": [{"fact_type": "dispatch_of_parcel", "roles": {"parcel": "parcel"}},
+                                        {"fact_type": "dispatch_by_sender", "roles": {"sender": "sender"}}]}]
+    if damage == "confirmed":
+        model = cases._with_rule(model, fact["id"], "confirmed")
+        reason = "confirmed rule"
+    elif damage == "reader":
+        model["constraints"] = [cases._proposed(type="subset",
+                                  subset_role_seq=[{"fact_type": "parcel_sent_by", "role": "parcel"}],
+                                  superset_role_seq=[{"fact_type": "parcel_billed_to", "role": "parcel"}])]
+        reason = "read by a rule"
+    elif damage == "outside":
+        body["remove"].append("depot_serves")
+        reason = "reviewed group"
+    elif damage == "bad-provenance":
+        body["add"][0]["provenance"] = "uncited"
+        reason = "invalid provenance"
+    elif damage == "bad-span":
+        body["add"][0]["provenance"] = {"spans": "uncited"}
+        reason = "invalid provenance"
+    else:
+        body["row_mapping"][0]["project"][1]["roles"] = {"sender": "parcel"}
+        reason = "invalid or repeated role"
+    path, info = cases._dispatch(tmp_path, model)
+    before = cases._files(path.parent)
+    with pytest.raises(ValueError, match=reason):
+        cases._preview(path, info, body)
+    assert cases._files(path.parent) == before
+
+
+def test_rewire_only_preserves_the_pinned_role_players(tmp_path):
+    model = cases._dispatch_model()
+    model["fact_types"][1]["sample_population"] = [{"parcel": "P", "sender": "B"}]
+    included = cases._write(tmp_path, "types.orm.json", {
+        "version": 4, "model_id": "reviewed-players", "object_types": model["object_types"], "fact_types": []})
+    original = included.read_bytes()
+    pin = {"id": "players", "path": included.name, "sha256": hashlib.sha256(original).hexdigest()}
+    path = cases._write(tmp_path, "model.orm.json", {**model, "object_types": [], "includes": [pin]})
+    report = discover_candidates(load_model_file(path))
+    group = next(g for g in report["groups"] if {"parcel_sent_by", "parcel_billed_to"} <= set(g["members"]))
+    info = consolidation.step(path, group_id=group["group_id"])
+    body = copy.deepcopy(cases.DISPATCH)
+    body["remove"] = []
+    body["add"] = [body["add"][0]]
+    body["row_mapping"] = [{"fact_type": "parcel_billed_to", "assignments": [{"row": 0, "key": "D1"}],
+                            "project": [{"fact_type": "dispatch_of_parcel", "roles": {"parcel": "parcel"}}]}]
+    accepted = cases._accepted(path, info, body)
+    consolidation.step(path, decision=accepted, group_id=group["group_id"])
+    document = json.loads(path.read_bytes())
+    assert included.read_bytes() == original and document["includes"] == [pin]
+    facts = {fact["id"]: fact for fact in document["fact_types"]}
+    assert facts["dispatch_of_parcel"]["sample_population"] == [{"dispatch": "D1", "parcel": "P"}]
+    assert facts["parcel_billed_to"]["sample_population"] == [{"dispatch": "D1", "sender": "B"}]

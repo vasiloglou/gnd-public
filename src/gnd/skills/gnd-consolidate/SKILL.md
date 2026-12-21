@@ -38,7 +38,9 @@ When the answer is `needs-decision`, copy the exact `model_sha256`, `group.group
 - `demote-to-row` replaces a type with a located observation in a surviving fact. Preserve its original support and review the references and constraints affected by the removal.
 - `link-subtype` adds a subtype relationship between selected members. Supply the model's inheritance declaration and check both reference schemes.
 
-For a mutation, prepare one proposal and run the ordinary evolution preview. Inspect the complete candidate, verbalization and blast radius. Include the reviewed preview object in the decision's `preview` field. For a breaking change it must contain acceptance of the exact blast-radius digest. The proposal's audit actor must match the decision. For each deleted sampled fact add a `moves` entry with `source`, `target` and a total `roles` mapping from each old role name to its surviving role. The transfer check compares typed rows and their original spans as multisets.
+- `restructure` introduces a missing entity. For populated facts, assign each row to an instance in [`restructure.row_mapping`](references/restructuring.md#move-inline-samples) and review the driver's preview. Use `rekey` when the entity already exists. Both actions build their own proposals.
+
+For `merge`, `demote-to-row` or `link-subtype`, prepare one proposal and run the ordinary evolution preview. Inspect the complete candidate, verbalization and blast radius. Include the reviewed preview object in the decision's `preview` field. For a breaking change it must contain acceptance of the exact blast-radius digest. The proposal's audit actor must match the decision. For each deleted sampled fact add a `moves` entry with `source`, `target` and a total `roles` mapping from each old role name to its surviving role. The transfer check compares typed rows and their original spans as multisets.
 
 The terminal can create the accepted preview with the installed Python API. After inspecting the preview, provide its exact report digest in `accepted_digest`. Use the same workspace, model and linked-project paths used to produce the reviewed preview.
 

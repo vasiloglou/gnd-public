@@ -29,6 +29,7 @@ from gnd.model import load_model_bytes_composed
 from gnd.model._unattended import _is_int
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles
+from gnd.redaction import RedactionPolicy
 from gnd.values import identity_key
 
 from .candidates import (
@@ -59,7 +60,7 @@ from .rekey import (
     undo,
 )
 from .rekey import build as build_rekey
-from .restructure import Restructure
+from .restructure import Restructure, movement_id
 from .restructure import build as build_restructure
 from .service import EvolutionError, EvolutionService, _missing_artifact, _parse_model_text
 
@@ -455,8 +456,9 @@ def _built_preview(supplied, group, model, raw, report, service, path, root, jou
         proposal, summary = build_rekey(document, text, group, body, model=model, actor=supplied.actor, taken=taken,
                                         serialize=candidate_text)
     else:
+        redacted = RedactionPolicy.from_model(model).effective_roles if body.row_mapping else frozenset()
         proposal, summary = build_restructure(document, text, group, body, actor=supplied.actor, taken=taken,
-                                              passages=passages, serialize=candidate_text)
+                                              passages=passages, serialize=candidate_text, redacted=redacted)
     preview = service.preview(proposal)
     if preview.breaking and body.accepted_blast_radius_sha256 is not None:
         # The service takes an acceptance only for what its operation kinds call breaking; the driver asks for one always.
@@ -468,6 +470,9 @@ def _built_preview(supplied, group, model, raw, report, service, path, root, jou
     if isinstance(body, Rekey):
         check_dependents(model, candidate)
         _check_samples(candidate, set(summary["affected_facts"]), rekey_from=group["evidence"]["name_type"])
+    elif isinstance(body, Restructure) and body.row_mapping:
+        check_dependents(model, candidate)
+        _check_samples(candidate, set(summary["added"] + summary["rewired"]))
     # Both edits change stored identities, whatever the operation kinds say.
     summary.update(breaking=True, blast_radius_sha256=preview.blast_radius.report_sha256,
                    candidate_model_sha256=preview.candidate_model.sha256)
@@ -680,6 +685,13 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
         raise ValueError("pending decision identity differs from its contents")
     # A restructuring or rekey preview is built by the driver and journalled with the pending decision.
     reviewed = accepted.preview or (EvolutionPreview.model_validate(pending["preview"]) if "preview" in pending else None)
+    if accepted.restructure and accepted.restructure.row_mapping:
+        summary = pending.get("restructure")
+        if (not reviewed or not isinstance(summary, dict)
+                or summary.get("row_mapping") != [m.model_dump(mode="json") for m in accepted.restructure.row_mapping]
+                or reviewed.blast_radius.report_sha256 != accepted.restructure.accepted_blast_radius_sha256):
+            raise ValueError("restore the pending restructuring and its accepted preview")
+        _check_movement(summary, reviewed.proposal.operations)
     if reviewed:
         _, live = read_regular_bounded(root, path.name, max_bytes=input_policy.MAX_BYTES)
         decision_log.require_complete(path, live.sha256)
@@ -736,6 +748,17 @@ MUTATIONS = ("merge", "demote-to-row", "link-subtype", "restructure", "rekey")
 
 def _digest(value):
     return isinstance(value, str) and len(value) == 64 and set(value) <= _HEX
+
+
+def _check_movement(summary, operations):
+    """The stored source and output row numbers must belong to the accepted proposal."""
+    first = operations[0].operation_id if operations else ""
+    mapped = isinstance(summary, dict) and ("row_mapping" in summary or "projected_rows" in summary)
+    if not mapped and not first.startswith("introduce-"):
+        return
+    if (not mapped or not summary.get("row_mapping") or not summary.get("projected_rows")
+            or first != movement_id(summary)):
+        raise ValueError("restore the row mapping matching the recorded restructuring")
 
 
 def _check_rekey_record(summary, record):
@@ -807,6 +830,8 @@ def journal_entries(model_path):
                 name, entry["proposal_sha256"], entry["model_sha256"], entry["after"]):
             if rekey:
                 _check_rekey_record(entry.get("rekey"), record)
+            if entry.get("action") == "restructure":
+                _check_movement(entry.get("restructure"), record.operations)
             proven.append(entry)
         elif rekey:
             raise ValueError("restore the rekey evolution record matching the consolidation journal")

@@ -7,9 +7,8 @@ proposal and its preview from it, so the reviewer writes no proposal by hand.
 
 The change is confined to the reviewed group: every removed or rewired fact
 type is a member, every added fact type has a role the introduced entity type
-plays, and nothing else is touched. Rows are never moved: a removed fact type
-that holds sample rows is refused, because a row of the new entity type needs
-a key the old rows do not hold.
+plays, and nothing else is touched. Populated members need an explicit
+assignment of each row to an instance of the introduced entity.
 """
 
 from __future__ import annotations
@@ -31,7 +30,9 @@ from .models import (
     EvolutionOperationAudit,
     EvolutionOperationKind,
     EvolutionProposal,
+    canonical_sha256,
 )
+from .restructure_rows import RowMapping, move_rows
 
 ORIGIN = "gnd.evolve.consolidation"
 
@@ -61,6 +62,8 @@ class Restructure(ReviewedEdit):
     constraints: tuple[dict[str, Any], ...] = ()
     remove: tuple[str, ...] = ()
     rewire: tuple[Rewire, ...] = ()
+    # Omit the default to preserve the identity of existing journal decisions.
+    row_mapping: tuple[RowMapping, ...] = Field(default=(), exclude_if=lambda items: not items)
 
 
 def _identifier(element: Any, label: str) -> str:
@@ -111,8 +114,14 @@ def _elements(document: dict[str, Any], collection: str) -> list[dict[str, Any]]
     return [item for item in document.get(collection) or [] if isinstance(item, dict)]
 
 
+def movement_id(summary):
+    """Bind reviewed assignments and output row indices even when the candidate bytes are identical."""
+    movement = {"row_mapping": summary["row_mapping"], "projected_rows": summary["projected_rows"]}
+    return f"introduce-{canonical_sha256(movement)}"
+
+
 def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body: Restructure, *, actor: str,
-          taken: set[str], passages: dict[str, list[Any]], serialize) -> tuple[EvolutionProposal, dict[str, Any]]:
+          taken: set[str], passages: dict[str, list[Any]], serialize, redacted=frozenset()) -> tuple[EvolutionProposal, dict[str, Any]]:
     """The proposal for BODY over DOCUMENT, and the lists a reviewer reads: added, removed, rewired.
 
     TAKEN is every id of the composed model. PASSAGES maps an entity type a
@@ -155,7 +164,10 @@ def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body
         if not any(role.get("object_type") == introduced for role in roles):
             raise ValueError(f"added fact type {fact['id']} has no role the introduced entity type plays")
         if fact.get("sample_population"):
-            raise ValueError(f"added fact type {fact['id']} holds rows: a restructuring moves and adds no rows")
+            raise ValueError(f"added fact type {fact['id']} holds rows: the declaration moves and adds no rows. "
+                             "Supply row_mapping instead")
+        if body.row_mapping and _computed(fact):
+            raise ValueError("a row mapping cannot populate computed facts")
         own = _rules(fact, f"added fact type {fact['id']}")
         if any(rule.get("status") == "confirmed" for rule in own):
             raise ValueError(f"a rule on added fact type {fact['id']} is confirmed: a restructuring confirms nothing")
@@ -171,6 +183,10 @@ def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body
                              "or an object type the restructuring adds")
         if rule.get("status") == "confirmed":
             raise ValueError("a rule of the restructuring is confirmed: a restructuring confirms nothing")
+    if body.row_mapping:
+        added_rules = [rule for fact in new_facts for rule in _rules(fact, fact["id"])]
+        if any(rule.get("status") != "proposed" for rule in (*added_rules, *rules)):
+            raise ValueError("every new rule in a row-moving restructuring must be proposed")
     rule_ids += [rule["id"] for rule in rules if "id" in rule]
     # An id is taken while the model has it, whether or not this decision removes its holder: a reused id would
     # make a later reader take the new rule for the old one.
@@ -182,8 +198,8 @@ def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body
     carried: list[Any] = list(_spans(entity)) + list(passages.get(introduced, ()))
     for name in body.remove:
         fact = facts[name]
-        if fact.get("sample_population"):
-            raise ValueError(f"removed fact type {name} holds sample rows: their place in the new shape is a reviewer's work")
+        if fact.get("sample_population") and not body.row_mapping:
+            raise ValueError(f"removed fact type {name} holds sample rows: supply row_mapping")
         if _computed(fact):
             raise ValueError(f"removed fact type {name} is computed by a derivation rule: change or retire the rule first")
         if _readers(document, facts, name):
@@ -193,6 +209,9 @@ def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body
                 raise ValueError(f"removed fact type {name} carries a confirmed rule")
             dropped.append({"fact_type": name, **{key: rule[key] for key in ("id", "type", "roles", "role") if key in rule}})
         carried.extend(_spans(fact))
+    if body.row_mapping:
+        for name in rewired:
+            carried.extend(_spans(facts[name]))
     unique: dict[bytes, Any] = {}
     for span in carried:
         unique.setdefault(canonical_json_bytes(span), span)
@@ -200,8 +219,15 @@ def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body
         entity["provenance"] = {**(entity.get("provenance") if isinstance(entity.get("provenance"), dict) else {}),
                                 "spans": list(unique.values())}
 
+    movement = {}
+    rewritten = {}
+    if body.row_mapping:
+        rewritten, destinations = move_rows(body, facts, new_facts, redacted)
+        movement = {"row_mapping": [item.model_dump(mode="json") for item in body.row_mapping],
+                    "projected_rows": destinations}
     operations: list[EvolutionOperation] = [
-        EvolutionOperation(operation_id=f"add-object-{item['id']}", kind=EvolutionOperationKind.ADD,
+        EvolutionOperation(operation_id=(movement_id(movement) if movement and item is entity else f"add-object-{item['id']}"),
+                           kind=EvolutionOperationKind.ADD,
                            locator=ElementLocator(collection="object_types", element_id=item["id"]), after=item)
         for item in new_objects]
     for name in body.remove:
@@ -214,8 +240,8 @@ def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body
         held = [role for role in roles if isinstance(role, dict) and role.get("role_name") == entry.role]
         if len(held) != 1:
             raise ValueError(f"fact type {entry.fact_type} has no one role named {entry.role}")
-        if before.get("sample_population"):
-            raise ValueError(f"rewired fact type {entry.fact_type} holds sample rows: their key in the new shape is a reviewer's work")
+        if before.get("sample_population") and not body.row_mapping:
+            raise ValueError(f"rewired fact type {entry.fact_type} holds sample rows: supply row_mapping")
         if _computed(before):
             raise ValueError(f"rewired fact type {entry.fact_type} is computed by a derivation rule: change the rule first")
         own = _rules(before, f"rewired fact type {entry.fact_type}")
@@ -232,6 +258,8 @@ def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body
                 raise ValueError(f"role {entry.role} of {entry.fact_type} is renamed while a rule or another "
                                  "declaration reads the fact type: keep the role name")
         after = copy.deepcopy(before)
+        if entry.fact_type in rewritten:
+            after["sample_population"] = rewritten[entry.fact_type]
         after["reading"] = entry.reading
         for role in after["roles"]:
             if isinstance(role, dict) and role.get("role_name") == entry.role:
@@ -256,6 +284,11 @@ def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body
     summary = {"introduced": [item["id"] for item in new_objects], "added": [fact["id"] for fact in new_facts],
                "removed": list(body.remove), "rewired": rewired, "dropped_proposed_rules": dropped,
                "added_rules": [{key: rule[key] for key in ("id", "type") if key in rule} for rule in rules]}
+    if movement:
+        summary.update(movement)
+        summary["added_rules"].extend(
+            {"fact_type": fact["id"], **{key: rule[key] for key in ("id", "type", "roles", "role") if key in rule}}
+            for fact in new_facts for rule in _rules(fact, fact["id"]))
     return proposal, summary
 
 

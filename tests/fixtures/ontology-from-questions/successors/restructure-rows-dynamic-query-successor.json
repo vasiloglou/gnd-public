@@ -1,0 +1,131 @@
+{
+ "schema_version": 1,
+ "reason": "Issue 465 assigns source rows to reviewed event keys, checks role coverage and preserves the row indices of each projection.",
+ "predecessor": "tests/fixtures/ontology-from-questions/successors/rekey-dynamic-query-successor.json",
+ "predecessor_sha256": "d3a1c1f3f960b75fdd7252800359e849f1fd10222c546e7bf464e859f9d22fcd",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/evolve/restructure.py",
+   "Restructure",
+   "tuple[RowMapping, ...]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "facts[name]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "rewritten[entry.fact_type]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "rule[key]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "Projection",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "RowMapping",
+   "tuple[Assignment, ...]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "RowMapping",
+   "tuple[Projection, ...]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "_projections",
+   "players[old]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "_projections",
+   "target.players[dest]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "_projections",
+   "targets[name]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "_provenance",
+   "evidence.get(field, [])",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "add",
+   "self.rows[position]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "move_rows",
+   "facts[name]",
+   2
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "move_rows",
+   "keys[i]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "move_rows",
+   "positions[target]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "move_rows",
+   "rewires.get(name)",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "move_rows",
+   "rewritten[name]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "move_rows",
+   "row[old]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "move_rows",
+   "spans.get(i)",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure_rows.py",
+   "move_rows",
+   "targets[target]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10289,
+ "result_occurrences": 12744
+}

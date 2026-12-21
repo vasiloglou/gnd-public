@@ -140,6 +140,20 @@ these spellings distinct. The first spelling and row binding stay in place. To d
 two separate 10 million tranches of O1, include a tranche identifier in
 the source and map it to a role in the destination.
 
+### Confirmed value restrictions on empty facts
+
+An existing model-wide rule allowing only EUR and USD for Currency already
+covers a new `priced_in(Dispatch, Currency)` role. If the only affected
+Currency facts are additions and no fact supplies a Currency value, the
+ordinary restructuring approval suffices. Omitting `sample_population`
+and writing `[]` have the same effect. The rule keeps its confirmation and
+provenance. The checker still reports `vacuous`, which provides no evidence
+of compliance and grants no new confirmation.
+
+Any observed Currency values, including those on other facts, must pass
+the rule. Unresolved dependencies still block the change. This exception
+does not apply to confirmed rules on removed or rewired facts.
+
 ## Preview, then apply
 
 ```

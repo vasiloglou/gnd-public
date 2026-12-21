@@ -498,6 +498,7 @@ def gap_of(reply: dict[str, Any], document: bytes) -> dict[str, Any] | None:
 
 def _checked(model_path: Path, raw_model: bytes, built: EvolutionProposal, before: Any) -> None:
     """Refuse a proposal the additive preview would refuse: its candidate must load and no operation may break the policy."""
+    from gnd.decision_log import require_complete
     from gnd.errors import ModelLoadError, ModelValidationError
     from gnd.evolve.consolidation import journal_entries
     from gnd.evolve.policy import additive_policy_issues, effective_populated
@@ -509,6 +510,7 @@ def _checked(model_path: Path, raw_model: bytes, built: EvolutionProposal, befor
                                               root=model_path.parent)
     except (ModelLoadError, ModelValidationError) as error:
         raise ReplyError(f"the reply makes a model that does not validate: {error}") from None
+    require_complete(model_path, built.expected_model_sha256)
     check_rekeyed_samples(candidate, journal_entries(model_path))
     issues = additive_policy_issues(before, built, populated=effective_populated(before, built, populated_args=()))
     if issues:

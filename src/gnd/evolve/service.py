@@ -1771,6 +1771,7 @@ class EvolutionService:
                 historical=history,
             )
 
+            self._check_decision(before_document, before_sha256)
             # Before the CANDIDATE is validated, deliberately. The gate reads only
             # the current model and the proposal's declared locators, so its answer
             # never depends on the candidate -- and running it later would make its
@@ -1982,6 +1983,14 @@ class EvolutionService:
         if validation != preview.validation or text != preview.verbalization.text or radius != preview.blast_radius:
             raise EvolutionIncludeError('include review evidence changed before publication')
         return before, document, candidate, candidate_document, validation, declared, placed
+
+    def _check_decision(self, document, digest):
+        """An unfinished confirmation must remain recoverable even without an additive policy."""
+        from gnd.decision_log import require_complete
+
+        source = document.get("source")
+        if isinstance(source, dict) and source.get("mode") == "unattended":
+            _include_input(require_complete, self._model_path, digest)
 
     def _check_growth_identity(self, candidate):
         """Located appends and direct additive proposals obey the same keys as growth replies."""
@@ -2443,6 +2452,7 @@ class EvolutionService:
             )
         if live_bytes != preview.before_model.text.encode("utf-8"):
             raise EvolutionError("live model bytes differ from the preview's committed bytes")
+        self._check_decision(before_authored, live_sha256)
 
         if include_input:
             (before_loaded_model, before_document, candidate_loaded_model, candidate_document,

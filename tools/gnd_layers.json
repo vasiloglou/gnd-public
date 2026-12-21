@@ -950,6 +950,9 @@
     "gnd.datafile": {
       "layer": "model"
     },
+    "gnd.decision_log": {
+      "layer": "model"
+    },
     "gnd.decisions": {
       "layer": "entry"
     },

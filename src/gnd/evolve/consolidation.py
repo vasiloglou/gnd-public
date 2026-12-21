@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from gnd import input_policy
+from gnd import decision_log, input_policy
 from gnd.artifacts import (
     ArtifactError,
     canonical_json_bytes,
@@ -541,6 +541,7 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
         if len(state["completed"]) >= max_decisions:
             return {"reason": "decision-limit", "completed": len(state["completed"])}
         raw, observed = read_regular_bounded(root, path.name, max_bytes=input_policy.MAX_BYTES)
+        decision_log.require_complete(path, observed.sha256)
         model = load_model_bytes_composed(raw, source=path, root=root)
         spent = {
             counter: sum(entry["work"][counter] for entry in state["completed"])
@@ -681,6 +682,7 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
     reviewed = accepted.preview or (EvolutionPreview.model_validate(pending["preview"]) if "preview" in pending else None)
     if reviewed:
         _, live = read_regular_bounded(root, path.name, max_bytes=input_policy.MAX_BYTES)
+        decision_log.require_complete(path, live.sha256)
         if live.sha256 not in (accepted.model_sha256, reviewed.candidate_model.sha256):
             relative = folder + "/" + reviewed.proposal.proposal_id + "/proposal.json"
             try:

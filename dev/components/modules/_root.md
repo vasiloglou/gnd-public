@@ -465,21 +465,31 @@ One guarded reader for the small data files GND takes from a host or an agent.
 | `load_model_file(path) -> Any` | function | 122 | The model at PATH, composed and validated; bytes the reader cannot parse raise ModelLoadError, never another class. |
 | `read_data_file(path, *, max_bytes, explicit_strings) -> Any` | function | 144 | The document at PATH as plain data, read under MAX_BYTES; raises DataFileError. |
 
+## gnd.decision_log — `src/gnd/decision_log.py`
+Components: check.decisions
+Read the decision log shared by confirmation, growth and run recovery.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `DecisionsError` | class(ValueError) | 26 | A decisions file, a decision log or a root this tool refuses; ``path`` locates it. |
+| `reviewed_paths(root) -> tuple[Path, Path]` | function | 103 | Where the reviewed model file and the decision log of ROOT live: beside it, named after it. |
+| `recovery_path(root) -> Path` | function | 139 | The temporary backup kept until all three checkpoint writes finish. |
+| `unfinished(checkpoint, digest) -> bool` | function | 144 | A keep-only checkpoint leaves the same bytes and is already complete. |
+| `require_complete(root, digest) -> None` | function | 149 | Do not let a new write strand a recoverable decision or a restored root. |
+
 ## gnd.decisions — `src/gnd/decisions.py`
 Components: check.decisions
 The confirmation gate: an owner's decisions on the rules an unattended root proposes.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DecisionsError` | class(ValueError) | 74 | A decisions file, a decision log or a root this tool refuses; ``path`` locates it. |
-| `parse_decisions(document) -> dict[str, Any]` | function | 118 | The decisions in DOCUMENT, checked; raises DecisionsError. |
-| `load_decisions(path) -> dict[str, Any]` | function | 157 | The decisions file at PATH, read under the size cap; raises DecisionsError. |
-| `reviewed_paths(root) -> tuple[Path, Path]` | function | 295 | Where the reviewed model file and the decision log of ROOT live: beside it, named after it. |
-| `proposal_ids(root) -> list[dict[str, Any]]` | function | 422 | Every proposal the root at ROOT owns, standing keeps included. |
-| `root_changes(root) -> list[tuple[str, str]]` | function | 427 | The root digests each finished checkpoint of ROOT's decision log led from and to, in order. |
-| `pending_rules(root) -> list[dict[str, Any]]` | function | 446 | The proposals of the root at ROOT that await a decision: those without a standing keep. |
-| `decide(root, decisions) -> dict[str, Any]` | function | 824 | Apply a validated decision, or finish its interrupted publication with the same input. |
-| `run(root, decisions) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 893 | ``decide`` for a command: the exit code, and the report or the reason there is none. |
+| `parse_decisions(document) -> dict[str, Any]` | function | 86 | The decisions in DOCUMENT, checked; raises DecisionsError. |
+| `load_decisions(path) -> dict[str, Any]` | function | 125 | The decisions file at PATH, read under the size cap; raises DecisionsError. |
+| `proposal_ids(root) -> list[dict[str, Any]]` | function | 319 | Every proposal the root at ROOT owns, standing keeps included. |
+| `root_changes(root) -> list[tuple[str, str]]` | function | 324 | The root digests each finished checkpoint of ROOT's decision log led from and to, in order. |
+| `pending_rules(root) -> list[dict[str, Any]]` | function | 343 | The proposals of the root at ROOT that await a decision: those without a standing keep. |
+| `decide(root, decisions) -> dict[str, Any]` | function | 721 | Apply a validated decision, or finish its interrupted publication with the same input. |
+| `run(root, decisions) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 790 | ``decide`` for a command: the exit code, and the report or the reason there is none. |
 
 ## gnd.declared_adapter — `src/gnd/declared_adapter.py`
 Components: agent.declared_adapter
@@ -1403,11 +1413,11 @@ The record of an ontology run: its documents, its rounds and its checkpoints.
 | `parse_run(document) -> dict[str, Any]` | function | 126 | DOCUMENT as a checked run record; raises RunError naming the first key it refuses. |
 | `load_run(path) -> tuple[dict[str, Any], bytes]` | function | 249 | The checked run record at PATH and its bytes. |
 | `init(run_path, *, model, documents, interval, needs, document_type) -> dict[str, Any]` | function | 293 | Write a new run record at RUN_PATH for MODEL over DOCUMENTS, in order. |
-| `add_round(run_path, *, reply, round_id, proposal, round_file, rerun_of, amended_document, amends) -…` | function | 504 | Record one round of the run from its REPLY; returns the round as recorded. |
-| `status(run_path) -> dict[str, Any]` | function | 636 | What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``). |
-| `checkpoint(run_path, *, resolutions, population, keeps, nominations, documents, record_review) -> t…` | function | 716 | The checkpoint packet of the run, whether the checkpoint is held, and the step that records the review. |
-| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports, scores…` | function | 821 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
-| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 908 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
+| `add_round(run_path, *, reply, round_id, proposal, round_file, rerun_of, amended_document, amends) -…` | function | 515 | Record one round of the run from its REPLY; returns the round as recorded. |
+| `status(run_path) -> dict[str, Any]` | function | 648 | What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``). |
+| `checkpoint(run_path, *, resolutions, population, keeps, nominations, documents, record_review) -> t…` | function | 729 | The checkpoint packet of the run, whether the checkpoint is held, and the step that records the review. |
+| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports, scores…` | function | 834 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
+| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 921 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
 
 ## gnd.safefs — `src/gnd/safefs.py`
 Components: infra.safe_filesystem

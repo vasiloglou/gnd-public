@@ -81,7 +81,12 @@ digest. The run follows each recorded transition in order at most once.
 The path must account for held rounds and the latest review since that
 growth, and reach the end of any consolidation history it traverses.
 Only the final digest is current. Restoring an intermediate model from a
-backup requires reconciliation, even if that version once passed review. A
+backup requires reconciliation, even if that version once passed review.
+If a decision backup remains or the root matches the input of a logged
+decision that changed it, status reports `reconcile`. Retry `decide` with
+the same decisions file before growing or recording another round. If the
+root was restored from an older backup, restore the root, reviewed file
+and decision log together from one known checkpoint. A
 `leave` changes no model and accounts for no digest. A log or journal that does not read
 accounts for nothing. If the first journal write stops before publication,
 an empty directory or leftover staging files alone allow a retry. A missing

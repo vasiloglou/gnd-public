@@ -11,8 +11,9 @@ import pytest
 import test_evolve_additive_policy as policy
 import test_oq3c_restructure as restructure
 from support.oq_run import ACTOR, AT, Run, run, seed_text
-from test_consolidation_rekey import _apply, _confirm, _decide, _decision, _undo
+from test_consolidation_rekey import _apply, _confirm, _decide, _decision, _postcode_reply, _undo
 from test_consolidation_rekey import divisions as divisions  # noqa: PLC0414 - pytest fixture
+from test_oq2c_decisions import _interrupt
 
 from gnd import decisions, runrecord
 from gnd.datafile import load_model_file
@@ -27,6 +28,78 @@ def _confirm_all(made, *, reject=None):
                                                {"decision": "confirm", "modality": "alethic"})}
                for row in decisions.pending_rules(made.model)]
     return _decide(made, *choices)
+
+
+@pytest.mark.parametrize("rekeyed, reviewed", [(False, False), (True, False), (True, True)])
+def test_pre_confirmation_backup_requires_decide_retry(divisions, rekeyed, reviewed):
+    if rekeyed:
+        _apply(divisions, _decision(divisions))
+    original = divisions.model.read_bytes()
+    choice = _confirm("model" if rekeyed else "staffing")
+    assert _decide(divisions, choice)[0] == 0
+    confirmed = divisions.model.read_bytes()
+    if reviewed:
+        assert divisions.checkpoint("--record-review")[0] == 0
+    record = divisions.record.read_bytes()
+    divisions.model.write_bytes(original)
+    status = divisions.status()
+    assert status["next"] == "reconcile" and "Retry decide" in status["journal_issue"]
+    with pytest.raises(runrecord.RunError, match="reconcile"):
+        runrecord.checkpoint(divisions.record, record_review=True)
+    with pytest.raises(runrecord.RunError, match="reconcile"):
+        runrecord.readiness(divisions.record)
+    with pytest.raises(ValueError, match="reconcile"):
+        consolidation.step(divisions.model, rekey="division")
+    assert divisions.record.read_bytes() == record
+    assert _decide(divisions, choice)[0] == 0
+    assert divisions.model.read_bytes() == confirmed
+    assert divisions.status()["next"] == "grow"
+    assert len(decisions.root_changes(divisions.model)) == 1
+
+
+@pytest.mark.parametrize("stage", ["before-log", "after-root"])
+def test_pending_decision_backup_prevents_growth_until_cleanup(divisions, stage):
+    _apply(divisions, _decision(divisions))
+    root = divisions.model
+    request = divisions.write("confirm.json", {"format": "gnd-decisions-v1",
+                                              "root_sha256": hashlib.sha256(root.read_bytes()).hexdigest(),
+                                              "decisions": [_confirm("model")]})
+    if stage == "before-log":
+        _interrupt(root, request, decisions.reviewed_paths(root)[1], "before")
+    else:
+        _interrupt(root, request, root, "after")
+    assert divisions.status()["next"] == "reconcile"
+    assert decisions.decide(root, request)["checkpoint"] == 1
+    assert divisions.status()["next"] == "grow"
+
+
+@pytest.mark.parametrize("options", [(), ("--policy", "additive")], ids=["default", "additive"])
+def test_growth_cannot_strand_an_unfinished_decision(tmp_path, options):
+    made, reply = _postcode_reply(tmp_path, "east-1", owner="East")
+    assert made.from_reply(reply, "prior").returncode == 0
+    proposal = made.folder / "prior.proposal.json"
+    preview = made.folder / "prior.preview.json"
+    args = [made.model, proposal, "--workspace", made.folder, "--records", made.folder / "records", *options]
+    assert run("evolve", "preview", *args, "--out", preview, cwd=made.folder).returncode == 0
+    original = made.model.read_bytes()
+    assert _decide(made, _confirm("model"))[0] == 0
+    made.model.write_bytes(original)
+    record = made.record.read_bytes()
+    for result in (made.from_reply(reply, "later"),
+                   run("evolve", "preview", *args, "--out", made.folder / "later.preview.json", cwd=made.folder),
+                   run("evolve", "apply", *args, "--preview", preview, cwd=made.folder)):
+        assert result.returncode == 3 and "reconcile" in result.stderr
+    assert not list(made.folder.glob("later.*"))
+    assert made.model.read_bytes() == original
+    # Even if an earlier client wrote the candidate, refuse to record its round.
+    made.model.write_text(json.loads(proposal.read_bytes())["candidate_model"]["text"])
+    result = made.record_round(reply, "prior")
+    assert result.returncode == 3 and "reconcile" in result.stderr
+    assert made.record.read_bytes() == record
+    made.model.write_bytes(original)
+    assert _decide(made, _confirm("model"))[0] == 0
+    assert made.grow(reply, "recovered")["outcome"] == "applied"
+    assert made.status()["documents_completed"] == 3
 
 
 @pytest.mark.parametrize("host", ["ownership", "has_label"])

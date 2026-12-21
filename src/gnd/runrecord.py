@@ -317,6 +317,15 @@ def _model_digest(base: Path, run: dict[str, Any]) -> str:
     return _sha(_read(_inside(base, run["model"]["path"]), 16 * MAX_BYTES))
 
 
+def _require_complete_decision(base: Path, run: dict[str, Any], digest: str) -> None:
+    from gnd.decision_log import DecisionsError, require_complete
+
+    try:
+        require_complete(_inside(base, run["model"]["path"]), digest)
+    except (DecisionsError, OSError) as error:
+        raise RunError(f"decision recovery required: {error}") from error
+
+
 def _followed(base: Path, run: dict[str, Any], start: str, *, journal=None) -> list[str]:
     """START and each digest the root's decision log and consolidation journal lead to from it, in order.
 
@@ -495,6 +504,8 @@ def _applied_by(base: Path, run: dict[str, Any], proposal: str | Path | None, ro
         raise RunError(f"the proposal is {document['proposal_id']}, not the round {round_id}")
     if document["expected_model_sha256"] != reached[-1]:
         raise RunError("the proposal does not start from the model the run recorded: reconcile first")
+    # An older writer may already have grown from a pre-confirmation backup.
+    _require_complete_decision(base, run, document["expected_model_sha256"])
     applied = _followed(base, run, candidate["sha256"], journal=journal)
     _check_history(run, journal, reached, candidate=applied)
     if now != applied[-1]:
@@ -552,6 +563,7 @@ def add_round(run_path: str | Path, *, reply: str | Path, round_id: str, proposa
     except from_reply.ReplyError as error:
         raise RunError(f"reply refused: {error}") from None
     now = _model_digest(base, run)
+    _require_complete_decision(base, run, now)
     journal = _journal(base, run, pin=True)
     reached = _recorded_path(base, run, journal=journal)
     if gap is None:
@@ -651,6 +663,7 @@ def status(run_path: str | Path) -> dict[str, Any]:
     recorded = reached[-1]
     if not journal_issue:
         try:
+            _require_complete_decision(base, run, now)
             _check_history(run, journal, reached)
         except RunError as error:
             journal_issue = str(error)

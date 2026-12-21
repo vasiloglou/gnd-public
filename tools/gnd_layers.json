@@ -497,6 +497,10 @@
       "lane": "evolve",
       "layer": "lanes"
     },
+    "gnd.evolve.restructure_rows": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
     "gnd.evolve.candidates": {
       "lane": "evolve",
       "layer": "lanes"

@@ -1055,7 +1055,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_consolidation_rekey.py, tests/test_rekey_transitions.py, tests/test_restructure_rows.py, tests/test_oq3c_restructure.py, tests/test_source_scoped_constraints.py, tests/test_carried_derivations.py, tests/test_consolidation_publication.py, tests/test_consolidation_measurement_review.py, tests/test_authored_model_acceptance.py, tests/test_consolidation_loop.py, tests/test_cross_model_consolidation.py
 - status: canonical
 - modules: src/gnd/evolve/consolidation.py, src/gnd/evolve/rekey.py, src/gnd/evolve/restructure.py, src/gnd/evolve/restructure_rows.py, src/gnd/evolve/cross_review.py, src/gnd/evolve/publication.py, src/gnd/evolve/publication_checks.py, src/gnd/evolve/publication_keys.py, src/gnd/evolve/publication_model.py, src/gnd/evolve/publication_rules.py
-- uses: check.decisions, check.universe, checker.evaluate, discover.output, evolve.candidates, evolve.policy, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, model.address, model.document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation, model.verbalization
+- uses: check.decisions, check.universe, checker.evaluate, discover.output, evolve.candidates, evolve.policy, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, model.address, model.document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation, model.verbalization
 - used_by: check.decisions, check.run_record, discover.reply_translation, evolve.service
 
 ### evolve.candidates
@@ -3309,7 +3309,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/exact_numbers.py
 - uses: (none)
-- used_by: check.derivation_duckdb, check.population_structure, check.question_rules, model.growth_row_repair, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, semantics.snapshot_spec, … +1 more (graph.md)
+- used_by: check.derivation_duckdb, check.population_structure, check.question_rules, evolve.consolidation, model.growth_row_repair, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, … +2 more (graph.md)
 - tests: tests/test_exact_numeric_aggregates_phase2.py
 
 ### infra.graphs

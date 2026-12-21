@@ -133,7 +133,10 @@ uniqueness rule. A uniqueness rule on the event still forbids a second
 distinct tuple. Changing the choice requires fresh approval.
 
 Another citation of `(O1, 10)` points to proceeds row 1 and adds its
-evidence to the fact. The first row binding stays in place. To distinguish
+evidence to the fact. In multiple mode, the event and every projected role
+must match to share a row. For a Decimal role, `"10"` and `"10.0"` share
+a value, as do `"10/1"` and `"20/2"` for Rational. A String role keeps
+these spellings distinct. The first spelling and row binding stay in place. To distinguish
 two separate 10 million tranches of O1, include a tranche identifier in
 the source and map it to a role in the destination.
 

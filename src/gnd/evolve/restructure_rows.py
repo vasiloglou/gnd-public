@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from operator import itemgetter
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from gnd import exact_numbers
 from gnd.artifacts import canonical_json_bytes
 from gnd.model_queries import ordered_declared_roles
 from gnd.values import identity_key
@@ -89,7 +92,7 @@ def _citations(fact, count):
 class _Target:
     """One added fact, indexed by event or by complete typed tuple."""
 
-    def __init__(self, fact, entity, *, multiple):
+    def __init__(self, fact, entity, *, multiple, index):
         self.fact = fact
         self.multiple = multiple
         self.players = _players(fact)
@@ -98,6 +101,9 @@ class _Target:
             raise ValueError(f"row target {fact['id']} needs exactly one event role")
         self.event = events[0]
         del self.players[self.event]
+        # Read in destination order even when sources list their mappings differently.
+        self.fields = [(itemgetter(role), index.primitive(player, variant="strict"))
+                       for role, player in self.players.items()] if multiple else []
         self.positions = {}
         self.rows = []
         self.spans = {}
@@ -108,9 +114,19 @@ class _Target:
         for span in spans:
             self.spans.setdefault(canonical_json_bytes(span), span)
 
+    def _tuple_key(self, key, values):
+        # Normalize only for comparison. The cited row keeps its original spelling.
+        cells = []
+        for read, primitive in self.fields:
+            value = read(values)
+            if primitive in exact_numbers.KINDS and isinstance(value, str):
+                value = exact_numbers.parse(primitive, value)
+            cells.append(value)
+        return identity_key((key, *cells))
+
     def add(self, key, values, span):
         row = {self.event: key, **values}
-        identity = identity_key(row) if self.multiple else key
+        identity = self._tuple_key(key, values) if self.multiple else key
         position = self.positions.setdefault(identity, len(self.rows))
         if position == len(self.rows):
             self.rows.append(row)
@@ -155,7 +171,7 @@ def _projections(mapping, source, players, displaced, targets, redacted):
     return selected
 
 
-def move_rows(body, facts, added, redacted):
+def move_rows(body, facts, added, redacted, *, index):
     """Fill only the private candidate copies. Return rewired rows and source-to-output bindings."""
     rewires = {entry.fact_type: entry for entry in body.rewire}
     required = {name for name in (*body.remove, *rewires) if facts[name].get("sample_population")}
@@ -174,7 +190,7 @@ def move_rows(body, facts, added, redacted):
         if _provenance(fact).get("sample_spans"):
             raise ValueError("added sample spans must come from the mapped rows")
         if fact["id"] in single or fact["id"] in multiple:
-            targets[fact["id"]] = _Target(fact, body.entity["id"], multiple=fact["id"] in multiple)
+            targets[fact["id"]] = _Target(fact, body.entity["id"], multiple=fact["id"] in multiple, index=index)
     rewritten, destinations = {}, {}
     for mapping in body.row_mapping:
         name = mapping.fact_type

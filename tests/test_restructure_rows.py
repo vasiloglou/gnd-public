@@ -40,7 +40,7 @@ def offerings(tmp_path):
     return _offerings(tmp_path)
 
 
-def _offerings(tmp_path, *, tranches=()):
+def _offerings(tmp_path, *, tranches=(), amount_primitive="Integer"):
     dates, amounts, later = [tmp_path / name for name in ("dates.md", "amounts.md", "market.md")]
     dates.write_text("Acme issued 1 million shares on 2024-03-01.\nAcme issued 2 million shares on 2025-06-12.")
     if tranches:
@@ -54,7 +54,7 @@ def _offerings(tmp_path, *, tranches=()):
     need = {"id": "event-totals", "question": "When and how much did each offering raise?",
             "parts": [{"name": "offering", "kind": "entity"},
                       {"name": "day", "kind": "value", "primitive": "Date"},
-                      {"name": "amount", "kind": "value", "primitive": "Integer"}],
+                      {"name": "amount", "kind": "value", "primitive": amount_primitive}],
             "grain": "offering", "rows_per_instance": "many",
             "binding": {"body": [{"fact_type": "issued_on", "bind": {"event": "$event", "value": "$day"}},
                                  {"fact_type": "proceeds", "bind": {"event": "$event", "amount": "$amount"}}],
@@ -66,7 +66,7 @@ def _offerings(tmp_path, *, tranches=()):
              "fact_types": [_source("issued_on", dates, "{Organization} issued on {Day}", "day",
                                     ["2024-03-01", "2025-06-12"]),
                             _source("issued_shares", dates, "{Organization} issued {Shares}", "shares", [1, 2])]}
-    second = {"document": amounts.name, "object_types": [_value("amount", "Integer")],
+    second = {"document": amounts.name, "object_types": [_value("amount", amount_primitive)],
               "fact_types": [_source("raised", amounts, "{Organization} raised {Amount}", "amount", values)],
               "constraints": [{"host": "raised", "basis": "rows", "cue": amounts.read_text(),
                                "constraint": {"type": "uniqueness", "roles": ["org", "value"]},
@@ -325,22 +325,25 @@ def test_invalid_move_is_a_read_only_cli_refusal(offerings, capsys, tmp_path, da
 TRANCHES = (("O2", 30), ("O1", 10), ("O1", 5))
 
 
-def _tranches(tmp_path, observations=TRANCHES):
-    made, decision, options = _offerings(tmp_path, tranches=observations)
+def _tranches(tmp_path, observations=TRANCHES, *, amount_primitive="Integer"):
+    made, decision, options = _offerings(tmp_path, tranches=observations, amount_primitive=amount_primitive)
     body = decision["restructure"]
     del body["add"][1]["constraints"]
     body["row_mapping"][1]["project"][1]["multiple"] = True
     return made, decision, options
 
 
-@pytest.mark.parametrize("observations, positions", [
-    (TRANCHES, [0, 1, 2]),
-    (TRANCHES[::-1], [0, 1, 2]),
-    ((*TRANCHES, ("O1", 10)), [0, 1, 2, 1]),
-    ((*TRANCHES, ("O2", 10)), [0, 1, 2, 3]),
+@pytest.mark.parametrize("primitive, observations, positions", [
+    ("Integer", TRANCHES, [0, 1, 2]),
+    ("Integer", TRANCHES[::-1], [0, 1, 2]),
+    ("Integer", (*TRANCHES, ("O1", 10)), [0, 1, 2, 1]),
+    ("Integer", (*TRANCHES, ("O2", 10)), [0, 1, 2, 3]),
+    ("Decimal", (("O2", "30"), ("O1", "10.0"), ("O1", "10")), [0, 1, 1]),
+    ("Rational", (("O2", "30/1"), ("O1", "20/2"), ("O1", "10/1")), [0, 1, 1]),
+    ("String", (("O2", "30"), ("O1", "10.0"), ("O1", "10")), [0, 1, 2]),
 ])
-def test_multiple_proceeds_preserve_observations(tmp_path, observations, positions):
-    made, decision, options = _tranches(tmp_path, observations)
+def test_multiple_proceeds_preserve_observations(tmp_path, primitive, observations, positions):
+    made, decision, options = _tranches(tmp_path, observations, amount_primitive=primitive)
     before = cases._files(made.folder)
     source = next(f for f in json.loads(made.model.read_bytes())["fact_types"] if f["id"] == "raised")
     preview = _accept(made, decision, options)
@@ -353,11 +356,12 @@ def test_multiple_proceeds_preserve_observations(tmp_path, observations, positio
     assert facts["offered_by"]["sample_population"] == [{"event": key, "issuer": "Acme"} for key in ("O1", "O2")]
     proceeds = facts["proceeds"]
     rows = proceeds["sample_population"]
-    assert len(rows) == len(set(observations))
-    assert {(r["event"], r["amount"]) for r in rows} == set(observations)
+    # The first observation supplies the stored spelling and primary citation.
+    assert len(rows) == len(set(positions))
     spans = {entry["row"]: entry["span"] for entry in source["provenance"]["sample_spans"]}
-    for i, (key, amount) in enumerate(observations):
-        assert rows[positions[i]] == {"event": key, "amount": amount}
+    for i, position in enumerate(positions):
+        key, amount = observations[positions.index(position)]
+        assert rows[position] == {"event": key, "amount": amount}
         assert spans[i] in proceeds["provenance"]["spans"]
     assert proceeds["provenance"]["sample_spans"] == [
         {"row": i, "span": spans[positions.index(i)]} for i in range(len(rows))]
@@ -451,6 +455,43 @@ def test_retry_is_exactly_once(tmp_path, monkeypatch, stage, multiple):
     entry, = consolidation.journal_entries(made.model)
     assert entry["restructure"] == preview
     assert made.status()["next"] != "reconcile"
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_multiple_uses_every_destination_role_across_sources(tmp_path, reverse):
+    model = cases._dispatch_model()
+    facts = {f["id"]: f for f in model["fact_types"]}
+    sent, billed = "parcel_sent_by", "parcel_billed_to"
+    facts[sent]["sample_population"] = [{"parcel": "A", "sender": "Q"}, {"parcel": "A", "sender": "R"}]
+    facts[billed]["sample_population"] = [{"parcel": "A", "sender": "Q"}, {"parcel": "B", "sender": "Q"},
+                                          {"parcel": "A", "sender": "Q"}]
+    path, info = cases._dispatch(tmp_path, model)
+    body = copy.deepcopy(cases.DISPATCH)
+    body["remove"], body["rewire"] = [sent, billed], []
+    body["add"] = [{"id": "shipment_pair", "reading": "{Dispatch} delivers {Parcel} from {Sender}",
+                    "roles": _roles(event="dispatch", item="parcel", party="sender")}]
+    body["row_mapping"] = [
+        {"fact_type": name, "assignments": [{"row": i, "key": key} for i, key in enumerate(keys)],
+         "project": [{"fact_type": "shipment_pair", "multiple": True, "roles": roles}]}
+        for name, keys, roles in [(sent, ["D1", "D1"], {"item": "parcel", "party": "sender"}),
+                                  (billed, ["D1", "D1", "D2"], {"party": "sender", "item": "parcel"})]]
+    if reverse:
+        body["row_mapping"].reverse()
+    accepted = cases._accepted(path, info, body)
+    result = consolidation.step(path, decision=accepted, group_id=info["group"]["group_id"])
+    rows = next(f["sample_population"] for f in json.loads(path.read_bytes())["fact_types"]
+                if f["id"] == "shipment_pair")
+    positions = result["decision"]["restructure"]["projected_rows"]
+    assert len(rows) == 4
+    for mapping in body["row_mapping"]:
+        name = mapping["fact_type"]
+        for assignment in mapping["assignments"]:
+            i = assignment["row"]
+            source = facts[name]["sample_population"][i]
+            assert rows[positions[name]["shipment_pair"][i]] == {
+                "event": assignment["key"], "item": source["parcel"], "party": source["sender"]}
+    entry, = consolidation.journal_entries(path)
+    assert entry["restructure"]["projected_rows"] == positions
 
 
 @pytest.mark.parametrize("multiple", [False, True])

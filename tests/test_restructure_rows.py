@@ -3,6 +3,7 @@
 import copy
 import hashlib
 import json
+from unittest import mock
 
 import pytest
 import test_oq3c_restructure as cases
@@ -269,6 +270,37 @@ def test_confirmed_currency_rule_refusals_are_read_only(tmp_path, capsys, shape,
                                      "--decision", decision, *flags)
         assert code == 3, error
         assert ("affected constraint" if damage == "disallowed" else "unknown_fee") in error, error
+        assert cases._files(path.parent) == before
+
+
+@pytest.mark.parametrize("shape", ["omitted", "empty"])
+@pytest.mark.parametrize("missing", ["subject", "object", "verdict"])
+def test_confirmed_currency_rule_requires_complete_sample_report(tmp_path, capsys, shape, missing):
+    path, info, body = _currency_dispatch(tmp_path, shape)
+    # Obtain a valid approval before disturbing the report, leaving the model valid.
+    decision = cases._write(tmp_path, "decision.json", cases._accepted(path, info, body))
+    args = (path, "--group-id", info["group"]["group_id"], "--decision", decision)
+    report = consolidation.sample_population_report
+
+    def incomplete_report(candidate):
+        facts, verdicts, subjects = report(candidate)
+        assert verdicts == {"constraints[0]": "vacuous"}
+        if missing == "subject":
+            resolve = subjects.for_constraint
+            subjects.for_constraint = lambda rule, host: resolve(rule, host) | {"unknown_fact"}
+        elif missing == "object":
+            scope = subjects.object_scope
+            subjects.object_scope = lambda rule: scope(rule) | {"unknown_object"}
+        else:
+            del verdicts["constraints[0]"]
+        return facts, verdicts, subjects
+
+    before = cases._files(path.parent)
+    for flags in (("--preview-only",), ()):
+        with mock.patch.object(consolidation, "sample_population_report", side_effect=incomplete_report) as checked:
+            code, _, error = cases._main(capsys, *args, *flags)
+        checked.assert_called_once()
+        assert code == 3 and "affected constraint at constraints[0]" in error, error
         assert cases._files(path.parent) == before
 
 

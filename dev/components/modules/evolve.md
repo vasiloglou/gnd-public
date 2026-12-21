@@ -57,9 +57,9 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 | --- | --- | --- | --- |
 | `Move` | class(BaseModel) | 68 | (no docstring) |
 | `Decision` | class(BaseModel) | 75 | (no docstring) |
-| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 381 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `journal_entries(model_path)` | function | 781 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
-| `main(argv)` | function | 842 | (no docstring) |
+| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 399 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `journal_entries(model_path)` | function | 799 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
+| `main(argv)` | function | 860 | (no docstring) |
 
 ## gnd.evolve.consolidation_inputs — `src/gnd/evolve/consolidation_inputs.py`
 Components: evolve.candidates
@@ -366,8 +366,8 @@ Project cited source rows into an event's facts during a reviewed restructuring.
 | --- | --- | --- | --- |
 | `Assignment` | class(_Entry) | 16 | One occurrence, addressed within its source fact at the reviewed digest. |
 | `Projection` | class(_Entry) | 30 | Map every non-event target role to the source role supplying its value. |
-| `RowMapping` | class(_Entry) | 37 | The event of each row and the destinations of its displaced roles. |
-| `move_rows(body, facts, added, redacted)` | function | 154 | Fill only the private candidate copies. Return rewired rows and source-to-output bindings. |
+| `RowMapping` | class(_Entry) | 39 | The event of each row and the destinations of its displaced roles. |
+| `move_rows(body, facts, added, redacted)` | function | 158 | Fill only the private candidate copies. Return rewired rows and source-to-output bindings. |
 
 ## gnd.evolve.service — `src/gnd/evolve/service.py`
 Components: evolve.service

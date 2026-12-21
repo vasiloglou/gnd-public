@@ -40,12 +40,13 @@ def offerings(tmp_path):
     return _offerings(tmp_path)
 
 
-def _offerings(tmp_path, *, repeated=False):
+def _offerings(tmp_path, *, tranches=()):
     dates, amounts, later = [tmp_path / name for name in ("dates.md", "amounts.md", "market.md")]
     dates.write_text("Acme issued 1 million shares on 2024-03-01.\nAcme issued 2 million shares on 2025-06-12.")
-    if repeated:
-        amounts.write_text("\n".join(f"Acme raised 10 million for tranche {i}." for i in range(1, 5)))
-        values, keys = [10] * 4, ["O1", "O2", "O1", "O2"]
+    if tranches:
+        keys, values = zip(*tranches, strict=True)
+        amounts.write_text("\n".join(f"Acme raised {value} million for tranche {i}."
+                                     for i, value in enumerate(values, 1)))
     else:
         amounts.write_text("Acme raised 30 million in 2025.\nAcme raised 10 million in 2024.")
         values, keys = [30, 10], ["O2", "O1"]
@@ -321,15 +322,90 @@ def test_invalid_move_is_a_read_only_cli_refusal(offerings, capsys, tmp_path, da
     assert cases._files(made.folder) == before
 
 
-@pytest.mark.parametrize("change", ["reorder", "swap", "swap-equal"])
+TRANCHES = (("O2", 30), ("O1", 10), ("O1", 5))
+
+
+def _tranches(tmp_path, observations=TRANCHES):
+    made, decision, options = _offerings(tmp_path, tranches=observations)
+    body = decision["restructure"]
+    del body["add"][1]["constraints"]
+    body["row_mapping"][1]["project"][1]["multiple"] = True
+    return made, decision, options
+
+
+@pytest.mark.parametrize("observations, positions", [
+    (TRANCHES, [0, 1, 2]),
+    (TRANCHES[::-1], [0, 1, 2]),
+    ((*TRANCHES, ("O1", 10)), [0, 1, 2, 1]),
+    ((*TRANCHES, ("O2", 10)), [0, 1, 2, 3]),
+])
+def test_multiple_proceeds_preserve_observations(tmp_path, observations, positions):
+    made, decision, options = _tranches(tmp_path, observations)
+    before = cases._files(made.folder)
+    source = next(f for f in json.loads(made.model.read_bytes())["fact_types"] if f["id"] == "raised")
+    preview = _accept(made, decision, options)
+    assert cases._files(made.folder) == before
+    assert preview["row_mapping"] == decision["restructure"]["row_mapping"]
+    assert preview["projected_rows"]["raised"]["proceeds"] == positions
+    consolidation.step(made.model, decision=decision, **options)
+    facts = {f["id"]: f for f in json.loads(made.model.read_bytes())["fact_types"]}
+    assert "raised" not in facts
+    assert facts["offered_by"]["sample_population"] == [{"event": key, "issuer": "Acme"} for key in ("O1", "O2")]
+    proceeds = facts["proceeds"]
+    rows = proceeds["sample_population"]
+    assert len(rows) == len(set(observations))
+    assert {(r["event"], r["amount"]) for r in rows} == set(observations)
+    spans = {entry["row"]: entry["span"] for entry in source["provenance"]["sample_spans"]}
+    for i, (key, amount) in enumerate(observations):
+        assert rows[positions[i]] == {"event": key, "amount": amount}
+        assert spans[i] in proceeds["provenance"]["spans"]
+    assert proceeds["provenance"]["sample_spans"] == [
+        {"row": i, "span": spans[positions.index(i)]} for i in range(len(rows))]
+    entry, = consolidation.journal_entries(made.model)
+    assert entry["restructure"] == preview
+    assert made.status()["next"] != "reconcile"
+
+
+@pytest.mark.parametrize("damage, diagnostic", [
+    ("omitted", "conflicting values"), ("false", "conflicting values"), ("string", "multiple"),
+    ("unique", "proceeds"), ("mixed", "offered_by"), ("mixed-first", "offered_by"),
+])
+def test_multiple_proceeds_refusal_is_read_only(tmp_path, capsys, damage, diagnostic):
+    made, decision, options = _offerings(tmp_path, tranches=TRANCHES)
+    body = decision["restructure"]
+    if damage != "unique":
+        del body["add"][1]["constraints"]
+    projects = body["row_mapping"][1]["project"]
+    if damage != "omitted":
+        projects[1]["multiple"] = {"false": False, "string": "true"}.get(damage, True)
+    if damage == "mixed":
+        projects[0]["multiple"] = True
+    elif damage == "mixed-first":
+        body["row_mapping"][0]["project"][0]["multiple"] = True
+    before = cases._files(made.folder)
+    path = cases._write(tmp_path, "decision.json", decision)
+    for extra in (["--preview-only"], []):
+        code, _, error = cases._main(capsys, made.model, "--group-id", options["group_id"],
+                                     "--nominations", options["nominations_path"], "--decision", path, *extra)
+        assert code == 3 and diagnostic in error, error
+        assert cases._files(made.folder) == before
+
+
+@pytest.mark.parametrize("change", ["reorder", "swap", "swap-equal", "multiple"])
 def test_acceptance_binds_row_mapping_even_for_same_candidate(tmp_path, change):
-    made, decision, options = _offerings(tmp_path, repeated=change == "swap-equal")
+    repeated = (("O1", 10), ("O2", 10)) * 2 if change == "swap-equal" else ()
+    made, decision, options = _offerings(tmp_path, tranches=repeated)
     before = cases._files(made.folder)
     original = _accept(made, decision, options)
     body = decision["restructure"]
     entries = body["row_mapping"][1]["assignments"]
     if change == "reorder":
         entries.reverse()
+    elif change == "multiple":
+        projection = body["row_mapping"][1]["project"][1]
+        projection["multiple"] = False
+        assert _preview(made, decision, options) == original
+        projection["multiple"] = True
     else:
         # With repeated evidence, the first two rows still supply the primary citations.
         left, right = entries[-2:]
@@ -344,8 +420,9 @@ def test_acceptance_binds_row_mapping_even_for_same_candidate(tmp_path, change):
 
 
 @pytest.mark.parametrize("stage", ["before", "after", "finalized"])
-def test_retry_is_exactly_once(offerings, monkeypatch, stage):
-    made, decision, options = offerings
+@pytest.mark.parametrize("multiple", [False, True])
+def test_retry_is_exactly_once(tmp_path, monkeypatch, stage, multiple):
+    made, decision, options = _tranches(tmp_path) if multiple else _offerings(tmp_path)
     preview = _accept(made, decision, options)
     method = "finalize" if stage == "finalized" else "apply"
     original = getattr(consolidation.EvolutionService, method)
@@ -360,7 +437,10 @@ def test_retry_is_exactly_once(offerings, monkeypatch, stage):
         with pytest.raises(RuntimeError, match="interrupted"):
             consolidation.step(made.model, decision=decision, **options)
     wrong = copy.deepcopy(decision)
-    wrong["restructure"]["row_mapping"][0]["assignments"].reverse()
+    if multiple:
+        del wrong["restructure"]["row_mapping"][1]["project"][1]["multiple"]
+    else:
+        wrong["restructure"]["row_mapping"][0]["assignments"].reverse()
     with pytest.raises(ValueError, match="pending"):
         consolidation.step(made.model, decision=wrong, **options)
     assert consolidation.step(made.model, decision=decision, **options)["reason"] == "completed"
@@ -373,11 +453,15 @@ def test_retry_is_exactly_once(offerings, monkeypatch, stage):
     assert made.status()["next"] != "reconcile"
 
 
-def test_dispatch_keeps_unrelated_facts_and_redaction(tmp_path):
+@pytest.mark.parametrize("multiple", [False, True])
+def test_dispatch_keeps_unrelated_facts_and_redaction(tmp_path, multiple):
     model = cases._dispatch_model()
     facts = {fact["id"]: fact for fact in model["fact_types"]}
     facts["parcel_sent_by"]["sample_population"] = [{"parcel": "P", "sender": "S"}]
     facts["parcel_sent_by"]["roles"][1]["redact"] = True
+    if multiple:
+        facts["parcel_sent_by"]["sample_population"].append({"parcel": "Q", "sender": "S"})
+        facts["parcel_sent_by"]["roles"][0]["redact"] = True
     facts["parcel_billed_to"]["sample_population"] = [{"parcel": "P", "sender": "B"}]
     facts["parcel_sent_on"]["sample_population"] = [{"parcel": "P", "day": "2024-07-01"}]
     path, info = cases._dispatch(tmp_path, model)
@@ -388,12 +472,20 @@ def test_dispatch_keeps_unrelated_facts_and_redaction(tmp_path):
                      *([{"fact_type": "dispatch_by_sender", "roles": {"sender": "sender"}}]
                        if name == "parcel_sent_by" else [])]}
         for name in ("parcel_billed_to", "parcel_sent_by")]
+    if multiple:
+        for mapping in body["row_mapping"]:
+            mapping["project"][0]["multiple"] = True
+        body["row_mapping"][1]["assignments"].append({"row": 1, "key": "S-1"})
     accepted = cases._accepted(path, info, body)
     consolidation.step(path, decision=accepted, group_id=info["group"]["group_id"])
     result = {f["id"]: f for f in json.loads(path.read_bytes())["fact_types"]}
     assert result["parcel_sent_on"] == facts["parcel_sent_on"]
     assert result["dispatch_by_sender"]["redact"] is True
-    assert result["dispatch_of_parcel"]["sample_population"] == [{"dispatch": "S-1", "parcel": "P"}]
+    parcels = result["dispatch_of_parcel"]
+    expected = ["P", "Q"] if multiple else ["P"]
+    assert parcels["sample_population"] == [{"dispatch": "S-1", "parcel": parcel} for parcel in expected]
+    if multiple:
+        assert parcels["redact"] is True
     assert result["parcel_billed_to"]["sample_population"] == [{"dispatch": "S-1", "sender": "B"}]
 
 

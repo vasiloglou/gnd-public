@@ -5,9 +5,36 @@ Version 0.7.1, published on 2026-12-02, is the latest release; 0.7.0, 0.6.0,
 tag only and is not published on the package index. Version 0.7.3 is a GitHub
 tag only and is not published on the package index. Version 0.7.4 is a GitHub
 tag only and is not published on the package index. Version 0.7.5 is a GitHub
+tag only and is not published on the package index. Version 0.7.6 is a GitHub
 tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
+
+## 0.7.6 (tagged 2026-12-21, not published on PyPI)
+
+When two entities share a name, a reviewer can now assign a compound key
+to each occurrence in a populated model. Preview the assignments before
+applying them. You can undo the latest unconfirmed key change.
+
+Keep a complete copy of the run directory before changing keys. The next
+recorded round or review adds `model.rekey_history`. Older readers reject
+that field even after an undo.
+
+Reviewers can also move inline sample rows into new facts and keep their
+citations. For example, one offering can have several proceeds amounts and
+one issuer. Set `multiple: true` on the proceeds projection to keep distinct
+amounts. Repeated observations of the same typed tuple share a row and
+retain all contributing citations.
+
+An empty new fact can inherit an existing object-wide value restriction
+without another confirmation. With no observations, the checker continues
+to report `vacuous`. Observed values must still satisfy the rule.
+
+Install this tag with the following command.
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.7.6"
+```
 
 ## 0.7.5 (tagged 2026-12-20, not published on PyPI)
 

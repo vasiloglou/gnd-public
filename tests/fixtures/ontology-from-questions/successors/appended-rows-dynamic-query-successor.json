@@ -21,19 +21,7 @@
   [
    "src/gnd/discover/from_reply.py",
    "_append_rows",
-   "by_number[n]",
-   1
-  ],
-  [
-   "src/gnd/discover/from_reply.py",
-   "_append_rows",
    "facts[name]",
-   1
-  ],
-  [
-   "src/gnd/discover/from_reply.py",
-   "_append_rows",
-   "failures[issue]",
    1
   ],
   [
@@ -50,44 +38,26 @@
   ],
   [
    "src/gnd/discover/from_reply.py",
-   "_instance_groups",
-   "positions[name]",
-   1
-  ],
-  [
-   "src/gnd/discover/from_reply.py",
-   "_instance_groups",
-   "roles[name]",
-   1
-  ],
-  [
-   "src/gnd/discover/from_reply.py",
-   "_instance_groups",
-   "roles[name].get(role)",
-   1
-  ],
-  [
-   "src/gnd/discover/from_reply.py",
-   "_instance_groups",
-   "rows[n]",
-   1
-  ],
-  [
-   "src/gnd/discover/from_reply.py",
-   "_narrow",
-   "group[:middle]",
-   1
-  ],
-  [
-   "src/gnd/discover/from_reply.py",
-   "_narrow",
-   "group[middle:]",
-   1
-  ],
-  [
-   "src/gnd/discover/from_reply.py",
    "_relative_document",
    "ancestors.get(parent.resolve())",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_select_rows",
+   "failures[issue]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_select_rows",
+   "failures[item]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_select_rows",
+   "frontier[0][:2]",
    1
   ],
   [
@@ -112,12 +82,6 @@
    "src/gnd/discover/from_reply.py",
    "check_batch",
    "positions[name]",
-   2
-  ],
-  [
-   "src/gnd/discover/from_reply.py",
-   "check_batch",
-   "positions[name][offset]",
    1
   ],
   [
@@ -145,6 +109,18 @@
    1
   ],
   [
+   "src/gnd/discover/from_reply.py",
+   "numbers",
+   "positions[name]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "numbers",
+   "positions[name][offset]",
+   1
+  ],
+  [
    "src/gnd/evolve/policy.py",
    "sample_dependents",
    "set[str]",
@@ -154,12 +130,48 @@
    "src/gnd/evolve/population_check.py",
    "SampleRefusal",
    "frozenset[tuple[str, int]]",
-   1
+   3
   ],
   [
    "src/gnd/evolve/population_check.py",
    "SampleRefusal",
    "tuple[str, int]",
+   3
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_count_repairs",
+   "fresh[:slots + 1]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_count_repairs",
+   "fresh[slots:]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_count_repairs",
+   "normalized_samples(candidate, {name: change.after['sample_population']})[name]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_count_repairs",
+   "row[role]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_invalid_samples",
+   "op.after['sample_population'][start:]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_invalid_samples",
+   "row[role]",
    1
   ],
   [
@@ -171,25 +183,25 @@
   [
    "src/gnd/evolve/population_check.py",
    "_witness_rows",
-   "columns.get(name)",
+   "changes.get(name)",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_witness_rows",
+   "columns.get(fact['id'])",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_witness_rows",
+   "columns[name]",
    1
   ],
   [
    "src/gnd/evolve/population_check.py",
    "_witness_rows",
    "row[role]",
-   1
-  ],
-  [
-   "src/gnd/evolve/population_check.py",
-   "_witness_rows",
-   "typed[name]",
-   1
-  ],
-  [
-   "src/gnd/evolve/population_check.py",
-   "_witness_rows",
-   "typed[name][start:]",
    1
   ],
   [
@@ -201,7 +213,13 @@
   [
    "src/gnd/evolve/population_check.py",
    "sample_append_outcomes",
-   "op.after['sample_population'][start:]",
+   "changes[host_id]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "sample_append_outcomes",
+   "layouts.get(name, {})",
    1
   ],
   [
@@ -209,12 +227,6 @@
    "sample_append_outcomes",
    "operations[pos]",
    2
-  ],
-  [
-   "src/gnd/evolve/population_check.py",
-   "sample_append_outcomes",
-   "roles.get(name)",
-   1
   ],
   [
    "src/gnd/evolve/population_check.py",
@@ -241,6 +253,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10325,
- "result_occurrences": 12786
+ "result_distinct_rows": 10327,
+ "result_occurrences": 12791
 }

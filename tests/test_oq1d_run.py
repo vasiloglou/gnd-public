@@ -1096,7 +1096,8 @@ def test_append_related_observations_and_typed_witnesses(tmp_path, rule):
         assert fact.get("sample_population", []) == expected
 
 
-def test_append_checks_rows_of_new_facts_in_same_reply(tmp_path):
+@pytest.mark.parametrize("append", [False, True])
+def test_append_checks_rows_of_new_facts_in_same_reply(tmp_path, append):
     made = _two_documents(tmp_path)
     row = _observation("loan_has_term", term="short")
     quote = row["quote"]
@@ -1104,20 +1105,24 @@ def test_append_checks_rows_of_new_facts_in_same_reply(tmp_path):
         {"values": {"member": "M1", "term": "unknown"}, "quote": quote},
         {"values": {"member": "M2", "term": "long"}, "quote": quote}])
     made.grow(made.write("later.json", {"document": "fees.md", "fact_types": [fact],
-                                       "appended_rows": [row]}), "later")
+                                       "appended_rows": [row] if append else []}), "later")
     drop, = made.reports["later"]["host_drops"]
     assert drop["kind"] == "rows" and drop["id"] == "member_prefers_term#0"
     facts = {f["id"]: f for f in json.loads(made.model.read_text())["fact_types"]}
-    assert facts["loan_has_term"]["sample_population"] == [row["values"]]
+    assert facts["loan_has_term"].get("sample_population", []) == ([row["values"]] if append else [])
     assert facts["member_prefers_term"]["sample_population"] == [fact["rows"][1]["values"]]
     assert facts["member_prefers_term"]["provenance"]["sample_spans"][0]["row"] == 0
 
 
-def test_append_role_errors_are_collected_together(tmp_path, monkeypatch):
+@pytest.mark.parametrize("fact, values, reason", [
+    ("loan_has_term", {"trem": "short"}, "role mismatch"),
+    ("loan_due_on", {"due_date": "31/12/2025"}, "wrong value type"),
+])
+def test_append_wire_errors_are_collected_together(tmp_path, monkeypatch, fact, values, reason):
     from gnd.evolve import population_check
 
     made = _two_documents(tmp_path)
-    rows = [_observation("loan_has_term", f"L{i}", trem="short") for i in range(50)]
+    rows = [_observation(fact, f"L{i}", **values) for i in range(200)]
     rows.insert(17, _observation("loan_has_term", term="short"))
     calls = []
     original = population_check.sample_append_outcomes
@@ -1131,5 +1136,104 @@ def test_append_role_errors_are_collected_together(tmp_path, monkeypatch):
     assert result.returncode == 0, result.stderr
     assert 1 <= len(calls) <= 3
     drops = json.loads(result.stdout)["host_drops"]
-    assert len(drops) == 50 and all("role mismatch" in d["reason"] for d in drops)
+    assert len(drops) == 200 and all(reason in d["reason"] for d in drops)
     assert "loan_has_term#17" not in {d["id"] for d in drops}
+
+
+@pytest.mark.parametrize("quote", [None, "absent", "A late loan carries a fee"])
+def test_append_does_not_change_declaration_coverage(tmp_path, quote):
+    made = _two_documents(tmp_path)
+    cue = "A late loan carries a fee"
+    row = {"values": {"member": "M1", "term": "short"}, "quote": cue}
+    subset = {"type": "subset", "subset_role_seq": [{"fact_type": "member_prefers_term", "role": "member"}],
+              "superset_role_seq": [{"fact_type": "loan_by_member", "role": "member"}]}
+    reply = {"document": "fees.md", "fact_types": [dict(_preference(), quote=cue, rows=[row])],
+             "constraints": [{"host": "model", "basis": "text-cue", "cue": cue, "quote": cue,
+                              "rationale": cue, "constraint": subset}]}
+    if quote:
+        reply["appended_rows"] = [dict(_observation("loan_has_term", term="short"), quote=quote)]
+    made.grow(made.write("later.json", reply), "later")
+    facts = {f["id"]: f for f in json.loads(made.model.read_text())["fact_types"]}
+    assert facts["member_prefers_term"]["sample_population"] == [row["values"]]
+    assert [d["kind"] for d in made.reports["later"]["host_drops"]] == (
+        ["appended_rows"] if quote == "absent" else [])
+
+
+def _sample_rule(rules, host, family, **fields):
+    cue = "Each loan is of one book by one member"
+    rules["constraints"].append({"host": host, "basis": "text-cue", "cue": cue, "quote": cue,
+                                 "rationale": cue, "constraint": dict(type=family, **fields)})
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_append_keeps_mutually_required_rows(tmp_path, reverse):
+    rules = _reply()
+    _sample_rule(rules, "loan_of_book", "uniqueness", roles=["book"])
+    for name in ("loan_of_book", "loan_by_member"):
+        _sample_rule(rules, name, "mandatory", role="loan")
+    made = _two_documents(tmp_path, rules)
+    rows = [_observation(loan="L0", book="B1"), _observation("loan_by_member", "L0", member="M0"),
+            _observation(book="B1"), _observation(book="B2"), _observation("loan_by_member", member="M1")]
+    if reverse:
+        rows.reverse()
+        # Valid observations outside the conflict must not consume the search budget.
+        rows.extend(_observation(loan=f"L{i}", book=f"B{i}") for i in range(3, 153))
+        rows.extend(_observation("loan_by_member", f"L{i}", member=f"M{i}") for i in range(3, 153))
+    made.grow(made.write("later.json", {"document": "fees.md", "appended_rows": rows}), "later")
+    drop, = made.reports["later"]["host_drops"]
+    assert drop["id"] == "loan_of_book#2" and "uniqueness" in drop["reason"]
+    facts = {f["id"]: f for f in json.loads(made.model.read_text())["fact_types"]}
+    for name in ("loan_of_book", "loan_by_member"):
+        assert facts[name]["sample_population"] == [
+            r["values"] for i, r in enumerate(rows) if i != 2 and r["fact_type"] == name]
+
+
+@pytest.mark.parametrize("roles", [["member", "book"], ["book", "member"]])
+def test_append_frequency_uses_complete_projection(tmp_path, roles):
+    rules = _reply()
+    name = "member_borrowed_book_at_branch"
+    _sample_rule(rules, name, "frequency", scope="internal", roles=roles, bound={"min": 3})
+    made = _two_documents(tmp_path, rules)
+    rows = [{"fact_type": name, "values": {"member": member, "book": book, "branch": branch},
+             "quote": "A late loan carries a fee"}
+            for branch in ("H1", "H2", "H3")
+            for member, book in (("M1", "B2"), ("M1", "B1"), ("M2", "B1"), ("M2", "B2"))
+            if branch != "H3" or (member, book) in {("M1", "B1"), ("M2", "B2")}]
+    made.grow(made.write("later.json", {"document": "fees.md", "appended_rows": rows}), "later")
+    assert [d["id"] for d in made.reports["later"]["host_drops"]] == [f"{name}#{i}" for i in (0, 2, 4, 6)]
+    fact = next(f for f in json.loads(made.model.read_text())["fact_types"] if f["id"] == name)
+    assert fact["sample_population"] == [rows[i]["values"] for i in (1, 3, 5, 7, 8, 9)]
+
+
+def test_append_reports_historical_witness(tmp_path):
+    rules = _reply()
+    _sample_rule(rules, "loan_of_book", "mandatory", role="loan")
+    term = next(f for f in rules["fact_types"] if f["id"] == "loan_has_term")
+    term["rows"] = [{"quote": "Each loan is of one book by one member", "values": {"loan": "L0", "term": "short"}}]
+    made = _two_documents(tmp_path, rules)
+    rows = [_observation(book="B1"), _observation("loan_has_term", term="short")]
+    made.grow(made.write("later.json", {"document": "fees.md", "appended_rows": rows}), "later")
+    drops = made.reports["later"]["host_drops"]
+    assert len(drops) == 2
+    assert all("mandatory" in d["reason"] and "existing samples" in d["reason"] for d in drops)
+
+
+def test_append_search_matches_exhaustive_selection(monkeypatch):
+    """Every possible gate on three observations, including non-monotone gates."""
+    from gnd.evolve.population_check import SampleRefusal
+
+    located = [(n, None) for n in range(3)]
+    refusal = SampleRefusal("conflict")
+    for admissible in range(1, 256, 2):  # Empty is always allowed.
+        def gate(batch, admissible=admissible):
+            kept = {n for n, _ in batch}
+            mask = sum(1 << n for n in kept)
+            return {} if admissible & (1 << mask) else {refusal: (kept, set())}
+
+        subsets = [[item for item in located if mask & (1 << item[0])] for mask in range(8)]
+        expected = min((batch for batch in subsets if not gate(batch)), key=lambda batch: (-len(batch), batch))
+        assert from_reply._select_rows(located, gate)[0] == expected
+
+    monkeypatch.setattr(from_reply, "MAX_SAMPLE_TRIALS", 2)
+    with pytest.raises(from_reply.ReplyError, match="repair budget"):
+        from_reply._select_rows(located, lambda batch: gate(batch, 1))

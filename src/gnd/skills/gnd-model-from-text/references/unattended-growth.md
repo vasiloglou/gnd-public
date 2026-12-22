@@ -503,11 +503,16 @@ round file must fit in 1 MiB and have at most 4096 drops. If the log exceeds
 these limits, split the reply before applying any changes.
 An absent or ambiguous quote, a repeated citation or a conflicting value
 does not discard the other supported rows. The host checks citations and
-checks new and appended observations together when both occur in one reply.
+checks new and appended observations together. A new declaration can supply
+examples without covering every related fact. An append requires each affected
+rule to pass. If an earlier sample already witnesses a missing participant, the
+drop reason identifies that gap.
 Values use their declared types, so equivalent Decimal spellings denote one
 value. Repeated observations still require separate citations.
-If a later rule removes a competing row, the host rechecks alternatives
-and dependent observations against the surviving rows. Review the drops before recording
+The host tries to retain the most observations and favors earlier observations
+when alternatives tie. It checks each candidate against the same admission rules.
+If conflicts require more than 128 trials, the host stops before writing a
+proposal. Split the reply into smaller batches, keeping related rows together. Review the drops before recording
 the round. Keep the document inside the evolution workspace so additive
 preview and apply can reread it without a separate `--sample-document` option.
 Use the document registered for this round. Recording checks its digest

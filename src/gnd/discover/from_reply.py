@@ -3,7 +3,7 @@
 A growth reply names new elements and rules for one document, each with a
 quote. The host locates every quote in the document's canonical text, drops
 and logs an entry whose quote does not locate or which restates an element
-the model already has, and writes what is left as ADD operations over the
+the model already has, and writes what is left as operations over the
 model, with the candidate model they give. The reply's normative home is
 ``unattended-growth.md`` in the gnd-model-from-text references; this module
 is the host that page describes.
@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import heapq
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Final
@@ -35,6 +37,7 @@ from gnd.evolve.models import (
     EvolutionOperationAudit,
     EvolutionOperationKind,
     EvolutionProposal,
+    RoundDocument,
     SourceDocumentLocator,
     canonical_sha256,
 )
@@ -58,11 +61,12 @@ REPORT_FORMAT: Final = "gnd-from-reply-v1"
 MAX_ENTRIES: Final = 4096
 MAX_QUOTE: Final = 4096
 MAX_TEXT: Final = 4096
+MAX_SAMPLE_TRIALS: Final = 128
 MAX_LOCATE_STEPS: Final = 1_000_000
 BASIS_SOURCE: Final = {"text-cue": "llm-inferred", "rows": "sample", "library": "common-sense"}
 DEFAULT_ORIGIN: Final = "unattended-growth.md"
 DEFAULT_RATIONALE: Final = "One unattended growth round over one specification document."
-_LISTS: Final = ("object_types", "fact_types", "subtype_links", "constraints", "derived_fact_types", "open_questions")
+_LISTS: Final = ("object_types", "fact_types", "subtype_links", "constraints", "derived_fact_types", "appended_rows", "open_questions")
 _ELEMENT_QUOTE: Final = ("quote", "quote_occurrence")
 
 
@@ -145,6 +149,12 @@ def parse_reply(document: Any) -> dict[str, Any]:
                 _quoted(row, f"{path}.rows[{index}]", ("values",))
                 if not isinstance(row["values"], dict):
                     raise _fail(f"{path}.rows[{index}].values", "must be a mapping")
+    for number, row in enumerate(reply["appended_rows"]):
+        path = f"appended_rows[{number}]"
+        _quoted(row, path, ("fact_type", "values"))
+        _text(row["fact_type"], f"{path}.fact_type", 256)
+        if not isinstance(row["values"], dict):
+            raise _fail(f"{path}.values", "must be a mapping")
     for number, entry in enumerate(reply["derived_fact_types"]):
         rule = entry.get("derivation_rule")
         clauses = rule.get("clauses", [rule]) if isinstance(rule, dict) else None
@@ -284,6 +294,7 @@ def _named(reply: dict[str, Any], collection: str) -> set[str]:
         names |= {entry[key] for entry in reply["subtype_links"] for key in ("subtype", "supertype")}
         return names
     names = {entry["host"] for entry in reply["constraints"] if entry["host"] != "model"}
+    names.update(row["fact_type"] for row in reply["appended_rows"])
     for entry in reply["derived_fact_types"]:
         rule = entry["derivation_rule"]
         for clause in rule.get("clauses", [rule]):
@@ -299,8 +310,222 @@ def _elements(model: dict[str, Any], collection: str) -> list[dict[str, Any]]:
     return [item for item in held if isinstance(item, dict)] if isinstance(held, list) else []
 
 
+def _indexed_drop(kind, name, index, reason):
+    """Keep the full host name even when its indexed ID would exceed the wire limit."""
+    from gnd.evolve.summary import MAX_DROP_ID
+
+    identifier = f"{name}#{index}"
+    if len(identifier) > MAX_DROP_ID:
+        identifier, reason = f"{kind}[{index}]", f"{name}: {reason}"
+    return {"kind": kind, "id": identifier, "reason": reason}
+
+
+def _append_rows(model, rows, source, document, known, operations, insert_at, drops, model_path, new_rows):
+    """Check complete batches first so related facts can supply each other's coverage."""
+    from gnd.errors import ModelValidationError
+    from gnd.evolve.population_check import SampleRefusal, sample_append_outcomes
+    from gnd.model import load_model_bytes_composed
+
+    facts = {fact["id"]: fact for fact in _elements(model, "fact_types")}
+    rejected = {}
+    located = []
+    for number, row in enumerate(rows):
+        name = row["fact_type"]
+        if name not in facts:
+            rejected[number] = ("the fact type belongs to an include" if name in known else "names no fact type")
+        elif facts[name].get("derivation") == "derived":
+            rejected[number] = "a derived fact type holds no rows"
+        elif (span := source.span(row)) is None:
+            rejected[number] = "quote does not locate"
+        else:
+            located.append((number, span))
+
+    # Rows declared in the same reply are part of the same population.
+    # Keep their source locations distinct and fold survivors into their ADD.
+    appended_count = len(rows)
+    rows = list(rows)
+    additions = {}
+    for name, position, index, values, span in new_rows:
+        if name not in additions:
+            additions[name] = position
+            facts[name] = operations[position].model_dump(mode="json")["after"]
+        located.append((len(rows), span))
+        rows.append({"fact_type": name, "values": values, "index": index})
+
+    def modifications(selected):
+        changed = {}
+        for number, span in selected:
+            row = rows[number]
+            name = row["fact_type"]
+            if name not in changed:
+                changed[name] = copy.deepcopy(facts[name])
+            after = changed[name]
+            population = after.setdefault("sample_population", [])
+            bindings = after.setdefault("provenance", {}).setdefault("sample_spans", [])
+            bindings.append({"row": len(population), "span": span})
+            population.append(row["values"])
+        return [EvolutionOperation(
+            operation_id=f"append-{name}", kind=EvolutionOperationKind.MODIFY,
+            locator=ElementLocator(collection="fact_types", element_id=name),
+            before=facts[name], after=after) for name, after in changed.items()]
+
+    def check_batch(batch):
+        """Return row positions implicated by each refusal, in proposal order."""
+        if not batch:
+            return {}
+        changes = modifications(batch)
+        trial = (*operations[:insert_at], *changes, *operations[insert_at:])
+        text = output.candidate_text(output.candidate_document(model, trial))
+        try:
+            candidate = load_model_bytes_composed(text.encode("utf-8"), source=model_path, root=model_path.parent)
+        except ModelValidationError as error:
+            # A bad declaration cannot be repaired by discarding its evidence.
+            empty = output.candidate_text(output.candidate_document(model, operations))
+            try:
+                load_model_bytes_composed(empty.encode("utf-8"), source=model_path, root=model_path.parent)
+            except ModelValidationError as invalid:
+                raise ReplyError(f"the reply makes a model that does not validate: {invalid}") from None
+            reason = f"sample does not validate ({error.issues[0].rule_id})"
+            return {SampleRefusal(reason, structural=True): ({number for number, _ in batch}, set(), set(), None)}
+        outcomes = sample_append_outcomes(candidate, changes, {source.sha256: document}, declarations=additions)
+        # Map fact-local offsets back to the original reply, including interleaved facts.
+        positions = {}
+        for number, _ in batch:
+            positions.setdefault(rows[number]["fact_type"], []).append(number)
+
+        def numbers(offsets):
+            return {positions[name][offset] for name, offset in offsets}
+
+        affected = {}
+        for pos, issues in outcomes.items():
+            name = changes[pos].locator.element_id
+            for issue in issues:
+                affected.setdefault(issue, set()).update(positions[name])
+        failures = {}
+        for issue, scope in affected.items():
+            choices = numbers(issue.rows or issue.conflict) or scope
+            preferred = numbers(issue.preferred)
+            alternative = None
+            if issue.pairs and not issue.rows:
+                # Every disjoint pair requires a distinct drop. Try the later
+                # occurrence of each, keeping a single pair for branching.
+                choices = numbers(issue.pairs[0])
+                used = set()
+                for pair in issue.pairs:
+                    members = numbers(pair)
+                    if used.isdisjoint(members):
+                        preferred.add(max(members))
+                        used.update(members)
+                        # Flipping the pair with the latest first observation
+                        # gives the next tie in reply order. This can restore
+                        # coverage if the first choice emptied a relation.
+                        if alternative is None or min(members) > min(alternative):
+                            alternative = members
+            failures[issue] = (choices, preferred, scope, alternative)
+        return failures
+
+    batch, refused = _select_rows(located, check_batch)
+    rejected.update(refused)
+    appends = []
+    for op in modifications(batch):
+        name = op.locator.element_id
+        if name in additions:
+            position = additions[name]
+            original = operations[position]
+            # Preserve the established declaration order in candidate model bytes.
+            after = dict(op.after)
+            for key in ("provenance", "constraints"):
+                if key in after:
+                    after[key] = after.pop(key)
+            operations[position] = _add(original.operation_id, original.locator, after)
+        else:
+            appends.append(op)
+    operations[insert_at:insert_at] = appends
+    for number, reason in sorted(rejected.items()):
+        row = rows[number]
+        if number < appended_count:
+            drops.append(_indexed_drop("appended_rows", row["fact_type"], number, reason))
+        else:
+            drops.append(_indexed_drop("rows", row["fact_type"], row["index"], reason))
+
+
+def _minimum_repairs(dropped, failures):
+    """Try independent lower bounds and the next tie for pair conflicts."""
+    trial = dict(dropped)
+    used = set()
+    swaps = []
+    for failure, (_, exclusions, affected, pair) in failures.items():
+        if exclusions and used.isdisjoint(affected):
+            trial.update(dict.fromkeys(exclusions, failure.reason))
+            used.update(affected)
+            if pair:
+                swaps.append(pair)
+    yield trial
+    if swaps and len(swaps) == len(failures):
+        pair = max(swaps, key=min)
+        alternative = dict(trial)
+        alternative[min(pair)] = alternative.pop(max(pair))
+        yield alternative
+
+
+def _select_rows(located, check_batch):
+    """Best-first search over exclusions, using the admission gate as the oracle.
+
+    Every solution must address a failed rule. Remove forced witnesses
+    together, otherwise branch on one implicated observation at a time.
+    Only queue the next sibling of each branch. Exhausting the work budget
+    must never turn an incomplete search into a claim that a row is bad.
+    """
+    frontier = []
+    visited = set()
+
+    def enqueue(drops, reason, choices):
+        for choice in choices:
+            trial = {**drops, **dict.fromkeys(choice, reason)}
+            key = tuple(-number for number in sorted(trial))
+            if key not in visited:
+                visited.add(key)
+                heapq.heappush(frontier, (len(key), key, trial, drops, reason, choices))
+                break
+
+    def survivors(drops):
+        return [item for item in located if item[0] not in drops]
+
+    enqueue({}, "", iter([()]))
+    trials = 0
+    while frontier:
+        _, _, dropped, parent, reason, siblings = heapq.heappop(frontier)
+        enqueue(parent, reason, siblings)
+        if trials >= MAX_SAMPLE_TRIALS:
+            raise ReplyError("sample conflicts exceed the repair budget, reconcile conflicting observations and retry")
+        batch = survivors(dropped)
+        trials += 1
+        failures = check_batch(batch)
+        if not failures:
+            return batch, dropped
+        issue = min(failures, key=lambda item: (item.priority, len(failures[item][0])))
+        scope, preferred, _, _ = failures[issue]
+        if issue.rows or issue.reject_scope:
+            enqueue(dropped, issue.reason, iter([scope]))
+            continue
+        if preferred and trials < MAX_SAMPLE_TRIALS:
+            # Minimum repairs on disjoint scopes add up. Never combine
+            # overlapping lower bounds or trust a trial without rechecking.
+            for trial in _minimum_repairs(dropped, failures):
+                if trials >= MAX_SAMPLE_TRIALS:
+                    break
+                if frontier and (len(trial), tuple(-n for n in sorted(trial))) >= frontier[0][:2]:
+                    break
+                trials += 1
+                if not check_batch(survivors(trial)):
+                    return survivors(trial), trial
+        enqueue(dropped, issue.reason, ((n,) for n in sorted(scope, reverse=True)))
+    raise ReplyError("no sample repair satisfies the admission checks")
+
+
 def translate(model: dict[str, Any], reply: dict[str, Any], document: bytes, *,
-              known: dict[str, set[str]] | None = None) -> tuple[tuple[EvolutionOperation, ...], dict[str, Any]]:
+              known: dict[str, set[str]] | None = None,
+              model_path: Path = Path("model.orm.yaml")) -> tuple[tuple[EvolutionOperation, ...], dict[str, Any]]:
     """REPLY as operations over MODEL, with the host's log of the round.
 
     The log holds what a ``gnd-round/1`` file records: the existing ids the
@@ -385,6 +610,7 @@ def translate(model: dict[str, Any], reply: dict[str, Any], document: bytes, *,
         else:
             inline.setdefault(entry["host"], []).append(_constraint(entry, span))
 
+    new_rows = []
     for entry in [*reply["fact_types"], *reply["derived_fact_types"]]:
         span = admitted("fact_types", entry)
         if span is None:
@@ -394,28 +620,24 @@ def translate(model: dict[str, Any], reply: dict[str, Any], document: bytes, *,
         provenance: dict[str, Any] = {"spans": [span]}
         if "rationale" in entry:
             provenance["rationale"] = entry["rationale"]
-        located = []
         for index, row in enumerate(entry.get("rows", [])):
             row_span = source.span(row)
             if row_span is None:
-                drops.append({"kind": "rows", "id": f"{entry['id']}#{index}", "reason": "quote does not locate"})
+                drops.append(_indexed_drop("rows", entry["id"], index, "quote does not locate"))
             else:
-                located.append((row["values"], row_span))
-        if located:
-            after["sample_population"] = [values for values, _ in located]
-            provenance["sample_spans"] = [{"row": index, "span": row_span}
-                                          for index, (_, row_span) in enumerate(located)]
+                new_rows.append((entry["id"], len(operations), index, row["values"], row_span))
         after["provenance"] = provenance
         if entry["id"] in inline:
             after["constraints"] = inline.pop(entry["id"])
         operations.append(_add(f"add-{entry['id']}",
                                ElementLocator(collection="fact_types", element_id=entry["id"]), after))
 
+    insert_at = len(operations)  # Replay sample changes before attaching new constraints.
+    known_facts = known["fact_types"]
     for host, constraints in inline.items():
         if host not in own["fact_types"]:
-            reason = ("the fact type belongs to an include" if host in known["fact_types"] else "names no fact type")
-            drops.extend({"kind": "constraints", "id": f"{host}#{number}", "reason": reason}
-                         for number in range(len(constraints)))
+            reason = ("the fact type belongs to an include" if host in known_facts else "names no fact type")
+            drops.extend(_indexed_drop("constraints", host, number, reason) for number in range(len(constraints)))
             continue
         for number, constraint in enumerate(constraints):
             operations.append(_add(f"constrain-{host}-{number}",
@@ -442,6 +664,9 @@ def translate(model: dict[str, Any], reply: dict[str, Any], document: bytes, *,
             locator=ElementLocator(collection="object_types", element_id=subtype),
             before=existing[subtype], after=linked(existing[subtype], entries)))
 
+    if reply["appended_rows"] or new_rows:
+        _append_rows(model, reply["appended_rows"], source, document, known_facts, operations,
+                     insert_at, drops, model_path, new_rows)
     reused = {collection: sorted(name for name in _named(reply, collection) if name in known[collection])
               for collection in known}
     return tuple(operations), {"reused": reused, "host_drops": drops}
@@ -459,16 +684,45 @@ def round_file(round_id: str, reply: dict[str, Any], log: dict[str, Any]) -> dic
             "host_drops": log["host_drops"]}
 
 
+class _OnlyDrops(ReplyError):
+    def __init__(self, log):
+        self.log = log
+        first = log["host_drops"][0]
+        super().__init__(f"no operations remain (drops: {len(log['host_drops'])}), "
+                         f"first at {first['id']}: {first['reason']}")
+
+
+def _relative_document(model_path: Path, document_path: Path) -> str:
+    """Match aliases of common ancestors, retaining the original path below them."""
+    base = model_path.absolute().parent
+    document = document_path.absolute()
+    if document.is_relative_to(base):
+        return os.path.relpath(document, base)
+    ancestors = {parent.resolve(): parent for parent in (*base.parents, base)}
+    for parent in document.parents:
+        if (common := ancestors.get(parent.resolve())) is not None:
+            return os.path.relpath(common / document.relative_to(parent), base)
+    return os.path.relpath(document, base)
+
+
 def build(model_text: str, model: dict[str, Any], reply: dict[str, Any], document: bytes, *, proposal_id: str,
           actor: str, origin: str, requested_at: datetime, rationale: str = DEFAULT_RATIONALE,
-          known: dict[str, set[str]] | None = None) -> tuple[EvolutionProposal, dict[str, Any]]:
+          known: dict[str, set[str]] | None = None, model_path: Path = Path("model.orm.yaml"),
+          document_path: Path | None = None) -> tuple[EvolutionProposal, dict[str, Any]]:
     """The proposal REPLY makes over MODEL (whose bytes are MODEL_TEXT), and the host's log."""
-    operations, log = translate(model, reply, document, known=known)
+    operations, log = translate(model, reply, document, known=known, model_path=model_path)
+    if not operations and reply["appended_rows"] and log["host_drops"]:
+        raise _OnlyDrops(log)
+    sample = None
+    if any(op.kind is EvolutionOperationKind.MODIFY and isinstance(op.locator, ElementLocator)
+           and op.locator.collection == "fact_types" for op in operations):
+        relative = _relative_document(model_path, document_path) if document_path else reply["document"]
+        sample = RoundDocument(path=relative, sha256=_sha(document))
     candidate = output.candidate_document(model, operations)
     built = EvolutionProposal(
         schema_version=3, proposal_id=proposal_id, expected_model_sha256=_sha(model_text.encode("utf-8")),
         candidate_model=CommittedText.from_text(output.candidate_text(candidate), media_type="application/yaml"),
-        operations=operations, rationale=rationale,
+        operations=operations, rationale=rationale, sample_document=sample,
         audit=EvolutionOperationAudit(actor_id=actor, origin=origin, requested_at=requested_at))
     return built, log
 
@@ -496,12 +750,13 @@ def gap_of(reply: dict[str, Any], document: bytes) -> dict[str, Any] | None:
     return {"note": gap["note"], "span": span}
 
 
-def _checked(model_path: Path, raw_model: bytes, built: EvolutionProposal, before: Any) -> None:
+def _checked(model_path: Path, document: bytes, built: EvolutionProposal, before: Any) -> None:
     """Refuse a proposal the additive preview would refuse: its candidate must load and no operation may break the policy."""
     from gnd.decision_log import require_complete
     from gnd.errors import ModelLoadError, ModelValidationError
     from gnd.evolve.consolidation import journal_entries
     from gnd.evolve.policy import additive_policy_issues, effective_populated
+    from gnd.evolve.population_check import verified_sample_appends
     from gnd.evolve.rekey import check_rekeyed_samples
     from gnd.model import load_model_bytes_composed
 
@@ -512,7 +767,10 @@ def _checked(model_path: Path, raw_model: bytes, built: EvolutionProposal, befor
         raise ReplyError(f"the reply makes a model that does not validate: {error}") from None
     require_complete(model_path, built.expected_model_sha256, candidate=built.candidate_model.sha256)
     check_rekeyed_samples(candidate, journal_entries(model_path))
-    issues = additive_policy_issues(before, built, populated=effective_populated(before, built, populated_args=()))
+    verified = (verified_sample_appends(candidate, built, {_sha(document): document})
+                if built.sample_document is not None else frozenset())
+    issues = additive_policy_issues(before, built, populated=effective_populated(before, built, populated_args=()),
+                                    verified_appends=verified)
     if issues:
         listed = "; ".join(f"{issue.operation_id}: {issue.cell} ({issue.detail})" for issue in issues[:5])
         raise ReplyError(f"the additive policy refuses {len(issues)} operation(s) of the reply: {listed}")
@@ -530,8 +788,8 @@ def run(model: str | Path, reply_path: str | Path, *, document: str | Path, prop
         origin: str = DEFAULT_ORIGIN) -> tuple[int, dict[str, Any] | None, str]:
     """Run ``gnd evolve from-reply``: (exit code, report or None, message).
 
-    Nothing is written unless the whole translation is accepted: the candidate
-    model loads and the additive policy admits every operation.
+    Only an accepted translation writes a proposal. If all observations
+    are dropped, a requested round file still carries their diagnostics.
     """
     from pydantic import ValidationError
 
@@ -540,6 +798,7 @@ def run(model: str | Path, reply_path: str | Path, *, document: str | Path, prop
     from gnd.errors import ModelLoadError, ModelValidationError, ReferenceInputError
     from gnd.evolve.nominations import read_input
     from gnd.evolve.service import EvolutionError
+    from gnd.evolve.summary import parse_round_file
     from gnd.model import load_model_bytes_composed
     from gnd.model_index import ModelIndex
 
@@ -556,6 +815,7 @@ def run(model: str | Path, reply_path: str | Path, *, document: str | Path, prop
         gap = gap_of(reply, raw_document)
         report: dict[str, Any] = {"format": REPORT_FORMAT, "round": proposal_id, "document": reply["document"],
                                   "reply_sha256": reply_sha, "open_questions": len(reply["open_questions"])}
+        refusal = None
         if gap is not None:
             log = {"reused": {"object_types": [], "fact_types": []}, "host_drops": []}
             report.update(outcome="held", specification_gap=gap)
@@ -569,18 +829,28 @@ def run(model: str | Path, reply_path: str | Path, *, document: str | Path, prop
             index = ModelIndex.for_model(before)
             known = {"object_types": {str(name) for name in index.object_types_by_id()},
                      "fact_types": {str(row.get("id")) for row in index.iter_fact_types_shared()}}
-            built, log = build(raw_model.decode("utf-8"), data, reply, raw_document, proposal_id=proposal_id,
-                               actor=actor, origin=origin, requested_at=requested_at, known=known)
-            _checked(Path(model), raw_model, built, before)
-            report.update(outcome="proposal", operations=len(built.operations),
-                          expected_model_sha256=built.expected_model_sha256,
-                          candidate_model_sha256=built.candidate_model.sha256)
+            try:
+                built, log = build(raw_model.decode("utf-8"), data, reply, raw_document, proposal_id=proposal_id,
+                                   actor=actor, origin=origin, requested_at=requested_at, known=known,
+                                   model_path=Path(model), document_path=Path(document))
+                _checked(Path(model), raw_document, built, before)
+                report.update(outcome="proposal", operations=len(built.operations),
+                              expected_model_sha256=built.expected_model_sha256,
+                              candidate_model_sha256=built.candidate_model.sha256)
+            except _OnlyDrops as error:
+                built, log, refusal = None, error.log, str(error)
         report.update(reused=log["reused"], host_drops=log["host_drops"])
         logged = output.canonical_bytes(round_file(proposal_id, reply, log)) if round_file_path is not None else None
+        if logged is not None:
+            parse_round_file(logged, round_file_path)
+            if len(log["host_drops"]) > MAX_ENTRIES or any(len(ids) > MAX_ENTRIES for ids in log["reused"].values()):
+                raise ReplyError("round file exceeds the run record's entry limit")
         if built is not None:
             output.write(Path(out), proposal_text(built).encode("utf-8"))
         if logged is not None:
             output.write(Path(round_file_path), logged)
+        if refusal:
+            raise ReplyError(refusal)
     except FileNotFoundError as error:
         return 66, None, f"from-reply refused: {error}"
     except (ReplyError, DataFileError, ValidationError, UnicodeDecodeError) as error:

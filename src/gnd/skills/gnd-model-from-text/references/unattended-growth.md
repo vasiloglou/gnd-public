@@ -176,7 +176,7 @@ using `GrowthRowRepair(reply, gate_rows)`.
 The host supplies the callbacks in this example. `gate_rows` runs the
 ordinary gates on an isolated candidate against the same pinned inputs each
 time. After successful validation it returns a mapping from each dropped row's
-original location (e.g. `fact_types[1].rows[2]`) to its reason. A failure of
+original location (e.g. `fact_types[1].rows[2]` or `appended_rows[2]`) to its reason. A failure of
 the whole candidate or a non-row rejection belongs to the outer host loop and
 must raise. An empty mapping means the gate accepted every row.
 
@@ -207,9 +207,9 @@ For each existing fact type the report names beside an added one, the host does 
 things and logs which:
 
 - **Reuse the existing id.** The two readings say the same thing: drop the added fact type,
-  name the existing id wherever a field took the added one, and make its rows an
-  `open_questions` entry, since the additive policy refuses a changed sample row on a fact
-  type the model already has ([the reply shape](#the-reply-shape)).
+  name the existing id wherever a field took the added one, and put observations for a
+  root-owned fact type in `appended_rows`. Keep observations for a pinned include in
+  `open_questions` ([the reply shape](#the-reply-shape)).
 - **Keep both, with the reason.** The readings differ ("is returned via" is not "arrives via"):
   say why in the added fact type's `provenance.rationale`.
 - **Keep both, and record the doubt** in `open_questions`, for the consolidation round to
@@ -418,16 +418,17 @@ failure this file exists to prevent. The reply is a proposal the host translates
 offsets and no provenance fields of the model's. `gnd evolve from-reply MODEL REPLY --document
 FILE --proposal-id ID --actor NAME --at TIME --out PROPOSAL [--round-file FILE]` performs the
 translation this section describes and writes the additive proposal and the round file; a host
-may still do its own. A reply it refuses exits `3` and writes nothing. It refuses a reply whose
+may still do its own. A refusal exits `3` and writes no proposal. If only drops remain after processing
+appended rows, a requested round file still records their reasons. It refuses a reply whose
 model would not validate and one the additive policy would refuse, naming the operations, so a
 proposal it writes is one `gnd evolve preview --policy additive` admits. The model is read with
 its includes. `--out` and `--round-file` may not name each other or an input.
 
 A reply carries only what the document adds. An object type or fact type the model already has,
 its own or included, is named by its id wherever a field takes an id and is never repeated in
-`object_types` or `fact_types`. Restating it costs the tokens of a reply twice over, and a
-restated fact type with rows is a change the additive policy refuses. In the example the model
-already holds `party` and `policy_has_holder`: the reply names them and repeats neither.
+`object_types` or `fact_types`. Use the top-level `appended_rows` list for new observations
+of existing root-owned facts. In this example the model already holds `party` and
+`policy_has_holder`, so the reply names them and repeats neither.
 
 ```json
 {
@@ -444,6 +445,10 @@ already holds `party` and `policy_has_holder`: the reply names them and repeats 
      "quote": "Policy P-17 expires on 2025-12-31",
      "rows": [{"values": {"policy": "P-17", "expiry_date": "2025-12-31"},
                "quote": "Policy P-17 expires on 2025-12-31"}]}
+  ],
+  "appended_rows": [
+    {"fact_type": "policy_has_holder", "values": {"policy": "P-17", "holder": "Acme"},
+     "quote": "Acme holds policy P-17"}
   ],
   "subtype_links": [
     {"subtype": "insurer", "supertype": "party", "inherits_reference": true,
@@ -479,18 +484,42 @@ already holds `party` and `policy_has_holder`: the reply names them and repeats 
 |---|---|
 | `quote` | A verbatim excerpt of the document. The host searches the NFC text; no match, or more than one without a `quote_occurrence` (0-based), drops the entry and logs it |
 | `object_types`, `fact_types` | New elements only, in the model's own element shapes; `quote` becomes `provenance.spans`. An element the model already has, its own or included, is named by its id where a field takes an id and is not repeated here; the host drops a repeated one and logs it. A subtype link or a rule on an element that belongs to an include is dropped and logged too: the root attaches rules to an included fact type under `fact_type_constraints`, which a reply does not write |
-| `rows` | Default reply without source-file admission: Rows for a new fact type only, one entry per sample row; `quote` becomes the row's `sample_spans` entry (U6 needs every row named once). A row whose quote does not locate is dropped and logged with kind `rows`, and the rows that remain are numbered from 0. Rows the document gives for a fact type the model already has are an `open_questions` entry: the additive policy refuses a changed sample row (`fact_types.modify` in the evolution contract's additive matrix) |
+| `rows` | Rows for a new fact type only, one entry per sample row. Each `quote` supplies one `sample_spans` entry. The host logs unlocated rows as `rows` drops and numbers the remaining rows from 0. |
+| `appended_rows` | For an existing root-owned fact type, give its id as `fact_type`, a `values` mapping keyed by role name, a verbatim `quote` and optionally `quote_occurrence`. Include every supported owner row for new instances. Keep observations for a pinned include in `open_questions`. |
 | `subtype_links` | Sets `subtype_of` and `inherits_reference` on the subtype, appends the span to its `provenance.spans`, puts `rationale` in `provenance.rationale` |
 | `constraints` | `host` is a fact type id, or `model` for a top-level constraint. `constraint` is the constraint body as the [constraint reference](../../gnd-orm-core/references/constraint-reference.md) gives it, without `source`, `status`, `modality` or `provenance`. The host writes those: `text-cue` is `llm-inferred` with `rationale_world_fact` set to `cue`, `rows` is `sample`, `library` is `common-sense` with `provenance.library_entry` set to the entry's `library_entry` field, which a `library` entry must carry and no other may; always `proposed` and `deontic`. A rule whose `host` names no fact type of the root is dropped and logged |
 | `derived_fact_types` | The model's fact type shape with `derivation: derived`, `storage: computed` and a structured `derivation_rule`, the object form that `representation-format.md` defines under derived fact types. `quote` is the sentence that defines the term and becomes `provenance.spans`; `rationale` goes to `provenance.rationale`. No `rows`: its facts follow from the rule, so it holds no sample. A rule the grammar cannot express is an `open_questions` entry, never a string rule |
 | `open_questions` | Anything the evidence does not settle. Not written to the model; kept in the host's log for the owner |
 | `specification_gap` | Optional. An object with `note`, `quote` and an optional `quote_occurrence`: the document depends on something the documents so far do not state, so the round cannot be modelled. The quote must locate. The translation then writes no proposal and reports the round as held; nothing else of the reply is applied. The run resumes with a rerun once an amended document closes the gap ([run format](../../gnd-ontology/references/run-format.md)) |
 
-A host with the source file can submit located observations for an existing
-root-owned fact through a separate additive MODIFY. Pass `--sample-document`
-to both preview and apply and follow “Located sample appends” in the evolution
-contract. Keep the open question when source evidence or constraint coverage is
-insufficient, or when the target belongs to an include.
+`from-reply` groups accepted observations into one MODIFY per fact type in the
+round proposal. It preserves earlier rows and citations. It logs each rejected
+observation as an `appended_rows` drop with the fact id, the zero-based index in
+the reply list and the reason, including the failed rule when applicable.
+If the host id plus index exceeds 256 characters, the log uses
+`appended_rows[index]`, `rows[index]` or `constraints[index]` and includes
+the full host id in the reason. A requested
+round file must fit in 1 MiB and have at most 4096 drops. If the log exceeds
+these limits, split the reply before applying any changes.
+An absent or ambiguous quote, a repeated citation or a conflicting value
+does not discard the other supported rows. The host checks citations and
+checks new and appended observations together. A new declaration can supply
+examples without covering every related fact. The host checks their values.
+Relational rules require coverage when an append affects them. Keep competing examples for
+review when a proposed rule on a new fact cannot identify which observation
+is wrong. They may reveal a need to change the identifier. An append requires each affected
+rule to pass. If an earlier sample already witnesses a missing participant, the
+drop reason identifies that gap.
+Values use their declared types, so equivalent Decimal spellings denote one
+value. Repeated observations still require separate citations.
+The host tries to retain the most observations and favors earlier observations
+when alternatives tie. It checks each candidate against the same admission rules.
+If conflicts require more than 128 trials, the host stops before writing a
+proposal. Resolve conflicting observations and retry the same document. Review the drops before recording
+the round. Keep the document inside the evolution workspace so additive
+preview and apply can reread it without a separate `--sample-document` option.
+Use the document registered for this round. Recording checks its digest
+against both the proposal and each new sample citation.
 
 ## Constraints on fact types that already hold facts
 

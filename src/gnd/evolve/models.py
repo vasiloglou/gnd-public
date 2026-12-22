@@ -694,12 +694,28 @@ class _EvolutionProposalV2(_ClosedFrozenModel):
     narrowed_from: NarrowedFrom | None = None
 
 
+class RoundDocument(_ClosedFrozenModel):
+    """A growth round's file relative to the model, confined to the workspace at read time."""
+
+    path: str = Field(min_length=1)
+    sha256: Sha256String
+
+    @field_validator("path")
+    @classmethod
+    def _model_relative(cls, value: str) -> str:
+        if "\x00" in value or PurePosixPath(value).root or PureWindowsPath(value).anchor:
+            raise ValueError("round document must be relative to the model")
+        return value
+
+
 class _EvolutionProposalV3(_EvolutionProposalV2):
+    sample_document: RoundDocument | None = None
     schema_version: Literal[EVOLUTION_SCHEMA_VERSION] = EVOLUTION_SCHEMA_VERSION
     linked_projects: tuple[_LinkedProjectV3, ...] = ()
 
 
 class EvolutionProposal(_ClosedFrozenModel):
+    sample_document: RoundDocument | None = None
     schema_version: Literal[1, 2, 3] = EVOLUTION_SCHEMA_VERSION
     proposal_id: StableId
     expected_model_sha256: Sha256String
@@ -738,6 +754,8 @@ class EvolutionProposal(_ClosedFrozenModel):
     @model_serializer(mode="wrap")
     def _serialize_wire_version(self, handler):
         document = handler(self)
+        if self.sample_document is None:
+            document.pop("sample_document", None)
         if self.narrowed_from is None:
             document.pop("narrowed_from", None)
         for project in document["linked_projects"]:
@@ -773,6 +791,8 @@ class EvolutionProposal(_ClosedFrozenModel):
 
     @model_validator(mode="after")
     def _source_documents_need_version_3(self) -> EvolutionProposal:
+        if self.sample_document is not None and self.schema_version != EVOLUTION_SCHEMA_VERSION:
+            raise ValueError("round documents require a version 3 proposal")
         _refuse_source_documents_before_v3(self.schema_version, self.operations, "proposal")
         return self
 

@@ -31,6 +31,7 @@ from .models import (
 
 #: A round file is host-written JSON; the cap applies to the read.
 MAX_ROUND_FILE_BYTES = 1024 * 1024
+MAX_DROP_ID = 256
 
 #: The host's own text, kept exactly as written (never stripped): GND reports it, never edits it.
 HostText = Annotated[str, StringConstraints(min_length=1)]
@@ -49,7 +50,7 @@ class HostDrop(_ClosedFrozenModel):
     """Something the host dropped before the proposal; GND reports it, never judges it."""
 
     kind: HostText = Field(max_length=64)
-    id: HostText = Field(max_length=256)
+    id: HostText = Field(max_length=MAX_DROP_ID)
     reason: HostText = Field(max_length=2000)
 
 
@@ -95,6 +96,11 @@ def read_round_file(path: str | Path) -> RoundFile:
             raw = handle.read(MAX_ROUND_FILE_BYTES + 1)
     except OSError as error:
         raise RoundFileError(f"round file {path} could not be read: {error}") from None
+    return parse_round_file(raw, path)
+
+
+def parse_round_file(raw: bytes, path: str | Path) -> RoundFile:
+    """Enforce the reader's size, JSON and shape limits before publication too."""
     if len(raw) > MAX_ROUND_FILE_BYTES:
         raise RoundFileError(f"round file {path} exceeds {MAX_ROUND_FILE_BYTES} bytes")
     try:

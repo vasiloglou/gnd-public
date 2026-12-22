@@ -80,6 +80,7 @@ def narrow_proposal(
         audit=proposal.audit,
         linked_projects=proposal.linked_projects,
         artifacts=proposal.artifacts,
+        sample_document=proposal.sample_document,
         narrowed_from=NarrowedFrom(proposal_id=proposal.proposal_id, proposal_sha256=proposal.proposal_sha256),
     )
     return narrowed, reasons

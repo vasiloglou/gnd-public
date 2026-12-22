@@ -236,14 +236,25 @@ constraint on a populated fact type is added or strengthened. This table and the
 are the policy's one normative home; `gnd.evolve.policy` implements them, and preview and apply
 share that implementation.
 
-**Located sample appends.** For an unattended root-owned fact, supply repeatable
-`--sample-document FILE` with additive preview and apply. Append to the existing
+**Located sample appends.** For an unattended root-owned fact, use
+[`appended_rows`](../../gnd-model-from-text/references/unattended-growth.md#the-reply-shape)
+in a growth reply. When appends survive, `from-reply` records the document's
+model-relative `path` and raw `sha256` in the version 3 proposal's optional
+`sample_document` field. Additive preview and apply reread that file inside
+the workspace and verify its digest. For a hand-built proposal, supply
+repeatable `--sample-document FILE` with both commands. Append to the existing
 `sample_population` and `provenance.sample_spans` lists in a fact element MODIFY.
 Keep every prior entry and the rest of the declaration intact. Each added row
 index needs a located excerpt from a supplied workspace file. GND rechecks the
 raw document digest, normalized excerpt and affected constraint verdicts on the
 distinct candidate sample facts. Admission requires pass on each affected
-constraint, including constraints spanning relations. A second observation of
+constraint, including constraints spanning relations. A row can introduce a
+new instance subject to mandatory participation on a different fact type.
+That participation must be covered. An object constraint with no players
+in the model does not block unrelated appends. An object-wide value rule
+checks the observed values even if another relation that uses that type
+has no samples. A rule spanning explicit fact references still needs
+sample coverage of those relations. A second observation of
 one tuple needs a different source occurrence. Supply at most 64 regular files
 and 10 MiB of source bytes in total. Reference-bound populations require separate
 review. An included declaration belongs to its source. A stale model or changed

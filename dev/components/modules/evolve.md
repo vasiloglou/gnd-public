@@ -159,59 +159,60 @@ Closed evidence models for staged ORM evolution.
 | `ArtifactLocator.reference(self) -> str` | method | 567 | (no docstring) |
 | `LinkedProject` | class(_ClosedFrozenModel) | 621 | Normalized linked-project view preserving its selected wire coordinate. |
 | `NarrowedFrom` | class(_ClosedFrozenModel) | 662 | GO3 (#227): the proposal a narrowed proposal was cut from, by id and sha256. |
-| `EvolutionProposal` | class(_ClosedFrozenModel) | 702 | (no docstring) |
-| `EvolutionProposal.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 717 | (no docstring) |
-| `EvolutionProposal.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 733 | (no docstring) |
-| `EvolutionProposal.proposal_sha256(self) -> str` | method | 780 | (no docstring) |
-| `ValidationFinding` | class(_ClosedFrozenModel) | 784 | (no docstring) |
-| `ValidationEvidence` | class(_ClosedFrozenModel) | 791 | (no docstring) |
-| `BlastRadiusEntry` | class(_ClosedFrozenModel) | 797 | (no docstring) |
-| `BlastRadiusReport` | class(_ClosedFrozenModel) | 849 | (no docstring) |
-| `ReadingCollision` | class(_ClosedFrozenModel) | 871 | (no docstring) |
-| `EvolutionPolicyGapError` | class(Exception) | 946 | A locator kind the additive policy has no rule for (UG3, exit 3 by type). |
-| `PolicyIssue` | class(_ClosedFrozenModel) | 958 | One operation the additive policy refused, by index, locator and cell. |
-| `OperationOutcome` | class(_ClosedFrozenModel) | 996 | One operation's outcome (GO2). ``detail`` names ids, rule ids and verdict |
-| `OutcomeRefusal` | class(_ClosedFrozenModel) | 1029 | The refusal that stopped a preview (GO2): its gate, its exit and its |
-| `EvolutionOutcomeReport` | class(_ClosedFrozenModel) | 1038 | GO2: the outcome of every operation of a proposal no preview was written |
-| `read_evolution_outcome_report_document(document) -> EvolutionOutcomeReport` | function | 1056 | The closed reader of an outcome report: any other JSON is a named refusal. |
-| `PopulationAdmission` | class(_ClosedFrozenModel) | 1078 | One populated-constraint operation the supplied population cleared (UG2). |
-| `PopulationCheckRecord` | class(_ClosedFrozenModel) | 1086 | What a `--check-population` admission rested on: digests and ids only (UG2). |
-| `ShapeMember` | class(_ClosedFrozenModel) | 1104 | One fact type in a shape group: its id and readings (MG3). |
-| `ShapeAdded` | class(ShapeMember) | 1112 | A fact type the proposal adds, with the operation that adds it. |
-| `ShapeReference` | class(_ClosedFrozenModel) | 1118 | How one entity role player is identified, from ``reference_identity``. |
-| `ShapeGroup` | class(_ClosedFrozenModel) | 1132 | Every fact type sharing one role-player signature with an added one. |
-| `KindWork` | class(_ClosedFrozenModel) | 1180 | (no docstring) |
-| `KindEntity` | class(_ClosedFrozenModel) | 1186 | (no docstring) |
-| `KindAlternative` | class(_ClosedFrozenModel) | 1197 | (no docstring) |
-| `KindReport` | class(_ClosedFrozenModel) | 1203 | (no docstring) |
-| `SubstitutionWork` | class(KindWork) | 1212 | (no docstring) |
-| `FactMatch` | class(_ClosedFrozenModel) | 1216 | (no docstring) |
-| `KindReportV2` | class(KindReport) | 1230 | (no docstring) |
-| `SeedLocator` | class(_ClosedFrozenModel) | 1236 | (no docstring) |
-| `KindCitation` | class(_ClosedFrozenModel) | 1247 | (no docstring) |
-| `KindPurpose` | class(_ClosedFrozenModel) | 1254 | (no docstring) |
-| `SeedFinding` | class(_ClosedFrozenModel) | 1260 | (no docstring) |
-| `SeedReuse` | class(_ClosedFrozenModel) | 1272 | (no docstring) |
-| `KindReportV3` | class(KindReportV2) | 1279 | (no docstring) |
-| `EvolutionPreview` | class(_ClosedFrozenModel) | 1300 | (no docstring) |
-| `EvolutionPreview.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1326 | (no docstring) |
-| `EvolutionPreview.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1344 | (no docstring) |
-| `EvolutionIntent` | class(_ClosedFrozenModel) | 1484 | Normalized staged intent selected by its enclosing schema version. |
-| `EvolutionIntent.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1504 | (no docstring) |
-| `EvolutionIntent.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1520 | (no docstring) |
-| `EvolutionFinalizationState` | class(_ClosedFrozenModel) | 1547 | Durable identity required to finish exact post-CAS leaves. |
-| `CASEvidence` | class(_ClosedFrozenModel) | 1592 | (no docstring) |
-| `LinkedProjectConformance` | class(_LinkedProjectConformanceBase) | 1661 | Normalized conformance leaf; its caller owns the wire-version choice. |
-| `AffectedCodeEvidence` | class(_ClosedFrozenModel) | 1688 | (no docstring) |
-| `EvolutionRecord` | class(_EvolutionRecordBase) | 1755 | (no docstring) |
-| `EvolutionRecord.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1760 | (no docstring) |
-| `EvolutionRecord.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1778 | (no docstring) |
-| `read_evolution_proposal_document(document) -> EvolutionProposal` | function | 1816 | Read one proposal after selecting its closed wire graph by envelope version. |
-| `read_evolution_preview_document(document) -> EvolutionPreview` | function | 1822 | Read one preview after selecting its closed wire graph by envelope version. |
-| `read_evolution_intent_document(document) -> EvolutionIntent` | function | 1828 | Read one staged intent through its explicit enclosing version. |
-| `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1834 | Read one pending-finalization claim through its closed envelope. |
-| `read_evolution_record_document(document) -> EvolutionRecord` | function | 1850 | Read one record after selecting its nested conformance graph by version. |
-| `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1856 | Read a standalone leaf using only its caller-supplied envelope version. |
+| `RoundDocument` | class(_ClosedFrozenModel) | 697 | A growth round's file relative to the model, confined to the workspace at read time. |
+| `EvolutionProposal` | class(_ClosedFrozenModel) | 717 | (no docstring) |
+| `EvolutionProposal.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 733 | (no docstring) |
+| `EvolutionProposal.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 749 | (no docstring) |
+| `EvolutionProposal.proposal_sha256(self) -> str` | method | 800 | (no docstring) |
+| `ValidationFinding` | class(_ClosedFrozenModel) | 804 | (no docstring) |
+| `ValidationEvidence` | class(_ClosedFrozenModel) | 811 | (no docstring) |
+| `BlastRadiusEntry` | class(_ClosedFrozenModel) | 817 | (no docstring) |
+| `BlastRadiusReport` | class(_ClosedFrozenModel) | 869 | (no docstring) |
+| `ReadingCollision` | class(_ClosedFrozenModel) | 891 | (no docstring) |
+| `EvolutionPolicyGapError` | class(Exception) | 966 | A locator kind the additive policy has no rule for (UG3, exit 3 by type). |
+| `PolicyIssue` | class(_ClosedFrozenModel) | 978 | One operation the additive policy refused, by index, locator and cell. |
+| `OperationOutcome` | class(_ClosedFrozenModel) | 1016 | One operation's outcome (GO2). ``detail`` names ids, rule ids and verdict |
+| `OutcomeRefusal` | class(_ClosedFrozenModel) | 1049 | The refusal that stopped a preview (GO2): its gate, its exit and its |
+| `EvolutionOutcomeReport` | class(_ClosedFrozenModel) | 1058 | GO2: the outcome of every operation of a proposal no preview was written |
+| `read_evolution_outcome_report_document(document) -> EvolutionOutcomeReport` | function | 1076 | The closed reader of an outcome report: any other JSON is a named refusal. |
+| `PopulationAdmission` | class(_ClosedFrozenModel) | 1098 | One populated-constraint operation the supplied population cleared (UG2). |
+| `PopulationCheckRecord` | class(_ClosedFrozenModel) | 1106 | What a `--check-population` admission rested on: digests and ids only (UG2). |
+| `ShapeMember` | class(_ClosedFrozenModel) | 1124 | One fact type in a shape group: its id and readings (MG3). |
+| `ShapeAdded` | class(ShapeMember) | 1132 | A fact type the proposal adds, with the operation that adds it. |
+| `ShapeReference` | class(_ClosedFrozenModel) | 1138 | How one entity role player is identified, from ``reference_identity``. |
+| `ShapeGroup` | class(_ClosedFrozenModel) | 1152 | Every fact type sharing one role-player signature with an added one. |
+| `KindWork` | class(_ClosedFrozenModel) | 1200 | (no docstring) |
+| `KindEntity` | class(_ClosedFrozenModel) | 1206 | (no docstring) |
+| `KindAlternative` | class(_ClosedFrozenModel) | 1217 | (no docstring) |
+| `KindReport` | class(_ClosedFrozenModel) | 1223 | (no docstring) |
+| `SubstitutionWork` | class(KindWork) | 1232 | (no docstring) |
+| `FactMatch` | class(_ClosedFrozenModel) | 1236 | (no docstring) |
+| `KindReportV2` | class(KindReport) | 1250 | (no docstring) |
+| `SeedLocator` | class(_ClosedFrozenModel) | 1256 | (no docstring) |
+| `KindCitation` | class(_ClosedFrozenModel) | 1267 | (no docstring) |
+| `KindPurpose` | class(_ClosedFrozenModel) | 1274 | (no docstring) |
+| `SeedFinding` | class(_ClosedFrozenModel) | 1280 | (no docstring) |
+| `SeedReuse` | class(_ClosedFrozenModel) | 1292 | (no docstring) |
+| `KindReportV3` | class(KindReportV2) | 1299 | (no docstring) |
+| `EvolutionPreview` | class(_ClosedFrozenModel) | 1320 | (no docstring) |
+| `EvolutionPreview.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1346 | (no docstring) |
+| `EvolutionPreview.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1364 | (no docstring) |
+| `EvolutionIntent` | class(_ClosedFrozenModel) | 1504 | Normalized staged intent selected by its enclosing schema version. |
+| `EvolutionIntent.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1524 | (no docstring) |
+| `EvolutionIntent.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1540 | (no docstring) |
+| `EvolutionFinalizationState` | class(_ClosedFrozenModel) | 1567 | Durable identity required to finish exact post-CAS leaves. |
+| `CASEvidence` | class(_ClosedFrozenModel) | 1612 | (no docstring) |
+| `LinkedProjectConformance` | class(_LinkedProjectConformanceBase) | 1681 | Normalized conformance leaf; its caller owns the wire-version choice. |
+| `AffectedCodeEvidence` | class(_ClosedFrozenModel) | 1708 | (no docstring) |
+| `EvolutionRecord` | class(_EvolutionRecordBase) | 1775 | (no docstring) |
+| `EvolutionRecord.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1780 | (no docstring) |
+| `EvolutionRecord.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1798 | (no docstring) |
+| `read_evolution_proposal_document(document) -> EvolutionProposal` | function | 1836 | Read one proposal after selecting its closed wire graph by envelope version. |
+| `read_evolution_preview_document(document) -> EvolutionPreview` | function | 1842 | Read one preview after selecting its closed wire graph by envelope version. |
+| `read_evolution_intent_document(document) -> EvolutionIntent` | function | 1848 | Read one staged intent through its explicit enclosing version. |
+| `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1854 | Read one pending-finalization claim through its closed envelope. |
+| `read_evolution_record_document(document) -> EvolutionRecord` | function | 1870 | Read one record after selecting its nested conformance graph by version. |
+| `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1876 | Read a standalone leaf using only its caller-supplied envelope version. |
 
 ## gnd.evolve.nominations — `src/gnd/evolve/nominations.py`
 Components: evolve.candidates
@@ -257,8 +258,9 @@ The additive policy for ``gnd evolve preview --policy additive`` (MG2).
 | `constraint_change(path, before, after, *, family) -> str` | function | 196 | The closed strengthening/weakening list (plan §2.2, MG-D3 (a), (p1) F). |
 | `ConstraintSubjects` | class | 326 | The fact types a constraint operation ranges over, before and after (MG2). |
 | `ConstraintSubjects.for_constraint(self, constraint, host_id) -> set[str]` | method | 367 | (no docstring) |
-| `ConstraintSubjects.of(self, operation) -> set[str]` | method | 372 | (no docstring) |
-| `additive_policy_issues(before, proposal, *, populated, population_outcomes, verified_appends) -> tu…` | function | 404 | Every operation the additive policy refuses, in proposal order. |
+| `ConstraintSubjects.sample_dependents(self, constraint, host_id) -> set[str]` | method | 372 | Additional facts that can introduce instances with participation duties. |
+| `ConstraintSubjects.of(self, operation) -> set[str]` | method | 389 | (no docstring) |
+| `additive_policy_issues(before, proposal, *, populated, population_outcomes, verified_appends) -> tu…` | function | 421 | Every operation the additive policy refuses, in proposal order. |
 
 ## gnd.evolve.population_check — `src/gnd/evolve/population_check.py`
 Components: evolve.population_check
@@ -266,14 +268,18 @@ The population check behind ``gnd evolve preview --check-population`` (UG2).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `EvolutionPopulationError` | class(Exception) | 56 | A ``--check-population`` input refused before the policy ran (UG2). |
-| `PopulationCheck` | class | 70 | The digest of the bytes read and one outcome word per constraint operation. |
-| `workspace_relative(anchor, value, *, label) -> str` | function | 108 | The population path relative to the workspace, decided lexically (no filesystem access). |
-| `read_population_for_check(anchor, value, *, candidate, expected_sha256) -> tuple[str, Population]` | function | 126 | Read the file once beneath ``anchor``, hash those bytes, load them against ``candidate``. |
-| `population_outcomes(proposal, *, before, candidate, population, sha256, populated, placements) -> P…` | function | 190 | One ``check`` call; one outcome word per constraint ADD or MODIFY operation. |
-| `constraint_placements(placed, final_host) -> dict[int, tuple[str \| None, int]]` | function | 236 | Positions, by identity, of the constraint objects the replay placed, in the final tree. |
-| `verified_sample_appends(candidate, proposal, documents)` | function | 333 | Collect exact operation indices that pass both citation and population admission. |
-| `sample_population_report(candidate)` | function | 359 | Evaluate distinct typed inline samples using the ordinary population checker. |
+| `EvolutionPopulationError` | class(Exception) | 64 | A ``--check-population`` input refused before the policy ran (UG2). |
+| `PopulationCheck` | class | 78 | The digest of the bytes read and one outcome word per constraint operation. |
+| `workspace_relative(anchor, value, *, label) -> str` | function | 116 | The population path relative to the workspace, decided lexically (no filesystem access). |
+| `read_population_for_check(anchor, value, *, candidate, expected_sha256) -> tuple[str, Population]` | function | 134 | Read the file once beneath ``anchor``, hash those bytes, load them against ``candidate``. |
+| `population_outcomes(proposal, *, before, candidate, population, sha256, populated, placements) -> P…` | function | 198 | One ``check`` call; one outcome word per constraint ADD or MODIFY operation. |
+| `constraint_placements(placed, final_host) -> dict[int, tuple[str \| None, int]]` | function | 244 | Positions, by identity, of the constraint objects the replay placed, in the final tree. |
+| `normalized_samples(candidate, facts)` | function | 357 | Use the population loader's exact scalar spelling for all sample identities. |
+| `verified_sample_appends(candidate, proposal, documents)` | function | 366 | Collect exact operation indices that pass both citation and population admission. |
+| `SampleRefusal` | class | 373 | Only the reason is logged. Row offsets identify new observations, never prior data. |
+| `SampleRefusal.priority(self)` | method | 389 | (no docstring) |
+| `sample_append_outcomes(candidate, operations, documents, *, declarations)` | function | 547 | Keep every refusal per fact MODIFY so one rule cannot mask another during retries. |
+| `sample_population_report(candidate)` | function | 631 | (no docstring) |
 
 ## gnd.evolve.publication — `src/gnd/evolve/publication.py`
 Components: evolve.consolidation
@@ -393,12 +399,12 @@ Validated, evidence-first model evolution with a raw-byte CAS commit point.
 | `EvolutionService` | class | 1552 | Preview, apply, and finalize one explicit model evolution proposal. |
 | `EvolutionService.seed_snapshot(self, locator, outputs)` | method | 1661 | (no docstring) |
 | `EvolutionService.preview(self, proposal, *, accepted_blast_radius_sha256, policy, populated, shape_…` | method | 1678 | Validate and bind a proposal without changing any publication leaf. |
-| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2292 | Report one staged pending finalization that has no completed record. |
-| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2346 | Refuse to start a *new* evolution over an incomplete published one. |
-| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2368 | Stage immutable evidence and publish only the candidate model CAS. |
-| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2632 | (no docstring) |
-| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2638 | (no docstring) |
-| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2642 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
+| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2301 | Report one staged pending finalization that has no completed record. |
+| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2355 | Refuse to start a *new* evolution over an incomplete published one. |
+| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2377 | Stage immutable evidence and publish only the candidate model CAS. |
+| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2644 | (no docstring) |
+| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2650 | (no docstring) |
+| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2654 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
 
 ## gnd.evolve.shapes — `src/gnd/evolve/shapes.py`
 Components: evolve.shape_matches
@@ -422,10 +428,11 @@ GO5 (#227): one summary per growth round that a host can log and compare.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `RoundFileError` | class(ValueError) | 39 | A round file or a round artifact the summary refuses, by name. |
-| `ReusedElement` | class(_ClosedFrozenModel) | 43 | (no docstring) |
-| `HostDrop` | class(_ClosedFrozenModel) | 48 | Something the host dropped before the proposal; GND reports it, never judges it. |
-| `RoundFile` | class(_ClosedFrozenModel) | 56 | ``gnd-round/1``: what the host knows about a round that no artifact holds. |
-| `RoundSummary` | class(_ClosedFrozenModel) | 73 | ``gnd-round-summary/1``. |
-| `read_round_file(path) -> RoundFile` | function | 90 | Read one round file: bounded, strict JSON (no NaN, duplicate key or deep |
-| `round_summary(round_file, *, proposal, preview, report, record) -> RoundSummary` | function | 116 | The round's summary. Artifacts are bound to each other before anything |
+| `RoundFileError` | class(ValueError) | 40 | A round file or a round artifact the summary refuses, by name. |
+| `ReusedElement` | class(_ClosedFrozenModel) | 44 | (no docstring) |
+| `HostDrop` | class(_ClosedFrozenModel) | 49 | Something the host dropped before the proposal; GND reports it, never judges it. |
+| `RoundFile` | class(_ClosedFrozenModel) | 57 | ``gnd-round/1``: what the host knows about a round that no artifact holds. |
+| `RoundSummary` | class(_ClosedFrozenModel) | 74 | ``gnd-round-summary/1``. |
+| `read_round_file(path) -> RoundFile` | function | 91 | Read one round file: bounded, strict JSON (no NaN, duplicate key or deep |
+| `parse_round_file(raw, path) -> RoundFile` | function | 102 | Enforce the reader's size, JSON and shape limits before publication too. |
+| `round_summary(round_file, *, proposal, preview, report, record) -> RoundSummary` | function | 122 | The round's summary. Artifacts are bound to each other before anything |

@@ -1723,6 +1723,8 @@ class EvolutionService:
             proposal = read_evolution_proposal_document(proposal.model_dump(mode="json"))
         except (AttributeError, ValidationError, ValueError) as error:
             raise EvolutionError(f"invalid proposal identity: {error}") from error
+        if proposal.sample_document is not None and policy is None:
+            raise EvolutionError("a round sample document requires --policy additive")
         if proposal.schema_version != EVOLUTION_SCHEMA_VERSION:
             raise EvolutionError(
                 "new evolution previews require the current schema version; "
@@ -2027,18 +2029,25 @@ class EvolutionService:
         except ValueError as error:
             raise EvolutionError(str(error)) from error
         extra = {}
-        if self.sample_documents:
-            if len(self.sample_documents) > 64:
+        paths = self.sample_documents
+        source = proposal.sample_document
+        if source is not None:
+            paths = (str(self._model_path.parent / source.path), *paths)
+        if paths:
+            if len(paths) > 64:
                 raise EvolutionError("at most 64 sample documents per proposal")
             documents = {}
             size = 0
-            for path in self.sample_documents:
+            for position, path in enumerate(paths):
                 relative = workspace_relative(self.allowed_project_root, path, label="sample document")
                 raw = _regular_bytes(self.allowed_project_root, relative, label="sample document")
                 size += len(raw)
                 if size > MAX_EVOLUTION_PROPOSAL_BYTES:
                     raise EvolutionError("sample documents exceed the combined byte limit")
-                documents[sha256_hex(raw)] = raw
+                digest = sha256_hex(raw)
+                if position == 0 and source is not None and digest != source.sha256:
+                    raise EvolutionError("round sample document has changed")
+                documents[digest] = raw
             extra["verified_appends"] = verified_sample_appends(candidate, proposal, documents)
         if population is None:
             # The call shape without a population is MG2's, unchanged (UG-R1).
@@ -2384,6 +2393,8 @@ class EvolutionService:
                 "new evolution applies require the current schema version; "
                 "versions 1 and 2 are read-only compatibility evidence"
             )
+        if preview.proposal.sample_document is not None and preview.policy is None:
+            raise EvolutionError("a round sample document requires --policy additive")
         if preview.breaking and preview.accepted_blast_radius_sha256 is None:
             raise EvolutionError(
                 "breaking evolution requires explicit acceptance of this exact blast radius"
@@ -2470,7 +2481,8 @@ class EvolutionService:
             # Re-run the additive policy on the bytes about to be published rather
             # than reading the preview's issue list: anyone can recompute
             # preview_sha256 over a stripped list, so the re-run is the guard (MG-R3).
-            if preview.policy is not None and preview.population_check is None and not self.sample_documents:
+            check_samples = bool(self.sample_documents) or proposal.sample_document is not None
+            if preview.policy is not None and preview.population_check is None and not check_samples:
                 self._recheck_policy(before_loaded_model, proposal, preview)
             candidate_loaded_model, candidate_document, validation = self._validated_candidate(
                 preview.candidate_model,
@@ -2487,7 +2499,7 @@ class EvolutionService:
             # follows candidate validation, replay equality and D-12 here, the
             # order preview uses (UG2 spec §6.4). Without one the order above is
             # unchanged, so flag-free exits do not move.
-            if preview.population_check is not None or (preview.policy is not None and self.sample_documents):
+            if preview.population_check is not None or (preview.policy is not None and check_samples):
                 self._recheck_policy(
                     before_loaded_model,
                     proposal,

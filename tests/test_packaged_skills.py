@@ -160,6 +160,7 @@ RELATIVE_LINKS = frozenset({
     ('gnd-model-evolve/SKILL.md', '../gnd-orm-core/references/representation-format.md#guarded-constraints'),
     ('gnd-model-evolve/SKILL.md', '../gnd-orm-core/references/representation-format.md#model-includes-version-5'),
     ('gnd-model-evolve/SKILL.md', '../gnd-orm-core/references/representation-format.md#repair-annotations'),
+    ('gnd-model-evolve/references/evolution-contract.md', '../../gnd-model-from-text/references/unattended-growth.md#the-reply-shape'),
     ('gnd-model-evolve/references/evolution-contract.md', '../../gnd-orm-core/SKILL.md'),
     ('gnd-model-evolve/references/evolution-contract.md', '../../gnd-orm-core/references/provenance-and-modality.md'),
     ('gnd-model-evolve/references/evolution-contract.md', '../../gnd-orm-core/references/representation-format.md#model-includes-version-5'),
@@ -376,7 +377,7 @@ RELATIVE_LINKS = frozenset({
     ('gnd/SKILL.md', '../gnd-question-spec/SKILL.md'),
     ('gnd/SKILL.md', '../gnd-review/SKILL.md'),
 })
-RELATIVE_LINK_COUNT = 399
+RELATIVE_LINK_COUNT = 400
 # MC3 and MC4 normative edges, damaged one at a time by the include-edge test below.
 MC3_INCLUDE_EDGE = ('gnd-model-evolve/references/evolution-contract.md',
                     '../../gnd-orm-core/references/representation-format.md#model-includes-version-5')

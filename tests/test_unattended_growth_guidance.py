@@ -166,7 +166,10 @@ def test_the_reference_example_has_the_fixture_reply_shape() -> None:
     assert block, "the reference no longer carries its JSON reply example"
     example = json.loads(block.group(1))
     reply = json.loads(REPLY.read_text(encoding="utf-8"))
-    assert set(example) == set(reply)
+    from gnd.discover.from_reply import parse_reply
+
+    assert parse_reply(example)["appended_rows"]
+    assert set(example) == set(reply) | {"appended_rows"}
     for key in ("object_types", "fact_types", "subtype_links", "constraints", "derived_fact_types", "open_questions"):
         assert example[key], key
         assert set(example[key][0]) <= set(reply[key][0]) | {"quote_occurrence"}, key
@@ -318,13 +321,11 @@ _PROSE_RULE = ("An object type or fact type the model already has, its own or in
 _ELEMENT_RULES = ("New elements only, in the model's own element shapes;",
                   ("An element the model already has, its own or included, is named by its id where a field "
                    "takes an id and is not repeated here; the host drops a repeated one and logs it"))
-_ROWS_RULES = ("Rows for a new fact type only, one entry per sample row;",
-               ("Rows the document gives for a fact type the model already has are an `open_questions` entry: "
-                "the additive policy refuses a changed sample row (`fact_types.modify` in the evolution "
-                "contract's additive matrix)"))
+_ROWS_RULE = "Rows for a new fact type only, one entry per sample row."
+_APPEND_RULES = ("For an existing root-owned fact type, give its id as `fact_type`",
+                 "Keep observations for a pinned include in `open_questions`.")
 _REUSE_RULE = ("The two readings say the same thing: drop the added fact type, name the existing id wherever a "
-               "field took the added one, and make its rows an `open_questions` entry, since the additive policy "
-               "refuses a changed sample row on a fact type the model already has")
+               "field took the added one, and put observations for a root-owned fact type in `appended_rows`.")
 _OLD_WORDING = ("ids that already exist are reused", "write its facts against the existing one")
 
 
@@ -340,12 +341,14 @@ def _reply_rule_problems(text: str) -> list[str]:
     problems = []
     if not all(rule in elements for rule in _ELEMENT_RULES):
         problems.append("the element row does not say a reply repeats no element the model has")
-    if not all(rule in sample_rows for rule in _ROWS_RULES):
-        problems.append("the rows row does not route rows for an existing fact type to open_questions")
+    if _ROWS_RULE not in sample_rows:
+        problems.append("rows must belong to a new fact type")
+    if not all(rule in rows.get("`appended_rows`", "") for rule in _APPEND_RULES):
+        problems.append("appended_rows must distinguish root-owned observations from pinned includes")
     if _PROSE_RULE not in prose:
         problems.append("the reply-shape prose does not state the rule")
     if _REUSE_RULE not in reuse:
-        problems.append("reusing a shape match does not route the rows to open_questions")
+        problems.append("reusing a shape match does not route the rows to appended_rows")
     rendered = " ".join(block.text if block.kind != "table" else " ".join(map(" ".join, block.rows))
                         for block in markdown_blocks(text) if block.kind != "fence")
     problems.extend(f"the page keeps the old wording {old!r}" for old in _OLD_WORDING if old in rendered)
@@ -368,15 +371,15 @@ def test_go4_t1_the_reply_shape_states_the_rule_and_shows_it() -> None:
     ("is not repeated here", "is repeated here"),
     ("New elements only, in the model's own element shapes", "The model's own element shapes, ids that already exist are reused"),
     ("Rows for a new fact type only", "Rows for a new fact type only"),
-    ("are an `open_questions` entry: the additive policy refuses", "are appended: the additive policy refuses"),
+    ("give its id as `fact_type`", "give its name"),
     ("is never repeated in\n`object_types` or `fact_types`", "may be repeated in\n`object_types` or `fact_types`"),
     ('{"host": "policy_has_holder"', '{"host": "policy_expires_on_expiry_date"'),
     # review r1, F1: a reversed, deleted or narrowed rule
-    ("are an `open_questions` entry:", "are not an `open_questions` entry:"),
+    ("Keep observations for a pinned include in `open_questions`.", "Append to includes."),
     ("is named by its id wherever a field takes an id and ", ""),
     ("its own or included, is named by its id where", "is named by its id where"),
     ("Rows for a new fact type only", "Rows for any fact type"),
-    ("and make its rows an\n  `open_questions` entry", "and write its facts against the existing one, not an\n  `open_questions` entry"),
+    ("and put observations for a\n  root-owned fact type in `appended_rows`", "and omit its observations"),
 ], ids=["element-row", "old-wording", "noop-control", "rows-row", "prose", "example", "reversed", "id-only-deleted",
         "own-or-included-deleted", "any-fact-type", "reuse-bullet"])
 def test_go4_t2_the_guard_fails_when_the_rule_is_removed(old: str, new: str) -> None:

@@ -820,14 +820,14 @@ Rejected-row repairs for one unattended growth reply on a pinned snapshot.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `SourceQuantity` | class | 36 | A trusted source measurement and its exact scale into the role's unit. |
-| `GrowthRowRepairFailed` | class(RuntimeError) | 144 | The loop stopped; .state retains its last full candidate and row decisions. |
-| `GrowthRowRepair` | class | 152 | A gated candidate. Each repair returns a new state on the same host gate. |
-| `GrowthRowRepair.for_model(cls, reply, gate, model, *, bindings) -> "GrowthRowRepair"` | method | 168 | Recheck reused numeric and source-contracted bindings on every sparse repair. |
-| `GrowthRowRepair.repair_request(self) -> dict[str, dict[str, Any]]` | method | 209 | Return just the rows the grower can patch, keyed by stable location. |
-| `GrowthRowRepair.retry(self, patch) -> "GrowthRowRepair"` | method | 217 | Re-gate a sparse patch. Omitted rows and the prior state stay intact. |
-| `GrowthRowRepair.repair_with(self, grower, *, max_retries) -> "GrowthRowRepair"` | method | 245 | Ask for sparse patches until the gate accepts, the grower defers, or the budget runs out. |
-| `GrowthRowRepair.accepted_reply(self) -> Reply` | method | 274 | Return the cumulative reply with rejected rows removed for final application. |
+| `SourceQuantity` | class | 51 | A trusted source measurement and its exact scale into the role's unit. |
+| `GrowthRowRepairFailed` | class(RuntimeError) | 159 | The loop stopped; .state retains its last full candidate and row decisions. |
+| `GrowthRowRepair` | class | 167 | A gated candidate. Each repair returns a new state on the same host gate. |
+| `GrowthRowRepair.for_model(cls, reply, gate, model, *, bindings) -> "GrowthRowRepair"` | method | 183 | Recheck reused numeric and source-contracted bindings on every sparse repair. |
+| `GrowthRowRepair.repair_request(self) -> dict[str, dict[str, Any]]` | method | 229 | Return just the rows the grower can patch, keyed by stable location. |
+| `GrowthRowRepair.retry(self, patch) -> "GrowthRowRepair"` | method | 237 | Re-gate a sparse patch. Omitted rows and the prior state stay intact. |
+| `GrowthRowRepair.repair_with(self, grower, *, max_retries) -> "GrowthRowRepair"` | method | 265 | Ask for sparse patches until the gate accepts, the grower defers, or the budget runs out. |
+| `GrowthRowRepair.accepted_reply(self) -> Reply` | method | 294 | Return the cumulative reply with rejected rows removed for final application. |
 
 ## gnd.incremental_state — `src/gnd/incremental_state.py`
 Components: check.incremental_reuse
@@ -1413,11 +1413,11 @@ The record of an ontology run: its documents, its rounds and its checkpoints.
 | `parse_run(document) -> dict[str, Any]` | function | 126 | DOCUMENT as a checked run record; raises RunError naming the first key it refuses. |
 | `load_run(path) -> tuple[dict[str, Any], bytes]` | function | 249 | The checked run record at PATH and its bytes. |
 | `init(run_path, *, model, documents, interval, needs, document_type) -> dict[str, Any]` | function | 293 | Write a new run record at RUN_PATH for MODEL over DOCUMENTS, in order. |
-| `add_round(run_path, *, reply, round_id, proposal, round_file, rerun_of, amended_document, amends) -…` | function | 515 | Record one round of the run from its REPLY; returns the round as recorded. |
-| `status(run_path) -> dict[str, Any]` | function | 648 | What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``). |
-| `checkpoint(run_path, *, resolutions, population, keeps, nominations, documents, record_review) -> t…` | function | 729 | The checkpoint packet of the run, whether the checkpoint is held, and the step that records the review. |
-| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports, scores…` | function | 834 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
-| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 921 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
+| `add_round(run_path, *, reply, round_id, proposal, round_file, rerun_of, amended_document, amends) -…` | function | 549 | Record one round of the run from its REPLY; returns the round as recorded. |
+| `status(run_path) -> dict[str, Any]` | function | 683 | What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``). |
+| `checkpoint(run_path, *, resolutions, population, keeps, nominations, documents, record_review) -> t…` | function | 764 | The checkpoint packet of the run, whether the checkpoint is held, and the step that records the review. |
+| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports, scores…` | function | 869 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
+| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 956 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
 
 ## gnd.safefs — `src/gnd/safefs.py`
 Components: infra.safe_filesystem

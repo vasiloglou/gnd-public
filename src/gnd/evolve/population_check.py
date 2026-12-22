@@ -33,6 +33,7 @@ from gnd.exits import EXIT_COLLISION, EXIT_IO, EXIT_NO_INPUT
 from gnd.model import unattended_span_issues
 from gnd.model_index import ModelIndex
 from gnd.population import MAX_POPULATION_BYTES, Population, load_population_bytes
+from gnd.universe import universe_types
 from gnd.values import identity_key
 
 from .models import EvolutionOperationKind, EvolutionProposal
@@ -338,10 +339,71 @@ def verified_sample_appends(candidate, proposal, documents):
 
 @dataclass(frozen=True)
 class SampleRefusal:
-    """Only the reason goes in the log. Witness counts guide row isolation internally."""
+    """Only the reason is logged. Row offsets identify new observations, never prior data."""
     reason: str
     witnesses: int = 0
-    model_wide: bool = False
+    reject_scope: bool = False
+    structural: bool = False
+    rows: frozenset[tuple[str, int]] = frozenset()
+
+    @property
+    def priority(self):
+        if self.structural:
+            return 0
+        if self.rows or self.reject_scope:
+            return 1
+        return 2
+
+
+def _witness_rows(candidate, index, constraint, host, witnesses, changes):
+    """Locate forced exclusions from the checker's typed witnesses.
+
+    A missing projection on a single relation identifies every occurrence of
+    that tuple. A joined projection or a uniqueness conflict instead admits a
+    choice of repairs, so the translator must try alternatives.
+    """
+    if not witnesses:
+        return frozenset()
+    family = constraint["type"]
+    columns = {}
+    if family in ("subset", "equality"):
+        sequences = ([constraint["subset_role_seq"]] if family == "subset"
+                     else [constraint["role_seq_a"], constraint["role_seq_b"]])
+        for sequence in sequences:
+            names = {ref["fact_type"] for ref in sequence}
+            if len(names) != 1:
+                return frozenset()
+            columns.setdefault(names.pop(), []).append(tuple(ref["role"] for ref in sequence))
+        keys = {identity_key(tuple(row)) for row in witnesses}
+    elif family in ("mandatory", "mandatory-disjunctive", "value"):
+        role_ref = constraint.get("role_ref")
+        if role_ref:
+            columns[role_ref["fact_type"]] = [(role_ref["role"],)]
+        else:
+            if family == "mandatory":
+                player = index.role_object_type(host, constraint["role"])
+            elif family == "mandatory-disjunctive":
+                ref = constraint["role_refs"][0]
+                player = index.role_object_type(ref["fact_type"], ref["role"])
+            else:
+                player = constraint["object_type"]
+            players = universe_types(player, candidate)
+            for name, roles in index.role_object_types().items():
+                columns[name] = [(role,) for role, kind in roles.items() if kind in players]
+        keys = {identity_key((value,)) for value in witnesses}
+    else:
+        return frozenset()
+
+    found = set()
+    for name, operation in changes.items():
+        projections = columns.get(name)
+        if not projections:
+            continue
+        start = len(operation.before.get("sample_population", ()))
+        for offset, row in enumerate(operation.after["sample_population"][start:]):
+            if any(identity_key(tuple(row[role] for role in projection)) in keys for projection in projections):
+                found.add((name, offset))
+    return frozenset(found)
 
 
 def sample_append_outcomes(candidate, operations, documents):
@@ -350,9 +412,9 @@ def sample_append_outcomes(candidate, operations, documents):
                if op.kind is EvolutionOperationKind.MODIFY and op.locator.locator_kind == "element"
                and op.locator.collection == "fact_types"}
     if candidate is None or candidate.source.get("mode") != "unattended" or candidate.reference_populations:
-        refusal = SampleRefusal("requires an unattended model without reference populations", model_wide=True)
+        refusal = SampleRefusal("requires an unattended model without reference populations", reject_scope=True)
         return {pos: [refusal] for pos in targets}
-    issues = {pos: [SampleRefusal("requires a distinct, located sample append")] for pos in targets
+    issues = {pos: [SampleRefusal("requires a distinct, located sample append", structural=True)] for pos in targets
               if not _located_append(operations[pos].before, operations[pos].after, candidate.source, documents)}
     eligible = targets.keys() - issues.keys()
     if not eligible:
@@ -360,8 +422,9 @@ def sample_append_outcomes(candidate, operations, documents):
     try:
         facts, verdicts, subjects = _sample_verdicts(candidate)
     except PopulationLoadError:
-        return {**issues, **{pos: [SampleRefusal("invalid sample population")] for pos in eligible}}
+        return {**issues, **{pos: [SampleRefusal("invalid sample population", structural=True)] for pos in eligible}}
     blocked = {}
+    changes = {targets[pos]: operations[pos] for pos in eligible}
     index = ModelIndex.for_model(candidate)
     for ref, constraint, host in index.iter_constraints_shared():
         host_id = host["id"] if host else None
@@ -373,12 +436,25 @@ def sample_append_outcomes(candidate, operations, documents):
                     and all(index.object_type(oid) is not None for oid in scope)):
                 continue
         verdict = verdicts.get(ref)
-        if not required or verdict is None or verdict.verdict != "pass" or required.difference(facts):
-            reason = f"{constraint['type']} ({ref}) did not pass on the sample population"
-            affected = required | subjects.sample_dependents(constraint, host_id)
-            failure = SampleRefusal(reason, len(verdict.offending_facts) if verdict else 0, not affected)
-            for fact in affected or targets.values():
-                blocked.setdefault(fact, []).append(failure)
+        # Object-wide value checks range over the observed values. Other
+        # relations that could play this type need not have supplied samples.
+        missing = required.difference(facts)
+        if constraint["type"] == "value" and subjects.object_scope(constraint):
+            missing = set()
+        if required and verdict is not None and verdict.verdict == "pass" and not missing:
+            continue
+        detail = "lacks sample coverage" if missing else "did not pass on the sample population"
+        reason = f"{constraint['type']} ({ref}) {detail}"
+        affected = required | subjects.sample_dependents(constraint, host_id)
+        witnesses = verdict.offending_facts if verdict else []
+        # Removing observations cannot supply a missing relation. Refuse
+        # only the affected facts, leaving independent appends in the round.
+        reject_scope = bool(missing) or not affected
+        rows = (frozenset() if reject_scope else
+                _witness_rows(candidate, index, constraint, host_id, witnesses, changes))
+        failure = SampleRefusal(reason, len(witnesses), reject_scope=reject_scope, rows=rows)
+        for fact in affected or targets.values():
+            blocked.setdefault(fact, []).append(failure)
     return {**issues, **{pos: blocked.get(targets[pos], []) for pos in eligible}}
 
 

@@ -68,7 +68,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal, cite the shared reference type in text, retain operation verdicts on no-change
 - status: canonical
 - components: cli.evolve_command, evolve.command, evolve.service, model.loading, evolve.population_check, evolve.policy, evolve.shape_matches, evolve.operation_outcomes, evolve.round_summary, evolve.schema
-- members_uses: check.decisions, check.population_structure, checker.evaluate, cli.arguments, conformance.report, conformance.service, discover.reply_translation, evolve.candidates, evolve.consolidation, infra.artifacts, infra.errors, infra.exit_codes, … +16 more (graph.md)
+- members_uses: check.decisions, check.population_structure, check.universe, checker.evaluate, cli.arguments, conformance.report, conformance.service, discover.reply_translation, evolve.candidates, evolve.consolidation, infra.artifacts, infra.errors, … +17 more (graph.md)
 - flow: cli.evolve_command -> evolve.command -> evolve.service -> model.loading -> evolve.population_check -> evolve.policy -> evolve.shape_matches -> evolve.operation_outcomes -> evolve.schema
 - notes: Apply writes staged evidence before one model compare-and-swap. Finalize reruns conformance on linked projects.
 
@@ -1069,13 +1069,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: check.gap_report, check.run_record, discover.reply_translation, discover.service, evolve.consolidation, evolve.shape_matches, skills.merge_sanity
 
 ### evolve.population_check
-- does: Check supplied populations and located sample appends against the candidate model for additive policy admission and report failing sample rules with their affected relations [population_outcomes, verified_sample_appends, sample_append_outcomes].
+- does: Check supplied populations and located sample appends against the candidate model for additive policy admission and map failing sample rules and typed witnesses to the affected relations and new row offsets [population_outcomes, verified_sample_appends, sample_append_outcomes].
 - verbs: check population, population-checked admission, clean population, check-population, admit constraint on populated fact type, population digest, uncovered subject, sample rows, constraint placement, workspace_relative, population outside workspace, stale population before apply, yaml population, not-located placement
 - in: Workspace anchor and relative population path, candidate and before models, the proposal, effective populated identifiers, replay placements of constraint objects.
 - out: The SHA-256 of the bytes read, the candidate model_id and an outcome word per constraint ADD/MODIFY operation; EvolutionPopulationError with a fixed message and exit band on refusal.
 - status: canonical
 - modules: src/gnd/evolve/population_check.py
-- uses: checker.evaluate, evolve.policy, evolve.schema, infra.artifacts, infra.errors, infra.exit_codes, model.address, model.document, model.loading, model.population_loading, model.query_index, model.scalar_identity
+- uses: check.universe, checker.evaluate, evolve.policy, evolve.schema, infra.artifacts, infra.errors, infra.exit_codes, model.address, model.document, model.loading, model.population_loading, model.query_index, model.scalar_identity
 - used_by: discover.reply_translation, evolve.candidates, evolve.command, evolve.consolidation, evolve.service
 - part_of: subsystem.evolve
 - tests: tests/test_evolve_population_check.py
@@ -1112,7 +1112,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### evolve.round_summary
-- does: Validate round bytes before writing or reading and summarize one growth round from the host's round file and the round's proposal, preview or outcome report and evolution record [round_summary, read_round_file, parse_round_file].
+- does: Define the host drop ID limit, validate round bytes before writing or reading and summarize one growth round from the host's round file and the round's proposal, preview or outcome report and evolution record [round_summary, read_round_file, parse_round_file].
 - verbs: round summary, growth round, round file, reused ids, host drops, operations proposed, verdict counts, elements added, shape matches, gnd evolve summary, gnd-round, gnd-round-summary
 - in: A gnd-round/1 file, and optionally the round's EvolutionProposal, EvolutionPreview or EvolutionOutcomeReport, and EvolutionRecord.
 - out: A gnd-round-summary/1 document; refusals of an unbound artifact or a hostile round file by name.
@@ -2907,7 +2907,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - reread: 2026-12-15, compared with a3d23770. The shared SHA-256 helper preserves the decision file and log digests.
 
 ### discover.reply_translation
-- does: Translate one growth reply about one document into an additive evolution proposal and a round file: locate each quote in the document's text, check appended_rows together, isolate failing observations, validate the log and preserve drop diagnostics, check the identifier components of re-keyed samples before publication, and report a reply that declares a specification gap as a held round with no proposal [run].
+- does: Translate one growth reply about one document into an additive evolution proposal and a round file: locate each quote in the document's text, check appended_rows together, trace refusals to the original observations, reconsider conflicting alternatives, and keep drop identifiers within the round limit, check the identifier components of re-keyed samples before publication, and report a reply that declares a specification gap as a held round with no proposal [run].
 - verbs: evolve from-reply, reply to proposal, growth reply, appended_rows, locate a quote, quote occurrence, host drops, reused elements, subtype link, specification gap, held round, round file, gnd-from-reply-v1, parse_reply, translate, locate, gap_of
 - in: Model path, reply path (JSON), the document the reply is about, proposal id, actor and audit time
 - out: The proposal file and the optional gnd-round file; report gnd-from-reply-v1 and an exit code; ReplyError for a refusal
@@ -3199,7 +3199,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/universe.py
 - uses: check.constraint_families, model.atom_bindings, model.document, model.query_index, model.reference_resolution, model.scalar_identity
-- used_by: check.acceptance, check.admission, check.applicability, check.population_structure, check.question_rules, checker.evaluate, discover.candidates, discover.population_view, evolve.candidates, evolve.consolidation, extract.reference_schemes, extract.vocabulary, … +9 more (graph.md)
+- used_by: check.acceptance, check.admission, check.applicability, check.population_structure, check.question_rules, checker.evaluate, discover.candidates, discover.population_view, evolve.candidates, evolve.consolidation, evolve.population_check, extract.reference_schemes, … +10 more (graph.md)
 - tests: tests/test_rf3_core.py, tests/test_rf6_index.py, tests/test_checker_families.py, tests/test_popvalidate.py, tests/test_vg1_object_type_scaling.py
 - notes: Also owns constraint shape/scope hooks dispatched through FAMILIES; layer-map placement is model despite the check area chosen by capability. Historical model, checker and popvalidate names remain compatibility aliases. The descendant, denoting and kind walks read model.query_index's per-model tables (VG1); resolve_reference_value_type stays the uncached definition those tables cache.
 - reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.

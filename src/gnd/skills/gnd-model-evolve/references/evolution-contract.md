@@ -251,7 +251,10 @@ distinct candidate sample facts. Admission requires pass on each affected
 constraint, including constraints spanning relations. A row can introduce a
 new instance subject to mandatory participation on a different fact type.
 That participation must be covered. An object constraint with no players
-in the model does not block unrelated appends. A second observation of
+in the model does not block unrelated appends. An object-wide value rule
+checks the observed values even if another relation that uses that type
+has no samples. A rule spanning explicit fact references still needs
+sample coverage of those relations. A second observation of
 one tuple needs a different source occurrence. Supply at most 64 regular files
 and 10 MiB of source bytes in total. Reference-bound populations require separate
 review. An included declaration belongs to its source. A stale model or changed

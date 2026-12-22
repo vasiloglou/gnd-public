@@ -31,6 +31,7 @@ from .models import (
 
 #: A round file is host-written JSON; the cap applies to the read.
 MAX_ROUND_FILE_BYTES = 1024 * 1024
+MAX_DROP_ID = 256
 
 #: The host's own text, kept exactly as written (never stripped): GND reports it, never edits it.
 HostText = Annotated[str, StringConstraints(min_length=1)]
@@ -49,7 +50,7 @@ class HostDrop(_ClosedFrozenModel):
     """Something the host dropped before the proposal; GND reports it, never judges it."""
 
     kind: HostText = Field(max_length=64)
-    id: HostText = Field(max_length=256)
+    id: HostText = Field(max_length=MAX_DROP_ID)
     reason: HostText = Field(max_length=2000)
 
 

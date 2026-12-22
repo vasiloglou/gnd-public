@@ -496,12 +496,16 @@ of existing root-owned facts. In this example the model already holds `party` an
 round proposal. It preserves earlier rows and citations. It logs each rejected
 observation as an `appended_rows` drop with the fact id, the zero-based index in
 the reply list and the reason, including the failed rule when applicable.
-When the fact id plus index exceeds 256 characters, the drop id is
-`appended_rows[index]` and the reason includes the full fact id. A requested
+If the host id plus index exceeds 256 characters, the log uses
+`appended_rows[index]`, `rows[index]` or `constraints[index]` and includes
+the full host id in the reason. A requested
 round file must fit in 1 MiB and have at most 4096 drops. If the log exceeds
 these limits, split the reply before applying any changes.
 An absent or ambiguous quote, a repeated citation or a conflicting value
-does not discard the other supported rows. Review the drops before recording
+does not discard the other supported rows. The host checks citations and
+removes unsupported observations before choosing between conflicting values.
+If a later rule removes a competing row, the host rechecks alternatives
+against the surviving rows. Review the drops before recording
 the round. Keep the document inside the evolution workspace so additive
 preview and apply can reread it without a separate `--sample-document` option.
 Use the document registered for this round. Recording checks its digest

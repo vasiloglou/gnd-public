@@ -268,16 +268,17 @@ The population check behind ``gnd evolve preview --check-population`` (UG2).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `EvolutionPopulationError` | class(Exception) | 56 | A ``--check-population`` input refused before the policy ran (UG2). |
-| `PopulationCheck` | class | 70 | The digest of the bytes read and one outcome word per constraint operation. |
-| `workspace_relative(anchor, value, *, label) -> str` | function | 108 | The population path relative to the workspace, decided lexically (no filesystem access). |
-| `read_population_for_check(anchor, value, *, candidate, expected_sha256) -> tuple[str, Population]` | function | 126 | Read the file once beneath ``anchor``, hash those bytes, load them against ``candidate``. |
-| `population_outcomes(proposal, *, before, candidate, population, sha256, populated, placements) -> P…` | function | 190 | One ``check`` call; one outcome word per constraint ADD or MODIFY operation. |
-| `constraint_placements(placed, final_host) -> dict[int, tuple[str \| None, int]]` | function | 236 | Positions, by identity, of the constraint objects the replay placed, in the final tree. |
-| `verified_sample_appends(candidate, proposal, documents)` | function | 333 | Collect exact operation indices that pass both citation and population admission. |
-| `SampleRefusal` | class | 340 | Only the reason goes in the log. Witness counts guide row isolation internally. |
-| `sample_append_outcomes(candidate, operations, documents)` | function | 347 | Keep every refusal per fact MODIFY so one rule cannot mask another during retries. |
-| `sample_population_report(candidate)` | function | 385 | (no docstring) |
+| `EvolutionPopulationError` | class(Exception) | 57 | A ``--check-population`` input refused before the policy ran (UG2). |
+| `PopulationCheck` | class | 71 | The digest of the bytes read and one outcome word per constraint operation. |
+| `workspace_relative(anchor, value, *, label) -> str` | function | 109 | The population path relative to the workspace, decided lexically (no filesystem access). |
+| `read_population_for_check(anchor, value, *, candidate, expected_sha256) -> tuple[str, Population]` | function | 127 | Read the file once beneath ``anchor``, hash those bytes, load them against ``candidate``. |
+| `population_outcomes(proposal, *, before, candidate, population, sha256, populated, placements) -> P…` | function | 191 | One ``check`` call; one outcome word per constraint ADD or MODIFY operation. |
+| `constraint_placements(placed, final_host) -> dict[int, tuple[str \| None, int]]` | function | 237 | Positions, by identity, of the constraint objects the replay placed, in the final tree. |
+| `verified_sample_appends(candidate, proposal, documents)` | function | 334 | Collect exact operation indices that pass both citation and population admission. |
+| `SampleRefusal` | class | 341 | Only the reason is logged. Row offsets identify new observations, never prior data. |
+| `SampleRefusal.priority(self)` | method | 350 | (no docstring) |
+| `sample_append_outcomes(candidate, operations, documents)` | function | 409 | Keep every refusal per fact MODIFY so one rule cannot mask another during retries. |
+| `sample_population_report(candidate)` | function | 461 | (no docstring) |
 
 ## gnd.evolve.publication — `src/gnd/evolve/publication.py`
 Components: evolve.consolidation
@@ -426,11 +427,11 @@ GO5 (#227): one summary per growth round that a host can log and compare.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `RoundFileError` | class(ValueError) | 39 | A round file or a round artifact the summary refuses, by name. |
-| `ReusedElement` | class(_ClosedFrozenModel) | 43 | (no docstring) |
-| `HostDrop` | class(_ClosedFrozenModel) | 48 | Something the host dropped before the proposal; GND reports it, never judges it. |
-| `RoundFile` | class(_ClosedFrozenModel) | 56 | ``gnd-round/1``: what the host knows about a round that no artifact holds. |
-| `RoundSummary` | class(_ClosedFrozenModel) | 73 | ``gnd-round-summary/1``. |
-| `read_round_file(path) -> RoundFile` | function | 90 | Read one round file: bounded, strict JSON (no NaN, duplicate key or deep |
-| `parse_round_file(raw, path) -> RoundFile` | function | 101 | Enforce the reader's size, JSON and shape limits before publication too. |
-| `round_summary(round_file, *, proposal, preview, report, record) -> RoundSummary` | function | 121 | The round's summary. Artifacts are bound to each other before anything |
+| `RoundFileError` | class(ValueError) | 40 | A round file or a round artifact the summary refuses, by name. |
+| `ReusedElement` | class(_ClosedFrozenModel) | 44 | (no docstring) |
+| `HostDrop` | class(_ClosedFrozenModel) | 49 | Something the host dropped before the proposal; GND reports it, never judges it. |
+| `RoundFile` | class(_ClosedFrozenModel) | 57 | ``gnd-round/1``: what the host knows about a round that no artifact holds. |
+| `RoundSummary` | class(_ClosedFrozenModel) | 74 | ``gnd-round-summary/1``. |
+| `read_round_file(path) -> RoundFile` | function | 91 | Read one round file: bounded, strict JSON (no NaN, duplicate key or deep |
+| `parse_round_file(raw, path) -> RoundFile` | function | 102 | Enforce the reader's size, JSON and shape limits before publication too. |
+| `round_summary(round_file, *, proposal, preview, report, record) -> RoundSummary` | function | 122 | The round's summary. Artifacts are bound to each other before anything |

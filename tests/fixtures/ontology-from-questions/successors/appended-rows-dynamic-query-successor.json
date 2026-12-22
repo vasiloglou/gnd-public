@@ -21,6 +21,12 @@
   [
    "src/gnd/discover/from_reply.py",
    "_append_rows",
+   "failures[issue]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_append_rows",
    "rows[number]",
    1
   ],
@@ -63,7 +69,13 @@
   [
    "src/gnd/discover/from_reply.py",
    "check_batch",
-   "reasons[rows[number]['fact_type']]",
+   "positions[name]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "check_batch",
+   "positions[name][offset]",
    1
   ],
   [
@@ -98,6 +110,36 @@
   ],
   [
    "src/gnd/evolve/population_check.py",
+   "SampleRefusal",
+   "frozenset[tuple[str, int]]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "SampleRefusal",
+   "tuple[str, int]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_witness_rows",
+   "columns.get(name)",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_witness_rows",
+   "operation.after['sample_population'][start:]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_witness_rows",
+   "row[role]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
    "sample_append_outcomes",
    "blocked.get(targets[pos], [])",
    1
@@ -106,13 +148,13 @@
    "src/gnd/evolve/population_check.py",
    "sample_append_outcomes",
    "operations[pos]",
-   2
+   3
   ],
   [
    "src/gnd/evolve/population_check.py",
    "sample_append_outcomes",
    "targets[pos]",
-   1
+   2
   ],
   [
    "src/gnd/evolve/population_check.py",
@@ -133,6 +175,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10307,
- "result_occurrences": 12765
+ "result_distinct_rows": 10314,
+ "result_occurrences": 12775
 }

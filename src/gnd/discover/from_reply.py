@@ -308,6 +308,16 @@ def _elements(model: dict[str, Any], collection: str) -> list[dict[str, Any]]:
     return [item for item in held if isinstance(item, dict)] if isinstance(held, list) else []
 
 
+def _indexed_drop(kind, name, index, reason):
+    """Keep the full host name even when its indexed ID would exceed the wire limit."""
+    from gnd.evolve.summary import MAX_DROP_ID
+
+    identifier = f"{name}#{index}"
+    if len(identifier) > MAX_DROP_ID:
+        identifier, reason = f"{kind}[{index}]", f"{name}: {reason}"
+    return {"kind": kind, "id": identifier, "reason": reason}
+
+
 def _append_rows(model, rows, source, document, known, operations, insert_at, drops, model_path):
     """Check complete batches first so related facts can supply each other's coverage."""
     from gnd.errors import ModelValidationError
@@ -358,42 +368,63 @@ def _append_rows(model, rows, source, document, known, operations, insert_at, dr
             reason = f"sample does not validate ({error.issues[0].rule_id})"
             return {SampleRefusal(reason): {number for number, _ in batch}}
         outcomes = sample_append_outcomes(candidate, changes, {source.sha256: document})
-        reasons = {changes[pos].locator.element_id: issues for pos, issues in outcomes.items()}
-        failures = {}
+        # Map fact-local offsets back to the original reply, including interleaved facts.
+        positions = {}
         for number, _ in batch:
-            for reason in reasons[rows[number]["fact_type"]]:
-                failures.setdefault(reason, set()).add(number)
+            positions.setdefault(rows[number]["fact_type"], []).append(number)
+        failures = {}
+        for pos, issues in outcomes.items():
+            name = changes[pos].locator.element_id
+            for issue in issues:
+                failures.setdefault(issue, set()).update(positions[name])
+        for issue in failures:
+            if issue.rows:
+                failures[issue] = {positions[name][offset] for name, offset in issue.rows}
         return failures
 
-    # Minimize the exclusions for one refusal at a time. Splitting the input
-    # into independently admitted halves loses rows that need each other.
-    # Instead, each probe keeps the entire complement, including later rows.
     batch = located
+    alternatives = set()
+    retry = False
     while failures := check_batch(batch):
-        issue, implicated = next(iter(failures.items()))
-        discard = {number for number, _ in batch}
-        if not issue.model_wide:
+        retry = bool(alternatives)
+        # Resolve structural errors before interpreting any population verdict.
+        # A mandatory, value or subset witness identifies *all* observations
+        # that must go before a choice between conflicting alternatives is safe.
+        issue = min(failures, key=lambda failure: failure.priority)
+        discard = failures[issue]
+        if not issue.rows and not issue.reject_scope:
+            # For ambiguous conflicts, keep the full complement in each trial.
             def improves(omitted, batch=batch, issue=issue):
                 remaining = check_batch([item for item in batch if item[0] not in omitted])
                 for other in remaining:
                     if other.reason == issue.reason:
-                        # Missing coverage (no witnesses) never counts as progress.
                         return 0 < other.witnesses < issue.witnesses
                 return True
 
-            if implicated != discard and improves(implicated):
-                discard = implicated
             discard = _narrow(discard, improves)
+            if not issue.structural:
+                alternatives.update(discard)
         rejected.update((number, issue.reason) for number in discard)
         batch = [item for item in batch if item[0] not in discard]
 
+    # A competing observation may itself have been removed by a later rule.
+    # Reconsider tentative exclusions against the survivors, preserving their
+    # order and never displacing one. Each successful pass adds at least one.
+    while retry:
+        retry = False
+        for item in located:
+            number = item[0]
+            if number in alternatives:
+                trial = sorted([*batch, item])
+                if not check_batch(trial):
+                    batch = trial
+                    alternatives.remove(number)
+                    del rejected[number]
+                    retry = True
+
     operations[insert_at:insert_at] = modifications(batch)
     for number, reason in sorted(rejected.items()):
-        name = rows[number]["fact_type"]
-        identifier = f"{name}#{number}"
-        if len(identifier) > 256:
-            identifier, reason = f"appended_rows[{number}]", f"{name}: {reason}"
-        drops.append({"kind": "appended_rows", "id": identifier, "reason": reason})
+        drops.append(_indexed_drop("appended_rows", rows[number]["fact_type"], number, reason))
 
 
 def _narrow(discard, improves):
@@ -520,7 +551,7 @@ def translate(model: dict[str, Any], reply: dict[str, Any], document: bytes, *,
         for index, row in enumerate(entry.get("rows", [])):
             row_span = source.span(row)
             if row_span is None:
-                drops.append({"kind": "rows", "id": f"{entry['id']}#{index}", "reason": "quote does not locate"})
+                drops.append(_indexed_drop("rows", entry["id"], index, "quote does not locate"))
             else:
                 located.append((row["values"], row_span))
         if located:
@@ -538,8 +569,7 @@ def translate(model: dict[str, Any], reply: dict[str, Any], document: bytes, *,
     for host, constraints in inline.items():
         if host not in own["fact_types"]:
             reason = ("the fact type belongs to an include" if host in known_facts else "names no fact type")
-            drops.extend({"kind": "constraints", "id": f"{host}#{number}", "reason": reason}
-                         for number in range(len(constraints)))
+            drops.extend(_indexed_drop("constraints", host, number, reason) for number in range(len(constraints)))
             continue
         for number, constraint in enumerate(constraints):
             operations.append(_add(f"constrain-{host}-{number}",
@@ -590,7 +620,7 @@ class _OnlyDrops(ReplyError):
     def __init__(self, log):
         self.log = log
         first = log["host_drops"][0]
-        super().__init__(f"no operations remain after {len(log['host_drops'])} drops, "
+        super().__init__(f"no operations remain (drops: {len(log['host_drops'])}), "
                          f"first at {first['id']}: {first['reason']}")
 
 

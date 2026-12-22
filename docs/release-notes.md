@@ -7,9 +7,27 @@ tag only and is not published on the package index. Version 0.7.4 is a GitHub
 tag only and is not published on the package index. Version 0.7.5 is a GitHub
 tag only and is not published on the package index. Version 0.7.6 is a GitHub
 tag only and is not published on the package index. Version 0.7.7 is a GitHub
+tag only and is not published on the package index. Version 0.7.8 is a GitHub
 tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
+
+## 0.7.8 (tagged 2026-12-22, not published on PyPI)
+
+When you run `gnd extract --guidelines`, each Decimal role now shows how
+to write its value in JSON. Use a quoted string for both fractional and
+whole values, such as `"12.5"` and `"12"`. Regenerate existing guidelines
+to pick up the examples. Verification still rejects bare JSON numbers for
+Decimal roles.
+
+This version also fixes an import cycle in model evolution and batches
+population inserts in the DuckDB checker.
+
+Install this tag with the following command.
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.7.8"
+```
 
 ## 0.7.7 (tagged 2026-12-21, not published on PyPI)
 

@@ -451,7 +451,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - uses: check.catalogue, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.reference_schemes
 - used_by: extract.service
 - part_of: subsystem.extract
-- tests: tests/test_extract_guidelines.py
+- tests: tests/test_extract_guidelines.py, tests/test_oq1b_catalogue.py
 
 
 ### extract.manifest

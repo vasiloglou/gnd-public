@@ -440,9 +440,12 @@ def test_c5_a_population_that_mentions_a_reference_owned_fact_type_is_refused_as
 
 # --- C6: models that declare no reference population keep their bundles ---
 
-#: The grown model's bundle as the commit before this unit wrote it: SHA-256 over each file's name and bytes.
-BUNDLE_BEFORE = {(): "26bec4ac3f5f54b587f92a0d8e32e71dd7a9d55870e5168bf02d29960d354246",
-                 ("--value-lists", "--guidelines"): "ae8c8ba22be9a5465942df74ed6d01fca75e35ec24e493b48f4758a079a56e18"}
+#: SHA-256 over each file's name and bytes. The plain bundle retains dd35e950's
+#: pin. The flagged bundle includes the four Decimal hints from #485.
+BUNDLE_DIGESTS = {
+    (): "26bec4ac3f5f54b587f92a0d8e32e71dd7a9d55870e5168bf02d29960d354246",
+    ("--value-lists", "--guidelines"): "a64dda78a433b9370bad13dccca9630db9ed23482e1f1e6e027679d38b076d0a",
+}
 
 
 def test_c6_a_model_without_reference_populations_has_no_mark_and_no_catalogue_line(tmp_path: Path, monkeypatch) -> None:
@@ -451,7 +454,7 @@ def test_c6_a_model_without_reference_populations_has_no_mark_and_no_catalogue_l
 
     for position, flags in enumerate(((), ("--value-lists", "--guidelines"))):
         bundle = _bundle(tmp_path / str(position), case.GROWN.relative_to(REPO), *flags)
-        # Reproduce dd35e950's version for its original byte pins, then verify
+        # Keep dd35e950's version fixed for both byte pins, then verify
         # the entire live bundle with only the installed version substituted.
         with monkeypatch.context() as patch:
             patch.setattr(service, "resolve_version", lambda: "0.7.2")
@@ -459,7 +462,7 @@ def test_c6_a_model_without_reference_populations_has_no_mark_and_no_catalogue_l
         digest = hashlib.sha256()
         for name, text in sorted(captured.items()):
             digest.update(name.encode() + b"\0" + text.encode("utf-8") + b"\0")
-        assert digest.hexdigest() == BUNDLE_BEFORE[flags]
+        assert digest.hexdigest() == BUNDLE_DIGESTS[flags]
         (index,) = [name for name in captured if name.endswith(".artifacts.json")]
         expected = {**json.loads(captured[index]), "gnd_version": resolve_version()}
         assert bundle["files"] == {**captured, index: json.dumps(expected, indent=2, sort_keys=True, ensure_ascii=False) + "\n"}

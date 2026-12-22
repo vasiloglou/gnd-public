@@ -10,13 +10,13 @@ from support.oq_run import Run, seed_text
 from gnd import decisions, runrecord
 from gnd.datafile import load_model_file
 from gnd.discover.output import candidate_text
-from gnd.evolve import consolidation, rekey
+from gnd.evolve import consolidation, consolidation_history, rekey
 from gnd.rmap import map_model
 from gnd.verbalize_population import render_witness
 
 
 def test_history_compatibility_aliases():
-    from gnd.evolve import consolidation_history, restructure, service
+    from gnd.evolve import restructure, service
 
     assert consolidation.journal_entries is service.journal_entries
     assert consolidation.MUTATIONS is consolidation_history.MUTATIONS
@@ -529,7 +529,7 @@ def test_checkpoint_rechecks_earlier_growth_with_an_unknown_instance(tmp_path, d
         _inherit_division(reply)
     # Replay an earlier run that had already cleared review without the coverage check.
     with monkeypatch.context() as patch:
-        patch.setattr(rekey, "check_rekeyed_samples", lambda *args: None)
+        patch.setattr(consolidation_history, "check_rekeyed_samples", lambda *args: None)
         made.grow(reply, "location")
         rules = decisions.pending_rules(made.model)
         code, _, reason = _decide(made, *[{"proposal": rule["proposal"], "decision": "confirm",

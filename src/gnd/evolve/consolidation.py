@@ -45,6 +45,8 @@ from .consolidation_history import (
 )
 from .consolidation_history import (
     _check_movement,
+    active_rekeys,
+    check_rekeyed_samples,
 )
 from .consolidation_history import (
     _check_rekey_record as _check_rekey_record,  # noqa: PLC0414 -- compatibility re-export
@@ -64,9 +66,7 @@ from .population_check import sample_population_report
 from .rekey import (
     Rekey,
     UndoRekey,
-    active_rekeys,
     check_dependents,
-    check_rekeyed_samples,
     group_for,
     undo,
 )

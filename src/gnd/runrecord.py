@@ -371,7 +371,7 @@ def _followed(base: Path, run: dict[str, Any], start: str, *, journal=None) -> l
 def _journal(base: Path, run: dict[str, Any], *, pin: bool = False) -> list[dict[str, Any]]:
     """Verify the journal, including rekeys preceding the most recent recorded round."""
     from gnd.artifacts import ArtifactError
-    from gnd.evolve.consolidation import journal_entries
+    from gnd.evolve.service import journal_entries
 
     try:
         entries = journal_entries(_inside(base, run["model"]["path"]))
@@ -608,7 +608,7 @@ def add_round(run_path: str | Path, *, reply: str | Path, round_id: str, proposa
     else:
         _check_history(run, journal, reached)
     from gnd.datafile import load_model_file
-    from gnd.evolve.rekey import check_rekeyed_samples
+    from gnd.evolve.consolidation_history import check_rekeyed_samples
 
     model = load_model_file(_inside(base, run["model"]["path"]))
     try:
@@ -683,7 +683,7 @@ def _signals(model: Any, run: dict[str, Any], since: list[str]) -> dict[str, Any
 def status(run_path: str | Path) -> dict[str, Any]:
     """What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``)."""
     from gnd.datafile import load_model_file
-    from gnd.evolve.rekey import check_rekeyed_samples
+    from gnd.evolve.consolidation_history import check_rekeyed_samples
 
     path = Path(run_path)
     base = path.absolute().parent

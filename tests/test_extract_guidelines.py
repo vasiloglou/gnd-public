@@ -94,6 +94,12 @@ def test_t2_content_of_one_fact_type() -> None:
     assert "- Primitive: String" in channel and "Identified by" not in channel
 
 
+def test_decimal_primitive_explains_json_quotes() -> None:
+    sections = _sections(_render(REPO_ROOT / "tests/fixtures/exact-numeric/integrated.orm.yaml"))
+    assert '- Primitive: Decimal. Write a quoted JSON string, e.g. "12.5" or "12".' in sections["sample"]
+    assert "- Primitive: Integer" in sections["reading_count"].splitlines()
+
+
 def test_t2b_same_role_players(tmp_path: Path) -> None:
     document = YAML(typ="safe").load(BASE.read_text(encoding="utf-8"))
     document["fact_types"].append({"id": "amount_costs_order", "reading": "{Amount} is the cost of {Order}",

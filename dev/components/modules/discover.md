@@ -33,13 +33,13 @@ One growth reply as an evolve proposal: ``gnd evolve from-reply``.
 | `ReplyError` | class(ValueError) | 73 | A reply, or a document it cites, that the host refuses. |
 | `parse_reply(document) -> dict[str, Any]` | function | 117 | DOCUMENT as a checked reply; raises ReplyError naming the first key it refuses. |
 | `locate(text, quote, occurrence, *, budget) -> tuple[int, int] \| None` | function | 203 | The half-open code-point span of QUOTE in TEXT, by the host's locating rule. |
-| `translate(model, reply, document, *, known, model_path) -> tuple[tuple[EvolutionOperation, ...], di…` | function | 479 | REPLY as operations over MODEL, with the host's log of the round. |
-| `proposal_text(built) -> str` | function | 628 | (no docstring) |
-| `round_file(round_id, reply, log) -> dict[str, Any]` | function | 632 | The round's ``gnd-round/1`` file: what the host knows that no artifact holds. |
-| `build(model_text, model, reply, document, *, proposal_id, actor, origin, requested_at, rationale, k…` | function | 661 | The proposal REPLY makes over MODEL (whose bytes are MODEL_TEXT), and the host's log. |
-| `read_reply(path) -> tuple[dict[str, Any], str]` | function | 683 | The checked reply at PATH and the digest of its bytes. |
-| `gap_of(reply, document) -> dict[str, Any] \| None` | function | 695 | The reply's specification gap with its located span, or None; a gap whose quote does not locate is refused. |
-| `run(model, reply_path, *, document, proposal_id, actor, requested_at, out, round_file_path, origin)…` | function | 739 | Run ``gnd evolve from-reply``: (exit code, report or None, message). |
+| `translate(model, reply, document, *, known, model_path) -> tuple[tuple[EvolutionOperation, ...], di…` | function | 526 | REPLY as operations over MODEL, with the host's log of the round. |
+| `proposal_text(built) -> str` | function | 675 | (no docstring) |
+| `round_file(round_id, reply, log) -> dict[str, Any]` | function | 679 | The round's ``gnd-round/1`` file: what the host knows that no artifact holds. |
+| `build(model_text, model, reply, document, *, proposal_id, actor, origin, requested_at, rationale, k…` | function | 708 | The proposal REPLY makes over MODEL (whose bytes are MODEL_TEXT), and the host's log. |
+| `read_reply(path) -> tuple[dict[str, Any], str]` | function | 730 | The checked reply at PATH and the digest of its bytes. |
+| `gap_of(reply, document) -> dict[str, Any] \| None` | function | 742 | The reply's specification gap with its located span, or None; a gap whose quote does not locate is refused. |
+| `run(model, reply_path, *, document, proposal_id, actor, requested_at, out, round_file_path, origin)…` | function | 786 | Run ``gnd evolve from-reply``: (exit code, report or None, message). |
 
 ## gnd.discover.joined — `src/gnd/discover/joined.py`
 Components: discover.joined

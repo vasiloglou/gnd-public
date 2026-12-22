@@ -379,8 +379,14 @@ def _append_rows(model, rows, source, document, known, operations, insert_at, dr
         try:
             candidate = load_model_bytes_composed(text.encode("utf-8"), source=model_path, root=model_path.parent)
         except ModelValidationError as error:
+            # A bad declaration cannot be repaired by discarding its evidence.
+            empty = output.candidate_text(output.candidate_document(model, operations))
+            try:
+                load_model_bytes_composed(empty.encode("utf-8"), source=model_path, root=model_path.parent)
+            except ModelValidationError as invalid:
+                raise ReplyError(f"the reply makes a model that does not validate: {invalid}") from None
             reason = f"sample does not validate ({error.issues[0].rule_id})"
-            return {SampleRefusal(reason, structural=True): ({number for number, _ in batch}, set())}
+            return {SampleRefusal(reason, structural=True): ({number for number, _ in batch}, set(), set(), None)}
         outcomes = sample_append_outcomes(candidate, changes, {source.sha256: document}, declarations=additions)
         # Map fact-local offsets back to the original reply, including interleaved facts.
         positions = {}
@@ -395,8 +401,28 @@ def _append_rows(model, rows, source, document, known, operations, insert_at, dr
             name = changes[pos].locator.element_id
             for issue in issues:
                 affected.setdefault(issue, set()).update(positions[name])
-        return {issue: (numbers(issue.rows or issue.conflict) or scope, numbers(issue.preferred))
-                for issue, scope in affected.items()}
+        failures = {}
+        for issue, scope in affected.items():
+            choices = numbers(issue.rows or issue.conflict) or scope
+            preferred = numbers(issue.preferred)
+            alternative = None
+            if issue.pairs and not issue.rows:
+                # Every disjoint pair requires a distinct drop. Try the later
+                # occurrence of each, keeping a single pair for branching.
+                choices = numbers(issue.pairs[0])
+                used = set()
+                for pair in issue.pairs:
+                    members = numbers(pair)
+                    if used.isdisjoint(members):
+                        preferred.add(max(members))
+                        used.update(members)
+                        # Flipping the pair with the latest first observation
+                        # gives the next tie in reply order. This can restore
+                        # coverage if the first choice emptied a relation.
+                        if alternative is None or min(members) > min(alternative):
+                            alternative = members
+            failures[issue] = (choices, preferred, scope, alternative)
+        return failures
 
     batch, refused = _select_rows(located, check_batch)
     rejected.update(refused)
@@ -421,6 +447,25 @@ def _append_rows(model, rows, source, document, known, operations, insert_at, dr
             drops.append(_indexed_drop("appended_rows", row["fact_type"], number, reason))
         else:
             drops.append(_indexed_drop("rows", row["fact_type"], row["index"], reason))
+
+
+def _minimum_repairs(dropped, failures):
+    """Try independent lower bounds and the next tie for pair conflicts."""
+    trial = dict(dropped)
+    used = set()
+    swaps = []
+    for failure, (_, exclusions, affected, pair) in failures.items():
+        if exclusions and used.isdisjoint(affected):
+            trial.update(dict.fromkeys(exclusions, failure.reason))
+            used.update(affected)
+            if pair:
+                swaps.append(pair)
+    yield trial
+    if swaps and len(swaps) == len(failures):
+        pair = max(swaps, key=min)
+        alternative = dict(trial)
+        alternative[min(pair)] = alternative.pop(max(pair))
+        yield alternative
 
 
 def _select_rows(located, check_batch):
@@ -452,23 +497,25 @@ def _select_rows(located, check_batch):
         _, _, dropped, parent, reason, siblings = heapq.heappop(frontier)
         enqueue(parent, reason, siblings)
         if trials >= MAX_SAMPLE_TRIALS:
-            raise ReplyError("sample conflicts exceed the repair budget, split the reply into smaller batches")
+            raise ReplyError("sample conflicts exceed the repair budget, reconcile conflicting observations and retry")
         batch = survivors(dropped)
         trials += 1
         failures = check_batch(batch)
         if not failures:
             return batch, dropped
         issue = min(failures, key=lambda item: (item.priority, len(failures[item][0])))
-        scope, preferred = failures[issue]
+        scope, preferred, _, _ = failures[issue]
         if issue.rows or issue.reject_scope:
             enqueue(dropped, issue.reason, iter([scope]))
             continue
         if preferred and trials < MAX_SAMPLE_TRIALS:
-            # One counting rule can have thousands of independent conflicts.
-            # Its minimum repair is final only if the entire batch passes and
-            # no queued branch can improve it.
-            trial = {**dropped, **dict.fromkeys(preferred, issue.reason)}
-            if not frontier or (len(trial), tuple(-n for n in sorted(trial))) < frontier[0][:2]:
+            # Minimum repairs on disjoint scopes add up. Never combine
+            # overlapping lower bounds or trust a trial without rechecking.
+            for trial in _minimum_repairs(dropped, failures):
+                if trials >= MAX_SAMPLE_TRIALS:
+                    break
+                if frontier and (len(trial), tuple(-n for n in sorted(trial))) >= frontier[0][:2]:
+                    break
                 trials += 1
                 if not check_batch(survivors(trial)):
                     return survivors(trial), trial

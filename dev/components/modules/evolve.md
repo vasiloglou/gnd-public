@@ -274,12 +274,12 @@ The population check behind ``gnd evolve preview --check-population`` (UG2).
 | `read_population_for_check(anchor, value, *, candidate, expected_sha256) -> tuple[str, Population]` | function | 134 | Read the file once beneath ``anchor``, hash those bytes, load them against ``candidate``. |
 | `population_outcomes(proposal, *, before, candidate, population, sha256, populated, placements) -> P…` | function | 198 | One ``check`` call; one outcome word per constraint ADD or MODIFY operation. |
 | `constraint_placements(placed, final_host) -> dict[int, tuple[str \| None, int]]` | function | 244 | Positions, by identity, of the constraint objects the replay placed, in the final tree. |
-| `normalized_samples(candidate, facts)` | function | 352 | Use the population loader's exact scalar spelling for all sample identities. |
-| `verified_sample_appends(candidate, proposal, documents)` | function | 361 | Collect exact operation indices that pass both citation and population admission. |
-| `SampleRefusal` | class | 368 | Only the reason is logged. Row offsets identify new observations, never prior data. |
-| `SampleRefusal.priority(self)` | method | 382 | (no docstring) |
-| `sample_append_outcomes(candidate, operations, documents, *, declarations)` | function | 499 | Keep every refusal per fact MODIFY so one rule cannot mask another during retries. |
-| `sample_population_report(candidate)` | function | 577 | (no docstring) |
+| `normalized_samples(candidate, facts)` | function | 357 | Use the population loader's exact scalar spelling for all sample identities. |
+| `verified_sample_appends(candidate, proposal, documents)` | function | 366 | Collect exact operation indices that pass both citation and population admission. |
+| `SampleRefusal` | class | 373 | Only the reason is logged. Row offsets identify new observations, never prior data. |
+| `SampleRefusal.priority(self)` | method | 389 | (no docstring) |
+| `sample_append_outcomes(candidate, operations, documents, *, declarations)` | function | 547 | Keep every refusal per fact MODIFY so one rule cannot mask another during retries. |
+| `sample_population_report(candidate)` | function | 631 | (no docstring) |
 
 ## gnd.evolve.publication — `src/gnd/evolve/publication.py`
 Components: evolve.consolidation

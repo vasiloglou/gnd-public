@@ -130,13 +130,19 @@
    "src/gnd/evolve/population_check.py",
    "SampleRefusal",
    "frozenset[tuple[str, int]]",
-   3
+   4
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "SampleRefusal",
+   "tuple[frozenset[tuple[str, int]], ...]",
+   1
   ],
   [
    "src/gnd/evolve/population_check.py",
    "SampleRefusal",
    "tuple[str, int]",
-   3
+   4
   ],
   [
    "src/gnd/evolve/population_check.py",
@@ -160,6 +166,36 @@
    "src/gnd/evolve/population_check.py",
    "_count_repairs",
    "row[role]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_exclusion_pairs",
+   "changes.get(name)",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_exclusion_pairs",
+   "facts.get(name, ())",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_exclusion_pairs",
+   "normalized_samples(candidate, {name: samples})[name]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_exclusion_pairs",
+   "right.get(key, [])",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_exclusion_pairs",
+   "row[ref['role']]",
    1
   ],
   [
@@ -253,6 +289,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10327,
- "result_occurrences": 12791
+ "result_distinct_rows": 10333,
+ "result_occurrences": 12799
 }

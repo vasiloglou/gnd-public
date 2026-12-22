@@ -1228,7 +1228,7 @@ def test_append_search_matches_exhaustive_selection(monkeypatch):
         def gate(batch, admissible=admissible):
             kept = {n for n, _ in batch}
             mask = sum(1 << n for n in kept)
-            return {} if admissible & (1 << mask) else {refusal: (kept, set())}
+            return {} if admissible & (1 << mask) else {refusal: (kept, set(), kept, None)}
 
         subsets = [[item for item in located if mask & (1 << item[0])] for mask in range(8)]
         expected = min((batch for batch in subsets if not gate(batch)), key=lambda batch: (-len(batch), batch))
@@ -1237,3 +1237,116 @@ def test_append_search_matches_exhaustive_selection(monkeypatch):
     monkeypatch.setattr(from_reply, "MAX_SAMPLE_TRIALS", 2)
     with pytest.raises(from_reply.ReplyError, match="repair budget"):
         from_reply._select_rows(located, lambda batch: gate(batch, 1))
+
+
+@pytest.mark.parametrize("append", [False, True])
+def test_append_preserves_ambiguous_declaration_evidence(tmp_path, append):
+    made = _two_documents(tmp_path)
+    cue = "A late loan carries a fee"
+    samples = [{"quote": cue, "values": {"member": "M1", "term": term}} for term in ("long", "short")]
+    reply = {"document": "fees.md", "fact_types": [dict(_preference(), quote=cue, rows=samples)],
+             "constraints": [{"host": "member_prefers_term", "basis": "rows", "quote": cue, "cue": cue, "rationale": cue,
+                              "constraint": {"type": "uniqueness", "roles": ["member"]}}]}
+    if append:
+        reply["appended_rows"] = [_observation(book="B1")]
+    made.grow(made.write("later.json", reply), "later")
+    facts = {f["id"]: f for f in json.loads(made.model.read_text())["fact_types"]}
+    assert facts["member_prefers_term"]["sample_population"] == [row["values"] for row in samples]
+    assert not made.reports["later"]["host_drops"]
+
+
+@pytest.mark.parametrize("kind", ["uniqueness", "overlap", "exclusion"])
+def test_append_independent_conflicts_are_batched(tmp_path, kind, monkeypatch):
+    rules = _reply()
+    if kind == "uniqueness":
+        _sample_rule(rules, "loan_by_member", kind, roles=["loan"])
+    if kind == "exclusion":
+        _sample_rule(rules, "model", kind, role_seq_a=[{"fact_type": "loan_of_book", "role": "loan"}],
+                     role_seq_b=[{"fact_type": "loan_by_member", "role": "loan"}])
+    made = _two_documents(tmp_path, rules)
+    rows = []
+    for i in range(16):
+        book = _observation(loan=f"L{i}", book=f"B{i}")
+        member = _observation("loan_by_member", f"L{i}", member=f"M{i}")
+        if kind == "overlap":
+            rows.extend([book, dict(book, quote=book["quote"] + ".")])
+        elif kind == "exclusion":
+            rows.extend([book, member])
+        elif i % 2:
+            rows.extend([book, _observation(loan=f"L{i}", book="other")])
+        else:
+            rows.extend([member, _observation("loan_by_member", f"L{i}", member="other")])
+    rows.extend(_observation(loan=f"L{i}", book=f"B{i}") for i in range(16, 166))
+    monkeypatch.setattr(from_reply, "MAX_SAMPLE_TRIALS", 4)
+    made.grow(made.write("later.json", {"document": "fees.md", "appended_rows": rows}), "later")
+    dropped = list(range(1, 32, 2))
+    if kind == "exclusion":
+        dropped[-1] = 30  # Keep the last member to preserve coverage.
+    assert [d["id"] for d in made.reports["later"]["host_drops"]] == [
+        f"{rows[i]['fact_type']}#{i}" for i in dropped]
+
+
+def test_append_existing_count_conflict_keeps_independent_fact(tmp_path):
+    rules = _reply()
+    book = next(f for f in rules["fact_types"] if f["id"] == "loan_of_book")
+    book["rows"] = [{"values": {"loan": "L0", "book": title}, "quote": book["quote"]} for title in ("A", "B")]
+    made = _two_documents(tmp_path, rules)
+    rows = [_observation(loan=f"L{i}", book=f"B{i}") for i in range(1, 10)]
+    rows.append(_observation("loan_has_term", term="short"))
+    made.grow(made.write("later.json", {"document": "fees.md", "appended_rows": rows}), "later")
+    drops = made.reports["later"]["host_drops"]
+    assert len(drops) == 9 and all("existing samples" in d["reason"] for d in drops)
+    facts = {f["id"]: f for f in json.loads(made.model.read_text())["fact_types"]}
+    assert facts["loan_has_term"]["sample_population"] == [rows[-1]["values"]]
+
+
+def test_append_reports_invalid_declaration_before_repair(tmp_path):
+    made = _two_documents(tmp_path)
+    cue = "A late loan carries a fee"
+    samples = [{"quote": cue, "values": {"member": f"M{i}", "term": "short"}} for i in range(8)]
+    reply = {"document": "fees.md", "fact_types": [dict(_preference(), quote=cue, rows=samples)],
+             "constraints": [{"host": "member_prefers_term", "basis": "text-cue", "quote": cue,
+                              "cue": cue, "rationale": cue, "constraint": {"type": "mandatory", "role": "absent"}}]}
+    result = made.from_reply(made.write("later.json", reply), "later")
+    assert result.returncode == 3 and "does not validate" in result.stderr and "absent" in result.stderr
+
+
+def test_append_reference_restriction_applies_only_to_appends(tmp_path):
+    made = _two_documents(tmp_path)
+    model = json.loads(made.model.read_text())
+    population = made.write("reference.json", {
+        "population": {"model": made.model.name, "model_id": model["model_id"], "source": "tool-output",
+                       "covers": ["loan_of_book"]},
+        "facts": {"loan_of_book": [{"loan": "L0", "book": "B0"}]}})
+    model["reference_populations"] = [{"id": "books", "path": population.name,
+                                       "sha256": case.sha256_file(population), "fact_types": ["loan_of_book"]}]
+    made.model.write_text(json.dumps(model))
+    cue = "A late loan carries a fee"
+    sample = {"quote": cue, "values": {"member": "M1", "term": "short"}}
+    reply = {"document": "fees.md", "fact_types": [dict(_preference(), quote=cue, rows=[sample])],
+             "appended_rows": [_observation(book="B1")]}
+    result = made.from_reply(made.write("later.json", reply), "later")
+    assert result.returncode == 0, result.stderr
+    drop, = json.loads(result.stdout)["host_drops"]
+    assert drop["kind"] == "appended_rows" and "reference populations" in drop["reason"]
+    made.apply("later")
+    facts = {f["id"]: f for f in json.loads(made.model.read_text())["fact_types"]}
+    assert facts["member_prefers_term"]["sample_population"] == [sample["values"]]
+
+
+@pytest.mark.parametrize("populated", [False, True])
+def test_append_declaration_independent_of_unrelated_coverage(tmp_path, populated):
+    rules = _reply()
+    _sample_rule(rules, "loan_of_book", "mandatory", role="loan")
+    if populated:
+        book = next(f for f in rules["fact_types"] if f["id"] == "loan_of_book")
+        book["rows"] = [{"values": {"loan": "L0", "book": "A"}, "quote": book["quote"]}]
+    made = _two_documents(tmp_path, rules)
+    cue = "A late loan carries a fee"
+    sample = {"values": {"loan": "L9", "branch": "H1"}, "quote": cue}
+    fact = {"id": "loan_overdue_at_branch", "reading": "{Loan} is overdue at {Branch}", "quote": cue,
+            "roles": [{"role_name": role, "object_type": role} for role in ("loan", "branch")], "rows": [sample]}
+    made.grow(made.write("later.json", {"document": "fees.md", "fact_types": [fact]}), "later")
+    assert not made.reports["later"]["host_drops"]
+    facts = {f["id"]: f for f in json.loads(made.model.read_text())["fact_types"]}
+    assert facts[fact["id"]]["sample_population"] == [sample["values"]]

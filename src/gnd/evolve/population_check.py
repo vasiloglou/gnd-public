@@ -271,7 +271,7 @@ def constraint_placements(
     return positions
 
 
-def _located_append(before, after, candidate, documents, duplicates, conflict):
+def _located_append(before, after, candidate, documents, duplicates, pairs):
     """Admit only an unchanged fact declaration followed by new, located observations."""
     if not isinstance(before, dict) or not isinstance(after, dict):
         return False
@@ -337,11 +337,16 @@ def _located_append(before, after, candidate, documents, duplicates, conflict):
             is_new = idx >= boundary
             previous_end, previous_idx = farthest if is_new else newest
             if start < previous_end:
-                conflict.update((after["id"], i - boundary) for i in (idx, previous_idx) if i >= boundary)
-                return False
+                pair = frozenset((after["id"], i - boundary) for i in (idx, previous_idx) if i >= boundary)
+                if len(pair) == 1:
+                    duplicates.update(pair)
+                else:
+                    pairs.append(pair)
             farthest = max(farthest, (end, idx))
             if is_new:
                 newest = max(newest, (end, idx))
+    if duplicates or pairs:
+        return False
     # Candidate validation has already checked row indices and span structure.
     # Verify the new excerpts with the same Unicode and digest rules as validate.
     selected = list(spans[boundary:])
@@ -372,6 +377,8 @@ class SampleRefusal:
     structural: bool = False
     rows: frozenset[tuple[str, int]] = frozenset()
 
+    # Each pair is a separate proof that one of its two observations must go.
+    pairs: tuple[frozenset[tuple[str, int]], ...] = ()
     # At least one observation from this conflict has to go.
     conflict: frozenset[tuple[str, int]] = frozenset()
     # A minimum exclusion for a single counting constraint. Other constraints
@@ -452,7 +459,7 @@ def _count_repairs(candidate, constraint, name, change):
     """
     roles = ModelIndex.constraint_roles(constraint)
     if not roles:
-        return frozenset(), frozenset(), frozenset()
+        return frozenset(), frozenset(), frozenset(), False
     bound = constraint.get("bound", {}) if constraint["type"] == "frequency" else {"max": 1}
     samples = normalized_samples(candidate, {name: change.after["sample_population"]})[name]
     start = len(change.before.get("sample_population", ()))
@@ -462,12 +469,16 @@ def _count_repairs(candidate, constraint, name, change):
         group = groups.setdefault(projection, {})
         group.setdefault(_sample_identity(row), []).append(i - start)
     forced, preferred, conflict = set(), set(), set()
+    historical = False
     for group in groups.values():
         fresh = [offsets for offsets in group.values() if offsets[0] >= 0]
+        fixed = len(group) - len(fresh)
         if len(group) < bound.get("min", 0):
+            historical |= fixed > 0
             forced.update((name, i) for offsets in fresh for i in offsets)
         elif (limit := bound.get("max")) is not None and len(group) > limit:
-            slots = max(0, limit - (len(group) - len(fresh)))
+            historical |= fixed > limit
+            slots = max(0, limit - fixed)
             fresh.sort(key=lambda offsets: (-len(offsets), offsets[0]))
             if slots and not conflict:
                 # Any slots+1 distinct facts prove a conflict, even if all
@@ -475,7 +486,44 @@ def _count_repairs(candidate, constraint, name, change):
                 conflict.update((name, i) for offsets in fresh[:slots + 1] for i in offsets)
             excluded = preferred if slots else forced
             excluded.update((name, i) for offsets in fresh[slots:] for i in offsets)
-    return frozenset(forced), frozenset(preferred), frozenset(conflict)
+    return frozenset(forced), frozenset(preferred), frozenset(conflict), historical
+
+
+def _exclusion_pairs(candidate, constraint, changes, witnesses, facts):
+    """Match opposing occurrences of a forbidden tuple without a cross product."""
+    keys = {identity_key(tuple(row)) for row in witnesses}
+    sides = []
+    for sequence in (constraint["role_seq_a"], constraint["role_seq_b"]):
+        names = {ref["fact_type"] for ref in sequence}
+        if len(names) != 1:
+            return frozenset(), (), False  # Joined projections need the ordinary gate.
+        name = names.pop()
+        change = changes.get(name)
+        samples = change.after["sample_population"] if change else facts.get(name, ())
+        start = len(change.before.get("sample_population", ())) if change else len(samples)
+        side = {}
+        for offset, row in enumerate(normalized_samples(candidate, {name: samples})[name], start=-start):
+            key = identity_key(tuple(row[ref["role"]] for ref in sequence))
+            if key in keys:
+                side.setdefault(key, []).append((name, offset))
+        sides.append(side)
+    forced, pairs = set(), []
+    left, right = sides
+    for key, a in left.items():
+        b = right.get(key, [])
+        if not b:
+            continue
+        if a[0][1] < 0 and b[0][1] < 0:
+            return frozenset(), (), True
+        if a[0][1] < 0 or b[0][1] < 0:
+            forced.update(b if a[0][1] < 0 else a)
+        else:
+            for x, y in zip(a, b, strict=False):
+                if x == y:
+                    forced.add(x)
+                else:
+                    pairs.append(frozenset((x, y)))
+    return frozenset(forced), tuple(pairs), False
 
 
 def _invalid_samples(index, name, op, layout):
@@ -503,16 +551,16 @@ def sample_append_outcomes(candidate, operations, documents, *, declarations=Non
                and op.locator.collection == "fact_types"}
     if candidate is None or candidate.source.get("mode") != "unattended" or candidate.reference_populations:
         refusal = SampleRefusal("requires an unattended model without reference populations", reject_scope=True)
-        return {pos: [refusal] for pos in targets}
+        return {pos: [refusal] for pos, name in targets.items() if not declarations or name not in declarations}
     index = ModelIndex.for_model(candidate)
     layouts = index.role_object_types()
     issues = {}
     for pos, name in targets.items():
         op = operations[pos]
-        duplicates, conflict = set(), set()
-        if not _located_append(op.before, op.after, candidate, documents, duplicates, conflict):
+        duplicates, pairs = set(), []
+        if not _located_append(op.before, op.after, candidate, documents, duplicates, pairs):
             issues[pos] = [SampleRefusal("requires a distinct, located sample append", structural=True,
-                                         rows=frozenset(duplicates), conflict=frozenset(conflict))]
+                                         rows=frozenset(duplicates), pairs=tuple(pairs))]
             continue
         if invalid := _invalid_samples(index, name, op, layouts.get(name, {})):
             issues[pos] = invalid
@@ -528,6 +576,7 @@ def sample_append_outcomes(candidate, operations, documents, *, declarations=Non
         return {**issues, **{pos: [SampleRefusal("invalid sample population", structural=True)] for pos in eligible}}
     blocked = {}
     changes = {targets[pos]: operations[pos] for pos in eligible}
+    appends = changes.keys() - (declarations or ())
     for ref, constraint, host in index.iter_constraints_shared():
         host_id = host["id"] if host else None
         required = subjects.for_constraint(constraint, host_id)
@@ -548,26 +597,31 @@ def sample_append_outcomes(candidate, operations, documents, *, declarations=Non
         detail = "lacks sample coverage" if missing else "did not pass on the sample population"
         reason = f"{constraint['type']} ({ref}) {detail}"
         affected = required | subjects.sample_dependents(constraint, host_id)
+        # Declarations provide evidence for review, even when a proposed
+        # identifier needs re-keying. Only individual value errors are
+        # intrinsic to a sample. Relational coverage belongs to appends.
+        if affected and affected.isdisjoint(appends) and constraint["type"] != "value":
+            continue
         witnesses = verdict.offending_facts if verdict else []
         # Removing observations cannot supply a missing relation. Refuse
         # only the affected facts, leaving independent appends in the round.
         reject_scope = bool(missing) or not affected
         rows, historical = _witness_rows(candidate, index, constraint, host_id, witnesses, changes)
         preferred = conflict = frozenset()
+        pairs = ()
         if witnesses and host_id in changes and constraint["type"] in ("frequency", "uniqueness"):
-            rows, preferred, conflict = _count_repairs(candidate, constraint, host_id, changes[host_id])
+            rows, preferred, conflict, historical = _count_repairs(candidate, constraint, host_id, changes[host_id])
+        elif witnesses and constraint["type"] == "exclusion":
+            rows, pairs, historical = _exclusion_pairs(candidate, constraint, changes, witnesses, facts)
         if historical:
-            # A missing participant or invalid value on a fixed row cannot
-            # be repaired by deleting any subset of the incoming observations.
+            # Deleting incoming observations cannot repair a fixed witness.
             reason += " (existing samples already violate this rule)"
             reject_scope = True
         if reject_scope:
             rows = frozenset()
         failure = SampleRefusal(reason, reject_scope=reject_scope, rows=rows,
-                                preferred=preferred, conflict=conflict)
+                                preferred=preferred, conflict=conflict, pairs=pairs)
         for fact in affected or targets.values():
-            # ADD supplies examples, not a promise to populate other facts.
-            # Only MODIFY requires positive coverage of every affected rule.
             if declarations and fact in declarations and (reject_scope or not witnesses):
                 continue
             blocked.setdefault(fact, []).append(failure)

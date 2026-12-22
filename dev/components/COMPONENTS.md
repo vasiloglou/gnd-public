@@ -68,7 +68,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal, cite the shared reference type in text, retain operation verdicts on no-change
 - status: canonical
 - components: cli.evolve_command, evolve.command, evolve.service, model.loading, evolve.population_check, evolve.policy, evolve.shape_matches, evolve.operation_outcomes, evolve.round_summary, evolve.schema
-- members_uses: check.decisions, check.population_structure, check.universe, checker.evaluate, cli.arguments, conformance.report, conformance.service, discover.reply_translation, evolve.candidates, evolve.consolidation, infra.artifacts, infra.errors, … +17 more (graph.md)
+- members_uses: check.decisions, check.population_structure, check.universe, checker.evaluate, cli.arguments, conformance.report, conformance.service, discover.reply_translation, evolve.candidates, infra.artifacts, infra.errors, infra.exit_codes, … +16 more (graph.md)
 - flow: cli.evolve_command -> evolve.command -> evolve.service -> model.loading -> evolve.population_check -> evolve.policy -> evolve.shape_matches -> evolve.operation_outcomes -> evolve.schema
 - notes: Apply writes staged evidence before one model compare-and-swap. Finalize reruns conformance on linked projects.
 
@@ -1009,13 +1009,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - in: Current model bytes, explicit EvolutionProposal or reviewed EvolutionPreview, evidence root, allowed project root.
 - out: EvolutionPreview, pending EvolutionFinalizationState, immutable EvolutionRecord and staged publication evidence.
 - status: canonical
-- modules: src/gnd/evolve/service.py, src/gnd/evolve/__init__.py, src/gnd/evolve/_includes.py
-- uses: check.decisions, conformance.report, conformance.service, evolve.consolidation, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.schema, evolve.shape_matches, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.document, model.extraction_vocabulary, model.loading, model.query_index, model.reference_binding, model.reference_resolution, model.validation, model.verbalization
-- used_by: discover.narrow, discover.output, discover.reply_translation, discover.service, evolve.command, evolve.consolidation, examples.expense_evolution, export.ilp_service
+- modules: src/gnd/evolve/service.py, src/gnd/evolve/consolidation_history.py, src/gnd/evolve/__init__.py, src/gnd/evolve/_includes.py
+- uses: check.decisions, conformance.report, conformance.service, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.schema, evolve.shape_matches, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.document, model.extraction_vocabulary, model.loading, model.query_index, model.reference_binding, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation, model.verbalization
+- used_by: check.decisions, check.run_record, discover.narrow, discover.output, discover.reply_translation, discover.service, evolve.command, evolve.consolidation, examples.expense_evolution, export.ilp_service
 - part_of: subsystem.evolve
-- tests: tests/test_growth_feedback_repairs.py, tests/test_model_evolution.py, tests/test_evolution_conformance.py, tests/test_evolve_loading.py, tests/test_public_evolution_legacy_readers.py, tests/test_public_evolution_drift_readers.py
+- tests: tests/test_rf8_structure.py, tests/test_consolidation_rekey.py, tests/test_growth_rows.py, tests/test_growth_feedback_repairs.py, tests/test_model_evolution.py, tests/test_evolution_conformance.py, tests/test_evolve_loading.py, tests/test_public_evolution_legacy_readers.py, tests/test_public_evolution_drift_readers.py
 - checked: partial
-- notes: The package initializer re-exports the service and evolution.schema contracts; it adds no implementation. The private includes worker owns attachment replay, ownership, dependency impact, snapshot selection and input/output exclusion; canonical resolution remains model.loading. Apply publishes a single model leaf; finalize publishes verbalization and conformance evidence with the record last.
+- notes: The package initializer re-exports the service and evolution.schema contracts; it adds no implementation. The service reads bounded journal records and consolidation_history verifies them without depending on proposal builders. The private includes worker owns attachment replay, ownership, dependency impact, snapshot selection and input/output exclusion; canonical resolution remains model.loading. Apply publishes a single model leaf; finalize publishes verbalization and conformance evidence with the record last.
 
 
 ### evolve.schema
@@ -1056,7 +1056,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/evolve/consolidation.py, src/gnd/evolve/rekey.py, src/gnd/evolve/restructure.py, src/gnd/evolve/restructure_rows.py, src/gnd/evolve/cross_review.py, src/gnd/evolve/publication.py, src/gnd/evolve/publication_checks.py, src/gnd/evolve/publication_keys.py, src/gnd/evolve/publication_model.py, src/gnd/evolve/publication_rules.py
 - uses: check.decisions, check.universe, checker.evaluate, discover.output, evolve.candidates, evolve.policy, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, model.address, model.document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation, model.verbalization
-- used_by: check.decisions, check.run_record, discover.reply_translation, evolve.service
+- used_by: (none)
 
 ### evolve.candidates
 - does: Discover consolidation candidates, resolve source-qualified entity and scalar nominations, preview named role mappings and inventory YAML and JSON sample-row coordinates within the discovery bounds [discover_candidates]. Load each retained seed from the authenticated source closure, including intermediate seeds. Report fact types whose role players contain another's, join entity substitutions of one reading pattern into one group, accept nominations of fact types and proposals of a missing entity, and leave out groups a reviewer has kept while their evidence stands. A nominated group of fact types allows a restructuring, and a kept row carries its kind and signal.
@@ -2732,7 +2732,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/refscheme.py
 - uses: check.universe, model.extraction_scope, model.query_index, model.reference_resolution, model.relational_mapping
-- used_by: check.decisions, check.question_rules, check.run_record, discover.fact_types, discover.type_evidence, evolve.candidates, evolve.consolidation, evolve.shape_matches, extract.guidelines, extract.reference_schemes, extract.vocabulary, model.extraction_vocabulary, … +1 more (graph.md)
+- used_by: check.decisions, check.question_rules, check.run_record, discover.fact_types, discover.type_evidence, evolve.candidates, evolve.consolidation, evolve.service, evolve.shape_matches, extract.guidelines, extract.reference_schemes, extract.vocabulary, … +2 more (graph.md)
 - tests: tests/test_evolve_shape_matches.py, tests/test_kind_growth_feedback.py
 - checked: partial
 - notes: Also owns role-player multiset signatures used by discovery and evolution; equal primitives do not collapse distinct object-type ids.
@@ -2901,7 +2901,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: The root, reviewed include and log with recoverable publication, report gnd-decide-report-v1, DecisionsError for a refusal
 - status: experimental
 - modules: src/gnd/decisions.py, src/gnd/decision_log.py
-- uses: evolve.consolidation, infra.artifacts, infra.data_file, infra.errors, infra.exit_codes, infra.safe_filesystem, model.query_index, model.reference_resolution, model.reference_schemes, model.validation
+- uses: evolve.service, infra.artifacts, infra.data_file, infra.errors, infra.exit_codes, infra.safe_filesystem, model.query_index, model.reference_resolution, model.reference_schemes, model.validation
 - used_by: check.gap_report, check.run_record, cli.ontology_command, discover.reply_translation, evolve.consolidation, evolve.service
 - tests: tests/test_oq2c_decisions.py
 - reread: 2026-12-15, compared with a3d23770. The shared SHA-256 helper preserves the decision file and log digests.
@@ -2913,7 +2913,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: The proposal file and the optional gnd-round file; report gnd-from-reply-v1 and an exit code; ReplyError for a refusal
 - status: experimental
 - modules: src/gnd/discover/from_reply.py
-- uses: check.decisions, discover.output, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.round_summary, evolve.schema, evolve.service, infra.artifacts, infra.data_file, infra.errors, infra.input_policy, model.anchors, model.loading, model.query_index
+- uses: check.decisions, discover.output, evolve.candidates, evolve.policy, evolve.population_check, evolve.round_summary, evolve.schema, evolve.service, infra.artifacts, infra.data_file, infra.errors, infra.input_policy, model.anchors, model.loading, model.query_index
 - used_by: check.run_record, cli.evolve_command
 - tests: tests/test_oq1d_run.py, tests/test_consolidation_rekey.py
 
@@ -2924,7 +2924,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: The record written whole or not at all; the status report; the packet file; RunError for a refusal
 - status: experimental
 - modules: src/gnd/runrecord.py
-- uses: check.acceptance, check.decisions, check.gap_report, check.needs_round_trip, check.scoring, discover.reply_translation, evolve.candidates, evolve.consolidation, evolve.round_summary, evolve.schema, infra.artifacts, infra.data_file, infra.errors, infra.safe_filesystem, model.query_index, model.reference_resolution, model.reference_schemes
+- uses: check.acceptance, check.decisions, check.gap_report, check.needs_round_trip, check.scoring, discover.reply_translation, evolve.candidates, evolve.round_summary, evolve.schema, evolve.service, infra.artifacts, infra.data_file, infra.errors, infra.safe_filesystem, model.query_index, model.reference_resolution, model.reference_schemes
 - used_by: cli.ontology_command
 - tests: tests/test_oq1d_run.py, tests/test_oq3b_specification_mode.py
 - reread: 2026-12-15, compared with a3d23770. The shared SHA-256 helper preserves the run record and checkpoint digests.
@@ -3213,7 +3213,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/values.py
 - uses: infra.artifacts, infra.errors, infra.exact_numbers, infra.input_policy, model.document, semantics.snapshot_ir
-- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, evolve.candidates, … +19 more (graph.md)
+- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, evolve.candidates, … +20 more (graph.md)
 - tests: tests/test_population_load.py, tests/test_checker_families.py, tests/test_transition_report.py, tests/test_rf3_moves.py, tests/test_rof3_model_identity.py
 - notes: Shared defining home for helpers exposed under historical checker, transition, population and references names; these aliases are not duplicate implementations. Population/model validation digests use repr (legacy); the canonical model identity (version 2 for plain models, version 1 for reference-bearing ones, defined in the gnd-orm-core representation format) uses canonical JSON and refuses an unrepresentable model with ModelIdentityError.
 

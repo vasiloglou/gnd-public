@@ -13,7 +13,6 @@ from gnd import decision_log, input_policy
 from gnd.artifacts import (
     ArtifactError,
     canonical_json_bytes,
-    has_publication_evidence,
     publish_leaf_atomic,
     read_regular_bounded,
     sha256_hex,
@@ -41,6 +40,20 @@ from .candidates import (
     discover_candidates,
     partial_warning,
 )
+from .consolidation_history import (
+    MUTATIONS as MUTATIONS,  # noqa: PLC0414 -- compatibility re-export
+)
+from .consolidation_history import (
+    _check_movement,
+    active_rekeys,
+    check_rekeyed_samples,
+)
+from .consolidation_history import (
+    _check_rekey_record as _check_rekey_record,  # noqa: PLC0414 -- compatibility re-export
+)
+from .consolidation_history import (
+    _digest as _digest,  # noqa: PLC0414 -- compatibility re-export
+)
 from .models import (
     ConstraintLocator,
     ElementLocator,
@@ -53,16 +66,15 @@ from .population_check import sample_population_report
 from .rekey import (
     Rekey,
     UndoRekey,
-    active_rekeys,
     check_dependents,
-    check_rekeyed_samples,
     group_for,
     undo,
 )
 from .rekey import build as build_rekey
-from .restructure import Restructure, movement_id
+from .restructure import Restructure
 from .restructure import build as build_restructure
 from .service import EvolutionError, EvolutionService, _missing_artifact, _parse_model_text
+from .service import journal_entries as journal_entries  # noqa: PLC0414 -- compatibility re-export
 
 
 class Move(BaseModel):
@@ -767,104 +779,6 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
     state["pending"] = None
     save()
     return {"reason": "completed", "decision": completed}
-
-
-_HEX = frozenset("0123456789abcdef")
-#: The actions of a decision that change the model.
-MUTATIONS = ("merge", "demote-to-row", "link-subtype", "restructure", "rekey")
-
-
-def _digest(value):
-    return isinstance(value, str) and len(value) == 64 and set(value) <= _HEX
-
-
-def _check_movement(summary, operations):
-    """The stored source and output row numbers must belong to the accepted proposal."""
-    first = operations[0].operation_id if operations else ""
-    mapped = isinstance(summary, dict) and ("row_mapping" in summary or "projected_rows" in summary)
-    if not mapped and not first.startswith("introduce-"):
-        return
-    if (not mapped or not summary.get("row_mapping") or not summary.get("projected_rows")
-            or first != movement_id(summary)):
-        raise ValueError("restore the row mapping matching the recorded restructuring")
-
-
-def _check_rekey_record(summary, record):
-    """The journal must identify the entity and direction of the recorded change."""
-    changes = [op for op in record.operations if isinstance(op.locator, ElementLocator)
-               and op.locator.collection == "object_types" and op.kind == "modify"]
-    if isinstance(summary, dict) and len(changes) == 1:
-        change, = changes
-        external = change.before if "undo_proposal_id" in summary else change.after
-        if change.locator.element_id == summary.get("entity") and external.get("reference") == {"mode": "external"}:
-            if "undo_proposal_id" in summary:
-                return
-            keys = [op.after.get("role_refs") for op in record.operations if isinstance(op.locator, ConstraintLocator)
-                    and op.locator.host == "model" and op.kind == "add" and op.after.get("preferred")]
-            if len(keys) == 1 and keys[0] and canonical_sha256(keys[0]) == canonical_sha256(summary.get("identifier")):
-                return
-    raise ValueError("restore the rekey entry matching the recorded reference change")
-
-
-def journal_entries(model_path):
-    """The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first.
-
-    Read-only. An entry counts when it is a completed decision other than a
-    leave, it names the proposal that made the change, and the evolution
-    record of that proposal, kept beside the journal, reads and gives the same
-    proposal digest and the same model digests before and after. An entry
-    that fails any of this accounts for nothing. An unverified rekey or
-    undo makes the active identifiers unknown, so refuse the journal
-    instead of silently disabling their checks.
-    """
-    from .service import read_evolution_record
-
-    original = Path(model_path).absolute()
-    root = original.parent.resolve(strict=True)
-    folder = ".gnd-consolidation/" + sha256_hex(original.name.encode())
-    try:
-        raw, _ = read_regular_bounded(root, folder + "/decisions.json", max_bytes=64 * 1024 * 1024)
-    except (FileNotFoundError, ArtifactError) as error:
-        if not _missing_artifact(error):
-            raise
-        if has_publication_evidence(root, folder + "/decisions.json"):
-            raise ValueError("restore the missing consolidation journal before continuing") from error
-        return []
-    state = input_policy.loads(raw, max_bytes=64 * 1024 * 1024)
-    completed = state.get("completed") if isinstance(state, dict) else None
-    if not isinstance(completed, list) or not all(isinstance(entry, dict) for entry in completed):
-        raise ValueError("the consolidation journal does not read as one")
-    proven = []
-    for entry in completed:
-        name = entry.get("proposal_id")
-        rekey = entry.get("action") == "rekey"
-        if not rekey and "rekey" in entry:
-            raise ValueError("restore the invalid rekey entry in the consolidation journal")
-        if (entry.get("action") not in MUTATIONS
-                or not all(_digest(entry.get(key)) for key in ("id", "model_sha256", "after", "proposal_sha256"))
-                or not isinstance(entry.get("group_id"), str)
-                or not isinstance(name, str) or not name or name in (".", "..") or "/" in name or "\\" in name):
-            if rekey:
-                raise ValueError("restore the invalid rekey entry in the consolidation journal")
-            continue
-        try:
-            record = read_evolution_record(root / folder / name / "record.json", anchor=root,
-                                           relative=f"{folder}/{name}/record.json")
-        except (EvolutionError, ArtifactError, ValueError, OSError) as error:
-            if rekey:
-                raise ValueError("restore the missing or unreadable rekey evolution record") from error
-            continue
-        if (record.proposal_id, record.proposal_sha256, record.old_model_sha256, record.new_model_sha256) == (
-                name, entry["proposal_sha256"], entry["model_sha256"], entry["after"]):
-            if rekey:
-                _check_rekey_record(entry.get("rekey"), record)
-            if entry.get("action") == "restructure":
-                _check_movement(entry.get("restructure"), record.operations)
-            proven.append(entry)
-        elif rekey:
-            raise ValueError("restore the rekey evolution record matching the consolidation journal")
-    active_rekeys(proven)  # An undo needs the original decision in the same verified history.
-    return proven
 
 
 def main(argv=None):

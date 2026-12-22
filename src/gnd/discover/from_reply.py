@@ -754,10 +754,10 @@ def _checked(model_path: Path, document: bytes, built: EvolutionProposal, before
     """Refuse a proposal the additive preview would refuse: its candidate must load and no operation may break the policy."""
     from gnd.decision_log import require_complete
     from gnd.errors import ModelLoadError, ModelValidationError
-    from gnd.evolve.consolidation import journal_entries
+    from gnd.evolve.consolidation_history import check_rekeyed_samples
     from gnd.evolve.policy import additive_policy_issues, effective_populated
     from gnd.evolve.population_check import verified_sample_appends
-    from gnd.evolve.rekey import check_rekeyed_samples
+    from gnd.evolve.service import journal_entries
     from gnd.model import load_model_bytes_composed
 
     try:

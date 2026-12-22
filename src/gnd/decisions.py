@@ -531,8 +531,8 @@ def _derive(root: Path, parsed: dict[str, Any], state: _State, held: bytes | Non
         logged.append(record)
     move_facts, move_objects = _closure(state.model, document, move_facts, move_objects)
 
-    from gnd.evolve.consolidation import journal_entries
-    from gnd.evolve.rekey import active_rekeys, check_rekeyed_samples
+    from gnd.evolve.consolidation_history import active_rekeys, check_rekeyed_samples
+    from gnd.evolve.service import journal_entries
 
     try:
         journal = journal_entries(root)

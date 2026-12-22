@@ -676,7 +676,7 @@ Read-only constraint checks over explicitly bound, local DuckDB base tables.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `BindingError` | class(ValueError) | 22 | A fixed refusal code suitable for a projected report. |
-| `run(model, database, bindings, max_examples, timeout_seconds)` | function | 260 | (no docstring) |
+| `run(model, database, bindings, max_examples, timeout_seconds)` | function | 263 | (no docstring) |
 
 ## gnd.errors — `src/gnd/errors.py`
 Components: infra.errors

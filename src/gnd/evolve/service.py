@@ -18,6 +18,8 @@ from gnd.artifacts import (
     ArtifactError,
     canonical_json_bytes,
     canonical_json_text,
+    has_publication_evidence,
+    read_regular_bounded,
     read_regular_file_bytes,
     sha256_hex,
     snapshot_tracked_roster,
@@ -38,6 +40,7 @@ from gnd.safefs import (
     atomic_write as _atomic_write,
 )
 
+from . import consolidation_history as _history
 from . import outcomes as _outcomes
 from .kinds import DEFAULT_KIND_LIMIT, kind_evidence
 from .models import (
@@ -1528,6 +1531,40 @@ def read_evolution_record(
     )
 
 
+def journal_entries(model_path):
+    """The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first.
+
+    Read-only. An entry counts when it is a completed decision other than a
+    leave, it names the proposal that made the change, and the evolution
+    record of that proposal, kept beside the journal, reads and gives the same
+    proposal digest and the same model digests before and after. An entry
+    that fails any of this accounts for nothing. An unverified rekey or
+    undo makes the active identifiers unknown, so refuse the journal
+    instead of silently disabling their checks.
+    """
+    original = Path(model_path).absolute()
+    root = original.parent.resolve(strict=True)
+    folder = ".gnd-consolidation/" + sha256_hex(original.name.encode())
+    try:
+        raw, _ = read_regular_bounded(root, folder + "/decisions.json", max_bytes=64 * 1024 * 1024)
+    except (FileNotFoundError, ArtifactError) as error:
+        if not _missing_artifact(error):
+            raise
+        if has_publication_evidence(root, folder + "/decisions.json"):
+            raise ValueError("restore the missing consolidation journal before continuing") from error
+        return []
+    state = _rf7_input.loads(raw, max_bytes=64 * 1024 * 1024)
+
+    def read_record(name):
+        relative = f"{folder}/{name}/record.json"
+        try:
+            return read_evolution_record(root / relative, anchor=root, relative=relative)
+        except (EvolutionError, ArtifactError) as error:
+            raise ValueError(str(error)) from error
+
+    return _history.verified_entries(state, read_record)
+
+
 def read_linked_project_conformance(
     path: str | Path,
     *,
@@ -1996,11 +2033,8 @@ class EvolutionService:
 
     def _check_growth_identity(self, candidate):
         """Located appends and direct additive proposals obey the same keys as growth replies."""
-        from .consolidation import journal_entries
-        from .rekey import check_rekeyed_samples
-
         try:
-            check_rekeyed_samples(candidate, journal_entries(self._model_path))
+            _history.check_rekeyed_samples(candidate, journal_entries(self._model_path))
         except (ArtifactError, ValueError, OSError) as error:
             raise EvolutionPopulationError(3, f"cannot verify the reviewed identifiers: {error}") from error
 

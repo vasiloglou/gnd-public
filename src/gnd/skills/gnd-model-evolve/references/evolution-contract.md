@@ -248,7 +248,10 @@ Keep every prior entry and the rest of the declaration intact. Each added row
 index needs a located excerpt from a supplied workspace file. GND rechecks the
 raw document digest, normalized excerpt and affected constraint verdicts on the
 distinct candidate sample facts. Admission requires pass on each affected
-constraint, including constraints spanning relations. A second observation of
+constraint, including constraints spanning relations. A row can introduce a
+new instance subject to mandatory participation on a different fact type.
+That participation must be covered. An object constraint with no players
+in the model does not block unrelated appends. A second observation of
 one tuple needs a different source occurrence. Supply at most 64 regular files
 and 10 MiB of source bytes in total. Reference-bound populations require separate
 review. An included declaration belongs to its source. A stale model or changed

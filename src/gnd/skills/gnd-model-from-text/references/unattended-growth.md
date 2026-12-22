@@ -418,7 +418,8 @@ failure this file exists to prevent. The reply is a proposal the host translates
 offsets and no provenance fields of the model's. `gnd evolve from-reply MODEL REPLY --document
 FILE --proposal-id ID --actor NAME --at TIME --out PROPOSAL [--round-file FILE]` performs the
 translation this section describes and writes the additive proposal and the round file; a host
-may still do its own. A reply it refuses exits `3` and writes nothing. It refuses a reply whose
+may still do its own. A refusal exits `3` and writes no proposal. If only drops remain after processing
+appended rows, a requested round file still records their reasons. It refuses a reply whose
 model would not validate and one the additive policy would refuse, naming the operations, so a
 proposal it writes is one `gnd evolve preview --policy additive` admits. The model is read with
 its includes. `--out` and `--round-file` may not name each other or an input.
@@ -495,10 +496,16 @@ of existing root-owned facts. In this example the model already holds `party` an
 round proposal. It preserves earlier rows and citations. It logs each rejected
 observation as an `appended_rows` drop with the fact id, the zero-based index in
 the reply list and the reason, including the failed rule when applicable.
+When the fact id plus index exceeds 256 characters, the drop id is
+`appended_rows[index]` and the reason includes the full fact id. A requested
+round file must fit in 1 MiB and have at most 4096 drops. If the log exceeds
+these limits, split the reply before applying any changes.
 An absent or ambiguous quote, a repeated citation or a conflicting value
 does not discard the other supported rows. Review the drops before recording
 the round. Keep the document inside the evolution workspace so additive
 preview and apply can reread it without a separate `--sample-document` option.
+Use the document registered for this round. Recording checks its digest
+against both the proposal and each new sample citation.
 
 ## Constraints on fact types that already hold facts
 

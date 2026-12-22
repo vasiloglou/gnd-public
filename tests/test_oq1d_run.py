@@ -788,3 +788,147 @@ def test_unrelated_drop_keeps_jointly_supported_appends(tmp_path):
     assert result.returncode == 0, result.stderr
     assert [entry["id"] for entry in json.loads(result.stdout)["host_drops"]] == ["loan_has_term#1"]
     made.apply("later")
+
+
+def _two_documents(tmp_path, rules=None):
+    made = Run(tmp_path, [LENDING / "rules.md", LENDING / "fees.md"],
+               seed=oq_run.seed_text("urn:example:lending", LENDING / "rules.md"))
+    made.grow(made.write("first.json", rules or _reply()), "first")
+    return made
+
+
+def _observation(fact="loan_of_book", loan="L1", **roles):
+    return {"fact_type": fact, "values": {"loan": loan, **roles}, "quote": "A late loan carries a fee"}
+
+
+@pytest.mark.parametrize("rule, observations, rejected", [
+    ("member-first", ["member", "book", "conflict"], {2: "uniqueness"}),
+    ("book-first", ["book", "typo", "member"], {1: "invalid sample"}),
+    ("book-first", ["book", "orphan", "member"], {1: "subset"}),
+    ("book-first", ["book", "typo", "orphan", "member"], {1: "invalid sample", 2: "subset"}),
+    ("book-first", ["book", "orphan", "other", "member"], {1: "subset", 2: "subset"}),
+    ("book-first", ["member", "book", "orphan", "conflict"], {2: "subset", 3: "uniqueness"}),
+    ("mandatory", ["book", "term"], {1: "mandatory"}),
+    ("mandatory", ["term", "book"], {0: "mandatory"}),
+    ("mandatory", ["term"], {0: "mandatory"}),
+])
+def test_append_retains_supported_rows(tmp_path, rule, observations, rejected):
+    rules = _reply()
+    quote = "Each loan is of one book by one member"
+    entry = {"host": "model", "basis": "text-cue", "quote": quote, "cue": quote, "rationale": quote}
+    if rule == "mandatory":
+        entry.update(host="loan_of_book", constraint={"type": "mandatory", "role": "loan"})
+    else:
+        pair = ["loan_of_book", "loan_by_member"]
+        if rule == "member-first":
+            pair.reverse()
+        entry["constraint"] = {"type": "subset", "subset_role_seq": [{"fact_type": pair[0], "role": "loan"}],
+                               "superset_role_seq": [{"fact_type": pair[1], "role": "loan"}]}
+    rules["constraints"].append(entry)
+    made = _two_documents(tmp_path, rules)
+    examples = {"other": _observation(loan="L8", book="B8"),
+                "member": _observation("loan_by_member", member="M1"), "book": _observation(book="B1"),
+                "conflict": _observation(book="B2"), "typo": _observation("loan_has_term", trem="short"),
+                "orphan": _observation(loan="L9", book="B9"), "term": _observation("loan_has_term", "L9", term="short")}
+    rows = [examples[name] for name in observations]
+    made.grow(made.write("later.json", {"document": "fees.md", "appended_rows": rows}), "later")
+    drops = made.reports["later"]["host_drops"]
+    assert [d["id"] for d in drops] == [f"{rows[i]['fact_type']}#{i}" for i in rejected]
+    for reason, drop in zip(rejected.values(), drops, strict=True):
+        assert reason in drop["reason"]
+    for fact in json.loads(made.model.read_text())["fact_types"]:
+        assert fact.get("sample_population", []) == [
+            row["values"] for i, row in enumerate(rows) if i not in rejected and row["fact_type"] == fact["id"]]
+
+
+def test_append_unused_object_constraint_keeps_whole_batch(tmp_path, monkeypatch):
+    from gnd.evolve import population_check
+
+    made = _two_documents(tmp_path)
+    rows = [_observation("loan_has_term", f"L{i}", term="short") for i in range(50)]
+    quote = rows[0]["quote"]
+    reply = made.write("later.json", {
+        "document": "fees.md", "appended_rows": rows,
+        "object_types": [{"id": "fee_status", "name": "FeeStatus", "kind": "value", "primitive": "String",
+                          "quote": quote}],
+        "constraints": [{"host": "model", "basis": "text-cue", "quote": quote, "cue": quote, "rationale": quote,
+                         "constraint": {"type": "value", "object_type": "fee_status", "allowed": ["due", "waived"]}}],
+    })
+    calls = []
+    original = population_check.sample_append_outcomes
+
+    def counted(*args, **kwargs):
+        calls.append(1)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(population_check, "sample_append_outcomes", counted)
+    result = made.from_reply(reply, "later")
+    assert result.returncode == 0, result.stderr
+    assert 1 <= len(calls) <= 2
+    assert not json.loads(result.stdout)["host_drops"]
+    made.apply("later")
+    assert made.record_round(reply, "later").returncode == 0
+
+
+def test_append_only_drops_keeps_diagnostics(tmp_path):
+    made = _two_documents(tmp_path)
+    reply = made.write("later.json", {"document": "rules.md", "appended_rows": [_observation(book="B1")]})
+    result = made.from_reply(reply, "later")
+    assert result.returncode == 3 and "quote does not locate" in result.stderr
+    assert not (made.folder / "later.proposal.json").exists()
+    assert json.loads((made.folder / "later.round.json").read_text())["host_drops"][0]["id"] == "loan_of_book#0"
+
+
+def test_append_maximum_fact_id_round_trips(tmp_path):
+    rules = _reply()
+    name = "m" * 256
+    next(f for f in rules["fact_types"] if f["id"] == "loan_by_member")["id"] = name
+    made = _two_documents(tmp_path, rules)
+    rows = [_observation(book="B1"), dict(_observation(name, member="M1"), quote="absent")]
+    made.grow(made.write("later.json", {"document": "fees.md", "appended_rows": rows}), "later")
+    drop, = made.reports["later"]["host_drops"]
+    assert name in drop["reason"] and drop["id"] == "appended_rows[1]"
+
+
+def test_append_oversize_round_stops_before_proposal(tmp_path):
+    made = _two_documents(tmp_path)
+    rows = [_observation(book="B1")] + [_observation("m" * 240, member="M1")] * 4095
+    result = made.from_reply(made.write("later.json", {"document": "fees.md", "appended_rows": rows}), "later")
+    assert result.returncode == 3 and "exceeds" in result.stderr
+    assert not (made.folder / "later.proposal.json").exists()
+    assert not (made.folder / "later.round.json").exists()
+
+
+@pytest.mark.parametrize("alias", [False, True])
+def test_append_binds_registered_document_bytes(tmp_path, alias):
+    made = _two_documents(tmp_path)
+    if alias:
+        parent = tmp_path.parent / (tmp_path.name + "-alias")
+        parent.symlink_to(made.folder, target_is_directory=True)
+        doc = parent / "spec/fees.md"
+    else:
+        doc = made.folder / "drafts/fees.md"
+        doc.parent.mkdir()
+        doc.write_text("A late loan carries a fee in the draft.")
+    reply = made.write("later.json", {"document": "fees.md", "appended_rows": [_observation(book="B1")]})
+    proposal = made.folder / "later.proposal.json"
+    result = run("evolve", "from-reply", made.model, reply, "--document", doc, "--proposal-id", "later",
+                 "--actor", oq_run.ACTOR, "--at", oq_run.AT, "--out", proposal,
+                 "--round-file", made.folder / "later.round.json", cwd=made.folder)
+    assert result.returncode == 0, result.stderr
+    made.apply("later")
+    before = made.record.read_bytes()
+    result = made.record_round(reply, "later")
+    if alias:
+        assert result.returncode == 0, result.stderr
+    else:
+        assert result.returncode == 3 and "sample document" in result.stderr
+        assert made.record.read_bytes() == before
+        built = json.loads(proposal.read_text())
+        built["sample_document"]["sha256"] = case.sha256_file(made.document("fees.md"))
+        proposal.write_text(json.dumps(built))
+        assert made.record_round(reply, "later").returncode == 3
+        del built["sample_document"]
+        proposal.write_text(json.dumps(built))
+        assert made.record_round(reply, "later").returncode == 3
+        assert made.record.read_bytes() == before

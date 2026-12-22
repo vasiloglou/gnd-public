@@ -68,7 +68,9 @@ an existing one. `gnd ontology run round RUN --reply REPLY --round ID [--proposa
 again, so a reply that `gnd evolve from-reply` refuses is refused here. An applied round
 names its proposal with `--proposal`: the proposal's id is the round's, it starts from a
 model digest at the end of the recorded changes, and the model as it is must be the one the proposal
-makes, including any later recorded decisions or consolidations. A model changed
+makes, including any later recorded decisions or consolidations. For a growth reply
+that appends samples, the proposal's `sample_document` and the added citations
+must match the digest of the registered document. A model changed
 any other way is never recorded as a round's; a held round names no proposal. A document is counted once. A reply that
 declares a specification gap is recorded as `held`, and the model must not have moved. A
 later round answers it with `--rerun-of ID`; a later reply about the held document itself is

@@ -311,7 +311,7 @@ def _elements(model: dict[str, Any], collection: str) -> list[dict[str, Any]]:
 def _append_rows(model, rows, source, document, known, operations, insert_at, drops, model_path):
     """Check complete batches first so related facts can supply each other's coverage."""
     from gnd.errors import ModelValidationError
-    from gnd.evolve.population_check import sample_append_outcomes
+    from gnd.evolve.population_check import SampleRefusal, sample_append_outcomes
     from gnd.model import load_model_bytes_composed
 
     facts = {fact["id"]: fact for fact in _elements(model, "fact_types")}
@@ -345,45 +345,79 @@ def _append_rows(model, rows, source, document, known, operations, insert_at, dr
             locator=ElementLocator(collection="fact_types", element_id=name),
             before=facts[name], after=after) for name, after in changed.items()]
 
-    accepted = []
-
-    def admit(batch):
-        changes = modifications([*accepted, *batch])
+    def check_batch(batch):
+        """Return row positions implicated by each refusal, in proposal order."""
+        if not batch:
+            return {}
+        changes = modifications(batch)
         trial = (*operations[:insert_at], *changes, *operations[insert_at:])
         text = output.candidate_text(output.candidate_document(model, trial))
         try:
             candidate = load_model_bytes_composed(text.encode("utf-8"), source=model_path, root=model_path.parent)
         except ModelValidationError as error:
             reason = f"sample does not validate ({error.issues[0].rule_id})"
-        else:
-            outcomes = sample_append_outcomes(candidate, changes, {source.sha256: document})
-            reason = next((issue for issue in outcomes.values() if issue), None)
-            if reason is not None and len(batch) > 1:
-                # Keep passing relations together. A subset and its superset
-                # may each fail coverage if checked in separate trials.
-                failed = {change.locator.element_id for pos, change in enumerate(changes) if outcomes[pos]}
-                retry, passing = [], []
-                for item in batch:
-                    (retry if rows[item[0]]["fact_type"] in failed else passing).append(item)
-                if retry and passing:
-                    admit(passing)
-                    admit(retry)
-                    return
-        if reason is None:
-            accepted.extend(batch)
-        elif len(batch) == 1:
-            rejected[batch[0][0]] = reason
-        else:
-            # Retain earlier supported observations when two new observations conflict.
-            middle = len(batch) // 2
-            admit(batch[:middle])
-            admit(batch[middle:])
+            return {SampleRefusal(reason): {number for number, _ in batch}}
+        outcomes = sample_append_outcomes(candidate, changes, {source.sha256: document})
+        reasons = {changes[pos].locator.element_id: issues for pos, issues in outcomes.items()}
+        failures = {}
+        for number, _ in batch:
+            for reason in reasons[rows[number]["fact_type"]]:
+                failures.setdefault(reason, set()).add(number)
+        return failures
 
-    if located:
-        admit(located)
-    operations[insert_at:insert_at] = modifications(sorted(accepted))
+    # Minimize the exclusions for one refusal at a time. Splitting the input
+    # into independently admitted halves loses rows that need each other.
+    # Instead, each probe keeps the entire complement, including later rows.
+    batch = located
+    while failures := check_batch(batch):
+        issue, implicated = next(iter(failures.items()))
+        discard = {number for number, _ in batch}
+        if not issue.model_wide:
+            def improves(omitted, batch=batch, issue=issue):
+                remaining = check_batch([item for item in batch if item[0] not in omitted])
+                for other in remaining:
+                    if other.reason == issue.reason:
+                        # Missing coverage (no witnesses) never counts as progress.
+                        return 0 < other.witnesses < issue.witnesses
+                return True
+
+            if implicated != discard and improves(implicated):
+                discard = implicated
+            discard = _narrow(discard, improves)
+        rejected.update((number, issue.reason) for number in discard)
+        batch = [item for item in batch if item[0] not in discard]
+
+    operations[insert_at:insert_at] = modifications(batch)
     for number, reason in sorted(rejected.items()):
-        drops.append({"kind": "appended_rows", "id": f"{rows[number]['fact_type']}#{number}", "reason": reason})
+        name = rows[number]["fact_type"]
+        identifier = f"{name}#{number}"
+        if len(identifier) > 256:
+            identifier, reason = f"appended_rows[{number}]", f"{name}: {reason}"
+        drops.append({"kind": "appended_rows", "id": identifier, "reason": reason})
+
+
+def _narrow(discard, improves):
+    """Shrink an exclusion set, preferring to keep earlier observations."""
+    pending = [sorted(discard)]
+    while pending and len(discard) > 1:
+        following = []
+        for group in pending:
+            if len(group) <= 1:
+                continue
+            middle = len(group) // 2
+            for part in (group[:middle], group[middle:]):
+                subset = discard.intersection(part)
+                if not subset:
+                    continue
+                if subset != discard:
+                    if improves(discard - subset):
+                        discard -= subset
+                        continue
+                    if improves(subset):
+                        discard = subset
+                following.append(part)
+        pending = following
+    return discard
 
 
 def translate(model: dict[str, Any], reply: dict[str, Any], document: bytes, *,
@@ -552,16 +586,39 @@ def round_file(round_id: str, reply: dict[str, Any], log: dict[str, Any]) -> dic
             "host_drops": log["host_drops"]}
 
 
+class _OnlyDrops(ReplyError):
+    def __init__(self, log):
+        self.log = log
+        first = log["host_drops"][0]
+        super().__init__(f"no operations remain after {len(log['host_drops'])} drops, "
+                         f"first at {first['id']}: {first['reason']}")
+
+
+def _relative_document(model_path: Path, document_path: Path) -> str:
+    """Match aliases of common ancestors, retaining the original path below them."""
+    base = model_path.absolute().parent
+    document = document_path.absolute()
+    if document.is_relative_to(base):
+        return os.path.relpath(document, base)
+    ancestors = {parent.resolve(): parent for parent in (*base.parents, base)}
+    for parent in document.parents:
+        if (common := ancestors.get(parent.resolve())) is not None:
+            return os.path.relpath(common / document.relative_to(parent), base)
+    return os.path.relpath(document, base)
+
+
 def build(model_text: str, model: dict[str, Any], reply: dict[str, Any], document: bytes, *, proposal_id: str,
           actor: str, origin: str, requested_at: datetime, rationale: str = DEFAULT_RATIONALE,
           known: dict[str, set[str]] | None = None, model_path: Path = Path("model.orm.yaml"),
           document_path: Path | None = None) -> tuple[EvolutionProposal, dict[str, Any]]:
     """The proposal REPLY makes over MODEL (whose bytes are MODEL_TEXT), and the host's log."""
     operations, log = translate(model, reply, document, known=known, model_path=model_path)
+    if not operations and reply["appended_rows"] and log["host_drops"]:
+        raise _OnlyDrops(log)
     sample = None
     if any(op.kind is EvolutionOperationKind.MODIFY and isinstance(op.locator, ElementLocator)
            and op.locator.collection == "fact_types" for op in operations):
-        relative = os.path.relpath(document_path, model_path.parent) if document_path else reply["document"]
+        relative = _relative_document(model_path, document_path) if document_path else reply["document"]
         sample = RoundDocument(path=relative, sha256=_sha(document))
     candidate = output.candidate_document(model, operations)
     built = EvolutionProposal(
@@ -633,8 +690,8 @@ def run(model: str | Path, reply_path: str | Path, *, document: str | Path, prop
         origin: str = DEFAULT_ORIGIN) -> tuple[int, dict[str, Any] | None, str]:
     """Run ``gnd evolve from-reply``: (exit code, report or None, message).
 
-    Nothing is written unless the whole translation is accepted: the candidate
-    model loads and the additive policy admits every operation.
+    Only an accepted translation writes a proposal. If all observations
+    are dropped, a requested round file still carries their diagnostics.
     """
     from pydantic import ValidationError
 
@@ -643,6 +700,7 @@ def run(model: str | Path, reply_path: str | Path, *, document: str | Path, prop
     from gnd.errors import ModelLoadError, ModelValidationError, ReferenceInputError
     from gnd.evolve.nominations import read_input
     from gnd.evolve.service import EvolutionError
+    from gnd.evolve.summary import parse_round_file
     from gnd.model import load_model_bytes_composed
     from gnd.model_index import ModelIndex
 
@@ -659,6 +717,7 @@ def run(model: str | Path, reply_path: str | Path, *, document: str | Path, prop
         gap = gap_of(reply, raw_document)
         report: dict[str, Any] = {"format": REPORT_FORMAT, "round": proposal_id, "document": reply["document"],
                                   "reply_sha256": reply_sha, "open_questions": len(reply["open_questions"])}
+        refusal = None
         if gap is not None:
             log = {"reused": {"object_types": [], "fact_types": []}, "host_drops": []}
             report.update(outcome="held", specification_gap=gap)
@@ -672,19 +731,28 @@ def run(model: str | Path, reply_path: str | Path, *, document: str | Path, prop
             index = ModelIndex.for_model(before)
             known = {"object_types": {str(name) for name in index.object_types_by_id()},
                      "fact_types": {str(row.get("id")) for row in index.iter_fact_types_shared()}}
-            built, log = build(raw_model.decode("utf-8"), data, reply, raw_document, proposal_id=proposal_id,
-                               actor=actor, origin=origin, requested_at=requested_at, known=known,
-                               model_path=Path(model), document_path=Path(document))
-            _checked(Path(model), raw_document, built, before)
-            report.update(outcome="proposal", operations=len(built.operations),
-                          expected_model_sha256=built.expected_model_sha256,
-                          candidate_model_sha256=built.candidate_model.sha256)
+            try:
+                built, log = build(raw_model.decode("utf-8"), data, reply, raw_document, proposal_id=proposal_id,
+                                   actor=actor, origin=origin, requested_at=requested_at, known=known,
+                                   model_path=Path(model), document_path=Path(document))
+                _checked(Path(model), raw_document, built, before)
+                report.update(outcome="proposal", operations=len(built.operations),
+                              expected_model_sha256=built.expected_model_sha256,
+                              candidate_model_sha256=built.candidate_model.sha256)
+            except _OnlyDrops as error:
+                built, log, refusal = None, error.log, str(error)
         report.update(reused=log["reused"], host_drops=log["host_drops"])
         logged = output.canonical_bytes(round_file(proposal_id, reply, log)) if round_file_path is not None else None
+        if logged is not None:
+            parse_round_file(logged, round_file_path)
+            if len(log["host_drops"]) > MAX_ENTRIES or any(len(ids) > MAX_ENTRIES for ids in log["reused"].values()):
+                raise ReplyError("round file exceeds the run record's entry limit")
         if built is not None:
             output.write(Path(out), proposal_text(built).encode("utf-8"))
         if logged is not None:
             output.write(Path(round_file_path), logged)
+        if refusal:
+            raise ReplyError(refusal)
     except FileNotFoundError as error:
         return 66, None, f"from-reply refused: {error}"
     except (ReplyError, DataFileError, ValidationError, UnicodeDecodeError) as error:

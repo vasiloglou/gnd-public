@@ -26,38 +26,50 @@
   ],
   [
    "src/gnd/discover/from_reply.py",
-   "admit",
-   "batch[:middle]",
+   "_narrow",
+   "group[:middle]",
    1
   ],
   [
    "src/gnd/discover/from_reply.py",
-   "admit",
-   "batch[middle:]",
+   "_narrow",
+   "group[middle:]",
    1
   ],
   [
    "src/gnd/discover/from_reply.py",
-   "admit",
+   "_relative_document",
+   "ancestors.get(parent.resolve())",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "check_batch",
+   "changes[pos]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "check_batch",
    "operations[:insert_at]",
    1
   ],
   [
    "src/gnd/discover/from_reply.py",
-   "admit",
+   "check_batch",
    "operations[insert_at:]",
    1
   ],
   [
    "src/gnd/discover/from_reply.py",
-   "admit",
-   "outcomes[pos]",
+   "check_batch",
+   "reasons[rows[number]['fact_type']]",
    1
   ],
   [
    "src/gnd/discover/from_reply.py",
-   "admit",
-   "rows[item[0]]",
+   "check_batch",
+   "rows[number]",
    1
   ],
   [
@@ -79,9 +91,15 @@
    1
   ],
   [
+   "src/gnd/evolve/policy.py",
+   "sample_dependents",
+   "set[str]",
+   1
+  ],
+  [
    "src/gnd/evolve/population_check.py",
    "sample_append_outcomes",
-   "blocked.get(targets[pos])",
+   "blocked.get(targets[pos], [])",
    1
   ],
   [
@@ -93,13 +111,13 @@
   [
    "src/gnd/evolve/population_check.py",
    "sample_append_outcomes",
-   "results.get(ref)",
+   "targets[pos]",
    1
   ],
   [
    "src/gnd/evolve/population_check.py",
    "sample_append_outcomes",
-   "targets[pos]",
+   "verdicts.get(ref)",
    1
   ],
   [
@@ -107,8 +125,14 @@
    "_project",
    "result[collection]",
    1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_check_round_source",
+   "spans[len(prior):]",
+   1
   ]
  ],
- "result_distinct_rows": 10303,
- "result_occurrences": 12761
+ "result_distinct_rows": 10307,
+ "result_occurrences": 12765
 }

@@ -482,8 +482,40 @@ def _check_history(run, journal, reached, *, candidate=()):
         raise RunError("restore the changes leading to the latest consolidation and reconcile")
 
 
+def _check_round_source(document, digest):
+    """Match the declared file and every added citation to the run's document."""
+    from gnd.evolve.models import (
+        ElementLocator,
+        EvolutionOperationKind,
+        read_evolution_proposal_document,
+    )
+
+    try:
+        proposal = read_evolution_proposal_document(document)
+    except ValueError:
+        raise RunError("proposal refused: invalid sample document proposal") from None
+    sample = proposal.sample_document
+    if sample is not None and sample.sha256 != digest:
+        raise RunError("the proposal's sample document differs from the document the run recorded")
+    for op in proposal.operations:
+        if (op.kind is not EvolutionOperationKind.MODIFY or not isinstance(op.locator, ElementLocator)
+                or op.locator.collection != "fact_types"):
+            continue
+        before, after = op.before, op.after
+        if not isinstance(before, dict) or not isinstance(after, dict) or sample is None:
+            raise RunError("the fact change lacks its sample document")
+        prior = before.get("sample_population", [])
+        provenance = after.get("provenance")
+        spans = provenance.get("sample_spans") if isinstance(provenance, dict) else None
+        if not isinstance(prior, (list, tuple)) or not isinstance(spans, (list, tuple)) or len(spans) <= len(prior):
+            raise RunError("the fact change lacks its sample document citations")
+        added = (_mapping(item, "citation", ("row", "span")) for item in spans[len(prior):])
+        if any(_span(item["span"], "citation.span")["document_sha256"] != digest for item in added):
+            raise RunError("the appended citations differ from the run's sample document")
+
+
 def _applied_by(base: Path, run: dict[str, Any], proposal: str | Path | None, round_id: str, now: str, *,
-                reached: list[str], journal) -> None:
+                reached: list[str], journal, document_sha256: str, appending: bool) -> None:
     """Refuse an applied round the record cannot tie to the model as it is.
 
     The round's PROPOSAL must start from a digest the record accounts for and
@@ -502,6 +534,8 @@ def _applied_by(base: Path, run: dict[str, Any], proposal: str | Path | None, ro
         raise RunError("proposal refused: it is not an evolution proposal")
     if document["proposal_id"] != round_id:
         raise RunError(f"the proposal is {document['proposal_id']}, not the round {round_id}")
+    if appending or document.get("sample_document") is not None:
+        _check_round_source(document, document_sha256)
     if document["expected_model_sha256"] != reached[-1]:
         raise RunError("the proposal does not start from the model the run recorded: reconcile first")
     # An older writer may already have grown from a pre-confirmation backup.
@@ -567,7 +601,8 @@ def add_round(run_path: str | Path, *, reply: str | Path, round_id: str, proposa
     journal = _journal(base, run, pin=True)
     reached = _recorded_path(base, run, journal=journal)
     if gap is None:
-        _applied_by(base, run, proposal, round_id, now, reached=reached, journal=journal)
+        _applied_by(base, run, proposal, round_id, now, reached=reached, journal=journal,
+                    document_sha256=document["sha256"], appending=bool(parsed["appended_rows"]))
     elif proposal is not None:
         raise RunError("a held round has no proposal")
     else:

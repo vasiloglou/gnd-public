@@ -333,37 +333,61 @@ def _sample_identity(row):
 def verified_sample_appends(candidate, proposal, documents):
     """Collect exact operation indices that pass both citation and population admission."""
     outcomes = sample_append_outcomes(candidate, proposal.operations, documents)
-    return frozenset(pos for pos, reason in outcomes.items() if reason is None)
+    return frozenset(pos for pos, reasons in outcomes.items() if not reasons)
+
+
+@dataclass(frozen=True)
+class SampleRefusal:
+    """Only the reason goes in the log. Witness counts guide row isolation internally."""
+    reason: str
+    witnesses: int = 0
+    model_wide: bool = False
 
 
 def sample_append_outcomes(candidate, operations, documents):
-    """Map each fact MODIFY to its first refusal or None, without disclosing row values."""
+    """Keep every refusal per fact MODIFY so one rule cannot mask another during retries."""
     targets = {pos: op.locator.element_id for pos, op in enumerate(operations)
                if op.kind is EvolutionOperationKind.MODIFY and op.locator.locator_kind == "element"
                and op.locator.collection == "fact_types"}
     if candidate is None or candidate.source.get("mode") != "unattended" or candidate.reference_populations:
-        return {pos: "requires an unattended model without reference populations" for pos in targets}
-    issues = {pos: "requires a distinct, located sample append" for pos in targets
+        refusal = SampleRefusal("requires an unattended model without reference populations", model_wide=True)
+        return {pos: [refusal] for pos in targets}
+    issues = {pos: [SampleRefusal("requires a distinct, located sample append")] for pos in targets
               if not _located_append(operations[pos].before, operations[pos].after, candidate.source, documents)}
     eligible = targets.keys() - issues.keys()
     if not eligible:
         return issues
     try:
-        facts, results, subjects = sample_population_report(candidate)
+        facts, verdicts, subjects = _sample_verdicts(candidate)
     except PopulationLoadError:
-        return {**issues, **{pos: "invalid sample population" for pos in eligible}}
+        return {**issues, **{pos: [SampleRefusal("invalid sample population")] for pos in eligible}}
     blocked = {}
     index = ModelIndex.for_model(candidate)
     for ref, constraint, host in index.iter_constraints_shared():
-        affected = subjects.for_constraint(constraint, host["id"] if host else None)
-        if not affected or results.get(ref) != "pass" or affected.difference(facts):
+        host_id = host["id"] if host else None
+        required = subjects.for_constraint(constraint, host_id)
+        if not required:
+            # A resolved object scope can have no players. Unknown scopes still fail closed.
+            scope = subjects.object_scope(constraint)
+            if (constraint["type"] in ("value", "cardinality", "subtype-partition") and scope
+                    and all(index.object_type(oid) is not None for oid in scope)):
+                continue
+        verdict = verdicts.get(ref)
+        if not required or verdict is None or verdict.verdict != "pass" or required.difference(facts):
             reason = f"{constraint['type']} ({ref}) did not pass on the sample population"
+            affected = required | subjects.sample_dependents(constraint, host_id)
+            failure = SampleRefusal(reason, len(verdict.offending_facts) if verdict else 0, not affected)
             for fact in affected or targets.values():
-                blocked.setdefault(fact, reason)
-    return {**issues, **{pos: blocked.get(targets[pos]) for pos in eligible}}
+                blocked.setdefault(fact, []).append(failure)
+    return {**issues, **{pos: blocked.get(targets[pos], []) for pos in eligible}}
 
 
 def sample_population_report(candidate):
+    facts, verdicts, subjects = _sample_verdicts(candidate)
+    return facts, {ref: v.verdict for ref, v in verdicts.items()}, subjects
+
+
+def _sample_verdicts(candidate):
     """Evaluate distinct typed inline samples using the ordinary population checker."""
     index = ModelIndex.for_model(candidate)
     facts = {}
@@ -376,5 +400,5 @@ def sample_population_report(candidate):
         header["model_id"] = candidate.model_id
     population = load_population_bytes(canonical_json_bytes({"population": header, "facts": facts}),
                                            source="samples.json", model=candidate)
-    results = {v.constraint_ref: v.verdict for v in check(candidate, population).verdicts}
+    results = {v.constraint_ref: v for v in check(candidate, population).verdicts}
     return facts, results, ConstraintSubjects(index)

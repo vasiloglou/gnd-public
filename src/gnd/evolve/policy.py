@@ -369,6 +369,23 @@ class ConstraintSubjects:
         _role_ref_fact_types(constraint, subjects)
         return subjects | self._playing(self.object_scope(constraint))
 
+    def sample_dependents(self, constraint: dict, host_id: str | None) -> set[str]:
+        """Additional facts that can introduce instances with participation duties.
+
+        These facts affect the verdict but need not themselves be covered.
+        """
+        family = constraint["type"]
+        if family == "mandatory":
+            roles = [(host_id, constraint["role"])]
+        elif family == "mandatory-disjunctive":
+            roles = [(ref["fact_type"], ref["role"]) for ref in constraint["role_refs"]]
+        elif family == "exclusive-or" and all(len(seq) == 1 for seq in constraint["role_seqs"]):
+            roles = [(ref["fact_type"], ref["role"]) for seq in constraint["role_seqs"] for ref in seq]
+        else:
+            return set()
+        players = {self._index.role_object_type(fact, role) for fact, role in roles}
+        return self._playing(players - {None})
+
     def of(self, operation: Any) -> set[str]:
         locator = operation.locator
         # A fact-type-hosted constraint ranges over its host and over anything

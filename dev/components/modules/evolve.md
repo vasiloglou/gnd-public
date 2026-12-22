@@ -258,8 +258,9 @@ The additive policy for ``gnd evolve preview --policy additive`` (MG2).
 | `constraint_change(path, before, after, *, family) -> str` | function | 196 | The closed strengthening/weakening list (plan §2.2, MG-D3 (a), (p1) F). |
 | `ConstraintSubjects` | class | 326 | The fact types a constraint operation ranges over, before and after (MG2). |
 | `ConstraintSubjects.for_constraint(self, constraint, host_id) -> set[str]` | method | 367 | (no docstring) |
-| `ConstraintSubjects.of(self, operation) -> set[str]` | method | 372 | (no docstring) |
-| `additive_policy_issues(before, proposal, *, populated, population_outcomes, verified_appends) -> tu…` | function | 404 | Every operation the additive policy refuses, in proposal order. |
+| `ConstraintSubjects.sample_dependents(self, constraint, host_id) -> set[str]` | method | 372 | Additional facts that can introduce instances with participation duties. |
+| `ConstraintSubjects.of(self, operation) -> set[str]` | method | 389 | (no docstring) |
+| `additive_policy_issues(before, proposal, *, populated, population_outcomes, verified_appends) -> tu…` | function | 421 | Every operation the additive policy refuses, in proposal order. |
 
 ## gnd.evolve.population_check — `src/gnd/evolve/population_check.py`
 Components: evolve.population_check
@@ -274,8 +275,9 @@ The population check behind ``gnd evolve preview --check-population`` (UG2).
 | `population_outcomes(proposal, *, before, candidate, population, sha256, populated, placements) -> P…` | function | 190 | One ``check`` call; one outcome word per constraint ADD or MODIFY operation. |
 | `constraint_placements(placed, final_host) -> dict[int, tuple[str \| None, int]]` | function | 236 | Positions, by identity, of the constraint objects the replay placed, in the final tree. |
 | `verified_sample_appends(candidate, proposal, documents)` | function | 333 | Collect exact operation indices that pass both citation and population admission. |
-| `sample_append_outcomes(candidate, operations, documents)` | function | 339 | Map each fact MODIFY to its first refusal or None, without disclosing row values. |
-| `sample_population_report(candidate)` | function | 366 | Evaluate distinct typed inline samples using the ordinary population checker. |
+| `SampleRefusal` | class | 340 | Only the reason goes in the log. Witness counts guide row isolation internally. |
+| `sample_append_outcomes(candidate, operations, documents)` | function | 347 | Keep every refusal per fact MODIFY so one rule cannot mask another during retries. |
+| `sample_population_report(candidate)` | function | 385 | (no docstring) |
 
 ## gnd.evolve.publication — `src/gnd/evolve/publication.py`
 Components: evolve.consolidation
@@ -430,4 +432,5 @@ GO5 (#227): one summary per growth round that a host can log and compare.
 | `RoundFile` | class(_ClosedFrozenModel) | 56 | ``gnd-round/1``: what the host knows about a round that no artifact holds. |
 | `RoundSummary` | class(_ClosedFrozenModel) | 73 | ``gnd-round-summary/1``. |
 | `read_round_file(path) -> RoundFile` | function | 90 | Read one round file: bounded, strict JSON (no NaN, duplicate key or deep |
-| `round_summary(round_file, *, proposal, preview, report, record) -> RoundSummary` | function | 116 | The round's summary. Artifacts are bound to each other before anything |
+| `parse_round_file(raw, path) -> RoundFile` | function | 101 | Enforce the reader's size, JSON and shape limits before publication too. |
+| `round_summary(round_file, *, proposal, preview, report, record) -> RoundSummary` | function | 121 | The round's summary. Artifacts are bound to each other before anything |

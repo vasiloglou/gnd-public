@@ -95,6 +95,11 @@ def read_round_file(path: str | Path) -> RoundFile:
             raw = handle.read(MAX_ROUND_FILE_BYTES + 1)
     except OSError as error:
         raise RoundFileError(f"round file {path} could not be read: {error}") from None
+    return parse_round_file(raw, path)
+
+
+def parse_round_file(raw: bytes, path: str | Path) -> RoundFile:
+    """Enforce the reader's size, JSON and shape limits before publication too."""
     if len(raw) > MAX_ROUND_FILE_BYTES:
         raise RoundFileError(f"round file {path} exceeds {MAX_ROUND_FILE_BYTES} bytes")
     try:

@@ -1069,7 +1069,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: check.gap_report, check.run_record, discover.reply_translation, discover.service, evolve.consolidation, evolve.shape_matches, skills.merge_sanity
 
 ### evolve.population_check
-- does: Check supplied populations and located sample appends against the candidate model for additive policy admission and map failing sample rules and typed witnesses to the affected relations and new row offsets [population_outcomes, verified_sample_appends, sample_append_outcomes].
+- does: Check supplied populations and located sample appends against the candidate model for additive policy admission and normalize exact sample identities and map role errors, failing rules and typed witnesses to affected relations and new row offsets [population_outcomes, verified_sample_appends, sample_append_outcomes].
 - verbs: check population, population-checked admission, clean population, check-population, admit constraint on populated fact type, population digest, uncovered subject, sample rows, constraint placement, workspace_relative, population outside workspace, stale population before apply, yaml population, not-located placement
 - in: Workspace anchor and relative population path, candidate and before models, the proposal, effective populated identifiers, replay placements of constraint objects.
 - out: The SHA-256 of the bytes read, the candidate model_id and an outcome word per constraint ADD/MODIFY operation; EvolutionPopulationError with a fixed message and exit band on refusal.
@@ -2907,13 +2907,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - reread: 2026-12-15, compared with a3d23770. The shared SHA-256 helper preserves the decision file and log digests.
 
 ### discover.reply_translation
-- does: Translate one growth reply about one document into an additive evolution proposal and a round file: locate each quote in the document's text, check appended_rows together, trace refusals to the original observations, reconsider conflicting alternatives, and keep drop identifiers within the round limit, check the identifier components of re-keyed samples before publication, and report a reply that declares a specification gap as a held round with no proposal [run].
+- does: Translate one growth reply about one document into an additive evolution proposal and a round file: locate each quote in the document's text, check appended_rows and new rows together, trace refusals to original observations, reconsider linked alternatives by typed instance, and keep drop identifiers within the round limit, check the identifier components of re-keyed samples before publication, and report a reply that declares a specification gap as a held round with no proposal [run].
 - verbs: evolve from-reply, reply to proposal, growth reply, appended_rows, locate a quote, quote occurrence, host drops, reused elements, subtype link, specification gap, held round, round file, gnd-from-reply-v1, parse_reply, translate, locate, gap_of
 - in: Model path, reply path (JSON), the document the reply is about, proposal id, actor and audit time
 - out: The proposal file and the optional gnd-round file; report gnd-from-reply-v1 and an exit code; ReplyError for a refusal
 - status: experimental
 - modules: src/gnd/discover/from_reply.py
-- uses: check.decisions, discover.output, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.round_summary, evolve.schema, evolve.service, infra.artifacts, infra.data_file, infra.errors, infra.input_policy, model.anchors, model.loading, model.query_index
+- uses: check.decisions, discover.output, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.round_summary, evolve.schema, evolve.service, infra.artifacts, infra.data_file, infra.errors, infra.input_policy, model.anchors, model.loading, model.query_index, model.scalar_identity
 - used_by: check.run_record, cli.evolve_command
 - tests: tests/test_oq1d_run.py, tests/test_consolidation_rekey.py
 
@@ -3213,7 +3213,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/values.py
 - uses: infra.artifacts, infra.errors, infra.exact_numbers, infra.input_policy, model.document, semantics.snapshot_ir
-- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, evolve.candidates, … +19 more (graph.md)
+- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, discover.reply_translation, … +20 more (graph.md)
 - tests: tests/test_population_load.py, tests/test_checker_families.py, tests/test_transition_report.py, tests/test_rf3_moves.py, tests/test_rof3_model_identity.py
 - notes: Shared defining home for helpers exposed under historical checker, transition, population and references names; these aliases are not duplicate implementations. Population/model validation digests use repr (legacy); the canonical model identity (version 2 for plain models, version 1 for reference-bearing ones, defined in the gnd-orm-core representation format) uses canonical JSON and refuses an unrepresentable model with ModelIdentityError.
 

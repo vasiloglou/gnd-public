@@ -15,6 +15,18 @@
   [
    "src/gnd/discover/from_reply.py",
    "_append_rows",
+   "additions[name]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_append_rows",
+   "by_number[n]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_append_rows",
    "facts[name]",
    1
   ],
@@ -27,7 +39,37 @@
   [
    "src/gnd/discover/from_reply.py",
    "_append_rows",
+   "operations[position]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_append_rows",
    "rows[number]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_instance_groups",
+   "positions[name]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_instance_groups",
+   "roles[name]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_instance_groups",
+   "roles[name].get(role)",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_instance_groups",
+   "rows[n]",
    1
   ],
   [
@@ -122,6 +164,12 @@
   ],
   [
    "src/gnd/evolve/population_check.py",
+   "_located_append",
+   "normalized_samples(candidate, {after['id']: rows})[after['id']]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
    "_witness_rows",
    "columns.get(name)",
    1
@@ -129,13 +177,19 @@
   [
    "src/gnd/evolve/population_check.py",
    "_witness_rows",
-   "operation.after['sample_population'][start:]",
+   "row[role]",
    1
   ],
   [
    "src/gnd/evolve/population_check.py",
    "_witness_rows",
-   "row[role]",
+   "typed[name]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "_witness_rows",
+   "typed[name][start:]",
    1
   ],
   [
@@ -147,8 +201,20 @@
   [
    "src/gnd/evolve/population_check.py",
    "sample_append_outcomes",
+   "op.after['sample_population'][start:]",
+   1
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "sample_append_outcomes",
    "operations[pos]",
-   3
+   2
+  ],
+  [
+   "src/gnd/evolve/population_check.py",
+   "sample_append_outcomes",
+   "roles.get(name)",
+   1
   ],
   [
    "src/gnd/evolve/population_check.py",
@@ -175,6 +241,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10314,
- "result_occurrences": 12775
+ "result_distinct_rows": 10325,
+ "result_occurrences": 12786
 }

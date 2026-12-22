@@ -268,17 +268,18 @@ The population check behind ``gnd evolve preview --check-population`` (UG2).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `EvolutionPopulationError` | class(Exception) | 57 | A ``--check-population`` input refused before the policy ran (UG2). |
-| `PopulationCheck` | class | 71 | The digest of the bytes read and one outcome word per constraint operation. |
-| `workspace_relative(anchor, value, *, label) -> str` | function | 109 | The population path relative to the workspace, decided lexically (no filesystem access). |
-| `read_population_for_check(anchor, value, *, candidate, expected_sha256) -> tuple[str, Population]` | function | 127 | Read the file once beneath ``anchor``, hash those bytes, load them against ``candidate``. |
-| `population_outcomes(proposal, *, before, candidate, population, sha256, populated, placements) -> P…` | function | 191 | One ``check`` call; one outcome word per constraint ADD or MODIFY operation. |
-| `constraint_placements(placed, final_host) -> dict[int, tuple[str \| None, int]]` | function | 237 | Positions, by identity, of the constraint objects the replay placed, in the final tree. |
-| `verified_sample_appends(candidate, proposal, documents)` | function | 334 | Collect exact operation indices that pass both citation and population admission. |
-| `SampleRefusal` | class | 341 | Only the reason is logged. Row offsets identify new observations, never prior data. |
-| `SampleRefusal.priority(self)` | method | 350 | (no docstring) |
-| `sample_append_outcomes(candidate, operations, documents)` | function | 409 | Keep every refusal per fact MODIFY so one rule cannot mask another during retries. |
-| `sample_population_report(candidate)` | function | 461 | (no docstring) |
+| `EvolutionPopulationError` | class(Exception) | 62 | A ``--check-population`` input refused before the policy ran (UG2). |
+| `PopulationCheck` | class | 76 | The digest of the bytes read and one outcome word per constraint operation. |
+| `workspace_relative(anchor, value, *, label) -> str` | function | 114 | The population path relative to the workspace, decided lexically (no filesystem access). |
+| `read_population_for_check(anchor, value, *, candidate, expected_sha256) -> tuple[str, Population]` | function | 132 | Read the file once beneath ``anchor``, hash those bytes, load them against ``candidate``. |
+| `population_outcomes(proposal, *, before, candidate, population, sha256, populated, placements) -> P…` | function | 196 | One ``check`` call; one outcome word per constraint ADD or MODIFY operation. |
+| `constraint_placements(placed, final_host) -> dict[int, tuple[str \| None, int]]` | function | 242 | Positions, by identity, of the constraint objects the replay placed, in the final tree. |
+| `normalized_samples(candidate, facts)` | function | 336 | Use the population loader's exact scalar spelling for all sample identities. |
+| `verified_sample_appends(candidate, proposal, documents)` | function | 345 | Collect exact operation indices that pass both citation and population admission. |
+| `SampleRefusal` | class | 352 | Only the reason is logged. Row offsets identify new observations, never prior data. |
+| `SampleRefusal.priority(self)` | method | 362 | (no docstring) |
+| `sample_append_outcomes(candidate, operations, documents)` | function | 422 | Keep every refusal per fact MODIFY so one rule cannot mask another during retries. |
+| `sample_population_report(candidate)` | function | 484 | (no docstring) |
 
 ## gnd.evolve.publication — `src/gnd/evolve/publication.py`
 Components: evolve.consolidation

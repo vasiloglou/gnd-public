@@ -1031,3 +1031,105 @@ def test_append_reconsiders_alternatives_after_another_conflict(tmp_path):
     assert drop["id"] == "loan_has_term#1" and "uniqueness" in drop["reason"]
     term = next(f for f in json.loads(made.model.read_text())["fact_types"] if f["id"] == "loan_has_term")
     assert term["sample_population"] == [rows[i]["values"] for i in (0, 2)]
+
+
+@pytest.mark.parametrize("rule", ["exclusion", "exclusive-or", "frequency", "dependent", "decimal", "disjoint"])
+def test_append_related_observations_and_typed_witnesses(tmp_path, rule):
+    rules = _reply()
+    quote = "Each loan is of one book by one member"
+    book, member, term = "loan_of_book", "loan_by_member", "loan_has_term"
+
+    def constrain(host, family, **body):
+        rules["constraints"].append({"host": host, "basis": "text-cue", "cue": quote,
+                                     "quote": quote, "rationale": quote, "constraint": dict(type=family, **body)})
+
+    def book_row(loan, title):
+        return _observation(book, loan, book=title)
+
+    def member_row(loan, person):
+        return _observation(member, loan, member=person)
+
+    def term_row(loan, value="short"):
+        return _observation(term, loan, term=value)
+
+    a, b = [{"fact_type": book, "role": "loan"}], [{"fact_type": member, "role": "loan"}]
+    if rule == "exclusion":
+        constrain("model", rule, role_seq_a=a, role_seq_b=b)
+        rows = [book_row("L1", "B1"), book_row("L2", "B2"), member_row("L2", "M2")]
+        rejected = [1]
+    elif rule == "exclusive-or":
+        for old in [book_row("L5", "B5"), member_row("L6", "M6")]:
+            fact = next(f for f in rules["fact_types"] if f["id"] == old["fact_type"])
+            fact["rows"] = [{"values": old["values"], "quote": quote}]
+        constrain("model", rule, role_seqs=[a, b])
+        rows = [term_row("L1"), term_row("L9"), term_row("L9", "long"), book_row("L1", "B1")]
+        rejected = [1, 2]
+    elif rule == "frequency":
+        constrain(member, rule, scope="internal", roles=["loan"], bound={"min": 3})
+        rows = [member_row("L9", "M1"), member_row("L1", "M1"), member_row("L9", "M2"),
+                member_row("L1", "M2"), member_row("L1", "M3")]
+        rejected = [0, 2]
+    elif rule == "dependent":
+        constrain(book, "uniqueness", roles=["book"])
+        constrain(book, "mandatory", role="loan")
+        rows = [book_row("L0", "B1"), book_row("L1", "B1"), book_row("L1", "B2"), term_row("L1")]
+        rejected = [1]
+    else:
+        next(o for o in rules["object_types"] if o["id"] == "loan_ref")["primitive"] = "Decimal"
+        if rule == "decimal":
+            constrain(book, "mandatory", role="loan")
+            rows = [term_row("1.00"), term_row("9.00"), term_row("9.00", "long"), book_row("1.00", "B1")]
+            rejected = [1, 2]
+        else:
+            rows = [book_row("1.00", "B1"), dict(book_row("1.0", "B1"), quote="A fee is an amount"),
+                    book_row("1", "B1")]
+            rejected = [2]
+
+    made = _two_documents(tmp_path, rules)
+    before = {f["id"]: f.get("sample_population", []) for f in json.loads(made.model.read_text())["fact_types"]}
+    made.grow(made.write("later.json", {"document": "fees.md", "appended_rows": rows}), "later")
+    drops = made.reports["later"]["host_drops"]
+    assert [d["id"] for d in drops] == [f"{rows[i]['fact_type']}#{i}" for i in rejected]
+    for fact in json.loads(made.model.read_text())["fact_types"]:
+        expected = before[fact["id"]] + [row["values"] for i, row in enumerate(rows)
+                                        if i not in rejected and row["fact_type"] == fact["id"]]
+        assert fact.get("sample_population", []) == expected
+
+
+def test_append_checks_rows_of_new_facts_in_same_reply(tmp_path):
+    made = _two_documents(tmp_path)
+    row = _observation("loan_has_term", term="short")
+    quote = row["quote"]
+    fact = dict(_preference(), quote=quote, rows=[
+        {"values": {"member": "M1", "term": "unknown"}, "quote": quote},
+        {"values": {"member": "M2", "term": "long"}, "quote": quote}])
+    made.grow(made.write("later.json", {"document": "fees.md", "fact_types": [fact],
+                                       "appended_rows": [row]}), "later")
+    drop, = made.reports["later"]["host_drops"]
+    assert drop["kind"] == "rows" and drop["id"] == "member_prefers_term#0"
+    facts = {f["id"]: f for f in json.loads(made.model.read_text())["fact_types"]}
+    assert facts["loan_has_term"]["sample_population"] == [row["values"]]
+    assert facts["member_prefers_term"]["sample_population"] == [fact["rows"][1]["values"]]
+    assert facts["member_prefers_term"]["provenance"]["sample_spans"][0]["row"] == 0
+
+
+def test_append_role_errors_are_collected_together(tmp_path, monkeypatch):
+    from gnd.evolve import population_check
+
+    made = _two_documents(tmp_path)
+    rows = [_observation("loan_has_term", f"L{i}", trem="short") for i in range(50)]
+    rows.insert(17, _observation("loan_has_term", term="short"))
+    calls = []
+    original = population_check.sample_append_outcomes
+
+    def counted(*args, **kwargs):
+        calls.append(1)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(population_check, "sample_append_outcomes", counted)
+    result = made.from_reply(made.write("later.json", {"document": "fees.md", "appended_rows": rows}), "later")
+    assert result.returncode == 0, result.stderr
+    assert 1 <= len(calls) <= 3
+    drops = json.loads(result.stdout)["host_drops"]
+    assert len(drops) == 50 and all("role mismatch" in d["reason"] for d in drops)
+    assert "loan_has_term#17" not in {d["id"] for d in drops}

@@ -32,7 +32,12 @@ from gnd.errors import PopulationLoadError
 from gnd.exits import EXIT_COLLISION, EXIT_IO, EXIT_NO_INPUT
 from gnd.model import unattended_span_issues
 from gnd.model_index import ModelIndex
-from gnd.population import MAX_POPULATION_BYTES, Population, load_population_bytes
+from gnd.population import (
+    MAX_POPULATION_BYTES,
+    Population,
+    _normalize_exact_population,
+    load_population_bytes,
+)
 from gnd.universe import universe_types
 from gnd.values import identity_key
 
@@ -264,7 +269,7 @@ def constraint_placements(
     return positions
 
 
-def _located_append(before, after, source, documents):
+def _located_append(before, after, candidate, documents):
     """Admit only an unchanged fact declaration followed by new, located observations."""
     if not isinstance(before, dict) or not isinstance(after, dict):
         return False
@@ -293,6 +298,7 @@ def _located_append(before, after, source, documents):
             or canonical_json_bytes([rows[:boundary], spans[:boundary], fact], exact_numbers=True)
             != canonical_json_bytes([old_rows, old_spans, old_fact], exact_numbers=True)):
         return False
+    rows = normalized_samples(candidate, {after["id"]: rows})[after["id"]]
     occurrences = {}
     covered = set()
     for entry in spans:
@@ -323,8 +329,13 @@ def _located_append(before, after, source, documents):
     # Candidate validation has already checked row indices and span structure.
     # Verify the new excerpts with the same Unicode and digest rules as validate.
     selected = list(spans[boundary:])
-    fragment = {"source": source, "fact_types": [{"id": after["id"], "provenance": {"sample_spans": selected}}]}
+    fragment = {"source": candidate.source, "fact_types": [{"id": after["id"], "provenance": {"sample_spans": selected}}]}
     return not unattended_span_issues(fragment, documents)
+
+
+def normalized_samples(candidate, facts):
+    """Use the population loader's exact scalar spelling for all sample identities."""
+    return _normalize_exact_population({"facts": facts}, candidate)["facts"]
 
 
 def _sample_identity(row):
@@ -342,6 +353,7 @@ class SampleRefusal:
     """Only the reason is logged. Row offsets identify new observations, never prior data."""
     reason: str
     witnesses: int = 0
+    constraint_ref: str | None = None
     reject_scope: bool = False
     structural: bool = False
     rows: frozenset[tuple[str, int]] = frozenset()
@@ -395,12 +407,13 @@ def _witness_rows(candidate, index, constraint, host, witnesses, changes):
         return frozenset()
 
     found = set()
+    typed = normalized_samples(candidate, {name: op.after["sample_population"] for name, op in changes.items()})
     for name, operation in changes.items():
         projections = columns.get(name)
         if not projections:
             continue
         start = len(operation.before.get("sample_population", ()))
-        for offset, row in enumerate(operation.after["sample_population"][start:]):
+        for offset, row in enumerate(typed[name][start:]):
             if any(identity_key(tuple(row[role] for role in projection)) in keys for projection in projections):
                 found.add((name, offset))
     return frozenset(found)
@@ -414,8 +427,19 @@ def sample_append_outcomes(candidate, operations, documents):
     if candidate is None or candidate.source.get("mode") != "unattended" or candidate.reference_populations:
         refusal = SampleRefusal("requires an unattended model without reference populations", reject_scope=True)
         return {pos: [refusal] for pos in targets}
-    issues = {pos: [SampleRefusal("requires a distinct, located sample append", structural=True)] for pos in targets
-              if not _located_append(operations[pos].before, operations[pos].after, candidate.source, documents)}
+    index = ModelIndex.for_model(candidate)
+    roles = index.fact_type_roles()
+    issues = {}
+    for pos, name in targets.items():
+        op = operations[pos]
+        if not _located_append(op.before, op.after, candidate, documents):
+            issues[pos] = [SampleRefusal("requires a distinct, located sample append", structural=True)]
+            continue
+        start = len(op.before.get("sample_population", ()))
+        invalid = frozenset((name, offset) for offset, row in enumerate(op.after["sample_population"][start:])
+                            if set(row) != roles.get(name))
+        if invalid:
+            issues[pos] = [SampleRefusal("invalid sample population (role mismatch)", structural=True, rows=invalid)]
     eligible = targets.keys() - issues.keys()
     if not eligible:
         return issues
@@ -425,7 +449,6 @@ def sample_append_outcomes(candidate, operations, documents):
         return {**issues, **{pos: [SampleRefusal("invalid sample population", structural=True)] for pos in eligible}}
     blocked = {}
     changes = {targets[pos]: operations[pos] for pos in eligible}
-    index = ModelIndex.for_model(candidate)
     for ref, constraint, host in index.iter_constraints_shared():
         host_id = host["id"] if host else None
         required = subjects.for_constraint(constraint, host_id)
@@ -452,7 +475,7 @@ def sample_append_outcomes(candidate, operations, documents):
         reject_scope = bool(missing) or not affected
         rows = (frozenset() if reject_scope else
                 _witness_rows(candidate, index, constraint, host_id, witnesses, changes))
-        failure = SampleRefusal(reason, len(witnesses), reject_scope=reject_scope, rows=rows)
+        failure = SampleRefusal(reason, len(witnesses), constraint_ref=ref, reject_scope=reject_scope, rows=rows)
         for fact in affected or targets.values():
             blocked.setdefault(fact, []).append(failure)
     return {**issues, **{pos: blocked.get(targets[pos], []) for pos in eligible}}
@@ -466,11 +489,12 @@ def sample_population_report(candidate):
 def _sample_verdicts(candidate):
     """Evaluate distinct typed inline samples using the ordinary population checker."""
     index = ModelIndex.for_model(candidate)
+    samples = {fact["id"]: fact["sample_population"] for fact in index.iter_fact_types_shared()
+               if "sample_population" in fact}
     facts = {}
-    for fact in index.iter_fact_types_shared():
-        if "sample_population" in fact:
-            unique = {_sample_identity(row): row for row in fact["sample_population"]}
-            facts[fact["id"]] = list(unique.values())
+    for name, rows in normalized_samples(candidate, samples).items():
+        unique = {_sample_identity(row): row for row in rows}
+        facts[name] = list(unique.values())
     header = {"model": "model.orm.yaml", "source": "tool-output", "covers": sorted(facts)}
     if candidate.model_id is not None:
         header["model_id"] = candidate.model_id

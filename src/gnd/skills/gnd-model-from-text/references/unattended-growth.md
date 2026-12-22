@@ -503,9 +503,11 @@ round file must fit in 1 MiB and have at most 4096 drops. If the log exceeds
 these limits, split the reply before applying any changes.
 An absent or ambiguous quote, a repeated citation or a conflicting value
 does not discard the other supported rows. The host checks citations and
-removes unsupported observations before choosing between conflicting values.
+checks new and appended observations together when both occur in one reply.
+Values use their declared types, so equivalent Decimal spellings denote one
+value. Repeated observations still require separate citations.
 If a later rule removes a competing row, the host rechecks alternatives
-against the surviving rows. Review the drops before recording
+and dependent observations against the surviving rows. Review the drops before recording
 the round. Keep the document inside the evolution workspace so additive
 preview and apply can reread it without a separate `--sample-document` option.
 Use the document registered for this round. Recording checks its digest

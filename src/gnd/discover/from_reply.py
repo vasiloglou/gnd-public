@@ -318,7 +318,7 @@ def _indexed_drop(kind, name, index, reason):
     return {"kind": kind, "id": identifier, "reason": reason}
 
 
-def _append_rows(model, rows, source, document, known, operations, insert_at, drops, model_path):
+def _append_rows(model, rows, source, document, known, operations, insert_at, drops, model_path, new_rows):
     """Check complete batches first so related facts can supply each other's coverage."""
     from gnd.errors import ModelValidationError
     from gnd.evolve.population_check import SampleRefusal, sample_append_outcomes
@@ -338,6 +338,18 @@ def _append_rows(model, rows, source, document, known, operations, insert_at, dr
         else:
             located.append((number, span))
 
+    # Rows declared in the same reply are part of the same population.
+    # Keep their source locations distinct and fold survivors into their ADD.
+    appended_count = len(rows)
+    rows = list(rows)
+    additions = {}
+    for name, position, index, values, span in new_rows:
+        if name not in additions:
+            additions[name] = position
+            facts[name] = operations[position].model_dump(mode="json")["after"]
+        located.append((len(rows), span))
+        rows.append({"fact_type": name, "values": values, "index": index})
+
     def modifications(selected):
         changed = {}
         for number, span in selected:
@@ -354,6 +366,8 @@ def _append_rows(model, rows, source, document, known, operations, insert_at, dr
             operation_id=f"append-{name}", kind=EvolutionOperationKind.MODIFY,
             locator=ElementLocator(collection="fact_types", element_id=name),
             before=facts[name], after=after) for name, after in changed.items()]
+
+    groups = {}
 
     def check_batch(batch):
         """Return row positions implicated by each refusal, in proposal order."""
@@ -372,6 +386,8 @@ def _append_rows(model, rows, source, document, known, operations, insert_at, dr
         positions = {}
         for number, _ in batch:
             positions.setdefault(rows[number]["fact_type"], []).append(number)
+        if not groups and any(outcomes.values()):
+            groups.update(_instance_groups(candidate, positions, rows))
         failures = {}
         for pos, issues in outcomes.items():
             name = changes[pos].locator.element_id
@@ -384,47 +400,92 @@ def _append_rows(model, rows, source, document, known, operations, insert_at, dr
 
     batch = located
     alternatives = set()
-    retry = False
     while failures := check_batch(batch):
-        retry = bool(alternatives)
-        # Resolve structural errors before interpreting any population verdict.
-        # A mandatory, value or subset witness identifies *all* observations
-        # that must go before a choice between conflicting alternatives is safe.
         issue = min(failures, key=lambda failure: failure.priority)
         discard = failures[issue]
         if not issue.rows and not issue.reject_scope:
-            # For ambiguous conflicts, keep the full complement in each trial.
             def improves(omitted, batch=batch, issue=issue):
                 remaining = check_batch([item for item in batch if item[0] not in omitted])
                 for other in remaining:
-                    if other.reason == issue.reason:
-                        return 0 < other.witnesses < issue.witnesses
+                    if issue.constraint_ref is None:
+                        if other.reason == issue.reason:
+                            return False
+                    elif other.constraint_ref == issue.constraint_ref:
+                        # Losing coverage or changing diagnostic text is not a repair.
+                        return not other.reject_scope and 0 < other.witnesses < issue.witnesses
                 return True
 
             discard = _narrow(discard, improves)
             if not issue.structural:
+                for group in _related_groups(groups, discard):
+                    if len(group) < len(discard) and improves(group):
+                        discard = group
+                        break
                 alternatives.update(discard)
+        elif alternatives and not issue.structural:
+            # A later restoration can supply a missing witness or relation.
+            alternatives.update(discard)
         rejected.update((number, issue.reason) for number in discard)
         batch = [item for item in batch if item[0] not in discard]
 
-    # A competing observation may itself have been removed by a later rule.
-    # Reconsider tentative exclusions against the survivors, preserving their
-    # order and never displacing one. Each successful pass adds at least one.
-    while retry:
-        retry = False
-        for item in located:
-            number = item[0]
-            if number in alternatives:
-                trial = sorted([*batch, item])
-                if not check_batch(trial):
-                    batch = trial
-                    alternatives.remove(number)
+    # Restore connected observations as well as individual alternatives.
+    # Only successful additions repeat the walk. Survivors are never displaced.
+    by_number = dict(located)
+    while alternatives:
+        previous = len(alternatives)
+        choices = [*({n} for n in sorted(alternatives)), *_related_groups(groups, alternatives)]
+        for choice in choices:
+            pending = choice & alternatives
+            if not pending:
+                continue
+            trial = sorted([*batch, *((n, by_number[n]) for n in pending)])
+            if not check_batch(trial):
+                batch = trial
+                alternatives.difference_update(pending)
+                for number in pending:
                     del rejected[number]
-                    retry = True
+        if len(alternatives) == previous:
+            break
 
-    operations[insert_at:insert_at] = modifications(batch)
+    appends = []
+    for op in modifications(batch):
+        name = op.locator.element_id
+        if name in additions:
+            position = additions[name]
+            original = operations[position]
+            operations[position] = _add(original.operation_id, original.locator, op.after)
+        else:
+            appends.append(op)
+    operations[insert_at:insert_at] = appends
     for number, reason in sorted(rejected.items()):
-        drops.append(_indexed_drop("appended_rows", rows[number]["fact_type"], number, reason))
+        row = rows[number]
+        if number < appended_count:
+            drops.append(_indexed_drop("appended_rows", row["fact_type"], number, reason))
+        else:
+            drops.append(_indexed_drop("rows", row["fact_type"], row["index"], reason))
+
+
+def _instance_groups(candidate, positions, rows):
+    """Index observations by typed role value across all participating facts."""
+    from gnd.evolve.population_check import normalized_samples
+    from gnd.model_index import ModelIndex
+    from gnd.values import identity_key
+
+    roles = ModelIndex.for_model(candidate).role_object_types()
+    values = {name: [rows[n]["values"] for n in numbers] for name, numbers in positions.items()}
+    groups = {}
+    for name, samples in normalized_samples(candidate, values).items():
+        for number, row in zip(positions[name], samples, strict=True):
+            for role, value in row.items():
+                player = roles[name].get(role)
+                if player is not None:
+                    groups.setdefault((player, identity_key(value)), set()).add(number)
+    return groups
+
+
+def _related_groups(groups, numbers):
+    shared = {frozenset(group & numbers) for group in groups.values() if len(group) > 1}
+    return sorted((group for group in shared if len(group) > 1), key=lambda group: (len(group), sorted(group)))
 
 
 def _narrow(discard, improves):
@@ -538,6 +599,7 @@ def translate(model: dict[str, Any], reply: dict[str, Any], document: bytes, *,
         else:
             inline.setdefault(entry["host"], []).append(_constraint(entry, span))
 
+    new_rows = []
     for entry in [*reply["fact_types"], *reply["derived_fact_types"]]:
         span = admitted("fact_types", entry)
         if span is None:
@@ -552,6 +614,8 @@ def translate(model: dict[str, Any], reply: dict[str, Any], document: bytes, *,
             row_span = source.span(row)
             if row_span is None:
                 drops.append(_indexed_drop("rows", entry["id"], index, "quote does not locate"))
+            elif reply["appended_rows"]:
+                new_rows.append((entry["id"], len(operations), index, row["values"], row_span))
             else:
                 located.append((row["values"], row_span))
         if located:
@@ -598,7 +662,7 @@ def translate(model: dict[str, Any], reply: dict[str, Any], document: bytes, *,
 
     if reply["appended_rows"]:
         _append_rows(model, reply["appended_rows"], source, document, known_facts, operations,
-                     insert_at, drops, model_path)
+                     insert_at, drops, model_path, new_rows)
     reused = {collection: sorted(name for name in _named(reply, collection) if name in known[collection])
               for collection in known}
     return tuple(operations), {"reused": reused, "host_drops": drops}

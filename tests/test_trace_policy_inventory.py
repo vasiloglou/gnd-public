@@ -36,7 +36,14 @@ def check_inventory(formulas, clauses):
              for line in group for letter in ascii_lowercase[:count]}
     assert len(clauses) == len(spans) == 128
     assert {row["id"]: int(row["line"]) for row in clauses} == spans
-    assert all(row["reason"].strip() for row in clauses)
+    for row in clauses:
+        assert row["clause"].strip() and row["reason"].strip()
+        assert row["modality"] in {"must", "must_not", "should", "should_not", "may", "definition"}
+        assert row["disposition"] in {"covered", "partial", "unsupported", "unobservable"}
+        refs = [] if row["formulas"] == "-" else row["formulas"].split(",")
+        assert len(refs) == len(set(refs))
+        assert bool(refs) == (row["disposition"] in {"covered", "partial"})
+    assert all(row[k].strip() for row in formulas for k in ("observation", "shape", "encoding", "loss"))
     links = {key for row in clauses if row["formulas"] != "-" for key in row["formulas"].split(",")}
     assert links == {key for key in pages if key.startswith("A")} - {"A08", "A10", "A11", "A23", "A24"}
 
@@ -53,7 +60,23 @@ def test_inventory_and_duplicate_substitutions():
 
 def test_freeze():
     digest = hashlib.sha256(b"".join((NOTES / name).read_bytes() for name in FILES)).hexdigest()
-    assert (NOTES / "policy-map.md").read_text(encoding="utf-8").count(digest) == 1
+    policy = (NOTES / "policy-map.md").read_text(encoding="utf-8")
+    assert f"SHA-256 `{digest}`" in policy.splitlines()
+    assert "63fa3b383c8a13d1124f055dc51f052ec7ef7ab4" in policy
+    ledger = list(csv.DictReader(policy.split("```csv\n", 1)[1].split("```", 1)[0].splitlines()))
+    labels = [json.loads((NOTES / name).read_bytes()) for name in FILES[3:]]
+    assert len(ledger) == len(labels[0]) == len(labels[1])
+    assert {row["id"] for row in ledger} == labels[0].keys() == labels[1].keys()
+    strict = {"H03": "unknown", "H05": "absent", "H06": "absent", "H07": "absent"}
+    for row in ledger:
+        key = row["id"]
+        assert row["observed"] == "pending"
+        a, b = (reader[key] for reader in labels)
+        assert a["eligibility"] == b["eligibility"]
+        for field in ("witness", "cancellation", "transfer"):
+            column = "policy_witness" if field == "witness" else field
+            assert row[column] == a[field] == b[field]
+        assert row["strict_witness"] == strict.get(key, a["witness"])
 
 
 @pytest.mark.parametrize("reader", FILES[3:])
@@ -91,6 +114,8 @@ def test_blind_cases(reader):
     assert actions["H02"][2:] == actions["H08"] and actions["H08"][0]["result"]["cabin"] == "business"
     assert (labels["H02"]["cancellation"], labels["H08"]["cancellation"]) == ("ambiguous", "allow")
     readings = labels["H02"]["interpretations"]
-    original = "cabin_at_original_booking_or_request" if reader == "reader-a.json" else "cabin_at_booking"
+    assert len(readings) == 2
+    original, = readings.keys() - {"cabin_at_cancellation"}
+    assert original in {"cabin_at_original_booking_or_request", "cabin_at_booking"}
     assert readings[original]["cancellation"] == "deny"
     assert readings["cabin_at_cancellation"]["cancellation"] == "allow"

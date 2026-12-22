@@ -744,6 +744,52 @@ def test_native_large_physical_input_is_bounded(tmp_path):
     assert result["verdicts"][0]["verdict"] == "pass"
 
 
+def test_native_batches_preserve_typed_rows_and_partial_tail(monkeypatch):
+    import time
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    import duckdb
+
+    from gnd import duckdb_check
+
+    roles = {"key": "Integer", "label": "String", "active": "Boolean"}
+    index = SimpleNamespace(role_object_types=lambda: {"pair": roles},
+                            primitive=lambda obj, *, variant: obj)
+    expected = [(i, f"quoted '雪' 🐝\n{i}", bool(i % 2)) for i in range(999)]
+    expected.extend([(-(2**63), "", False), (2**63 - 1, '"null"', True), expected[0]])
+    population = SimpleNamespace(
+        facts={"pair": [dict(zip(roles, row, strict=True)) for row in expected]},
+        instances={"Integer": [row[0] for row in expected]},
+    )
+    connect = duckdb.connect
+
+    @contextmanager
+    def tracked(*args, **kwargs):
+        with connect(*args, **kwargs) as db:
+            connection = Mock(wraps=db)
+            yield connection
+            connection.executemany.assert_not_called()
+            inserts = [call for call in connection.execute.call_args_list
+                       if call.args[0].startswith("INSERT")]
+            assert len(inserts) == 4  # One full batch and one tail for each table.
+
+    def inspect(execute, index, bindings, limit, hide, selected):
+        facts = bindings["facts"]["pair"]["table"]
+        roster = bindings["instances"]["Integer"]["table"]
+        assert execute(f"SELECT * FROM {facts} ORDER BY rowid").fetchall() == expected
+        assert execute(f"SELECT * FROM {roster} ORDER BY rowid").fetchall() == [
+            (row[0],) for row in expected
+        ]
+        return []
+
+    monkeypatch.setattr(duckdb, "connect", tracked)
+    monkeypatch.setattr(duckdb_check, "_evaluate", inspect)
+    duckdb_check._evaluate_population(index, population, [], {"pair"}, {"Integer"},
+                                      deadline=time.monotonic() + 5)
+
+
 def _validate_inventory(rows):
     from gnd.constraint_families import FAMILIES
 

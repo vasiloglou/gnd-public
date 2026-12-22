@@ -15,6 +15,22 @@ from gnd.rmap import map_model
 from gnd.verbalize_population import render_witness
 
 
+def test_history_compatibility_aliases():
+    from gnd.evolve import consolidation_history, restructure, service
+
+    assert consolidation.journal_entries is service.journal_entries
+    assert consolidation.MUTATIONS is consolidation_history.MUTATIONS
+    assert restructure.movement_id is consolidation_history.movement_id
+    assert rekey.active_rekeys is consolidation_history.active_rekeys
+    assert rekey.check_rekeyed_samples is consolidation_history.check_rekeyed_samples
+    assert rekey._check_scope is consolidation_history._check_scope
+    assert rekey._component_values is consolidation_history._component_values
+    assert rekey._subject_unique is consolidation_history._subject_unique
+    assert consolidation._check_movement is consolidation_history._check_movement
+    assert consolidation._check_rekey_record is consolidation_history._check_rekey_record
+    assert consolidation._digest is consolidation_history._digest
+
+
 @pytest.fixture
 def divisions(tmp_path):
     docs = []

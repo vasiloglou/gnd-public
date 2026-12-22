@@ -55,11 +55,21 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Move` | class(BaseModel) | 68 | (no docstring) |
-| `Decision` | class(BaseModel) | 75 | (no docstring) |
-| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 408 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `journal_entries(model_path)` | function | 809 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
-| `main(argv)` | function | 870 | (no docstring) |
+| `Move` | class(BaseModel) | 80 | (no docstring) |
+| `Decision` | class(BaseModel) | 87 | (no docstring) |
+| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 420 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `main(argv)` | function | 784 | (no docstring) |
+
+## gnd.evolve.consolidation_history — `src/gnd/evolve/consolidation_history.py`
+Components: evolve.service
+Verify consolidation decisions and the identifiers they establish without building edits.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `movement_id(summary)` | function | 20 | Bind reviewed assignments and output row indices even when the candidate bytes are identical. |
+| `verified_entries(state, read_record)` | function | 54 | Match completed journal entries to their immutable records in decision order. |
+| `active_rekeys(journal)` | function | 111 | The last unreversed change for each entity in verified journal order. |
+| `check_rekeyed_samples(model, journal)` | function | 135 | Validate the effective model against every still-active reviewed identifier. |
 
 ## gnd.evolve.consolidation_inputs — `src/gnd/evolve/consolidation_inputs.py`
 Components: evolve.candidates
@@ -339,17 +349,15 @@ Build a reviewed, occurrence-preserving change from a name to an external identi
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Component` | class(BaseModel) | 21 | (no docstring) |
-| `Occurrence` | class(Component) | 27 | (no docstring) |
-| `Assignment` | class(BaseModel) | 31 | (no docstring) |
-| `Rekey` | class(ReviewedEdit) | 38 | (no docstring) |
-| `UndoRekey` | class(ReviewedEdit) | 45 | (no docstring) |
-| `group_for(model, entity, *, previous)` | function | 57 | A single named entity can need review even when no pair is a merge candidate. |
-| `active_rekeys(journal)` | function | 167 | The last unreversed change for each entity in verified journal order. |
-| `check_rekeyed_samples(model, journal)` | function | 191 | Validate the effective model against every still-active reviewed identifier. |
-| `check_dependents(before, candidate)` | function | 261 | A different entity may now have a nested composite through the rekeyed one. |
-| `build(document, model_text, group, body, *, model, actor, taken, serialize)` | function | 270 | (no docstring) |
-| `undo(document, model_text, group, body, prior, *, model, actor, serialize)` | function | 315 | Reverse only the verified rekey operations, leaving unrelated checkpoints intact. |
+| `Component` | class(BaseModel) | 31 | (no docstring) |
+| `Occurrence` | class(Component) | 37 | (no docstring) |
+| `Assignment` | class(BaseModel) | 41 | (no docstring) |
+| `Rekey` | class(ReviewedEdit) | 48 | (no docstring) |
+| `UndoRekey` | class(ReviewedEdit) | 55 | (no docstring) |
+| `group_for(model, entity, *, previous)` | function | 60 | A single named entity can need review even when no pair is a merge candidate. |
+| `check_dependents(before, candidate)` | function | 183 | A different entity may now have a nested composite through the rekeyed one. |
+| `build(document, model_text, group, body, *, model, actor, taken, serialize)` | function | 192 | (no docstring) |
+| `undo(document, model_text, group, body, prior, *, model, actor, serialize)` | function | 237 | Reverse only the verified rekey operations, leaving unrelated checkpoints intact. |
 
 ## gnd.evolve.restructure — `src/gnd/evolve/restructure.py`
 Components: evolve.consolidation
@@ -357,12 +365,11 @@ Build the proposal of one reviewed fact-level restructuring.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Rewire` | class(BaseModel) | 40 | One role of a surviving member that the introduced entity type plays from now on. |
-| `ReviewedEdit` | class(BaseModel) | 50 | (no docstring) |
-| `Restructure` | class(ReviewedEdit) | 58 | (no docstring) |
-| `movement_id(summary)` | function | 117 | Bind reviewed assignments and output row indices even when the candidate bytes are identical. |
-| `build(document, model_text, group, body, *, index, actor, taken, passages, serialize, redacted) -> …` | function | 123 | The proposal for BODY over DOCUMENT, and the lists a reviewer reads: added, removed, rewired. |
-| `build_proposal(document, model_text, operations, body, actor, serialize) -> EvolutionProposal` | function | 295 | Replay a driver-built edit once to bind its candidate text to the reviewed operations. |
+| `Rewire` | class(BaseModel) | 42 | One role of a surviving member that the introduced entity type plays from now on. |
+| `ReviewedEdit` | class(BaseModel) | 52 | (no docstring) |
+| `Restructure` | class(ReviewedEdit) | 60 | (no docstring) |
+| `build(document, model_text, group, body, *, index, actor, taken, passages, serialize, redacted) -> …` | function | 119 | The proposal for BODY over DOCUMENT, and the lists a reviewer reads: added, removed, rewired. |
+| `build_proposal(document, model_text, operations, body, actor, serialize) -> EvolutionProposal` | function | 291 | Replay a driver-built edit once to bind its candidate text to the reviewed operations. |
 
 ## gnd.evolve.restructure_rows — `src/gnd/evolve/restructure_rows.py`
 Components: evolve.consolidation
@@ -381,30 +388,31 @@ Validated, evidence-first model evolution with a raw-byte CAS commit point.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `EvolutionError` | class(Exception) | 115 | A proposal, stage, CAS, or immutable evidence write was refused. |
-| `EvolutionIncludeError` | class(EvolutionError) | 119 | An include input was refused, independent of user-supplied message text. |
-| `EvolutionIncludeAnalysis` | class(EvolutionIncludeError) | 128 | (no docstring) |
-| `EvolutionReadOnlyCompatibilityError` | class(EvolutionError) | 148 | An old evidence document that may be READ but cannot be finished. |
-| `EvolutionOperationsGatedError` | class(EvolutionError) | 160 | An ORM+ v2 operation delta this tool deliberately does not own. |
-| `EvolutionPolicyRefusedError` | class(EvolutionError) | 170 | The additive policy refused an operation at apply (MG2, exit 3). |
-| `OutcomeRefusalPending` | class | 412 | What a refused preview knows about each operation (GO2), carried on the |
-| `OutcomeRefusalPending.report(self, *, exit_code, message) -> EvolutionOutcomeReport` | method | 424 | (no docstring) |
-| `read_evolution_proposal(path, *, anchor, relative) -> EvolutionProposal` | function | 1429 | Read one bounded, closed JSON evolution proposal. |
-| `read_evolution_preview(path, *, anchor, relative) -> EvolutionPreview` | function | 1446 | Read one bounded, version-selected preview claim. |
-| `read_evolution_outcome_report(path, *, anchor, relative) -> EvolutionOutcomeReport` | function | 1463 | Read one bounded outcome report (GO2); any other document is refused. |
-| `read_evolution_intent(path, *, anchor, relative) -> EvolutionIntent` | function | 1480 | Read one bounded, version-selected staged intent. |
-| `read_evolution_finalization_state(path, *, anchor, relative) -> EvolutionFinalizationState` | function | 1497 | Read one bounded pending-finalization claim. |
-| `read_evolution_record(path, *, anchor, relative) -> EvolutionRecord` | function | 1514 | Read one bounded, version-selected immutable record. |
-| `read_linked_project_conformance(path, *, envelope_version, anchor, relative) -> LinkedProjectConfor…` | function | 1531 | Read one bounded standalone conformance leaf for an explicit envelope. |
-| `EvolutionService` | class | 1552 | Preview, apply, and finalize one explicit model evolution proposal. |
-| `EvolutionService.seed_snapshot(self, locator, outputs)` | method | 1661 | (no docstring) |
-| `EvolutionService.preview(self, proposal, *, accepted_blast_radius_sha256, policy, populated, shape_…` | method | 1678 | Validate and bind a proposal without changing any publication leaf. |
-| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2301 | Report one staged pending finalization that has no completed record. |
-| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2355 | Refuse to start a *new* evolution over an incomplete published one. |
-| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2377 | Stage immutable evidence and publish only the candidate model CAS. |
-| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2644 | (no docstring) |
-| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2650 | (no docstring) |
-| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2654 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
+| `EvolutionError` | class(Exception) | 118 | A proposal, stage, CAS, or immutable evidence write was refused. |
+| `EvolutionIncludeError` | class(EvolutionError) | 122 | An include input was refused, independent of user-supplied message text. |
+| `EvolutionIncludeAnalysis` | class(EvolutionIncludeError) | 131 | (no docstring) |
+| `EvolutionReadOnlyCompatibilityError` | class(EvolutionError) | 151 | An old evidence document that may be READ but cannot be finished. |
+| `EvolutionOperationsGatedError` | class(EvolutionError) | 163 | An ORM+ v2 operation delta this tool deliberately does not own. |
+| `EvolutionPolicyRefusedError` | class(EvolutionError) | 173 | The additive policy refused an operation at apply (MG2, exit 3). |
+| `OutcomeRefusalPending` | class | 415 | What a refused preview knows about each operation (GO2), carried on the |
+| `OutcomeRefusalPending.report(self, *, exit_code, message) -> EvolutionOutcomeReport` | method | 427 | (no docstring) |
+| `read_evolution_proposal(path, *, anchor, relative) -> EvolutionProposal` | function | 1432 | Read one bounded, closed JSON evolution proposal. |
+| `read_evolution_preview(path, *, anchor, relative) -> EvolutionPreview` | function | 1449 | Read one bounded, version-selected preview claim. |
+| `read_evolution_outcome_report(path, *, anchor, relative) -> EvolutionOutcomeReport` | function | 1466 | Read one bounded outcome report (GO2); any other document is refused. |
+| `read_evolution_intent(path, *, anchor, relative) -> EvolutionIntent` | function | 1483 | Read one bounded, version-selected staged intent. |
+| `read_evolution_finalization_state(path, *, anchor, relative) -> EvolutionFinalizationState` | function | 1500 | Read one bounded pending-finalization claim. |
+| `read_evolution_record(path, *, anchor, relative) -> EvolutionRecord` | function | 1517 | Read one bounded, version-selected immutable record. |
+| `journal_entries(model_path)` | function | 1534 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
+| `read_linked_project_conformance(path, *, envelope_version, anchor, relative) -> LinkedProjectConfor…` | function | 1568 | Read one bounded standalone conformance leaf for an explicit envelope. |
+| `EvolutionService` | class | 1589 | Preview, apply, and finalize one explicit model evolution proposal. |
+| `EvolutionService.seed_snapshot(self, locator, outputs)` | method | 1698 | (no docstring) |
+| `EvolutionService.preview(self, proposal, *, accepted_blast_radius_sha256, policy, populated, shape_…` | method | 1715 | Validate and bind a proposal without changing any publication leaf. |
+| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2335 | Report one staged pending finalization that has no completed record. |
+| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2389 | Refuse to start a *new* evolution over an incomplete published one. |
+| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2411 | Stage immutable evidence and publish only the candidate model CAS. |
+| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2678 | (no docstring) |
+| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2684 | (no docstring) |
+| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2688 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
 
 ## gnd.evolve.shapes — `src/gnd/evolve/shapes.py`
 Components: evolve.shape_matches

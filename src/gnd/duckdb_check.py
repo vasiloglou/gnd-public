@@ -193,11 +193,18 @@ def _evaluate_population(index, population, selected, fact_names, roster_names, 
                     nonlocal cells
                     sql_types = {"String": "VARCHAR", "Boolean": "BOOLEAN",
                                  "Integer": "BIGINT"}
-                    fields = ", ".join(f"c{i} {sql_types[kind]}"
-                                       for i, kind in enumerate(kinds))
+                    types = [sql_types[kind] for kind in kinds]
+                    fields = ", ".join(f"c{i} {sql_type}" for i, sql_type in enumerate(types))
                     execute(f"CREATE TABLE {table} ({fields})")
-                    statement = (f"INSERT INTO {table} VALUES "
-                                 f"({', '.join('?' for _ in kinds)})")
+                    # DuckDB unnests equal-length columns side by side. Bind a
+                    # whole validated batch once. JSON parameters avoid per-cell
+                    # Python type discovery in the driver.
+                    projection = ", ".join(f"unnest(?::JSON::{sql_type}[])" for sql_type in types)
+                    statement = f"INSERT INTO {table} SELECT {projection}"
+
+                    def flush(batch):
+                        execute(statement, [json.dumps(column) for column in zip(*batch, strict=True)])
+
                     batch = []
                     for row in source_rows:
                         if len(row) != len(kinds) or any(
@@ -210,14 +217,10 @@ def _evaluate_population(index, population, selected, fact_names, roster_names, 
                             raise BindingError("resource-limit")
                         batch.append(row)
                         if len(batch) == 1000:
-                            if time.monotonic() >= deadline:
-                                raise BindingError("deadline-exceeded")
-                            db.executemany(statement, batch)
+                            flush(batch)
                             batch.clear()
                     if batch:
-                        if time.monotonic() >= deadline:
-                            raise BindingError("deadline-exceeded")
-                        db.executemany(statement, batch)
+                        flush(batch)
 
                 for position, name in enumerate(sorted(fact_names)):
                     columns = roles[name]

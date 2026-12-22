@@ -22,6 +22,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from gnd.artifacts import canonical_json_bytes
 from gnd.model_queries import named_fact_types, named_object_types
 
+from .consolidation_history import (
+    movement_id as movement_id,  # noqa: PLC0414 -- compatibility re-export
+)
 from .models import (
     CommittedText,
     ConstraintLocator,
@@ -30,7 +33,6 @@ from .models import (
     EvolutionOperationAudit,
     EvolutionOperationKind,
     EvolutionProposal,
-    canonical_sha256,
 )
 from .restructure_rows import RowMapping, move_rows
 
@@ -112,12 +114,6 @@ def _spans(element: dict[str, Any]) -> list[Any]:
 
 def _elements(document: dict[str, Any], collection: str) -> list[dict[str, Any]]:
     return [item for item in document.get(collection) or [] if isinstance(item, dict)]
-
-
-def movement_id(summary):
-    """Bind reviewed assignments and output row indices even when the candidate bytes are identical."""
-    movement = {"row_mapping": summary["row_mapping"], "projected_rows": summary["projected_rows"]}
-    return f"introduce-{canonical_sha256(movement)}"
 
 
 def build(document: dict[str, Any], model_text: str, group: dict[str, Any], body: Restructure, *, index, actor: str,

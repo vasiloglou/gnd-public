@@ -923,3 +923,17 @@ The existing graph scanner visits all mapped modules, including `_paths` and
 `_includes`; its dirty controls remain in the MC1 gate. This adds no retirement
 or RF-D5 trigger. Patch moved implementations at their defining home; loader
 wrapper patches keep the actual public lookup used by each caller.
+
+## Consolidation history aliases
+
+The evolution service reads the journal and its bounded records. The shared
+history module verifies them without importing the proposal builders.
+`tests/test_consolidation_rekey.py::test_history_compatibility_aliases` checks
+the following retained lookups under `gnd.evolve` against their defining homes.
+
+| Historical module | Names | Defining module |
+|---|---|---|
+| `consolidation` | `journal_entries` | `service` |
+| `consolidation` | `MUTATIONS`, `_digest`, `_check_movement`, `_check_rekey_record` | `consolidation_history` |
+| `restructure` | `movement_id` | `consolidation_history` |
+| `rekey` | `active_rekeys`, `check_rekeyed_samples`, `_check_scope`, `_component_values`, `_subject_unique` | `consolidation_history` |

@@ -6,9 +6,30 @@ tag only and is not published on the package index. Version 0.7.3 is a GitHub
 tag only and is not published on the package index. Version 0.7.4 is a GitHub
 tag only and is not published on the package index. Version 0.7.5 is a GitHub
 tag only and is not published on the package index. Version 0.7.6 is a GitHub
+tag only and is not published on the package index. Version 0.7.7 is a GitHub
 tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
+
+## 0.7.7 (tagged 2026-12-21, not published on PyPI)
+
+A later document in an unattended run can now add observations to a fact
+type the model already owns. Put each observation in `appended_rows` with
+the fact type ID, role values and a quote from that document. For example,
+a second organization's divisions can now join the first organization's
+divisions in the same fact type, each with its own citation.
+
+`gnd evolve from-reply` keeps earlier citations and records rejected rows
+and their reasons in the round file. Keep the source document in the
+workspace. Preview and apply check that its contents still match the
+proposal. If the host reaches its repair limit, reconcile the conflicting
+observations and retry the document.
+
+Install this tag with the following command.
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.7.7"
+```
 
 ## 0.7.6 (tagged 2026-12-21, not published on PyPI)
 

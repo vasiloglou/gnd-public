@@ -151,6 +151,8 @@ implements it.
   `- Object type:` (name, id, kind); one line per present description core key (`summary`, `row`,
   `source`, `notes`); for an entity `- Identified by:` (the value of its value type, a composite
   reference, or no printable reference value); `- Primitive:` when one resolves.
+  For Decimal roles, this line shows how to quote both fractional and whole values
+  as JSON strings, such as `"12.5"` and `"12"`.
 
 No constraint is read except the external uniqueness that **is** an entity's composite reference
 scheme, and value constraints are omitted. So adding, removing or changing **any other**

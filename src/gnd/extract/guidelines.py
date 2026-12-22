@@ -72,7 +72,10 @@ def _role_lines(index: ModelIndex, model: Model, role_name: str, object_type_id:
         lines.append(f"- Identified by: {sentence}")
     primitive = index.primitive(object_type_id, variant="truthy")
     if primitive is not None:
-        lines.append(f"- Primitive: {neutralize_text(primitive)}")
+        line = f"- Primitive: {neutralize_text(primitive)}"
+        if primitive == "Decimal":
+            line += '. Write a quoted JSON string, e.g. "12.5" or "12".'
+        lines.append(line)
     lines.append("")
     return lines
 

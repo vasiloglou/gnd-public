@@ -1,0 +1,134 @@
+{
+  "types": {
+    "values": {"outcome": "String", "prerequisite": "String", "decision": "String", "action": "String"},
+    "facts": {
+      "selected_outcome": {"reading": "{Outcome} is selected", "roles": [["outcome", "outcome"]]},
+      "edge_scan": {"reading": "{Outcome} has a completed edge scan", "roles": [["outcome", "outcome"]]},
+      "selected_decision": {
+        "reading": "{Outcome} changes {Decision}",
+        "roles": [["outcome", "outcome"], ["decision", "decision"]]
+      },
+      "implemented_decision": {
+        "reading": "{Outcome} implements {Decision}",
+        "roles": [["outcome", "outcome"], ["decision", "decision"]]
+      },
+      "modeled_decision": {
+        "reading": "{Outcome} has model evidence for {Decision}",
+        "roles": [["outcome", "outcome"], ["decision", "decision"]]
+      },
+      "application_route": {
+        "reading": "{Outcome} routes {Decision} to {Action}",
+        "roles": [["outcome", "outcome"], ["decision", "decision"], ["action", "action"]]
+      },
+      "proposed_edge": {
+        "reading": "{Outcome} requires {Prerequisite}",
+        "roles": [["outcome", "outcome"], ["requires", "prerequisite"]]
+      },
+      "failed_omission": {
+        "reading": "{Outcome} missed the locked output without {Prerequisite}",
+        "roles": [["outcome", "outcome"], ["requires", "prerequisite"]]
+      },
+      "approved_constraint": {
+        "reading": "{Outcome} has a scoped ruling for {Prerequisite}",
+        "roles": [["outcome", "outcome"], ["requires", "prerequisite"]]
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "prerequisite_supported",
+      "type": "guarded",
+      "remedy": "Defer the prerequisite or supply a bound omission result or scoped owner ruling.",
+      "antecedent": [{"fact_type": "proposed_edge", "bind": {"outcome": "$outcome", "requires": "$requires"}}],
+      "consequent": {
+        "any_of": [
+          {"atom": {"fact_type": "failed_omission", "bind": {"outcome": "$outcome", "requires": "$requires"}}},
+          {"atom": {"fact_type": "approved_constraint", "bind": {"outcome": "$outcome", "requires": "$requires"}}}
+        ]
+      },
+      "examples": {
+        "passes": {
+          "selected_outcome": [{"outcome": "list"}],
+          "edge_scan": [{"outcome": "list"}],
+          "proposed_edge": [{"outcome": "list", "requires": "reader"}],
+          "failed_omission": [{"outcome": "list", "requires": "reader"}],
+          "approved_constraint": []
+        },
+        "fails": {
+          "selected_outcome": [{"outcome": "list"}],
+          "edge_scan": [{"outcome": "list"}],
+          "proposed_edge": [{"outcome": "list", "requires": "reader"}, {"outcome": "list", "requires": "export"}],
+          "failed_omission": [{"outcome": "list", "requires": "reader"}],
+          "approved_constraint": []
+        }
+      }
+    },
+    {
+      "id": "outcome_inventory_complete",
+      "type": "guarded",
+      "remedy": "Supply the complete edge inventory for the selected outcome.",
+      "antecedent": [{"fact_type": "selected_outcome", "bind": {"outcome": "$outcome"}}],
+      "consequent": {"atom": {"fact_type": "edge_scan", "bind": {"outcome": "$outcome"}}},
+      "examples": {
+        "passes": {
+          "selected_outcome": [{"outcome": "list"}],
+          "edge_scan": [{"outcome": "list"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": []
+        },
+        "fails": {
+          "selected_outcome": [{"outcome": "list"}],
+          "edge_scan": [],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": []
+        }
+      }
+    },
+    {
+      "id": "decision_has_application",
+      "type": "guarded",
+      "remedy": "Select first, extend or new for the changed decision.",
+      "antecedent": [{"fact_type": "selected_decision", "bind": {"outcome": "$outcome", "decision": "$decision"}}],
+      "consequent": {
+        "any_of": [
+          {"atom": {"fact_type": "application_route", "bind": {"outcome": "$outcome", "decision": "$decision", "action": "first"}}},
+          {"atom": {"fact_type": "application_route", "bind": {"outcome": "$outcome", "decision": "$decision", "action": "extend"}}},
+          {"atom": {"fact_type": "application_route", "bind": {"outcome": "$outcome", "decision": "$decision", "action": "new"}}}
+        ]
+      },
+      "examples": {
+        "passes": {
+          "selected_outcome": [{"outcome": "list"}], "edge_scan": [{"outcome": "list"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "selected_decision": [{"outcome": "list", "decision": "include"}],
+          "application_route": [{"outcome": "list", "decision": "include", "action": "extend"}]
+        },
+        "fails": {
+          "selected_outcome": [{"outcome": "list"}], "edge_scan": [{"outcome": "list"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "selected_decision": [{"outcome": "list", "decision": "include"}],
+          "application_route": []
+        }
+      }
+    },
+    {
+      "id": "decision_uses_model",
+      "type": "guarded",
+      "remedy": "Register this consumer with adoption --rule ID FILE.py:FUNCTION FACT=true|false and return its GND verdict.",
+      "antecedent": [{"fact_type": "implemented_decision", "bind": {"outcome": "$outcome", "decision": "$decision"}}],
+      "consequent": {"atom": {"fact_type": "modeled_decision", "bind": {"outcome": "$outcome", "decision": "$decision"}}},
+      "examples": {
+        "passes": {
+          "selected_outcome": [{"outcome": "list"}], "edge_scan": [{"outcome": "list"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "implemented_decision": [{"outcome": "list", "decision": "include"}],
+          "modeled_decision": [{"outcome": "list", "decision": "include"}]
+        },
+        "fails": {
+          "selected_outcome": [{"outcome": "list"}], "edge_scan": [{"outcome": "list"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "implemented_decision": [{"outcome": "list", "decision": "include"}],
+          "modeled_decision": []
+        }
+      }
+    }
+  ]
+}

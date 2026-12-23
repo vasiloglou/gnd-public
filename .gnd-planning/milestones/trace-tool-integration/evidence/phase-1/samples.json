@@ -1,0 +1,1372 @@
+{
+ "gnd": "0.7.8",
+ "source": "92096d86 plus 3e9a9bae",
+ "note": "Model warnings are omitted. Streams are cut at 40 lines and lines at 400 characters.",
+ "samples": {
+  "coverage/control": {
+   "argv": [
+    "gnd",
+    "coverage",
+    "<tmp>/model.orm.json"
+   ],
+   "exit": 74,
+   "stdout": [
+    "IO ERROR: <tmp>/model.orm.json crosses symlink component /var"
+   ],
+   "stderr": []
+  },
+  "coverage/A": {
+   "argv": [
+    "gnd",
+    "coverage",
+    "<tmp>/model.orm.json"
+   ],
+   "exit": 74,
+   "stdout": [
+    "IO ERROR: <tmp>/model.orm.json crosses symlink component /var"
+   ],
+   "stderr": []
+  },
+  "coverage/B": {
+   "argv": [
+    "gnd",
+    "coverage",
+    "<tmp>/model.orm.json"
+   ],
+   "exit": 74,
+   "stdout": [
+    "IO ERROR: <tmp>/model.orm.json crosses symlink component /var"
+   ],
+   "stderr": []
+  },
+  "verbalize-model/control": {
+   "argv": [
+    "gnd",
+    "verbalize",
+    "model",
+    "<tmp>/model.orm.json"
+   ],
+   "exit": 0,
+   "stdout": [
+    "=== Header ===",
+    "Complete deterministic ORM review; version=2 model_id=\"urn:gnd-fixture:transition-expense@2\" source={\"confidence\":\"standard\",\"kind\":\"text-conversation\",\"mode\":\"one-shot\"}",
+    "",
+    "=== Object Types ===",
+    "[object-type:approval_chain] ApprovalChain is identified by ChainId. reference={\"mode\":\"popular\",\"value_type\":\"chain_id\"} canonical={\"id\":\"approval_chain\",\"kind\":\"entity\",\"name\":\"ApprovalChain\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"chain_id\"}}",
+    "[object-type:approver] Approver is identified by ApproverName. reference={\"mode\":\"popular\",\"value_type\":\"approver_name\"} canonical={\"id\":\"approver\",\"kind\":\"entity\",\"name\":\"Approver\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"approver_name\"}}",
+    "[object-type:approver_name] ApproverName is a value of type String. canonical={\"id\":\"approver_name\",\"kind\":\"value\",\"name\":\"ApproverName\",\"primitive\":\"String\"}",
+    "[object-type:chain_id] ChainId is a value of type String. canonical={\"id\":\"chain_id\",\"kind\":\"value\",\"name\":\"ChainId\",\"primitive\":\"String\"}",
+    "[object-type:expense] Expense is identified by ExpenseId. reference={\"mode\":\"popular\",\"value_type\":\"expense_id\"} canonical={\"id\":\"expense\",\"kind\":\"entity\",\"name\":\"Expense\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"expense_id\"}}",
+    "[object-type:expense_id] ExpenseId is a value of type Integer. canonical={\"id\":\"expense_id\",\"kind\":\"value\",\"name\":\"ExpenseId\",\"primitive\":\"Integer\"}",
+    "[object-type:expense_status] ExpenseStatus is a value of type String. canonical={\"id\":\"expense_status\",\"kind\":\"value\",\"name\":\"ExpenseStatus\",\"primitive\":\"String\"}",
+    "[object-type:paid_on] PaidOn is a value of type Date. canonical={\"id\":\"paid_on\",\"kind\":\"value\",\"name\":\"PaidOn\",\"primitive\":\"Date\"}",
+    "[object-type:reimbursement_amount] ReimbursementAmount is a value of type Integer. canonical={\"id\":\"reimbursement_amount\",\"kind\":\"value\",\"name\":\"ReimbursementAmount\",\"primitive\":\"Integer\"}",
+    "[object-type:submission_id] SubmissionId is a value of type String. canonical={\"id\":\"submission_id\",\"kind\":\"value\",\"name\":\"SubmissionId\",\"primitive\":\"String\"}",
+    "[object-type:tag] Tag is a value of type String. canonical={\"id\":\"tag\",\"kind\":\"value\",\"name\":\"Tag\",\"primitive\":\"String\"}",
+    "[object-type:threshold_eur] ThresholdEur is a value of type Integer. canonical={\"id\":\"threshold_eur\",\"kind\":\"value\",\"name\":\"ThresholdEur\",\"primitive\":\"Integer\"}",
+    "[object-type:workday_submission] WorkdaySubmission is identified by SubmissionId. reference={\"mode\":\"popular\",\"value_type\":\"submission_id\"} canonical={\"id\":\"workday_submission\",\"kind\":\"entity\",\"name\":\"WorkdaySubmission\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"submission_id\"}}",
+    "",
+    "=== Fact Types ===",
+    "[fact-type:chain_has_threshold] ApprovalChain has threshold ThresholdEur. reading=\"{ApprovalChain} has threshold {ThresholdEur}\" canonical={\"id\":\"chain_has_threshold\",\"reading\":\"{ApprovalChain} has threshold {ThresholdEur}\"}",
+    "[role:chain_has_threshold:chain] chain is played by ApprovalChain. canonical={\"object_type\":\"approval_chain\",\"role_name\":\"chain\"}",
+    "[role:chain_has_threshold:threshold] threshold is played by ThresholdEur. canonical={\"object_type\":\"threshold_eur\",\"role_name\":\"threshold\"}",
+    "[constraint:fact_types[chain_has_threshold]:uniqueness:c235a58757782c1b6ba7651b65ba53d94d678ad04a355393550da7879aac2910:0] [from explicit, confirmed; modality=alethic] Each combination of chain occurs at most once. source=explicit status=confirmed modality=alethic provenance={\"csdp_step\":4,\"user_quote\":\"A chain has one approval threshold.\"} canonical={\"id\":\"one_threshold_per_chain\",\"modality\":\"ale",
+    "[fact-type:expense_approved_by] Expense is approved by Approver. reading=\"{Expense} is approved by {Approver}\" canonical={\"id\":\"expense_approved_by\",\"reading\":\"{Expense} is approved by {Approver}\"}",
+    "[role:expense_approved_by:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
+    "[role:expense_approved_by:approver] approver is played by Approver. canonical={\"object_type\":\"approver\",\"role_name\":\"approver\"}",
+    "[constraint:fact_types[expense_approved_by]:uniqueness:8fce9333038404fbeea18c1678e5c3d9a8ba3c7e53298371b724919d155cba09:0] [from explicit, confirmed; modality=alethic] Each combination of expense occurs at most once. source=explicit status=confirmed modality=alethic provenance={\"csdp_step\":4,\"user_quote\":\"One approver signs off on an expense.\"} canonical={\"id\":\"one_approver_per_expense\",\"modality\"",
+    "[fact-type:expense_has_status] Expense has status ExpenseStatus. reading=\"{Expense} has status {ExpenseStatus}\" canonical={\"id\":\"expense_has_status\",\"reading\":\"{Expense} has status {ExpenseStatus}\"}",
+    "[role:expense_has_status:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
+    "[role:expense_has_status:status] status is played by ExpenseStatus. canonical={\"object_type\":\"expense_status\",\"role_name\":\"status\"}",
+    "[constraint:fact_types[expense_has_status]:mandatory:e35deb6b00038277aacbad95066d809471a73a62ff4e219c432e518206e6479c:0] [from explicit, confirmed; modality=alethic] Each instance must play role expense. source=explicit status=confirmed modality=alethic provenance={\"csdp_step\":4,\"user_quote\":\"Every expense has a state from the moment it is filed.\"} canonical={\"modality\":\"alethic\",\"provenance\":{\"cs",
+    "[constraint:fact_types[expense_has_status]:uniqueness:b00c01100a654454a0da0ac6b3282c345ab8f77c49d40501d7dcebbc7b9d495c:0] [from explicit, confirmed; modality=alethic] Each combination of expense occurs at most once. source=explicit status=confirmed modality=alethic provenance={\"csdp_step\":4,\"user_quote\":\"An expense is in exactly one state at a time.\"} canonical={\"id\":\"one_status_per_expense\",\"moda",
+    "[fact-type:expense_has_tag] Expense is tagged Tag. reading=\"{Expense} is tagged {Tag}\" canonical={\"id\":\"expense_has_tag\",\"reading\":\"{Expense} is tagged {Tag}\"}",
+    "[role:expense_has_tag:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
+    "[role:expense_has_tag:tag] tag is played by Tag. canonical={\"object_type\":\"tag\",\"role_name\":\"tag\"}",
+    "[fact-type:expense_is_urgent] Expense is urgent. reading=\"{Expense} is urgent\" canonical={\"id\":\"expense_is_urgent\",\"reading\":\"{Expense} is urgent\"}",
+    "[role:expense_is_urgent:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
+    "[fact-type:expense_reimbursed] Expense is reimbursed ReimbursementAmount on PaidOn. reading=\"{Expense} is reimbursed {ReimbursementAmount} on {PaidOn}\" canonical={\"id\":\"expense_reimbursed\",\"reading\":\"{Expense} is reimbursed {ReimbursementAmount} on {PaidOn}\"}",
+    "[role:expense_reimbursed:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
+    "[role:expense_reimbursed:amount] amount is played by ReimbursementAmount. canonical={\"object_type\":\"reimbursement_amount\",\"role_name\":\"amount\"}",
+    "... 76 more lines"
+   ],
+   "stderr": []
+  },
+  "verbalize-model/A": {
+   "argv": [
+    "gnd",
+    "verbalize",
+    "model",
+    "<tmp>/model.orm.json"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
+   ],
+   "stderr": []
+  },
+  "verbalize-model/B": {
+   "argv": [
+    "gnd",
+    "verbalize",
+    "model",
+    "<tmp>/model.orm.json"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
+   ],
+   "stderr": []
+  },
+  "extract/control": {
+   "argv": [
+    "gnd",
+    "extract",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 0,
+   "stdout": [
+    "extracted bundle for <tmp>/model.orm.json -> <tmp>/out",
+    "  model.orm.projection.schema.json",
+    "  model.orm.verbalization.txt",
+    "  model.orm.applicable.json",
+    "  model.orm.artifacts.json"
+   ],
+   "stderr": []
+  },
+  "extract/A": {
+   "argv": [
+    "gnd",
+    "extract",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
+   ],
+   "stderr": []
+  },
+  "extract/B": {
+   "argv": [
+    "gnd",
+    "extract",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
+   ],
+   "stderr": []
+  },
+  "validate/control": {
+   "argv": [
+    "gnd",
+    "validate",
+    "<tmp>/model.orm.json"
+   ],
+   "exit": 0,
+   "stdout": [
+    "OK: <tmp>/model.orm.json is a valid GND ORM model"
+   ],
+   "stderr": []
+  },
+  "validate/A": {
+   "argv": [
+    "gnd",
+    "validate",
+    "<tmp>/model.orm.json"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
+   ],
+   "stderr": []
+  },
+  "validate/B": {
+   "argv": [
+    "gnd",
+    "validate",
+    "<tmp>/model.orm.json"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
+   ],
+   "stderr": []
+  },
+  "validate-trace/control": {
+   "argv": [
+    "gnd",
+    "validate",
+    "<tmp>/model.orm.json",
+    "--trace"
+   ],
+   "exit": 0,
+   "stdout": [
+    "TRACE",
+    "  model_digest      sha256:7ba327a9d4413ccdbe1cd94d5b7845814f470d8df1122cb1af17445283418f42",
+    "  operations_digest sha256:5e03c615a61b08d89abeaf6ed2e918dadf96e2f07198d48c0380df1fb38c8009",
+    "COMPILED OBLIGATIONS",
+    "  Eligible standing subsets: snapshots check these only with --compiled-operations.",
+    "  Step preconditions, dynamic rules and frames still require a walk.",
+    "  [alethic] reimburse_expense.pre_submitted -> every expense_reimbursed fact has a matching expense_submitted_to_workday fact",
+    "      $.operations[id=reimburse_expense].compiled[0]",
+    "  [deontic] reimburse_expense.pre_has_approver -> every expense_reimbursed fact has a matching expense_approved_by fact",
+    "      $.operations[id=reimburse_expense].compiled[1]",
+    "RETAINED (transition-only)",
+    "  approve_expense.pre_draft: transition-only: atom carries a literal",
+    "  submit_expense_to_workday.pre_approved: transition-only: atom carries a literal",
+    "  reimburse_expense.pre_settled: transition-only: conjunctive precondition of 2 atoms",
+    "  submit_pair.pre_both_approved: transition-only: conjunctive precondition of 2 atoms",
+    "DERIVATION STABILITY",
+    "  (none)",
+    "FRAME MODALITY BY FACT TYPE",
+    "  chain_has_threshold: alethic (close_chain, lower_chain_threshold, raise_chain_threshold, set_initial_threshold)",
+    "  expense_approved_by: alethic (approve_expense)",
+    "  expense_has_status: deontic (submit_expense_to_workday)",
+    "  expense_has_tag: alethic (annotate_expense, clear_tags, tag_expense, tag_expense_pair)",
+    "  expense_is_urgent: alethic (flag_expense)",
+    "  expense_reimbursed: alethic (reimburse_expense)",
+    "  expense_submitted_to_workday: deontic (submit_expense_to_workday)",
+    "OK: <tmp>/model.orm.json is a valid GND ORM model"
+   ],
+   "stderr": []
+  },
+  "validate-trace/A": {
+   "argv": [
+    "gnd",
+    "validate",
+    "<tmp>/model.orm.json",
+    "--trace"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
+   ],
+   "stderr": []
+  },
+  "validate-trace/B": {
+   "argv": [
+    "gnd",
+    "validate",
+    "<tmp>/model.orm.json",
+    "--trace"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
+   ],
+   "stderr": []
+  },
+  "check-snapshot/control": {
+   "argv": [
+    "gnd",
+    "check",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml"
+   ],
+   "exit": 0,
+   "stdout": [
+    "BLOCKING (alethic)",
+    "  (none)",
+    "ADVISORY (deontic)",
+    "  (none)",
+    "pass=6 fail=0 warning=0 unchecked=0 vacuous=0",
+    "COVERAGE",
+    "  expense_has_status: declared, facts=5",
+    "  expense_approved_by: declared, facts=2",
+    "  expense_submitted_to_workday: declared, facts=2",
+    "  chain_has_threshold: declared, facts=1",
+    "  expense_is_urgent: declared, facts=1",
+    "  expense_has_tag: declared, facts=3",
+    "  expense_reimbursed: declared, facts=1"
+   ],
+   "stderr": []
+  },
+  "check-snapshot/A": {
+   "argv": [
+    "gnd",
+    "check",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
+   ],
+   "stderr": []
+  },
+  "check-snapshot/B": {
+   "argv": [
+    "gnd",
+    "check",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
+   ],
+   "stderr": []
+  },
+  "check-audit/control": {
+   "argv": [
+    "gnd",
+    "check",
+    "<tmp>/model.orm.json",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json",
+    "--post",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
+   ],
+   "exit": 0,
+   "stdout": [
+    "PRE-STATE",
+    "STEP 1 (approve_expense)",
+    "STEP 2 (submit_expense_to_workday)",
+    "FRAME",
+    "  expense_approved_by: alethic (all-alethic; approve_expense)",
+    "  expense_has_status: deontic (deontic-toucher; submit_expense_to_workday)",
+    "  expense_submitted_to_workday: deontic (deontic-toucher; submit_expense_to_workday)",
+    "POST-STATE"
+   ],
+   "stderr": []
+  },
+  "check-audit/A": {
+   "argv": [
+    "gnd",
+    "check",
+    "<tmp>/model.orm.json",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json",
+    "--post",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
+   ],
+   "stderr": []
+  },
+  "check-audit/B": {
+   "argv": [
+    "gnd",
+    "check",
+    "<tmp>/model.orm.json",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json",
+    "--post",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
+   ],
+   "stderr": []
+  },
+  "check-plan/control": {
+   "argv": [
+    "gnd",
+    "check",
+    "<tmp>/model.orm.json",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json"
+   ],
+   "exit": 0,
+   "stdout": [
+    "PRE-STATE",
+    "STEP 1 (approve_expense)",
+    "STEP 2 (submit_expense_to_workday)",
+    "COMPUTED POST",
+    "{\"facts\": {\"chain_has_threshold\": [{\"chain\": \"c-1\", \"threshold\": 500}], \"expense_approved_by\": [{\"approver\": \"bob\", \"expense\": 42}, {\"approver\": \"carol\", \"expense\": 43}, {\"approver\": \"alice\", \"expense\": 41}], \"expense_has_status\": [{\"expense\": 41, \"status\": \"submitted\"}, {\"expense\": 42, \"status\": \"submitted\"}, {\"expense\": 43, \"status\": \"submitted\"}, {\"expense\": 44, \"status\": \"draft\"}, {\"expense\": ",
+    "FRAME COMPARISON: not applicable -- post is computed",
+    "POST-STATE"
+   ],
+   "stderr": []
+  },
+  "check-plan/A": {
+   "argv": [
+    "gnd",
+    "check",
+    "<tmp>/model.orm.json",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
+   ],
+   "stderr": []
+  },
+  "check-plan/B": {
+   "argv": [
+    "gnd",
+    "check",
+    "<tmp>/model.orm.json",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
+   ],
+   "stderr": []
+  },
+  "verify/control": {
+   "argv": [
+    "gnd",
+    "verify",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--no-extraction"
+   ],
+   "exit": 0,
+   "stdout": [
+    "EXTRACTION: state=skipped (extraction opted out (--no-extraction))",
+    "BLOCKING (alethic)",
+    "  (none)",
+    "ADVISORY (deontic)",
+    "  (none)",
+    "pass=6 fail=0 warning=0 unchecked=0 vacuous=0",
+    "COVERAGE",
+    "  expense_has_status: declared, facts=5",
+    "  expense_approved_by: declared, facts=2",
+    "  expense_submitted_to_workday: declared, facts=2",
+    "  chain_has_threshold: declared, facts=1",
+    "  expense_is_urgent: declared, facts=1",
+    "  expense_has_tag: declared, facts=3",
+    "  expense_reimbursed: declared, facts=1"
+   ],
+   "stderr": []
+  },
+  "verify/A": {
+   "argv": [
+    "gnd",
+    "verify",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--no-extraction"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
+   ],
+   "stderr": []
+  },
+  "verify/B": {
+   "argv": [
+    "gnd",
+    "verify",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--no-extraction"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
+   ],
+   "stderr": []
+  },
+  "verbalize-population/control": {
+   "argv": [
+    "gnd",
+    "verbalize",
+    "population",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml"
+   ],
+   "exit": 0,
+   "stdout": [
+    "FACT chain_has_threshold[0]: 'c-1' has threshold '500'.",
+    "FACT expense_approved_by[0]: '42' is approved by 'bob'.",
+    "FACT expense_approved_by[1]: '43' is approved by 'carol'.",
+    "FACT expense_has_status[0]: '41' has status 'draft'.",
+    "FACT expense_has_status[1]: '42' has status 'submitted'.",
+    "FACT expense_has_status[2]: '43' has status 'submitted'.",
+    "FACT expense_has_status[3]: '44' has status 'draft'.",
+    "FACT expense_has_status[4]: '45' has status 'submitted'.",
+    "FACT expense_has_tag[0]: '41' is tagged 'new'.",
+    "FACT expense_has_tag[1]: '42' is tagged 'travel'.",
+    "FACT expense_has_tag[2]: '42' is tagged 'urgent'.",
+    "FACT expense_is_urgent[0]: '42' is urgent.",
+    "FACT expense_reimbursed[0]: '42' is reimbursed '900' on '2026-07-30'.",
+    "FACT expense_submitted_to_workday[0]: '42' is submitted to Workday as 'WD-8000'.",
+    "FACT expense_submitted_to_workday[1]: '43' is submitted to Workday as 'WD-8003'."
+   ],
+   "stderr": []
+  },
+  "verbalize-population/A": {
+   "argv": [
+    "gnd",
+    "verbalize",
+    "population",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "invalid model, population, anchors, or document"
+   ]
+  },
+  "verbalize-population/B": {
+   "argv": [
+    "gnd",
+    "verbalize",
+    "population",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "invalid model, population, anchors, or document"
+   ]
+  },
+  "why-not/control": {
+   "argv": [
+    "gnd",
+    "why-not",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/compiled-snapshot/nonnumeric.pop.json",
+    "--fact-type",
+    "question_literal"
+   ],
+   "exit": 0,
+   "stdout": [
+    "{\"clauses\": [{\"blocker\": {\"asserted_not_read\": false, \"derivation\": \"base\", \"fact_type\": \"question_mentions_literal\", \"ground\": false, \"index\": 0, \"kind\": \"atom\", \"near_miss_count\": 0, \"near_miss_truncated\": false, \"near_misses\": \"redacted\", \"roles\": {\"fact_type\": {\"bound\": false, \"variable\": \"$f\"}, \"literal\": {\"bound\": false, \"variable\": \"$l\"}, \"role\": {\"bound\": false, \"variable\": \"$r\"}}, \"sample"
+   ],
+   "stderr": []
+  },
+  "why-not/A": {
+   "argv": [
+    "gnd",
+    "why-not",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/compiled-snapshot/nonnumeric.pop.json",
+    "--fact-type",
+    "question_literal"
+   ],
+   "exit": 3,
+   "stdout": [
+    "{\"clauses\": [], \"exit_code\": 3, \"fact_type\": null, \"mode\": null, \"order\": null, \"reason\": \"input-invalid\", \"schema_version\": \"gnd-why-not/2\", \"status\": \"refused\", \"unavailable\": null, \"view\": \"redacted\", \"work\": {}}"
+   ],
+   "stderr": []
+  },
+  "why-not/B": {
+   "argv": [
+    "gnd",
+    "why-not",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/compiled-snapshot/nonnumeric.pop.json",
+    "--fact-type",
+    "question_literal"
+   ],
+   "exit": 3,
+   "stdout": [
+    "{\"clauses\": [], \"exit_code\": 3, \"fact_type\": null, \"mode\": null, \"order\": null, \"reason\": \"input-invalid\", \"schema_version\": \"gnd-why-not/2\", \"status\": \"refused\", \"unavailable\": null, \"view\": \"redacted\", \"work\": {}}"
+   ],
+   "stderr": []
+  },
+  "diff/control": {
+   "argv": [
+    "gnd",
+    "diff",
+    "<tmp>/model.orm.json",
+    "<tmp>/edited.orm.json"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "ERROR: diff:model-symlink"
+   ]
+  },
+  "diff/A": {
+   "argv": [
+    "gnd",
+    "diff",
+    "<tmp>/model.orm.json",
+    "<tmp>/edited.orm.json"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "ERROR: diff:model-symlink"
+   ]
+  },
+  "diff/B": {
+   "argv": [
+    "gnd",
+    "diff",
+    "<tmp>/model.orm.json",
+    "<tmp>/edited.orm.json"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "ERROR: diff:model-symlink"
+   ]
+  },
+  "export-pyrel/control": {
+   "argv": [
+    "gnd",
+    "export",
+    "pyrel",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 0,
+   "stdout": [
+    "Exported PyRel program to <tmp>/out"
+   ],
+   "stderr": []
+  },
+  "export-pyrel/A": {
+   "argv": [
+    "gnd",
+    "export",
+    "pyrel",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 0,
+   "stdout": [
+    "Exported PyRel program to <tmp>/out"
+   ],
+   "stderr": []
+  },
+  "export-pyrel/B": {
+   "argv": [
+    "gnd",
+    "export",
+    "pyrel",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 0,
+   "stdout": [
+    "Exported PyRel program to <tmp>/out"
+   ],
+   "stderr": []
+  },
+  "export-pyrel-rules-duckdb/control": {
+   "argv": [
+    "gnd",
+    "export",
+    "pyrel",
+    "<tmp>/model.orm.json",
+    "--rules",
+    "duckdb",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 0,
+   "stdout": [
+    "Exported the model's rules as PyRel requirements (duckdb version) to <tmp>/out"
+   ],
+   "stderr": []
+  },
+  "export-pyrel-rules-duckdb/A": {
+   "argv": [
+    "gnd",
+    "export",
+    "pyrel",
+    "<tmp>/model.orm.json",
+    "--rules",
+    "duckdb",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "cannot write the rules program: invalid model: model validation failed: $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
+   ]
+  },
+  "export-pyrel-rules-duckdb/B": {
+   "argv": [
+    "gnd",
+    "export",
+    "pyrel",
+    "<tmp>/model.orm.json",
+    "--rules",
+    "duckdb",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "cannot write the rules program: invalid model: model validation failed: $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
+   ]
+  },
+  "export-pyrel-rules-lqp/control": {
+   "argv": [
+    "gnd",
+    "export",
+    "pyrel",
+    "<tmp>/model.orm.json",
+    "--rules",
+    "lqp",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 0,
+   "stdout": [
+    "Exported the model's rules as PyRel requirements (lqp version) to <tmp>/out"
+   ],
+   "stderr": []
+  },
+  "export-pyrel-rules-lqp/A": {
+   "argv": [
+    "gnd",
+    "export",
+    "pyrel",
+    "<tmp>/model.orm.json",
+    "--rules",
+    "lqp",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "cannot write the rules program: invalid model: model validation failed: $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
+   ]
+  },
+  "export-pyrel-rules-lqp/B": {
+   "argv": [
+    "gnd",
+    "export",
+    "pyrel",
+    "<tmp>/model.orm.json",
+    "--rules",
+    "lqp",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "cannot write the rules program: invalid model: model validation failed: $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
+   ]
+  },
+  "export-souffle/control": {
+   "argv": [
+    "gnd",
+    "export",
+    "souffle",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--raw",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 0,
+   "stdout": [
+    "{\"version\": 1, \"kind\": \"souffle-export-result\", \"exit_code\": 0, \"status\": \"exported\", \"reason\": null, \"assurance\": \"none\", \"counts\": {\"fact_types\": 7, \"clauses\": 0, \"input_rows\": 15, \"encoded_cells\": 30, \"emission_visits\": 66}}"
+   ],
+   "stderr": []
+  },
+  "export-souffle/A": {
+   "argv": [
+    "gnd",
+    "export",
+    "souffle",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--raw",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [
+    "{\"version\": 1, \"kind\": \"souffle-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"counts\": {\"fact_types\": 0, \"clauses\": 0, \"input_rows\": 0, \"encoded_cells\": 0, \"emission_visits\": 0}}"
+   ],
+   "stderr": []
+  },
+  "export-souffle/B": {
+   "argv": [
+    "gnd",
+    "export",
+    "souffle",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--raw",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [
+    "{\"version\": 1, \"kind\": \"souffle-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"counts\": {\"fact_types\": 0, \"clauses\": 0, \"input_rows\": 0, \"encoded_cells\": 0, \"emission_visits\": 0}}"
+   ],
+   "stderr": []
+  },
+  "export-lean/control": {
+   "argv": [
+    "gnd",
+    "export",
+    "lean",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--toolchain",
+    "leanprover/lean4:v4.32.0"
+   ],
+   "exit": 2,
+   "stdout": [
+    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 2, \"status\": \"unsupported\", \"reason\": \"fragment-unsupported\", \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 0, \"fact_types\": 0, \"clauses\": 0, \"constraints\": 0, \"carrier_values\": 0, \"input_rows\": 0, \"emission_visits\": 0}}"
+   ],
+   "stderr": []
+  },
+  "export-lean/A": {
+   "argv": [
+    "gnd",
+    "export",
+    "lean",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--toolchain",
+    "leanprover/lean4:v4.32.0"
+   ],
+   "exit": 3,
+   "stdout": [
+    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 0, \"fact_types\": 0, \"clauses\": 0, \"constraints\": 0, \"carrier_values\": 0, \"input_rows\": 0, \"emission_visits\": 0}}"
+   ],
+   "stderr": []
+  },
+  "export-lean/B": {
+   "argv": [
+    "gnd",
+    "export",
+    "lean",
+    "<tmp>/model.orm.json",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--toolchain",
+    "leanprover/lean4:v4.32.0"
+   ],
+   "exit": 3,
+   "stdout": [
+    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 0, \"fact_types\": 0, \"clauses\": 0, \"constraints\": 0, \"carrier_values\": 0, \"input_rows\": 0, \"emission_visits\": 0}}"
+   ],
+   "stderr": []
+  },
+  "export-lean-operation-free/control": {
+   "argv": [
+    "gnd",
+    "export",
+    "lean",
+    "<tmp>/model.orm.json",
+    "<tmp>/population.json",
+    "--toolchain",
+    "leanprover/lean4:v4.32.0"
+   ],
+   "exit": 0,
+   "stdout": [
+    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 0, \"status\": \"exported\", \"reason\": null, \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 1, \"fact_types\": 2, \"clauses\": 0, \"constraints\": 0, \"input_rows\": 2, \"carrier_values\": 1, \"emission_visits\": 7}}"
+   ],
+   "stderr": []
+  },
+  "export-lean-operation-free/A": {
+   "argv": [
+    "gnd",
+    "export",
+    "lean",
+    "<tmp>/model.orm.json",
+    "<tmp>/population.json",
+    "--toolchain",
+    "leanprover/lean4:v4.32.0"
+   ],
+   "exit": 3,
+   "stdout": [
+    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 0, \"fact_types\": 0, \"clauses\": 0, \"constraints\": 0, \"carrier_values\": 0, \"input_rows\": 0, \"emission_visits\": 0}}"
+   ],
+   "stderr": []
+  },
+  "export-ossie/control": {
+   "argv": [
+    "gnd",
+    "export",
+    "ossie",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out",
+    "--loss-report",
+    "<tmp>/out.loss"
+   ],
+   "exit": 0,
+   "stdout": [
+    "Exported Ossie ontology to <tmp>/out",
+    "Exported Ossie semantic model and mapping to <tmp>/out.semantic_model.yaml and <tmp>/out.mapping.yaml"
+   ],
+   "stderr": []
+  },
+  "export-ossie/A": {
+   "argv": [
+    "gnd",
+    "export",
+    "ossie",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out",
+    "--loss-report",
+    "<tmp>/out.loss"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "invalid Ossie export input: model validation failed: $: Additional properties are not allowed ('trace_rules' was unexpected)"
+   ]
+  },
+  "export-ossie/B": {
+   "argv": [
+    "gnd",
+    "export",
+    "ossie",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out",
+    "--loss-report",
+    "<tmp>/out.loss"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "invalid Ossie export input: model validation failed: $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ]
+  },
+  "export-ilp/control": {
+   "argv": [
+    "gnd",
+    "export",
+    "ilp",
+    "<tmp>/model.orm.json",
+    "--labels",
+    "<tmp>/labels.json",
+    "--target",
+    "neutral",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 0,
+   "stdout": [
+    "EXPORTED 2 examples and 4 facts to <tmp>/out (neutral)",
+    "export_sha256 ab0dcbbc7de8532dd979ade73d7ed3508ce0a925afe58c02db49034d8fc7975f",
+    "work 6 (ceiling 500002)"
+   ],
+   "stderr": []
+  },
+  "export-ilp/A": {
+   "argv": [
+    "gnd",
+    "export",
+    "ilp",
+    "<tmp>/model.orm.json",
+    "--labels",
+    "<tmp>/labels.json",
+    "--target",
+    "neutral",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "invalid model: model validation failed: $: Additional properties are not allowed ('trace_rules' was unexpected)"
+   ]
+  },
+  "export-ilp/B": {
+   "argv": [
+    "gnd",
+    "export",
+    "ilp",
+    "<tmp>/model.orm.json",
+    "--labels",
+    "<tmp>/labels.json",
+    "--target",
+    "neutral",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "invalid model: model validation failed: $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ]
+  },
+  "codegen/control": {
+   "argv": [
+    "gnd",
+    "codegen",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 0,
+   "stdout": [
+    "generated project for <tmp>/model.orm.json -> <tmp>/out",
+    "  model_orm/__init__.py [derived] created",
+    "  model_orm/tools.py [derived] created",
+    "  artifacts/model.orm.projection.schema.json [derived] created",
+    "  artifacts/model.orm.verbalization.txt [derived] created",
+    "  artifacts/model.orm.applicable.json [derived] created",
+    "  artifacts/model.orm.artifacts.json [derived] created",
+    "  SKILL.md [derived] created",
+    "  architecture.contract.yaml [extension] created",
+    "  test_architecture_smoke_transition_expense.py [extension] created",
+    "  references/gnd-model-orm-notes.md [extension] created",
+    "  pyproject.toml [extension] created"
+   ],
+   "stderr": []
+  },
+  "codegen/A": {
+   "argv": [
+    "gnd",
+    "codegen",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
+   ],
+   "stderr": []
+  },
+  "codegen/B": {
+   "argv": [
+    "gnd",
+    "codegen",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
+   ],
+   "stderr": []
+  },
+  "conformance/control": {
+   "argv": [
+    "gnd",
+    "conformance",
+    "<tmp>/model.orm.json",
+    "<tmp>/project"
+   ],
+   "exit": 0,
+   "stdout": [
+    "conformance for model.orm.json (11 recorded file(s))",
+    "  integrity: 0 finding(s)",
+    "  currency: 0 finding(s)",
+    "  structural: 0 finding(s)",
+    "  architecture: 0 finding(s)",
+    "",
+    "architecture declaration: architecture.contract.yaml sha256 39304253d2e1612d439bc307d1b70aa33f245659b9fa5ff079024923fe483e8d",
+    "  declared: 0 module(s), 0 symbol(s), 4 artifact(s), 0 artifact requirement(s), 0 entry point(s), 0 smoke row(s)",
+    "  scanned: 1 file(s) whose bytes assertion #4 obtained",
+    "    architecture.contract.yaml",
+    "",
+    "no drift: 7 derived file(s) match the manifest, the model has not moved since generation, and 7 model fact type(s) are named by the emitted surface",
+    "",
+    "unexamined by integrity: 4 file(s) not digest-gated",
+    "  architecture.contract.yaml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  pyproject.toml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  references/gnd-model-orm-notes.md [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  test_architecture_smoke_transition_expense.py [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "",
+    "limits of a green result:",
+    "  manifest-co-edit: a manifest cannot record its own digest, so an edit to a derived file that is CO-EDITED with its manifest entry is undetectable by digest comparison; this is an integrity bound, not tamper evidence (gnd doctor has the identical limit)",
+    "  extension-unexamined: extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  green-is-not-correctness: a green digest comparison says the derived surface is unedited and current, never that the generated code is correct (G-08)",
+    "  structural-surface-only: assertion #3 binds the NAMES and SIGNATURES of the emitted tools to the fact types and role names that the model declares; it does not read a function body. A tool whose name and parameters agree with the model may still compute the wrong thing, and the only check that catches that is the runtime verifier over the population the generated agent actually produces",
+    "  architecture-static-only: assertion #4 checks declared paths, module-level positional shape, fact-type membership, recognized path expressions and whole-AST flag or subcommand string presence without executing project code; string presence does not prove argparse wiring, declared exits are unverified without smoke rows, unrecognized expressions and cross-module indirection are not guessed, compu"
+   ],
+   "stderr": []
+  },
+  "conformance/A": {
+   "argv": [
+    "gnd",
+    "conformance",
+    "<tmp>/model.orm.json",
+    "<tmp>/project"
+   ],
+   "exit": 3,
+   "stdout": [
+    "conformance for model.orm.json (11 recorded file(s))",
+    "ERROR: model.orm.json did not load (cause: invalid-model), so the structural assertion could not run — this is NOT a conformance finding, and nothing was established about the generated project in either direction",
+    "  integrity: 0 finding(s)",
+    "  currency: 1 finding(s)",
+    "  structural: DID NOT RUN — this is not a pass",
+    "  architecture: DID NOT RUN — this is not a pass",
+    "",
+    "architecture declaration: no readable contract binding",
+    "  declared: unavailable",
+    "  scanned: 0 file(s) whose bytes assertion #4 obtained",
+    "",
+    "DRIFT [model-digest-mismatch] model.orm.json: the model moved and the code did not: model.orm.json hashes to 27f2e8bc04d4… now, and the manifest was written against 72bfa77fc3c9…. Re-run `gnd codegen` to bring the generated project back to the model",
+    "",
+    "unexamined by integrity: 4 file(s) not digest-gated",
+    "  architecture.contract.yaml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  pyproject.toml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  references/gnd-model-orm-notes.md [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  test_architecture_smoke_transition_expense.py [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "",
+    "limits of a green result:",
+    "  manifest-co-edit: a manifest cannot record its own digest, so an edit to a derived file that is CO-EDITED with its manifest entry is undetectable by digest comparison; this is an integrity bound, not tamper evidence (gnd doctor has the identical limit)",
+    "  extension-unexamined: extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  green-is-not-correctness: a green digest comparison says the derived surface is unedited and current, never that the generated code is correct (G-08)",
+    "  structural-surface-only: assertion #3 binds the NAMES and SIGNATURES of the emitted tools to the fact types and role names that the model declares; it does not read a function body. A tool whose name and parameters agree with the model may still compute the wrong thing, and the only check that catches that is the runtime verifier over the population the generated agent actually produces",
+    "  architecture-static-only: assertion #4 checks declared paths, module-level positional shape, fact-type membership, recognized path expressions and whole-AST flag or subcommand string presence without executing project code; string presence does not prove argparse wiring, declared exits are unverified without smoke rows, unrecognized expressions and cross-module indirection are not guessed, compu"
+   ],
+   "stderr": []
+  },
+  "conformance/B": {
+   "argv": [
+    "gnd",
+    "conformance",
+    "<tmp>/model.orm.json",
+    "<tmp>/project"
+   ],
+   "exit": 3,
+   "stdout": [
+    "conformance for model.orm.json (11 recorded file(s))",
+    "ERROR: model.orm.json did not load (cause: invalid-model), so the structural assertion could not run — this is NOT a conformance finding, and nothing was established about the generated project in either direction",
+    "  integrity: 0 finding(s)",
+    "  currency: 1 finding(s)",
+    "  structural: DID NOT RUN — this is not a pass",
+    "  architecture: DID NOT RUN — this is not a pass",
+    "",
+    "architecture declaration: no readable contract binding",
+    "  declared: unavailable",
+    "  scanned: 0 file(s) whose bytes assertion #4 obtained",
+    "",
+    "DRIFT [model-digest-mismatch] model.orm.json: the model moved and the code did not: model.orm.json hashes to 296177544eb2… now, and the manifest was written against 72bfa77fc3c9…. Re-run `gnd codegen` to bring the generated project back to the model",
+    "",
+    "unexamined by integrity: 4 file(s) not digest-gated",
+    "  architecture.contract.yaml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  pyproject.toml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  references/gnd-model-orm-notes.md [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  test_architecture_smoke_transition_expense.py [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "",
+    "limits of a green result:",
+    "  manifest-co-edit: a manifest cannot record its own digest, so an edit to a derived file that is CO-EDITED with its manifest entry is undetectable by digest comparison; this is an integrity bound, not tamper evidence (gnd doctor has the identical limit)",
+    "  extension-unexamined: extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  green-is-not-correctness: a green digest comparison says the derived surface is unedited and current, never that the generated code is correct (G-08)",
+    "  structural-surface-only: assertion #3 binds the NAMES and SIGNATURES of the emitted tools to the fact types and role names that the model declares; it does not read a function body. A tool whose name and parameters agree with the model may still compute the wrong thing, and the only check that catches that is the runtime verifier over the population the generated agent actually produces",
+    "  architecture-static-only: assertion #4 checks declared paths, module-level positional shape, fact-type membership, recognized path expressions and whole-AST flag or subcommand string presence without executing project code; string presence does not prove argparse wiring, declared exits are unverified without smoke rows, unrecognized expressions and cross-module indirection are not guessed, compu"
+   ],
+   "stderr": []
+  },
+  "synth/control": {
+   "argv": [
+    "gnd",
+    "synth",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 0,
+   "stdout": [
+    "OK: wrote 1 conforming population(s) under <tmp>/out",
+    "  seed 6322790344510432676: <tmp>/out/conforming/model.orm.conforming.seed6322790344510432676.json (band 0, conforming)",
+    "  pool: conforming/pool.5a638d9dcdc4414f.pool.json (5a638d9dcdc4414f)"
+   ],
+   "stderr": []
+  },
+  "synth/A": {
+   "argv": [
+    "gnd",
+    "synth",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR: <tmp>/model.orm.json: model validation failed: $: Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "stderr": []
+  },
+  "synth/B": {
+   "argv": [
+    "gnd",
+    "synth",
+    "<tmp>/model.orm.json",
+    "--out",
+    "<tmp>/out"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR: <tmp>/model.orm.json: model validation failed: $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "stderr": []
+  },
+  "malformed/wrong-type": {
+   "argv": [
+    "gnd",
+    "check",
+    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json",
+    "--post",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.steps[1].bindings.expense: step 1 binds 'forty-one' to parameter 'expense' of 'approve_expense', declared 'expense' whose values are Integer [transition:binding-type]"
+   ],
+   "stderr": []
+  },
+  "malformed/missing": {
+   "argv": [
+    "gnd",
+    "check",
+    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json",
+    "--post",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.steps[1].bindings: step 1 binds ['expense'] for operation 'approve_expense', which declares ['approver', 'expense']; missing ['approver'] [transition:bindings-mismatch]"
+   ],
+   "stderr": []
+  },
+  "malformed/extra": {
+   "argv": [
+    "gnd",
+    "check",
+    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json",
+    "--post",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.steps[1].bindings: step 1 binds ['approver', 'expense', 'note'] for operation 'approve_expense', which declares ['approver', 'expense']; unexpected ['note'] [transition:bindings-mismatch]"
+   ],
+   "stderr": []
+  },
+  "malformed/undeclared-operation": {
+   "argv": [
+    "gnd",
+    "check",
+    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json",
+    "--post",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.steps[2].op: step 2 names operation 'cancel_expense', which this model does not declare [transition:unknown-operation]"
+   ],
+   "stderr": []
+  },
+  "malformed/event-id-on-a-step": {
+   "argv": [
+    "gnd",
+    "check",
+    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json",
+    "--post",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.steps[0]: Additional properties are not allowed ('event_id' was unexpected) [transition:steps-shape]"
+   ],
+   "stderr": []
+  },
+  "malformed/second-step-boolean": {
+   "argv": [
+    "gnd",
+    "check",
+    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json",
+    "--post",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
+   ],
+   "exit": 3,
+   "stdout": [
+    "ERROR at $.steps[2].bindings.approver: step 2 binds True to parameter 'approver' of 'approve_expense', declared 'approver' whose values are String [transition:binding-type]"
+   ],
+   "stderr": []
+  },
+  "reversed-walk": {
+   "argv": [
+    "gnd",
+    "check",
+    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
+    "--pre",
+    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
+    "--steps",
+    "<tmp>/steps.json"
+   ],
+   "exit": 1,
+   "stdout": [
+    "PRE-STATE",
+    "STEP 1 (submit_expense_to_workday)",
+    "  [fail] $.steps[1].preconditions[id=pre_approved]: step 1 (submit_expense_to_workday) requires expense_has_status to hold for {'expense': 41, 'status': 'approved'}, and it does not",
+    "STEP 2 (approve_expense)",
+    "  [fail] $.steps[2].preconditions[id=pre_draft]: step 2 (approve_expense) requires expense_has_status to hold for {'expense': 41, 'status': 'draft'}, and it does not",
+    "COMPUTED POST",
+    "{\"facts\": {\"chain_has_threshold\": [{\"chain\": \"c-1\", \"threshold\": 500}], \"expense_approved_by\": [{\"approver\": \"bob\", \"expense\": 42}, {\"approver\": \"carol\", \"expense\": 43}, {\"approver\": \"alice\", \"expense\": 41}], \"expense_has_status\": [{\"expense\": 41, \"status\": \"approved\"}, {\"expense\": 42, \"status\": \"submitted\"}, {\"expense\": 43, \"status\": \"submitted\"}, {\"expense\": 44, \"status\": \"draft\"}, {\"expense\": 4",
+    "FRAME COMPARISON: not applicable -- post is computed",
+    "POST-STATE"
+   ],
+   "stderr": []
+  },
+  "coverage-transition": {
+   "argv": [
+    "gnd",
+    "coverage",
+    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
+    "--transition",
+    "<tmp>/report.json"
+   ],
+   "exit": 74,
+   "stdout": [
+    "IO ERROR: <tmp>/report.json crosses symlink component /var"
+   ],
+   "stderr": []
+  }
+ }
+}

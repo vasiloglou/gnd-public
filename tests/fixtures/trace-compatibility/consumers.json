@@ -1,0 +1,702 @@
+{
+ "_comment": "Observed behaviour of each CLI consumer. control, A and B give [exit, text in the output]. A adds an unknown key to the model, B adds it to its first operation. See the milestone 20 contract, notes/tool-compatibility.md.",
+ "small_model": {
+  "version": 2,
+  "source": {
+   "kind": "text-conversation",
+   "confidence": "standard",
+   "mode": "one-shot"
+  },
+  "object_types": [
+   {
+    "id": "token",
+    "name": "Token",
+    "kind": "value",
+    "primitive": "String"
+   }
+  ],
+  "fact_types": [
+   {
+    "id": "recorded",
+    "reading": "{Token} is recorded",
+    "roles": [
+     {
+      "object_type": "token",
+      "role_name": "value"
+     }
+    ]
+   },
+   {
+    "id": "permitted",
+    "reading": "{Token} is permitted",
+    "roles": [
+     {
+      "object_type": "token",
+      "role_name": "value"
+     }
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "id": "recorded_is_permitted",
+    "type": "subset",
+    "subset_role_seq": [
+     {
+      "fact_type": "recorded",
+      "role": "value"
+     }
+    ],
+    "superset_role_seq": [
+     {
+      "fact_type": "permitted",
+      "role": "value"
+     }
+    ],
+    "modality": "alethic",
+    "source": "explicit",
+    "status": "confirmed",
+    "provenance": {
+     "csdp_step": 7,
+     "user_quote": "Recorded facts require a permit."
+    }
+   }
+  ],
+  "operations": [
+   {
+    "id": "record",
+    "reading": "{Token} is recorded",
+    "parameters": [
+     {
+      "name": "x",
+      "object_type": "token"
+     }
+    ],
+    "preconditions": [
+     {
+      "id": "pre_permitted",
+      "modality": "alethic",
+      "require": [
+       {
+        "fact_type": "permitted",
+        "bind": {
+         "value": "$x"
+        }
+       }
+      ],
+      "source": "explicit",
+      "status": "confirmed",
+      "provenance": {
+       "csdp_step": 7,
+       "user_quote": "Recorded facts require a permit."
+      }
+     }
+    ],
+    "effects": [
+     {
+      "assert": {
+       "fact_type": "recorded",
+       "bind": {
+        "value": "$x"
+       }
+      }
+     }
+    ],
+    "frame": {
+     "modality": "alethic"
+    },
+    "source": "explicit",
+    "status": "confirmed",
+    "provenance": {
+     "csdp_step": 7,
+     "user_quote": "Recorded facts require a permit."
+    }
+   }
+  ]
+ },
+ "small_population": {
+  "population": {
+   "model": "model.orm.json",
+   "source": "fixture",
+   "covers": [
+    "recorded",
+    "permitted"
+   ]
+  },
+  "facts": {
+   "recorded": [
+    {
+     "value": "a"
+    }
+   ],
+   "permitted": [
+    {
+     "value": "a"
+    }
+   ]
+  }
+ },
+ "consumers": [
+  {
+   "id": "coverage",
+   "boundary": "B1",
+   "base": "expense",
+   "argv": [
+    "coverage",
+    "{model}"
+   ],
+   "control": [
+    0,
+    "operation:approve_expense"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ]
+  },
+  {
+   "id": "verbalize-model",
+   "boundary": "B1",
+   "base": "expense",
+   "argv": [
+    "verbalize",
+    "model",
+    "{model}"
+   ],
+   "control": [
+    0,
+    "[operation:approve_expense]"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ]
+  },
+  {
+   "id": "extract",
+   "boundary": "B1",
+   "base": "expense",
+   "argv": [
+    "extract",
+    "{model}",
+    "--out",
+    "{out}"
+   ],
+   "control": [
+    0,
+    "extracted bundle"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "omits": "approve_expense"
+  },
+  {
+   "id": "validate",
+   "boundary": "B2",
+   "base": "expense",
+   "argv": [
+    "validate",
+    "{model}"
+   ],
+   "control": [
+    0,
+    "is a valid GND ORM model"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ]
+  },
+  {
+   "id": "validate-trace",
+   "boundary": "B2",
+   "base": "expense",
+   "argv": [
+    "validate",
+    "{model}",
+    "--trace"
+   ],
+   "control": [
+    0,
+    "operations_digest"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ]
+  },
+  {
+   "id": "check-snapshot",
+   "boundary": "B2",
+   "base": "expense",
+   "argv": [
+    "check",
+    "{model}",
+    "{pre}"
+   ],
+   "control": [
+    0,
+    "BLOCKING (alethic)"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "omits": "approve_expense"
+  },
+  {
+   "id": "check-audit",
+   "boundary": "B2",
+   "base": "expense",
+   "argv": [
+    "check",
+    "{model}",
+    "--pre",
+    "{pre}",
+    "--steps",
+    "{steps}",
+    "--post",
+    "{post}"
+   ],
+   "control": [
+    0,
+    "STEP 2 (submit_expense_to_workday)"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ]
+  },
+  {
+   "id": "check-plan",
+   "boundary": "B2",
+   "base": "expense",
+   "argv": [
+    "check",
+    "{model}",
+    "--pre",
+    "{pre}",
+    "--steps",
+    "{steps}"
+   ],
+   "control": [
+    0,
+    "STEP 2 (submit_expense_to_workday)"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ]
+  },
+  {
+   "id": "verify",
+   "boundary": "B2",
+   "base": "expense",
+   "argv": [
+    "verify",
+    "{model}",
+    "{pre}",
+    "--no-extraction"
+   ],
+   "control": [
+    0,
+    "extraction opted out"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "omits": "approve_expense"
+  },
+  {
+   "id": "verbalize-population",
+   "boundary": "B5",
+   "base": "expense",
+   "argv": [
+    "verbalize",
+    "population",
+    "{model}",
+    "{pre}"
+   ],
+   "control": [
+    0,
+    "FACT chain_has_threshold[0]"
+   ],
+   "A": [
+    3,
+    "invalid model, population, anchors, or document"
+   ],
+   "B": [
+    3,
+    "invalid model, population, anchors, or document"
+   ],
+   "omits": "approve_expense"
+  },
+  {
+   "id": "why-not",
+   "boundary": "B5",
+   "base": "derived",
+   "argv": [
+    "why-not",
+    "{model}",
+    "{pre}",
+    "--fact-type",
+    "question_literal"
+   ],
+   "control": [
+    0,
+    "\"status\""
+   ],
+   "A": [
+    3,
+    "\"reason\": \"input-invalid\""
+   ],
+   "B": [
+    3,
+    "\"reason\": \"input-invalid\""
+   ],
+   "omits": "filter_compare"
+  },
+  {
+   "id": "diff",
+   "boundary": "B6",
+   "base": "small",
+   "argv": [
+    "diff",
+    "{model}",
+    "{edited}"
+   ],
+   "control": [
+    0,
+    "DIFF sha256:"
+   ],
+   "A": [
+    3,
+    "diff:invalid-model:ModelValidationError"
+   ],
+   "B": [
+    3,
+    "diff:invalid-model:ModelValidationError"
+   ],
+   "omits": "pre_permitted"
+  },
+  {
+   "id": "export-pyrel",
+   "boundary": "B7",
+   "base": "expense",
+   "argv": [
+    "export",
+    "pyrel",
+    "{model}",
+    "--out",
+    "{out}"
+   ],
+   "control": [
+    0,
+    "Exported PyRel program"
+   ],
+   "A": [
+    0,
+    "Exported PyRel program"
+   ],
+   "B": [
+    0,
+    "Exported PyRel program"
+   ],
+   "contains": "MODEL_TEXT"
+  },
+  {
+   "id": "export-pyrel-rules-duckdb",
+   "boundary": "B7",
+   "base": "expense",
+   "argv": [
+    "export",
+    "pyrel",
+    "{model}",
+    "--rules",
+    "duckdb",
+    "--out",
+    "{out}"
+   ],
+   "control": [
+    0,
+    "(duckdb version)"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "contains": "approve_expense"
+  },
+  {
+   "id": "export-pyrel-rules-lqp",
+   "boundary": "B7",
+   "base": "expense",
+   "argv": [
+    "export",
+    "pyrel",
+    "{model}",
+    "--rules",
+    "lqp",
+    "--out",
+    "{out}"
+   ],
+   "control": [
+    0,
+    "(lqp version)"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "contains": "approve_expense"
+  },
+  {
+   "id": "export-souffle",
+   "boundary": "B7",
+   "base": "expense",
+   "argv": [
+    "export",
+    "souffle",
+    "{model}",
+    "{pre}",
+    "--raw",
+    "--out",
+    "{out}"
+   ],
+   "control": [
+    0,
+    "\"status\": \"exported\""
+   ],
+   "A": [
+    3,
+    "\"reason\": \"input-invalid\""
+   ],
+   "B": [
+    3,
+    "\"reason\": \"input-invalid\""
+   ],
+   "contains": "\"operations\": \"all\""
+  },
+  {
+   "id": "export-lean",
+   "boundary": "B7",
+   "base": "expense",
+   "argv": [
+    "export",
+    "lean",
+    "{model}",
+    "{pre}",
+    "--toolchain",
+    "leanprover/lean4:v4.32.0"
+   ],
+   "control": [
+    2,
+    "\"reason\": \"fragment-unsupported\""
+   ],
+   "A": [
+    3,
+    "\"reason\": \"input-invalid\""
+   ],
+   "B": [
+    3,
+    "\"reason\": \"input-invalid\""
+   ]
+  },
+  {
+   "id": "export-lean-operation-free",
+   "boundary": "B7",
+   "base": "operation-free",
+   "argv": [
+    "export",
+    "lean",
+    "{model}",
+    "{pre}",
+    "--toolchain",
+    "leanprover/lean4:v4.32.0"
+   ],
+   "control": [
+    0,
+    "\"status\": \"exported\""
+   ],
+   "A": [
+    3,
+    "\"reason\": \"input-invalid\""
+   ],
+   "B": null
+  },
+  {
+   "id": "export-ossie",
+   "boundary": "B7",
+   "base": "expense",
+   "argv": [
+    "export",
+    "ossie",
+    "{model}",
+    "--out",
+    "{out}",
+    "--loss-report",
+    "{out}.loss"
+   ],
+   "control": [
+    0,
+    "Exported Ossie ontology"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "omits": "approve_expense"
+  },
+  {
+   "id": "export-ilp",
+   "boundary": "B7",
+   "base": "small",
+   "argv": [
+    "export",
+    "ilp",
+    "{model}",
+    "--labels",
+    "{labels}",
+    "--target",
+    "neutral",
+    "--out",
+    "{out}"
+   ],
+   "control": [
+    0,
+    "EXPORTED"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "omits": "pre_permitted"
+  },
+  {
+   "id": "codegen",
+   "boundary": "B8",
+   "base": "expense",
+   "argv": [
+    "codegen",
+    "{model}",
+    "--out",
+    "{out}"
+   ],
+   "control": [
+    0,
+    "generated project"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "omits": "approve_expense"
+  },
+  {
+   "id": "conformance",
+   "boundary": "B8",
+   "base": "expense",
+   "argv": [
+    "conformance",
+    "{model}",
+    "{project}"
+   ],
+   "control": [
+    0,
+    "no drift"
+   ],
+   "A": [
+    3,
+    "did not load (cause: invalid-model)"
+   ],
+   "B": [
+    3,
+    "did not load (cause: invalid-model)"
+   ],
+   "omits": "approve_expense"
+  },
+  {
+   "id": "synth",
+   "boundary": "B8",
+   "base": "expense",
+   "argv": [
+    "synth",
+    "{model}",
+    "--out",
+    "{out}"
+   ],
+   "control": [
+    0,
+    "OK: wrote"
+   ],
+   "A": [
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "B": [
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+   ],
+   "omits": "approve_expense"
+  }
+ ]
+}

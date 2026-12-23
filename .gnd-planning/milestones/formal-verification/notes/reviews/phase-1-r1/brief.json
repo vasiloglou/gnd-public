@@ -1,0 +1,171 @@
+{
+  "base": "cc9494e4",
+  "base_commit": "cc9494e425c4ad8823725f067bc55edf9ecf741d",
+  "claims": [],
+  "created": "2026-12-23T18:50:25.903199+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "6a2302542da6d096c1cf46463a398a907d75ef221ece8cd688583978d23beaab"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/notes/auto-intake.md",
+      "sha256": "e6f8408b934fdfe15a242437ea294a5313c16dbd17509d9de5bfc230957a5c7d"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/notes/phase-1-spec.md",
+      "sha256": "1e42b916be197affc360517f3f62a0e4bd2174ff8c54a48c93ab1c94bce3d79f"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "6c391149f736e55119e8bd99e1a135020d410eb65e9ca4a2ecd2140ff8afbb86"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "becccf552c3401e47938350bbb41cc781c46b9ef9c78ff294a5d287ec7d09e86"
+    },
+    {
+      "path": "dev/components/modules/examples.md",
+      "sha256": "fe0da5e00b7745beefbb57245dd92b845c1c0612a43fa5c9f3ef90e88cc6b56d"
+    },
+    {
+      "path": "docs/runtimes/lean.md",
+      "sha256": "8b437899a9acbcd9c8001888fcf3c50e69006444d636ff50ca71c4280884d5e5"
+    },
+    {
+      "path": "src/gnd/examples/release_governance/README.md",
+      "sha256": "3b6b76ed10bfaa345dcb12cf8a07ec43441e35dd56e9ee03a4f839d748b091db"
+    },
+    {
+      "path": "src/gnd/examples/release_governance/check_decision.py",
+      "sha256": "f531d61dfbbe2d41d8bd0893ecef9187a674ee249eb3c65b17ccea51485522ee"
+    },
+    {
+      "path": "src/gnd/examples/release_governance/decision-proof/Agreement.lean",
+      "sha256": "5c73b91bb7c40697acc3020ccaa777f217415e32df2ed6cab605a098bc9a90bb"
+    },
+    {
+      "path": "src/gnd/examples/release_governance/decision-proof/AlwaysAccept.lean",
+      "sha256": "fd19d1bbf705890fc81a6d63f2e599e9a130f66b557f898e39d1bd91acb9935a"
+    },
+    {
+      "path": "src/gnd/examples/release_governance/decision-proof/Audit.lean",
+      "sha256": "29e175fae3807406e42552a3389b4cb2fdad51d04264bdc619f3341576a13e91"
+    },
+    {
+      "path": "src/gnd/examples/release_governance/decision-proof/Candidate.lean",
+      "sha256": "4cc07cf89d1bf7f0953acac479e8928a90de3e65f3a123298f98bc8cf941ce7f"
+    },
+    {
+      "path": "src/gnd/examples/release_governance/decision-proof/Disagreement.lean",
+      "sha256": "ca3df47aead395fd01d65bcb619e6de8ad58410cda735572102faeb6f1aec41d"
+    },
+    {
+      "path": "src/gnd/examples/release_governance/decision-proof/Statement.lean",
+      "sha256": "1a1cc82de8a7cdc48acd4c17c96ed98b67b459e0cc9e3bb7c1c2f8ed946adb43"
+    },
+    {
+      "path": "tests/test_decision_proof.py",
+      "sha256": "76ec6043f8bbfaa76dbcace8ce515440b9ad16df1254d735ac58ea0e40640db9"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/agreement.json",
+      "sha256": "fc679ee7ddeaf240bf7c37565b1ee6a15507d54bcf74b75cdeddc31a4c45a741"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/components-full.txt",
+      "sha256": "de6def089213ef71ab0fa2c5aa6efac6210422e03fc81873eb338f4f924ebfc2"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/components.txt",
+      "sha256": "055a346f34f4d7e5d2037ce46b9ec088faebe323bf80b27ce860a62ac162e922"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-original.txt",
+      "sha256": "32e95d98d14404e092e07f0e60c4d9b97356ba86582b44dceb2dde08f36a469d"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-renamed.txt",
+      "sha256": "29ba117279b602f3c9e46a72fb11bb3869912461b017a5d8424591c1d734cd37"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-reversed.txt",
+      "sha256": "94459b4eef8cc6b3b279c7ae0fa06d5998ad173f626c4df4f38fd415387342ae"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/consumers-1.txt",
+      "sha256": "417d96a579cf7f27ffc1b4f1494aaba0781c591ce218e1855583c84a7860c9c6"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/direct-offline.txt",
+      "sha256": "bf2dfd36ce9e6dd18b034f549ae17075b51e01ffc09db76e002c497203df1823"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/disagreement.json",
+      "sha256": "232aedd5f7b7a9eee63457fb21efa46a15fd36224e7b38814f87efabb7902896"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/guards-3.txt",
+      "sha256": "bdd5005cb2a61006c71dc97d499013cd80b22ebb43bb88d3aefc9ef9ca1216a7"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/native-1.txt",
+      "sha256": "7ad056552f6d95eeffe4475bc19d199e3148149aa7c4759a47dd8fdb8a54215e"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/native-2.txt",
+      "sha256": "d50ee899623aa56ae92ebbed9a69a63b720946a8b61905352299e9aacf6dacaf"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/prove.txt",
+      "sha256": "f7217968526b1c07dd4972387b46a762226efc6ec1986cd3fc5b9cfbd8341c49"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/refute.txt",
+      "sha256": "54a611a89607878fce5319b6cdfbd31ec7f3b69f43bd34ecc5c5bedd625ba355"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/ruff.txt",
+      "sha256": "9f0d5c600b434ca98bf0ffab541a36f0011d682a4fff29d5d84f54b0375f82ce"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/tutorial-lean.txt",
+      "sha256": "206a06eb6f47464fd3cde9520a55171c158d7b144455ea35aac2c097823f4865"
+    },
+    {
+      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/witness.pop.json",
+      "sha256": "470222e4aa6aaa1af098ffa8971108b74b295510a15c7c7541782949d657d395"
+    },
+    {
+      "path": "src/gnd/export/lean.py",
+      "sha256": "43172bc92fbcb633642259ec250d0b01e1f581bcee9869c6be677db24bd9d76d"
+    }
+  ],
+  "head": "3570950483443f5cfc180bc5c7752d14837572a8",
+  "left_out": [],
+  "notes": [
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/agreement.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/components-full.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/components.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-original.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-renamed.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-reversed.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/consumers-1.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/direct-offline.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/disagreement.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/guards-3.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/native-1.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/native-2.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/prove.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/refute.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/ruff.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/tutorial-lean.txt (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/witness.pop.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Can check_decision.py report proved, disagreement or a confirmed result when it should not? Try to construct: a proof of a different or weaker statement that passes the audit; a candidate that depends on the reference rule or whose compiled body differs; an unchecked declaration that leanchecker is not given; evidence that stays valid after the model, releases, statement, candidate or toolchain changes; a disagreement GND did not reproduce on the same population. Check that the tutorial in docs/runtimes/lean.md claims no more than the code establishes. Findings need a concrete input and the observed or expected wrong result. Out of scope: a general verifier, new gnd commands, exporter changes, CI.",
+  "subject": "phase",
+  "version": 1
+}

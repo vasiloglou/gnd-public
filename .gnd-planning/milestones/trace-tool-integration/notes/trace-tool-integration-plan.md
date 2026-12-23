@@ -1,8 +1,8 @@
 # Integration with existing GND tools
 
-Draft r3 · December 23, 2026 · [Milestone 20](https://github.com/vasiloglou/gnd-public/milestone/20) · [Issue #475](https://github.com/vasiloglou/gnd-public/issues/475) · [First phase](phase-1-spec.md). Draft r1 (December 13) is in history at 92096d86. A panel run over r2 fell below quorum, so [its comments](reviews/plan-r1/FINDINGS.md) shaped r3 but are not a panel result. The owner delegated `auto=true` and selected the light panel on December 23, 2026 ([intake](auto-intake.md)). This draft is not a recorded plan gate.
+Draft r4 · December 23, 2026 · [Milestone 20](https://github.com/vasiloglou/gnd-public/milestone/20) · [Issue #475](https://github.com/vasiloglou/gnd-public/issues/475) · [First phase](phase-1-spec.md). Draft r1 (December 13) is in history at 92096d86. Panel [round 1](reviews/plan-r1/FINDINGS.md) over r2 had two valid responses and [round 2](reviews/plan-r2/FINDINGS.md) over r3 had three. r4 repairs the round 2 findings and has not been reviewed. The owner delegated `auto=true` and selected the light panel on December 23, 2026 ([intake](auto-intake.md)). This draft is not a recorded plan gate.
 
-Milestones 21, 22 and 24 want to add trace rules. Before they change a format, this milestone answers one question per existing GND tool: what does it do with an operation walk today, and what must it do when a model carries a trace rule? The answer is a compatibility contract with evidence for each tool, then shared test vectors and public documentation.
+Milestones 21 and 22 want to add trace rules, and 24 wants to explain them. Before any format changes, this milestone answers one question per existing GND tool: what does it do with an operation walk today, and what must it do when a model carries a trace rule? The answer is a compatibility contract with evidence for each tool, then shared test vectors and public documentation.
 
 Terms used below:
 
@@ -30,6 +30,8 @@ Each consumer gets one row with a stable ID. The row records: current input and 
 |---|---|
 | supported | The consumer was run on a walk and gave the documented result. |
 | refuses | The consumer rejects the walk or the operations with a stated code or exit. |
+| operations only | The consumer reads or renders operations and takes no walk. |
+| omits with notice | The consumer leaves operations out and names the omission in an output the row cites. |
 | silent | The consumer accepts a model with operations and says nothing about leaving them out. |
 | not applicable | The consumer reads neither walks nor models. |
 | absent | The consumer does not exist at the baseline. |
@@ -38,6 +40,7 @@ Each consumer gets one row with a stable ID. The row records: current input and 
 |---|---|
 | refuses | The consumer rejects the model because of the unknown rule. The row records the code and the layer that raised it: shared loader, digest check or the consumer itself. |
 | gap | The consumer accepts the model without naming the rule. Always a gap, whatever the reason. The row names the milestone that owns the repair. |
+| refuses earlier | The consumer refuses every operation-bearing model, or no accepted control exists, so the key is never reached. The row cites the control's refusal. |
 | not applicable, absent | As above. |
 
 A refusal by the shared loader protects a consumer only until the loader learns the new field. Such a row therefore also states whether the consumer has a check of its own. A `silent` walk decision predicts that the consumer will drop trace rules once the loader accepts them.
@@ -49,19 +52,23 @@ A refusal by the shared loader protects a consumer only until the loader learns 
 | B3 | `EvaluationSession`, `CheckReceipt` | Is a stale or cross-model receipt refused? Is it clear that a receipt is reusable evidence and gives no permission to act? |
 | B4 | `gnd exp run`, `gnd.exp.session_replay`, walk floors in the session contract | Can a denied proposal and an accepted retry be reconstructed offline from retained evidence? |
 | B5 | Reports, `gnd verbalize`, `gnd why-not`, disclosure | Does each finding name its rule and source without exposing protected bindings? |
-| B6 | `gnd evolve` preview, composition, migration | Is a changed operation signature flagged, and is a walk against the old model refused? |
+| B6 | `gnd evolve` preview, `gnd diff`, composition, migration | Is a changed operation signature flagged, and is a walk against the old model refused? Does `gnd diff` report two models that differ in one precondition? |
 | B7 | Export targets `pyrel`, `pyrel --rules duckdb`, `pyrel --rules lqp`, `souffle`, `lean`, `ossie`, `ilp`, one row each; prepared operation checks (`check_operations_result`) per backend | For each: equal results, or an explicit refusal, or a silent drop? |
 | B8 | gnd-build, code generation, conformance | Which operations appear in generated code, and does anything force them through a check? |
 | B9 | gnd-experiment, gnd-review | Does a rejected attempt stay rejected, with its source reference, through review? |
 | B10 | Python harness; prospective monitor and MCP adapter | Who dispatches today? What does the baseline lack? |
 
+Phase 1 starts with a census: every module that calls a model loader is assigned to one of these rows, or excluded with a reason. Commands outside the table, such as `gnd witness` and `gnd replay`, are settled there.
+
+A skill has no entry point of its own. Its row runs the `gnd` commands its `SKILL.md` directs and cites that text. Behaviour that depends on a language model is recorded as not measured.
+
 Every consumer that loads a model also gets the **unknown-rule probe**, as separate runs so that one refusal cannot hide another:
 
-- Control: the expense model, re-serialized without any new key.
+- Control: the expense model, re-serialized without any new key. If a consumer refuses it, the row names the smallest model the consumer does accept and uses that instead.
 - Model A: the control plus a synthetic top-level `trace_rules` key.
 - Model B: the control plus the same key inside one operation. Walks against B use an `operations_digest` recomputed for B, so a digest mismatch cannot pass for a refusal of the rule.
 
-A refusal counts only when the control passes and the stated cause is the unknown key. The probe does not propose a format. Milestone 21 owns the format.
+A refusal counts only when the control passes and the stated cause is the unknown key. If model A or B fails for another cause, the probe is repaired and run again before a decision is written. A consumer that accepts only operation-free models gets model A on such a control and `refuses earlier` for model B. The probe does not propose a format. Milestone 21 owns the format.
 
 Policy, rule and event identifiers must stay the same across consumers. Where one is lost, the row is a gap.
 
@@ -117,7 +124,7 @@ A trace rule format, evaluator, monitor, proxy or MCP adapter; requiring every b
 
 ## 8. Execution and approval
 
-`auto=true` covers the plan, spec and close rulings of this milestone. The maintained light panel reviews the plan and the close. The code quorum is three; this project's bar is four reviewers, so a gate needs four valid responses. One completed round per gate. Round 1 of the plan review failed its quorum; the coordinating session authorized round 2 on December 23, 2026, with no third round.
+`auto=true` covers the plan, spec and close rulings of this milestone. The maintained light panel reviews the plan and the close. The code quorum is three; this project's bar is four reviewers, so a gate needs four valid responses. One completed round per gate. Round 1 of the plan review failed its quorum; round 2 returned three. The coordinating session ruled out a third round.
 
 Each phase diff gets one independent reviewer in a different tool, with an unseen legal input, and the record says it was one reviewer. Required private token capture follows the workflow; its setup needs the owner's own consent. Work is committed on the local topic branch. Pushing, pull requests, GitHub posts, merge, certification, releases and paid live-model experiments are not authorized.
 
@@ -139,6 +146,6 @@ dvt-close {"phases":["phase-1","phase-2"],"questions":["Which consumers must sup
 
 | Question | Answer | Status |
 |---|---|---|
-| Which consumers must support the first release, and which may refuse trace rules explicitly? | The CLI (`gnd check`) and the Python API must support trace rules. Every other consumer must refuse them explicitly until its own support is demonstrated. Silence is not a refusal. | Delegated on December 23, 2026, as the most conservative answer. Listed for the owner's review. |
+| Which consumers must support the first release, and which may refuse trace rules explicitly? | The CLI commands that run a walk (`gnd check`, and `gnd validate`, whose `--trace` prints the digests a walk must carry) and the Python API must support trace rules. Every other consumer must refuse them explicitly until its own support is demonstrated. Silence is not a refusal. | Delegated on December 23, 2026, as the most conservative answer. Listed for the owner's review. |
 
-"Must support" binds the milestones that add trace rules (21 and 22). Nothing at the baseline supports them.
+"Must support" binds the milestones that add trace rules (21 and 22). Milestone 24 consumes the contract and adds none. Nothing at the baseline supports them.

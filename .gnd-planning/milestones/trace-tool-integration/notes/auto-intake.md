@@ -1,0 +1,21 @@
+# Milestone 20 · authorized auto intake
+
+December 23, 2026. Scope: `trace-tool-integration` only, base `92096d86c28f5fb79ae5300438fccae1340a1d20`.
+
+Source: the owner's selections in the coordinating session on December 23, 2026, relayed verbatim in the task that started this session. This note is the agent's transcription, not the owner's own text.
+
+| Subject | Owner selection | Effect here |
+|---|---|---|
+| Approvals | "All eight, auto=true" | Plan, spec and close rulings are delegated. Open questions take the most conservative answer and are listed for the owner. |
+| Reviews | "Light panel" | The maintained GND panel at its lighter setting reviews the plan and the close, through `tools/run_gnd_review_panel.py --light`. The launcher handles credentials. If it cannot run, stop and report. |
+| Documentation | "Full user docs" | Guide and reference updates are required for close. The coordinating session owns the tutorial, `PROJECT.md`, the docs index and the navigation. |
+
+Not authorized: merge, push, pull requests, GitHub posts, certification, releases, paid live-model experiments, deleting other branches or worktrees.
+
+Not covered by the relayed selections: consent to change client settings for private token capture. See the status entries below.
+
+## Status entries
+
+- December 23, 2026 · Ontology admission. The installed 0.3.0 `ontology_admission.py start --kind milestone --target trace-tool-integration` exited 2 with cause `missing_reader`: it expects `skills/components/scripts/components_index.py` inside this repository, which keeps its reader at `scripts/components_index.py`. The repository's admission policy is advisory. No start state was written. The plan existed before this run, so work continues from it.
+- December 23, 2026 · Commit hook. `install.py --phase-readiness` exited 1: the pre-commit hook is not installed in this clone. Installing it changes the shared Git directory, so it was not done.
+- December 23, 2026 · Token capture. `usage_capture.py check` for phase 1 exited 1: no worktree is armed and no submit or stop hook is configured for Claude Code. Setup needs the owner's explicit consent.

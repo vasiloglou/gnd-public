@@ -1,73 +1,130 @@
 # Integration with existing GND tools
 
-Draft r1 · December 13, 2026 · [Milestone 20](https://github.com/vasiloglou/gnd-public/milestone/20) · [First phase](phase-1-spec.md). Plan review has not run. The owner requested planning only and has not selected the formal panel. Plan and spec rulings remain open.
+Draft r2 · December 23, 2026 · [Milestone 20](https://github.com/vasiloglou/gnd-public/milestone/20) · [Issue #475](https://github.com/vasiloglou/gnd-public/issues/475) · [First phase](phase-1-spec.md). Draft r1 (December 13) is in history at 92096d86. The owner delegated `auto=true` and selected the light panel on December 23, 2026 ([intake](auto-intake.md)). This draft is not a recorded plan gate.
 
-Map the journey from policy text through authoring, CLI and Python checks, sessions, reports and exports. Test one workflow across supported tools and verify explicit refusals elsewhere. Completion requires evidence for each criterion below or an explicit owner disposition of a conditional stop, followed by separate close review and ruling.
+Milestones 21, 22 and 24 want to add trace rules. Before they change a format, this milestone answers one question per existing GND tool: what does it do with an operation walk today, and what must it do when a model carries a trace rule? The answer is a compatibility contract with evidence for each tool, then shared test vectors and public documentation.
+
+Terms used below:
+
+- A **walk** is a pre-state, an ordered list of operation steps and an optional declared post-state. GND checks walks today.
+- A **trace rule** is a rule over the order or history of several steps, such as "a cancellation needs an earlier read of the same reservation". Preconditions and dynamic rules judge one step, so they are not trace rules. No GND format has a trace rule at the baseline, and this milestone adds none.
+- A **consumer** is a tool that reads a model or a walk and reports, transforms or acts on it.
 
 ## 0. Binding design rules
 
-Preserve three-valued verdicts, source, status, modality and provenance. Keep reports redacted by default. Use established readers, ModelIndex and registered family hooks where applicable. Preserve legacy inputs and refusal order. Apply the [project rules](../../../../.claude/skills/process-phase/references/project.md) and [contribution rules](../../../../CONTRIBUTING.md).
+Preserve three-valued verdicts, source, status, modality and provenance. Keep reports redacted by default. Use established readers, ModelIndex and registered family hooks. Preserve legacy inputs and refusal order. Apply the [project rules](../../../../.claude/skills/process-phase/references/project.md) and [contribution rules](../../../../CONTRIBUTING.md).
+
+Two consumers that share a parser get two separate observations. Support is claimed only for a consumer that was run on the input in question.
 
 ## 1. Scope, sources and authority
 
-[#425](https://github.com/vasiloglou/gnd-public/issues/425) and [Soteria v1](https://arxiv.org/pdf/2611.17880v1) motivate this proposal. Owner request for tool integration and issue G1, G3, G7, G9. See the public CLI fixture in tests/test_public_transition_trace.py and offline adapter in tests/test_exp_session_e2e.py. Gemini 4 Neon and Claude Fable 5.2 reviewed the research inputs independently. Their suggestions carry no ruling over these bytes.
+[#425](https://github.com/vasiloglou/gnd-public/issues/425) items G1, G3, G7 and G9 and [Soteria v1](https://arxiv.org/pdf/2611.17880v1) motivate the work. [Issue #475](https://github.com/vasiloglou/gnd-public/issues/475) holds the completion criteria. The owner added the documentation requirement on December 23, 2026. Research suggestions carry no ruling over these bytes.
 
-## 2. Proposed contract
+Existing evidence to build on: the CLI fixture in `tests/test_public_transition_trace.py`, the walks in `tests/test_public_transition_walks.py`, and the local adapter in `tests/test_exp_session_e2e.py`.
 
-For each boundary record the current input and output, proposed extension, owning component, schema version, default, refusal, migration, redaction and test. Mark each supported, unchanged, explicitly unsupported or undecided. Keep the same policy, rule and event identifiers across consumers.
+## 2. Contract
 
-| Boundary | Question and acceptance example |
+Each consumer gets one row with a stable ID. The row records: current input and output, owning module and symbol, schema version, default, refusal, migration, redaction, a negative case that was run, and one decision.
+
+| Decision | Meaning |
 |---|---|
-| gnd-formalize, gnd-model, gnd coverage | Follow a policy span through the claim ledger to an approved rule. Show uncovered text and prevent inferred provenance. |
-| gnd-populate, gnd check --pre --steps, api.transition | Run the same pre-state and walk through both readers. Compare rule IDs, event witnesses, bands, final state and error location. Preserve old walks. |
-| EvaluationSession, check receipts, proposed Monitor | Separate reusable pre-state evidence from one-use permission to dispatch. Check stale and cross-model replay. |
-| gnd exp run and session replay | Use a local fake adapter. Reconstruct a denied proposal, an accepted retry and an unfinished obligation. Preserve closed feedback and legacy evidence versions. |
-| Reports, verbalization, why-not and review skills | Explain a wrong reservation without exposing confidential bindings. Give each finding a navigable source. |
-| gnd evolve preview, composition and migration | Change an operation signature. Flag broken references and invalidate affected evidence. |
-| DuckDB, Lean, PyRel and Soufflé | Record support per backend. Demonstrate equivalent results or an explicit unsupported result before any success claim. |
-| gnd-build, code generation and conformance | Trace a generated application through its checks. Show which operations must pass through the monitor and how unsupported rules surface in generated artifacts. |
-| gnd-experiment and gnd-review | Preserve session evidence and source references through a review. Verify that a rejected attempt stays rejected. |
-| Python harness and prospective MCP adapter | Identify the sole dispatch owner, ordering, recovery after timeout and the trust boundary for tool results. Keep transport optional. |
+| supported | The consumer was run on a walk and gave the documented result. |
+| unchanged | The consumer never reads walks. Trace rules must not alter its result. |
+| refuses | The consumer rejects the input with a stated code or exit. |
+| absent | The consumer does not exist at the baseline. |
+| gap | The consumer accepts the input and drops or misreports information. The row names the milestone that owns the repair. |
 
-Use one cancellation case from source to replay, one unrelated read-after-write case and the legacy expense fixture. Publish the matrix before changing interfaces. Phase 2 supplies the test contract to downstream owners. The runtime milestone runs it against delivered tools.
+| ID | Boundary | Question to answer with a run |
+|---|---|---|
+| B1 | gnd-formalize, gnd-model, `gnd coverage` | Does a policy span survive to the rule it supports? Is uncovered text shown, and is inferred provenance prevented? |
+| B2 | gnd-populate, `gnd check --pre --steps [--post]`, `gnd.api.transition` | Do CLI and Python agree on rule IDs, witnesses, exit, final state and error location for the same walk? |
+| B3 | `EvaluationSession`, `CheckReceipt` | Is a stale or cross-model receipt refused? Is it clear that a receipt is reusable evidence and gives no permission to act? |
+| B4 | `gnd exp run`, `gnd.exp.session_replay` | Can a denied proposal and an accepted retry be reconstructed offline from retained evidence? |
+| B5 | Reports, `gnd verbalize`, `gnd why-not`, disclosure | Does each finding name its rule and source without exposing protected bindings? |
+| B6 | `gnd evolve` preview, composition, migration | Is a changed operation signature flagged, and is a walk against the old model refused? |
+| B7 | DuckDB, Lean, PyRel, Soufflé exports; prepared operation checks (`check_operations_result`) | Per backend: equal results, or an explicit refusal, or a silent drop? |
+| B8 | gnd-build, code generation, conformance | Which operations appear in generated code, and does anything force them through a check? |
+| B9 | gnd-experiment, gnd-review | Does a rejected attempt stay rejected, with its source reference, through review? |
+| B10 | Python harness; prospective monitor and MCP adapter | Who dispatches today? What does the baseline lack? |
 
-## 3. Dependencies and artifact homes
+Every consumer also gets one **unknown-rule probe**: a copy of the expense model with a synthetic top-level `trace_rules` key and a synthetic operation-level key. The probe records what the consumer does with a rule it cannot know. It does not propose a format. Milestone 21 owns the format.
 
-Begin the inventory immediately. Phase 2 needs the labelled cases from [trace-policy-coverage](../../trace-policy-coverage/notes/trace-policy-coverage-plan.md).
+Policy, rule and event identifiers must stay the same across consumers. Where one is lost, the row is a gap.
 
-Baseline at c8223fcb. Reuse cli.api and cli.checking_command for public checks, model.verbalization for explanations, exp.session_replay for evidence reconstruction and cli.export_command for capability checks. Inspect src/gnd/api.py and src/gnd/exp/session_replay.py before assigning changes. Component ownership is advisory and unverified. Recheck the defining code before implementation. Keep phase evidence under this milestone and regression fixtures with their consuming tests.
+## 3. Baseline, dependencies and artifact homes
+
+Baseline `92096d86` (GND 0.7.8). Draft r1 used c8223fcb. Since then milestone 31 added Python and PyRel operation checks over a prepared snapshot (`src/gnd/operation_backends.py`), which B7 must cover.
+
+Phase 1 depends on nothing. Phase 2 needs the labelled cases from [trace-policy-coverage](../../trace-policy-coverage/notes/trace-policy-coverage-plan.md). Milestones 21, 22 and 24 consume the contract.
+
+| Artifact | Home |
+|---|---|
+| Compatibility contract with evidence | `notes/tool-compatibility.md` |
+| Normalized output samples | `evidence/phase-1/` in this milestone |
+| Executable rows | `tests/test_trace_tool_compatibility.py` |
+| Vectors and expected reports (phase 2) | `tests/fixtures/trace-compatibility/v1/` |
+| Public guide (phase 2) | `docs/reference/trace-compatibility.md` |
+
+Reuse `gnd.api`, `gnd.commands.checking`, `gnd.transition`, `gnd.model_verbalization`, `gnd.exp.session_replay` and `gnd.commands.export`. Recheck the defining code before naming an owner.
 
 ## 4. Obligations and phase ownership
 
-Each row implements the section 1 source through the contract in section 2. Phase numbers are local and sequential.
-
 | Phase | Deliverable | Exit evidence |
 |---|---|---|
-| 1 · Map existing tools | Trace the existing expense fixture through CLI and Python. Inspect every boundary above. Publish notes/tool-compatibility.md with file and symbol evidence and current output samples. | C1 · Give each row a named owner, version, consumer, negative case and compatibility decision. Mark unavailable functionality explicitly. No row may imply support from a shared parser alone. |
-| 2 · Define migration and cross-tool checks | Publish versioned test vectors, expected reports, an upgrade and rollback guide, and a diagram of the call and evidence paths. Assign audit and monitor checks to the respective plans. | C2 · Run legacy vectors offline and independently review future expected results. Each proposed extension has a target test and each excluded consumer a refusal test. Future vectors stay pending until exercised by the delivery milestones. |
+| 1 · Map existing tools | Run the expense walk through CLI and Python, again with a malformed binding, and inspect B1 to B10. Publish the contract with samples and the executable rows. | **C1** · Every row has an owner, version, consumer, negative case and decision, with a file and symbol reference and a real output sample. Unavailable functions are marked absent. No row rests on a shared parser. |
+| 2 · Vectors, migration and public docs | Publish versioned cancellation, read-after-write and legacy expense vectors with expected reports. Publish the public guide with support matrix, evidence-flow diagram, upgrade and rollback steps and explicit refusals. Update the affected reference pages. | **C2** · Legacy vectors run offline and match. Each future expectation is independently reviewed, has a named target test and stays pending until its milestone runs it. Each excluded consumer has a refusal test. **C3** · The documentation checks in section 9 pass. |
+
+dvt-obligation {"id":"C1","producer":"phase-1","consumer":"phase-2"}
+dvt-obligation {"id":"C2","producer":"phase-2","consumer":"phase-2"}
+dvt-obligation {"id":"C3","producer":"phase-2","consumer":"phase-2"}
 
 ## 5. Documentation and compatibility
 
-Phase 2 owns the compatibility guide, diagram, skill impact list, packaged examples and rollback checklist. Record user-visible changes in their canonical homes. Verify generated discovery links and packaged examples if touched. Keep the [series roadmap](../../../PROJECT.md#trace-policies-and-runtime-enforcement--december-13-2026) current.
+The milestone cannot close without C3. Phase 2 owns the public guide, the changes to `docs/reference/capabilities.md`, `docs/reference/python-api.md`, `docs/reference/formats.md` and `docs/guides/data-and-transitions.md` that its findings require, and the list of affected skills. Page placement and checks follow [documentation.md](../../../../docs/development/documentation.md).
+
+Phase records list the entries needed in `PROJECT.md`, `docs/index.md` and the `zensical.toml` navigation. The coordinating session adds them, because parallel milestones share those files. That session also owns the end-to-end tutorial.
+
+No public format changes in this milestone. Old walks, reports and session evidence keep their versions.
 
 ## 6. Risks and controls
 
-Prevent silent loss of rules on export. Keep the contract executable without network access and separate projected outcomes from observed ones. This is framework work. A census of experiment claims cannot establish runtime behavior. Use observations at the actual boundary.
+| Risk | Control |
+|---|---|
+| An export drops operations or rules without saying so | The unknown-rule probe and one operation-bearing export per backend; a silent drop is recorded as a gap |
+| A row claims support by analogy | Each decision cites its own run |
+| Samples leak local paths or bindings | Normalize paths and digest-check the samples; review them before commit |
+| Pending expectations read as shipped behaviour | Vectors carry a status field; the public guide lists pending cases separately |
+
+An experiment-claim census does not settle runtime behaviour, so none is used.
 
 ## 7. Exclusions
 
-Implementing a proxy, requiring every backend to support traces or changing public formats during inventory.
+A trace rule format, evaluator, monitor, proxy or MCP adapter; requiring every backend to support traces; changing public formats; repairing the gaps found. Repairs go to the milestone named in the row, or to an issue proposal for the owner.
 
 ## 8. Execution and approval
 
-Keep auto=false. Use the maintained four-reviewer plan and close bar when selected. Each phase requires a separate spec ruling, private token capture and completed-run check, focused tests, independent diff review with an unseen legal input, refactoring review and a record. Use a topic branch and PR. Publication, certification and merge remain separate decisions.
+`auto=true` covers the plan, spec and close rulings of this milestone. The maintained light panel reviews the plan and the close. The code quorum is three; this project's bar is four reviewers, so a gate needs four valid responses. One round per gate. A second round is allowed only for a failed quorum.
+
+Each phase diff gets one independent reviewer in a different tool, with an unseen legal input, and the record says it was one reviewer. Required private token capture follows the workflow; its setup needs the owner's own consent. Work is committed on the local topic branch. Pushing, pull requests, GitHub posts, merge, certification, releases and paid live-model experiments are not authorized.
+
+dvt-plan-review {"driver":"claude"}
 
 ## 9. Verification
 
-For each phase retain inputs, expected and observed results, commands, revision and discrepancies against its section 4 criterion. Run `uv run python -m pytest -q tests/test_public_transition_trace.py tests/test_exp_session_e2e.py` for existing consumers plus `uv run python scripts/test_affected.py`. These regressions alone cannot demonstrate new behavior. Pin new test selectors and budgets at the relevant spec gate. Close requires the whole evidence table, residual owners and a question sweep.
+For each phase retain inputs, expected and observed results, commands, revision and discrepancies.
 
-dvt-close {"phases":["phase-1","phase-2"],"questions":["Which consumers must support the first release and which may refuse trace rules explicitly?"],"requirements":{"exit":"uv run python -m pytest -q tests/test_public_transition_trace.py tests/test_exp_session_e2e.py"},"slow":{"command":"uv run pytest","trigger":"Integrated main CI or separately requested suite diagnosis","reason":"Use affected checks and focused regressions during development"}}
+- Phase 1: `uv run pytest -q tests/test_trace_tool_compatibility.py tests/test_public_transition_trace.py tests/test_public_transition_walks.py tests/test_exp_session_e2e.py --tb=short`
+- Phase 2 adds the vector tests, `uv run --group docs zensical build --strict`, `uv run python tools/check_docs.py site` and `uv run pytest -q tests/test_documentation_tutorials.py tests/test_release_docs.py --tb=short`.
+- Both: `uv run python scripts/test_affected.py`, `uv run ruff check`, and the guard list in the project rules, because each phase changes files outside `.gnd-planning/`.
 
-## 10. Owner decision pending
+Close requires C1 to C3, the light panel, a separate ruling and a sweep of every open question.
 
-Which consumers must support the first release and which may refuse trace rules explicitly? Record the answer before relying on it. No open question or authority transfers from another milestone.
+dvt-close {"phases":["phase-1","phase-2"],"questions":["Which consumers must support the first release and which may refuse trace rules explicitly?"],"requirements":{"exit":"uv run pytest -q tests/test_trace_tool_compatibility.py tests/test_public_transition_trace.py tests/test_public_transition_walks.py tests/test_exp_session_e2e.py --tb=short"},"slow":{"command":"uv run pytest","trigger":"Integrated main CI or separately requested suite diagnosis","reason":"Use affected checks and focused regressions during development"}}
+
+## 10. Decisions
+
+| Question | Answer | Status |
+|---|---|---|
+| Which consumers must support the first release, and which may refuse trace rules explicitly? | The CLI (`gnd check`) and the Python API must support trace rules. Every other consumer must refuse them explicitly until its own support is demonstrated. Silence is not a refusal. | Delegated on December 23, 2026, as the most conservative answer. Listed for the owner's review. |
+
+"Must support" binds the milestones that add trace rules (21 and 22). Nothing at the baseline supports them.

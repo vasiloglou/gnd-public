@@ -15,11 +15,11 @@ No synthesis was written and none of the text below is a panel opinion. The two 
 
 | Seat | Id | Class | Reproduced | Action | Disposition | Obligation | Target | Prior repair | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| claude | probe-masked-by-loader-and-digest | blocking | partly | add | open | C1 | | none | Two keys in one model do mask each other. The claim that an operation-level key is legal is wrong: `gnd check` exits 3 at `$.operations[0]` with `jsonschema:unevaluatedProperties`. |
-| claude | decision-vocabulary-hides-drops | blocking | yes | add | open | C1 | | none | `gnd codegen` exits 0 on the expense model and says nothing about its 13 operations. Under r2 that fits both `unchanged` and `gap`. |
-| claude | c2-refusal-tests-unsatisfiable | blocking | yes | add | open | C2 | | none | `gnd export pyrel` exits 0 on both probe models, so a refusal test would need a repair that section 7 excludes. |
-| claude | b7-export-inventory-incomplete | hardening | yes | add | open | C1 | | none | `src/gnd/commands/export.py` registers `ossie` and `ilp`. There is no DuckDB export target. |
-| claude | walk-consumers-missing | hardening | yes | add | open | C1 | | none | `gnd coverage --transition` exits 3 on the version 7 report that `gnd check` writes today. It accepts version 3 for this model. |
-| claude | close-exit-omits-phase-2 | hardening | yes | add | open | C2 | | none | The r2 close command equals the phase 1 command. |
-| codex | probe-masks-operation-key | blocking | yes | add | open | C1 | | none | Same defect as the first row. |
-| codex | absent-consumer-evidence | blocking | yes | add | open | C1 | | none | An absent consumer cannot produce an output sample. |
+| claude | probe-masked-by-loader-and-digest | blocking | partly | add | fixed (db2584a2) | C1 | | none | Two keys in one model do mask each other. The claim that an operation-level key is legal is wrong: `gnd check` exits 3 at `$.operations[0]` with `jsonschema:unevaluatedProperties`. |
+| claude | decision-vocabulary-hides-drops | blocking | yes | add | fixed (db2584a2) | C1 | | none | `gnd codegen` exits 0 on the expense model and says nothing about its 13 operations. Under r2 that fits both `unchanged` and `gap`. |
+| claude | c2-refusal-tests-unsatisfiable | blocking | yes | add | fixed (db2584a2) | C2 | | none | `gnd export pyrel` exits 0 on both probe models, so a refusal test would need a repair that section 7 excludes. |
+| claude | b7-export-inventory-incomplete | hardening | yes | add | fixed (db2584a2) | C1 | | none | `src/gnd/commands/export.py` registers `ossie` and `ilp`. There is no DuckDB export target. |
+| claude | walk-consumers-missing | hardening | yes | add | fixed (db2584a2) | C1 | | none | `gnd coverage --transition` exits 3 on the version 7 report that `gnd check` writes today. It accepts version 3 for this model. |
+| claude | close-exit-omits-phase-2 | hardening | yes | add | fixed (db2584a2) | C2 | | none | The r2 close command equals the phase 1 command. |
+| codex | probe-masks-operation-key | blocking | yes | add | fixed (db2584a2) | C1 | | none | Same defect as the first row. |
+| codex | absent-consumer-evidence | blocking | yes | add | fixed (db2584a2) | C1 | | none | An absent consumer cannot produce an output sample. |

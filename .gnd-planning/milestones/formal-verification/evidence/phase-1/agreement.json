@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "kind": "release-decision-evidence",
+  "claim": "agreement",
+  "outcome": "proved",
+  "reason": null,
+  "binding": {
+    "bundle_manifest_sha256": "189f8857a9d5404e129bcdf927098ee24d8d55c40884077dfb0698be0704a436",
+    "definitions_sha256": "46eabe48e00446bbc50b4ca71be20f7abfd973925891a268ad144dfa35a76916",
+    "model_sha256": "47e2af3c4481bec06a053a26c34151576017496e9348b77566f295be4c126a77",
+    "selection": {
+      "constraint": "approved_requested",
+      "address": "/constraints/2",
+      "predicate": "c2",
+      "direction": "approved subset of requested",
+      "relations": {
+        "approved": "r2",
+        "requested": "r0"
+      }
+    },
+    "selection_module_sha256": "699cc5ec6fb2ef8949ebd5bb01da00dce66ab3bdf2a2b0595f886ea5f09438af",
+    "sources": {
+      "Statement.lean": "1a1cc82de8a7cdc48acd4c17c96ed98b67b459e0cc9e3bb7c1c2f8ed946adb43",
+      "Candidate.lean": "4cc07cf89d1bf7f0953acac479e8928a90de3e65f3a123298f98bc8cf941ce7f",
+      "Agreement.lean": "5c73b91bb7c40697acc3020ccaa777f217415e32df2ed6cab605a098bc9a90bb",
+      "Audit.lean": "87bf5c6dca87268a2f64461934d7f7efb13e7a4dd62a2015676bb10566be1ee4"
+    },
+    "command_sha256": "d0b8b52de65883ac8ca918eb68f025e517e6595fd4632f937f1222413b9b9255",
+    "gnd_version": "0.7.8",
+    "toolchain": {
+      "pin": "leanprover/lean4:v4.34.0",
+      "version": "Lean (version 4.34.0, arm64-apple-darwin24.6.0, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)",
+      "lean_sha256": "1b370cfcbf44e80d1b004ab1b1ab9a4c73951f9f7c242140bcff9bc577576554",
+      "leanchecker_sha256": "cfde41cb11dde58c84e9c60c551fd104bb2fc1104ad44dca932a923120272a35"
+    }
+  },
+  "theorem": {
+    "name": "Decision.candidate_agrees",
+    "statement": "∀ (p : GND.Population), Eq (GND.wellTyped p) Bool.true → Eq (Decision.candidate p) (GND.holds (Decision.policy p))",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "observations": {},
+  "not_covered": [
+    "that the exporter translates the GND rule faithfully",
+    "that an application maps its data to these release IDs",
+    "that any deployed code computes this decision",
+    "that two decisions give the same reasons for a rejection"
+  ]
+}

@@ -1,0 +1,5 @@
+$ uv run pytest -q tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py --tb=short
+........................................................................ [ 53%]
+..............................................................           [100%]
+134 passed in 42.56s
+exit 0

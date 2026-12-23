@@ -1,0 +1,4 @@
+$ uv run pytest -q tests/test_decision_proof.py --tb=short
+.......................................                                  [100%]
+39 passed, 17 deselected in 2.86s
+exit 0

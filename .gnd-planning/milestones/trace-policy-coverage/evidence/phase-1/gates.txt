@@ -1,0 +1,30 @@
+Phase 1 gate output, December 23, 2026. Tree: merge of claude/read-452-456-425-9fb969 (c9d6507e) plus the wording edits in this commit.
+
+$ uv run pytest -q tests/test_trace_policy_inventory.py --tb=short
+4 passed in 0.14s
+exit 0
+
+$ uv run pytest -q tests/test_public_transition_walks.py tests/test_coverage_payload.py --tb=short
+155 passed in 35.17s
+exit 0
+
+Structure and inventory guard list from project.md, run as three parallel parts
+293 passed in 69.65s (0:01:09)
+304 passed, 1 deselected in 91.80s (0:01:31)
+343 passed, 1 deselected in 121.86s (0:02:01)
+exit 0, 0, 0
+
+$ uv run python scripts/test_affected.py --base c9d6507e
+215 passed in 25.58s
+exit 0
+
+$ python3.13 scripts/components_index.py changed --base c9d6507e --strict
+changed against c9d6507e (c9d6507): 18 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+exit 0
+
+$ uv run ruff check
+Found 116 errors.
+exit 1. The list of findings is identical to origin/main at 92096d86. None is in a phase 1 file.
+
+Freeze: cat clauses.tsv formulas.tsv histories.json reader-a.json reader-b.json | shasum -a 256
+2edeec169c9fe9b453deab867dbdb245d8e8a2a2ae49c81853972576226c7bd8  -

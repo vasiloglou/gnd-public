@@ -17,7 +17,4 @@ December 23, 2026, by the session that took over milestone 19. Phase 1 inputs ca
 1. **`disposition` in `clauses.tsv` says whether a printed formula covers the clause.** It does not say whether GND can. "Unsupported" there means no formula. For example, "at most 5 passengers" is unsupported in the table, yet the archive already checks it in GND. Phase 2 measures GND separately.
 2. The plan asks for a status and provenance on each clause. The frozen table has neither column. `policy-map.md` gives the revision for the whole table, and must also state the status: explicit policy text, extracted by a model, not reviewed clause by clause by the owner.
 
-## Left before the phase 1 record
-
-- Reword `policy-map.md` for finding F4 and point 2 above. The five frozen files do not change.
-- Token capture already covers this phase: the private journal has 8 completed runs in 8 sessions, all with observed usage.
+Both are now stated in `policy-map.md`. The five frozen files did not change.

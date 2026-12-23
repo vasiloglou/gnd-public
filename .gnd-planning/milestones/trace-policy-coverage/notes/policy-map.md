@@ -13,7 +13,7 @@ SHA-256 `2edeec169c9fe9b453deab867dbdb245d8e8a2a2ae49c81853972576226c7bd8`
 The [Airline policy](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/plans/airline/policy.md) at `63fa3b383c8a13d1124f055dc51f052ec7ef7ab4` is normative for cancellation decisions.
 Its SHA-256 is `05c37c5c9fcb21752dbdd1ce2137a909421f9d0f255db80445369152e81bc077`.
 
-In [clauses.tsv](clauses.tsv), revision, source line and ID identify each clause. Letter suffixes distinguish clauses sharing a line. Read grouped items under their heading and shared conditions. Modality distinguishes obligations, permissions and prohibitions from descriptive definitions. Disposition and reason describe the mapping. The 128 rows include 31 definitions and total 4 covered, 36 partial, 66 unsupported and 22 unobservable.
+In [clauses.tsv](clauses.tsv), source line and ID identify each clause. The policy revision above applies to every row. Each row restates explicit policy text; a model extracted the rows and the owner has not reviewed them one by one. Letter suffixes distinguish clauses sharing a line. Read grouped items under their heading and shared conditions. Modality distinguishes obligations, permissions and prohibitions from descriptive definitions. Disposition and reason say how far the printed formulas cover the clause, not whether GND can check it. Phase 2 measures GND separately. The 128 rows include 31 definitions and total 4 covered, 36 partial, 66 unsupported and 22 unobservable.
 
 [Appendix C.2, pp. 26–30](https://arxiv.org/pdf/2611.17880v1) supplies the descriptive formula inventory.
 PDF SHA-256 `f7a79eabd58ca986aa2213813f43406e8a51368bf3b4077c42e04fc8f64cfdf5`.

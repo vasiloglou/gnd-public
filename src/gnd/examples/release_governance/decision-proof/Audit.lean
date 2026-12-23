@@ -1,0 +1,59 @@
+import Lean
+open Lean
+
+/-!
+Run as `lean --run Audit.lean MODULE THEOREM STATEMENT ARGUMENT...`.
+Compiled modules are loaded as data. Nothing here is elaborated in their presence, so a
+notation or instance in a proof file cannot change what is compared.
+The last argument is the candidate.
+-/
+
+/-- Every constant reachable from `todo` through types, values and constructors. -/
+partial def reach (env : Environment) : List Name → NameSet → NameSet
+  | [], seen => seen
+  | n :: rest, seen =>
+    if seen.contains n then reach env rest seen else
+    let next := match env.find? n with
+      | none => []
+      | some info =>
+        let value := ((info.value? (allowOpaque := true)).map (·.getUsedConstants.toList)).getD []
+        let constructors := match info with
+          | .inductInfo i => i.ctors
+          | _ => []
+        info.type.getUsedConstants.toList ++ value ++ constructors
+    reach env (next ++ rest) (seen.insert n)
+
+def moduleOf (env : Environment) (n : Name) : Name :=
+  match env.getModuleIdxFor? n with
+  | some i => env.header.moduleNames[i.toNat]!
+  | none => .anonymous
+
+def names (xs : List Name) : Json := toJson ((xs.map toString).toArray.qsort (· < ·))
+
+unsafe def main (args : List String) : IO UInt32 := do
+  initSearchPath (← findSysroot) [← IO.currentDir]
+  let root :: thm :: statement :: arguments := args.map String.toName | return 64
+  let some candidate := arguments.getLast? | return 64
+  let env ← importModules #[{ module := root }, { module := `Statement }] {} (trustLevel := 0)
+  let some found := env.find? thm | IO.println "{\"found\":false}"; return 0
+  let some body := (env.find? statement).bind (·.value?) | return 65
+  let constants := (arguments.map mkConst).toArray
+  let unfolded := body.beta constants
+  let used := (reach env [thm] {}).toList
+  let reached := (reach env [candidate] {}).toList
+  let context : Core.Context := { fileName := "<audit>", fileMap := default }
+  let (shown, _) ← (Meta.MetaM.run' (Meta.ppExpr unfolded)).toIO context { env }
+  IO.println <| Json.compress <| Json.mkObj [
+    ("found", true),
+    ("theorem", toJson (found matches .thmInfo _)),
+    ("exact", toJson (found.type == unfolded || found.type == mkAppN (mkConst statement) constants)),
+    ("statement", toJson (shown.pretty 1000)),
+    ("statement_module", toJson (toString (moduleOf env statement))),
+    ("argument_modules", toJson (arguments.map fun n => toString (moduleOf env n))),
+    ("axioms", names (used.filter fun n => (env.find? n) matches some (.axiomInfo _))),
+    ("unresolved", names ((used ++ reached).filter fun n => (env.find? n).isNone)),
+    ("modules", names env.header.moduleNames.toList),
+    ("reached", toJson (reached.map fun n => (toString (moduleOf env n), toString n))),
+    ("replaced", names (reached.filter fun n =>
+      (Compiler.getImplementedBy? env n).isSome || isExtern env n))]
+  return 0

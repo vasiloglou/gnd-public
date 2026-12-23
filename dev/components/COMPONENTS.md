@@ -1814,7 +1814,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/export/souffle.py, src/gnd/export/souffle_integer.py, src/gnd/export/souffle_types.py
 - uses: infra.input_policy, model.loading, model.population_loading, model.query_index, model.scalar_terms, witness.schema
-- used_by: check.derivation_souffle, export.lean_compile, export.lean_lowering, export.service, export.souffle_bundle, export.souffle_runtime
+- used_by: check.derivation_souffle, examples.governance_decision_proof, export.lean_compile, export.lean_lowering, export.service, export.souffle_bundle, export.souffle_runtime
 - tests: tests/test_public_souffle_input_contract.py, tests/test_public_souffle_successors.py, tests/test_public_derivation_parity_tools.py, tests/test_souffle_integer_filters.py
 - notes: Export records every constraint as excluded and claims no constraint verdict or assurance. Result types and limit ceilings belong here with the lowering they constrain.
 
@@ -1841,7 +1841,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/export/souffle_runtime.py
 - uses: export.souffle_bundle, export.souffle_lowering, infra.artifacts, infra.input_policy, model.loading, model.query_index, witness.replay, witness.schema
-- used_by: check.derivation_souffle, export.lean_compile, export.service
+- used_by: check.derivation_souffle, examples.governance_decision_proof, export.lean_compile, export.service
 - tests: tests/test_public_souffle_successors.py, tests/test_public_derivation_parity_tools.py, tests/test_disclosure_mode.py, tests/test_souffle_integer_filters.py
 - notes: Native execution checks Souffle 2.5 with 64-bit words; successful execution itself carries assurance none. Positive explanation trees are mapped and passed to the witness kernel before certificate return, including replay of the combined graph.
 
@@ -1854,7 +1854,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/export/lean.py, src/gnd/export/lean_types.py
 - uses: export.souffle_lowering, infra.artifacts, infra.errors, model.loading, model.query_index, model.scalar_terms, witness.schema
-- used_by: export.lean_bundle, export.lean_compile
+- used_by: examples.governance_decision_proof, export.lean_bundle, export.lean_compile
 - tests: tests/test_public_lean_export_successors.py, tests/test_public_lean_native_successors.py
 - checked: partial
 - notes: Emission records proof_status unproved and assurance none; theorem templates use sorry. Renderer internals were inspected only in part, so this proposal does not certify all supported constraint translations.
@@ -1868,7 +1868,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/export/lean_io.py
 - uses: export.lean_lowering, export.souffle_bundle, infra.artifacts, infra.errors, model.loading, model.reference_binding
-- used_by: export.lean_compile, export.service
+- used_by: examples.governance_decision_proof, export.lean_compile, export.service
 - tests: tests/test_public_lean_export_successors.py, tests/test_public_lean_native_successors.py
 - notes: Verification rerenders once with recorded limits for exact byte equality and again under caller limits. Compatibility import bindings remain in this module; runtime model loading uses the model module's public bound loader.
 - reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
@@ -2109,7 +2109,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/artifacts.py
 - uses: (none)
-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, … +93 more (graph.md)
+- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, … +94 more (graph.md)
 - tests: tests/test_artifacts.py
 - checked: partial
 - notes: Canonical serialization and filesystem publication share this module. Single-leaf atomic publication accepts a file mode for private artifacts. Tree hashing and tracked roster snapshots are also exposed.
@@ -3856,6 +3856,19 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: Uses exclusive file creation and rejects non-string cells or tabs/newlines within cells. No focused executable test for this script was established in the test search.
 
 
+### examples.governance_decision_proof
+- does: Example: prove that one Lean release decision agrees with the exported approved_requested rule, refute an always-accept control and confirm saved evidence [prove, refute, confirm].
+- verbs: decision proof, agreement theorem, axiom audit, exact statement check, candidate independence, kernel replay, leanchecker, negative control, counterexample replay, stale evidence, approved_requested, release decision
+- in: A verified Lean bundle of the approval-proof example, and an installed Lean 4.34.0.
+- out: One evidence JSON document with outcome proved, disagreement or inconclusive, and an optional witness population.
+- status: canonical
+- modules: src/gnd/examples/release_governance/check_decision.py
+- uses: export.lean_bundle, export.lean_lowering, export.souffle_lowering, export.souffle_runtime, infra.artifacts
+- used_by: (none)
+- tests: tests/test_decision_proof.py, tests/test_documentation_tutorials.py
+- notes: One worked example, not a general verifier. The proof covers the Lean definition only. Native tests carry the proof marker.
+
+
 ### examples.governance_reports
 - does: Example: query release approvals, self-approval, reviewer conflicts, authorization and workload in local PyRel.
 - verbs: release governance, approval report, joined approvals, self approval, conflicting releases, unauthorized reviewer, reviewer workload, PyRel query, local DuckDB, synthetic snapshot, governance report, report
@@ -4221,7 +4234,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - source spans: extract.source_anchors, model.anchors
 - source support: examples.literature_depth, examples.literature_verdict
 - stagnation: exp.service, exp.session_runtime
-- stale evidence: exp.acceptance, semantics.proof_currency
+- stale evidence: examples.governance_decision_proof, exp.acceptance, semantics.proof_currency
 - station timeout: agent.solve, cli.solve_command
 - station walk: agent.solve, cli.solve_command
 - strict json: infra.bounded_json, model.anchors

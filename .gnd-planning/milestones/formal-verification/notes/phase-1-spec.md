@@ -1,6 +1,6 @@
 # Phase 1 · Prove, refute, replay and audit one release decision
 
-Awaiting the delegated ruling · December 23, 2026 · auto=true.
+Delegated approval recorded in [phase-1-gate.md](phase-1-gate.md) · December 23, 2026 · auto=true. Implemented; findings follow section 11.
 
 ## 2. Provenance
 
@@ -167,3 +167,12 @@ dvt-estimate {"source":[380,560],"tests":[220,360],"fixtures":[0,0],"generated":
 ## 11. Approval instrument
 
 This prose, under D1.
+
+## Implementation findings, December 23, 2026
+
+1. **A Python crash exits 1, which section 6 assigns to `disagreement`.** The command now catches unexpected errors and exits 70 with outcome `internal-error`. A failure before the command starts, such as a missing `gnd` package, still exits 1. The page tells readers to read the `outcome` field.
+2. **A source file can run code while it compiles.** It could replace the compiled statement. The command records each compiled module's digest and refuses a change with a new reason, `modules-changed`. This detects a replaced module. It is not a sandbox.
+3. **New refusal reasons.** `output-invalid` covers a missing output folder and any output inside the bundle. `sources-unreadable` covers a missing proof file.
+4. **The evidence also binds** the generated selection module and the command itself.
+5. **The runner's version check can start a download.** `tools/run_tutorials.py` calls `lake --version` in a folder with no pin. On this machine elan's default is `stable`, so the first tutorial run began fetching Lean 4.37 and stopped at the runner's 30 second limit. Nothing was installed. Later runs set `GND_TUTORIAL_LAKE` to the pinned toolchain, and the page now says so. The runner itself is outside this phase.
+6. **The site build and link check fail on the base.** `zensical build --strict` and `tools/check_docs.py site` exit 1 at `92096d86` with the same two broken links in `release-notes` and `python-api`.

@@ -476,6 +476,40 @@ A stand-in rule learner for the refunds tutorial. It is not a GND command and no
 | `candidates(rows, integer, predicates)` | function | 51 | Yield (text, clause, covers) for every rule in the search space, in a fixed order. |
 | `main() -> None` | function | 81 | (no docstring) |
 
+## gnd.examples.release_governance.check_decision — `src/gnd/examples/release_governance/check_decision.py`
+Components: examples.governance_decision_proof
+Prove or refute one release decision against the exported approved_requested rule.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Refused` | class(Exception) | 49 | Input that no run may accept (exit 3). |
+| `Inconclusive` | class(Exception) | 53 | A run that established neither agreement nor disagreement (exit 4). |
+| `sha256(data)` | function | 61 | (no docstring) |
+| `one(rows, reason)` | function | 65 | (no docstring) |
+| `open_bundle(path)` | function | 72 | (no docstring) |
+| `select(files)` | function | 79 | Resolve the rule and its two relations by ID, then by address, to generated symbols. |
+| `selection_module(chosen)` | function | 119 | (no docstring) |
+| `expected_witness(chosen, population)` | function | 135 | The exported population without the one request for REMOVED. |
+| `witness_module(chosen, expected)` | function | 145 | (no docstring) |
+| `show_module(chosen)` | function | 157 | Print rows and outcomes of the witness, importing generated modules only. |
+| `find_toolchain(selected)` | function | 166 | Return an installed toolchain folder. Elan proxies are never executed: they can download. |
+| `Lean` | class | 181 | One private folder, one deadline and one output cap for every native step. |
+| `Lean.run(self, tool, *arguments)` | method | 191 | (no docstring) |
+| `Lean.identity(self)` | method | 203 | (no docstring) |
+| `Lean.compile(self, name, text)` | method | 211 | (no docstring) |
+| `Lean.check_built(self)` | method | 218 | A source file can run code while it compiles, so look for replaced modules. |
+| `audit(lean, claim, chosen, compiled)` | function | 225 | Compare the compiled theorem with the reviewer's statement and fixed allow-lists. |
+| `read_witness(lean, chosen, population)` | function | 256 | Decode the compiled witness back into a GND population document. |
+| `replay(lean, model, witness)` | function | 270 | Ask GND's checker for its own verdict on every rule, by declared ID. |
+| `compare(lean_outcomes, gnd_verdicts)` | function | 288 | Agreement on the selected rule. Both observations are kept either way. |
+| `bind(files, claim, proofs, chosen)` | function | 293 | Everything the result depends on that can be read without a toolchain. |
+| `run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out)` | function | 312 | Return (exit code, evidence document) for one claim. |
+| `load_evidence(path)` | function | 356 | Read saved evidence as untrusted data. |
+| `confirm(bundle, evidence, *, proofs, toolchain, seconds)` | function | 373 | Refuse stale evidence without running Lean, then run the claim again. |
+| `check_output(path, bundle)` | function | 387 | Refuse an unusable output before any work, and never write into the bundle. |
+| `write_new(path, data)` | function | 396 | (no docstring) |
+| `main(argv)` | function | 406 | (no docstring) |
+
 ## gnd.examples.release_governance.prepare_facts — `src/gnd/examples/release_governance/prepare_facts.py`
 Components: examples.governance_facts
 Write readable Souffle facts from one supplied synthetic scenario.

@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "run_sha256": "046f71f317a774e2039e89cc4aed8c9aa2eddd8efa126a53eaee8e72b91fdc59",
+  "summary": "Three valid reviews: Codex approves; Claude and Qwen revise. GLM timed out, Kimi returned a malformed response and Gemini cannot run on this account. The tool quorum of three is met. The project bar of four is not.",
+  "agreed_concerns": [
+    {
+      "group_id": "G1",
+      "severity": "high",
+      "title": "The unknown-rule probe has no outcome when its control fails",
+      "summary": "A consumer that refuses the control model, or refuses for another cause, gets no defined decision.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "probe-control-fails-for-lean-and-souffle"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "unknown-rule-probe-inconclusive-uncovered"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "walk-decision-lacks-disclosed-omission"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "delegated-answer-blocks-digest-source"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "gnd-diff-missing-from-boundaries"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "skill-rows-lack-evidence-method"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "must-support-binding-omits-milestone-24"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Define the outcome of a failed control",
+      "action": "Let each consumer name the smallest control it accepts and add a decision for a consumer that refuses before the key is reachable.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "probe-control-fails-for-lean-and-souffle"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "unknown-rule-probe-inconclusive-uncovered"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "probe-control-fails-for-lean-and-souffle",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "unknown-rule-probe-inconclusive-uncovered",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Record disclosed omission",
+      "action": "Add a walk decision for a consumer that omits operations and says so, and one for a consumer that only renders operations.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "walk-decision-lacks-disclosed-omission"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "walk-decision-lacks-disclosed-omission",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

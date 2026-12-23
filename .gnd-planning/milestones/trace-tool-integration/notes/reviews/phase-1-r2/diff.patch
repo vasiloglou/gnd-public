@@ -1,0 +1,3770 @@
+diff --git a/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/make_samples.py b/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/make_samples.py
+new file mode 100644
+index 00000000..f4e3a83c
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/make_samples.py
+@@ -0,0 +1,108 @@
++"""Rewrite samples.json from live runs. Stops if a run disagrees with the consumer table.
++
++Run from the repository root: uv run python <this file>
++"""
++import json
++import re
++import subprocess
++import sys
++import tempfile
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[5]
++sys.path.insert(0, str(ROOT / "tests"))
++
++import test_trace_tool_compatibility as t
++
++from gnd import api
++
++VALUES = {"alice", "bob", "carol", "forty-one", "WD-9001", "WD-8000", "WD-8003", "c-1", "new", "travel", "urgent",
++          "2026-07-30", "draft", "submitted", "approved", "P5_SECRET_APPROVER_271828"}
++QUOTED = re.compile("(['\"])(" + "|".join(sorted(map(re.escape, VALUES))) + r")\1")
++NUMBERS = re.compile(r"(?<=[:,] )(4[1-5]|500|900|True)(?=[,}\]])|(?<=binds )True")
++
++
++def mask(text, folder):
++    text = text.replace(str(folder), "<tmp>").replace(str(ROOT), "<repo>")
++    return NUMBERS.sub("<value>", QUOTED.sub(r"\1<value>\1", text))
++
++
++def lines(raw, folder):
++    kept = [line[:400] for line in mask(raw.decode(), folder).splitlines() if not line.startswith("WARNING at ")]
++    return kept[:40] + ([f"... {len(kept) - 40} more lines"] if len(kept) > 40 else [])
++
++
++def command(argv, folder, expected=None):
++    result = t.run_main(argv)
++    if expected:
++        t.assert_expected(expected, result.returncode, result.stdout, result.stderr)
++    return {"argv": ["gnd", *(mask(part, folder) for part in argv)], "exit": result.returncode,
++            "stdout": lines(result.stdout, folder), "stderr": lines(result.stderr, folder)}
++
++
++def value(document, folder=ROOT):
++    return json.loads(mask(json.dumps(document, default=str), folder))
++
++
++samples = {}
++for row, variant in t.CASES:
++    with tempfile.TemporaryDirectory() as name:
++        folder = Path(name).resolve()
++        argv, _ = t._arguments(row, variant, folder)
++        samples[f"{row['id']}/{variant}"] = command(argv, folder, row[variant])
++
++model, pre, post = (str(t.EXPENSE / "v2_expense.orm.yaml"), str(t.WALK / "pre.pop.yaml"), str(t.WALK / "post.pop.yaml"))
++document = t._read(Path(model))
++with tempfile.TemporaryDirectory() as name:
++    folder = Path(name).resolve()
++    for case, (steps, path, rule) in t.MALFORMED.items():
++        walk = str(t._write(folder / f"{case}.json", t._steps(document, steps)))
++        samples[f"malformed/{case}"] = command(["check", model, "--pre", pre, "--steps", walk, "--post", post], folder,
++                                               [3, f"[{rule}]"])
++        issues = api.transition(model, pre, walk, post)["issues"]
++        samples[f"api.transition/{case}"] = value([{k: row[k] for k in ("path", "rule_id")} for row in issues])
++        assert samples[f"api.transition/{case}"] == [{"path": path, "rule_id": rule}]
++    for label, extra in (("audit", ["--post", post]), ("plan", [])):
++        _, report = t._cli_walk(Path(model), t.WALK / "steps.json", *extra)
++        saved = str(t._write(folder / f"{label}.json", report))
++        samples[f"coverage-transition/{label}"] = command(["coverage", model, "--transition", saved], folder,
++                                                          [3, "transition evidence requires 3"])
++
++loaded, population = t._expense()
++other, _ = t._expense()
++steps = t._read(t.WALK / "steps.json")
++_, receipt = api.check_with_receipt(loaded, population)
++session = api.EvaluationSession(loaded)
++session.transition(population, steps)
++session.transition(population, steps)
++samples["evaluation-session/stats"] = value(session.stats())
++try:
++    api.transition(other, population, steps, pre_receipt=receipt)
++except api.ReceiptRefused as refused:
++    samples["check-receipt/other-model"] = {"error": "ReceiptRefused", "reason": refused.reason}
++reversed_walk = t._steps(document, steps["steps"][::-1])
++samples["step-finding"] = value(api.transition(model, pre, reversed_walk)["transition"]["steps"][0]["verdicts"][0])
++effect = t._steps(document, [{"op": "clear_tags", "bindings": {"expense": 44}}])
++samples["effect-finding"] = value(api.transition(model, pre, effect)["transition"]["steps"][0]["verdicts"][0])
++
++# Session, evolve and prepared checks: run their tests, then keep what the session wrote.
++with tempfile.TemporaryDirectory() as name:
++    folder = Path(name).resolve()
++    tests = ["test_session_keeps_a_denied_walk_and_replays_the_accepted_retry",
++             "test_diff_and_evolve_treat_a_changed_operation_differently", "test_prepared_operation_checks_by_backend"]
++    done = subprocess.run([sys.executable, "-m", "pytest", "-q", f"--basetemp={folder / 'base'}",
++                           *(f"tests/test_trace_tool_compatibility.py::{test}" for test in tests)],
++                          cwd=ROOT, capture_output=True, text=True, check=True)
++    samples["session-evolve-prepared/tests"] = {"tests": tests, "result": done.stdout.splitlines()[-1].split(" in ")[0]}
++    run = next((folder / "base").rglob("runs/run-0001"))
++    samples["session/result"] = value(t._read(run / "result.json"), folder)
++    for attempt in ("0001", "0002"):
++        samples[f"session/feedback-{attempt}"] = value(t._read(run / f"attempts/{attempt}/feedback.json"), folder)
++
++text = json.dumps({"gnd": "0.7.8", "source": "92096d86 plus 3e9a9bae",
++                   "note": "Model warnings are left out. Fixture values are masked. Streams stop at 40 lines and lines at 400 characters.",
++                   "samples": samples}, indent=1, ensure_ascii=False) + "\n"
++for local in ("/Users/", "/private/", "/var/folders", "alice", "forty-one", "P5_SECRET"):
++    assert local not in text, local
++Path(__file__).with_name("samples.json").write_text(text, encoding="utf-8")
++print(len(samples), "samples match the table")
+diff --git a/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json b/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json
+new file mode 100644
+index 00000000..da7e256f
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json
+@@ -0,0 +1,1684 @@
++{
++ "gnd": "0.7.8",
++ "source": "92096d86 plus 3e9a9bae",
++ "note": "Model warnings are left out. Fixture values are masked. Streams stop at 40 lines and lines at 400 characters.",
++ "samples": {
++  "coverage/control": {
++   "argv": [
++    "gnd",
++    "coverage",
++    "<tmp>/model.orm.json"
++   ],
++   "exit": 0,
++   "stdout": [
++    "GND COVERAGE",
++    "MODEL <tmp>/model.orm.json",
++    "DIGEST sha256:7ba327a9d4413ccdbe1cd94d5b7845814f470d8df1122cb1af17445283418f42",
++    "",
++    "OPERATIONS CENSUS",
++    "  in_model: 13",
++    "  claimed: 0",
++    "  corroborated: 0",
++    "  unclaimed: 13",
++    "  unclaimed_with_evidence: 0",
++    "",
++    "FACT TYPES CENSUS",
++    "  in_model: 7",
++    "  claimed: 0",
++    "  corroborated: 0",
++    "  unclaimed: 7",
++    "  unclaimed_with_evidence: 0",
++    "",
++    "CONSTRAINTS CENSUS",
++    "  in_model: 6",
++    "  claimed: 0",
++    "  corroborated: 0",
++    "  unclaimed: 6",
++    "  unclaimed_with_evidence: 0",
++    "",
++    "OPERATIONS",
++    "  operation:approve_expense [declared-id] unclaimed",
++    "  operation:submit_expense_to_workday [declared-id] unclaimed",
++    "  operation:raise_chain_threshold [declared-id] unclaimed",
++    "  operation:reimburse_expense [declared-id] unclaimed",
++    "  operation:set_initial_threshold [declared-id] unclaimed",
++    "  operation:flag_expense [declared-id] unclaimed",
++    "  operation:tag_expense [declared-id] unclaimed",
++    "  operation:annotate_expense [declared-id] unclaimed",
++    "  operation:tag_expense_pair [declared-id] unclaimed",
++    "  operation:clear_tags [declared-id] unclaimed",
++    "  operation:submit_pair [declared-id] unclaimed",
++    "  operation:lower_chain_threshold [declared-id] unclaimed",
++    "  operation:close_chain [declared-id] unclaimed",
++    "",
++    "... 32 more lines"
++   ],
++   "stderr": []
++  },
++  "coverage/A": {
++   "argv": [
++    "gnd",
++    "coverage",
++    "<tmp>/model.orm.json"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ],
++   "stderr": []
++  },
++  "coverage/B": {
++   "argv": [
++    "gnd",
++    "coverage",
++    "<tmp>/model.orm.json"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ],
++   "stderr": []
++  },
++  "verbalize-model/control": {
++   "argv": [
++    "gnd",
++    "verbalize",
++    "model",
++    "<tmp>/model.orm.json"
++   ],
++   "exit": 0,
++   "stdout": [
++    "=== Header ===",
++    "Complete deterministic ORM review; version=2 model_id=\"urn:gnd-fixture:transition-expense@2\" source={\"confidence\":\"standard\",\"kind\":\"text-conversation\",\"mode\":\"one-shot\"}",
++    "",
++    "=== Object Types ===",
++    "[object-type:approval_chain] ApprovalChain is identified by ChainId. reference={\"mode\":\"popular\",\"value_type\":\"chain_id\"} canonical={\"id\":\"approval_chain\",\"kind\":\"entity\",\"name\":\"ApprovalChain\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"chain_id\"}}",
++    "[object-type:approver] Approver is identified by ApproverName. reference={\"mode\":\"popular\",\"value_type\":\"approver_name\"} canonical={\"id\":\"approver\",\"kind\":\"entity\",\"name\":\"Approver\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"approver_name\"}}",
++    "[object-type:approver_name] ApproverName is a value of type String. canonical={\"id\":\"approver_name\",\"kind\":\"value\",\"name\":\"ApproverName\",\"primitive\":\"String\"}",
++    "[object-type:chain_id] ChainId is a value of type String. canonical={\"id\":\"chain_id\",\"kind\":\"value\",\"name\":\"ChainId\",\"primitive\":\"String\"}",
++    "[object-type:expense] Expense is identified by ExpenseId. reference={\"mode\":\"popular\",\"value_type\":\"expense_id\"} canonical={\"id\":\"expense\",\"kind\":\"entity\",\"name\":\"Expense\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"expense_id\"}}",
++    "[object-type:expense_id] ExpenseId is a value of type Integer. canonical={\"id\":\"expense_id\",\"kind\":\"value\",\"name\":\"ExpenseId\",\"primitive\":\"Integer\"}",
++    "[object-type:expense_status] ExpenseStatus is a value of type String. canonical={\"id\":\"expense_status\",\"kind\":\"value\",\"name\":\"ExpenseStatus\",\"primitive\":\"String\"}",
++    "[object-type:paid_on] PaidOn is a value of type Date. canonical={\"id\":\"paid_on\",\"kind\":\"value\",\"name\":\"PaidOn\",\"primitive\":\"Date\"}",
++    "[object-type:reimbursement_amount] ReimbursementAmount is a value of type Integer. canonical={\"id\":\"reimbursement_amount\",\"kind\":\"value\",\"name\":\"ReimbursementAmount\",\"primitive\":\"Integer\"}",
++    "[object-type:submission_id] SubmissionId is a value of type String. canonical={\"id\":\"submission_id\",\"kind\":\"value\",\"name\":\"SubmissionId\",\"primitive\":\"String\"}",
++    "[object-type:tag] Tag is a value of type String. canonical={\"id\":\"tag\",\"kind\":\"value\",\"name\":\"Tag\",\"primitive\":\"String\"}",
++    "[object-type:threshold_eur] ThresholdEur is a value of type Integer. canonical={\"id\":\"threshold_eur\",\"kind\":\"value\",\"name\":\"ThresholdEur\",\"primitive\":\"Integer\"}",
++    "[object-type:workday_submission] WorkdaySubmission is identified by SubmissionId. reference={\"mode\":\"popular\",\"value_type\":\"submission_id\"} canonical={\"id\":\"workday_submission\",\"kind\":\"entity\",\"name\":\"WorkdaySubmission\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"submission_id\"}}",
++    "",
++    "=== Fact Types ===",
++    "[fact-type:chain_has_threshold] ApprovalChain has threshold ThresholdEur. reading=\"{ApprovalChain} has threshold {ThresholdEur}\" canonical={\"id\":\"chain_has_threshold\",\"reading\":\"{ApprovalChain} has threshold {ThresholdEur}\"}",
++    "[role:chain_has_threshold:chain] chain is played by ApprovalChain. canonical={\"object_type\":\"approval_chain\",\"role_name\":\"chain\"}",
++    "[role:chain_has_threshold:threshold] threshold is played by ThresholdEur. canonical={\"object_type\":\"threshold_eur\",\"role_name\":\"threshold\"}",
++    "[constraint:fact_types[chain_has_threshold]:uniqueness:c235a58757782c1b6ba7651b65ba53d94d678ad04a355393550da7879aac2910:0] [from explicit, confirmed; modality=alethic] Each combination of chain occurs at most once. source=explicit status=confirmed modality=alethic provenance={\"csdp_step\":4,\"user_quote\":\"A chain has one approval threshold.\"} canonical={\"id\":\"one_threshold_per_chain\",\"modality\":\"ale",
++    "[fact-type:expense_approved_by] Expense is approved by Approver. reading=\"{Expense} is approved by {Approver}\" canonical={\"id\":\"expense_approved_by\",\"reading\":\"{Expense} is approved by {Approver}\"}",
++    "[role:expense_approved_by:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
++    "[role:expense_approved_by:approver] approver is played by Approver. canonical={\"object_type\":\"approver\",\"role_name\":\"approver\"}",
++    "[constraint:fact_types[expense_approved_by]:uniqueness:8fce9333038404fbeea18c1678e5c3d9a8ba3c7e53298371b724919d155cba09:0] [from explicit, confirmed; modality=alethic] Each combination of expense occurs at most once. source=explicit status=confirmed modality=alethic provenance={\"csdp_step\":4,\"user_quote\":\"One approver signs off on an expense.\"} canonical={\"id\":\"one_approver_per_expense\",\"modality\"",
++    "[fact-type:expense_has_status] Expense has status ExpenseStatus. reading=\"{Expense} has status {ExpenseStatus}\" canonical={\"id\":\"expense_has_status\",\"reading\":\"{Expense} has status {ExpenseStatus}\"}",
++    "[role:expense_has_status:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
++    "[role:expense_has_status:status] status is played by ExpenseStatus. canonical={\"object_type\":\"expense_status\",\"role_name\":\"status\"}",
++    "[constraint:fact_types[expense_has_status]:mandatory:e35deb6b00038277aacbad95066d809471a73a62ff4e219c432e518206e6479c:0] [from explicit, confirmed; modality=alethic] Each instance must play role expense. source=explicit status=confirmed modality=alethic provenance={\"csdp_step\":4,\"user_quote\":\"Every expense has a state from the moment it is filed.\"} canonical={\"modality\":\"alethic\",\"provenance\":{\"cs",
++    "[constraint:fact_types[expense_has_status]:uniqueness:b00c01100a654454a0da0ac6b3282c345ab8f77c49d40501d7dcebbc7b9d495c:0] [from explicit, confirmed; modality=alethic] Each combination of expense occurs at most once. source=explicit status=confirmed modality=alethic provenance={\"csdp_step\":4,\"user_quote\":\"An expense is in exactly one state at a time.\"} canonical={\"id\":\"one_status_per_expense\",\"moda",
++    "[fact-type:expense_has_tag] Expense is tagged Tag. reading=\"{Expense} is tagged {Tag}\" canonical={\"id\":\"expense_has_tag\",\"reading\":\"{Expense} is tagged {Tag}\"}",
++    "[role:expense_has_tag:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
++    "[role:expense_has_tag:tag] tag is played by Tag. canonical={\"object_type\":\"tag\",\"role_name\":\"tag\"}",
++    "[fact-type:expense_is_urgent] Expense is urgent. reading=\"{Expense} is urgent\" canonical={\"id\":\"expense_is_urgent\",\"reading\":\"{Expense} is urgent\"}",
++    "[role:expense_is_urgent:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
++    "[fact-type:expense_reimbursed] Expense is reimbursed ReimbursementAmount on PaidOn. reading=\"{Expense} is reimbursed {ReimbursementAmount} on {PaidOn}\" canonical={\"id\":\"expense_reimbursed\",\"reading\":\"{Expense} is reimbursed {ReimbursementAmount} on {PaidOn}\"}",
++    "[role:expense_reimbursed:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
++    "[role:expense_reimbursed:amount] amount is played by ReimbursementAmount. canonical={\"object_type\":\"reimbursement_amount\",\"role_name\":\"amount\"}",
++    "... 76 more lines"
++   ],
++   "stderr": []
++  },
++  "verbalize-model/A": {
++   "argv": [
++    "gnd",
++    "verbalize",
++    "model",
++    "<tmp>/model.orm.json"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ],
++   "stderr": []
++  },
++  "verbalize-model/B": {
++   "argv": [
++    "gnd",
++    "verbalize",
++    "model",
++    "<tmp>/model.orm.json"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ],
++   "stderr": []
++  },
++  "extract/control": {
++   "argv": [
++    "gnd",
++    "extract",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 0,
++   "stdout": [
++    "extracted bundle for <tmp>/model.orm.json -> <tmp>/out",
++    "  model.orm.projection.schema.json",
++    "  model.orm.verbalization.txt",
++    "  model.orm.applicable.json",
++    "  model.orm.artifacts.json"
++   ],
++   "stderr": []
++  },
++  "extract/A": {
++   "argv": [
++    "gnd",
++    "extract",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ],
++   "stderr": []
++  },
++  "extract/B": {
++   "argv": [
++    "gnd",
++    "extract",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ],
++   "stderr": []
++  },
++  "compose/control": {
++   "argv": [
++    "gnd",
++    "compose",
++    "<tmp>/model.orm.json",
++    "<repo>/src/gnd/examples/composition/composition",
++    "--out",
++    "<tmp>/out",
++    "--record",
++    "<tmp>/out.record"
++   ],
++   "exit": 0,
++   "stdout": [
++    "Composed 5 fact(s) from 2 source(s)."
++   ],
++   "stderr": []
++  },
++  "compose/A": {
++   "argv": [
++    "gnd",
++    "compose",
++    "<tmp>/model.orm.json",
++    "<repo>/src/gnd/examples/composition/composition",
++    "--out",
++    "<tmp>/out",
++    "--record",
++    "<tmp>/out.record"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "ERROR: invalid model"
++   ]
++  },
++  "validate/control": {
++   "argv": [
++    "gnd",
++    "validate",
++    "<tmp>/model.orm.json"
++   ],
++   "exit": 0,
++   "stdout": [
++    "OK: <tmp>/model.orm.json is a valid GND ORM model"
++   ],
++   "stderr": []
++  },
++  "validate/A": {
++   "argv": [
++    "gnd",
++    "validate",
++    "<tmp>/model.orm.json"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ],
++   "stderr": []
++  },
++  "validate/B": {
++   "argv": [
++    "gnd",
++    "validate",
++    "<tmp>/model.orm.json"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ],
++   "stderr": []
++  },
++  "validate-trace/control": {
++   "argv": [
++    "gnd",
++    "validate",
++    "<tmp>/model.orm.json",
++    "--trace"
++   ],
++   "exit": 0,
++   "stdout": [
++    "TRACE",
++    "  model_digest      sha256:7ba327a9d4413ccdbe1cd94d5b7845814f470d8df1122cb1af17445283418f42",
++    "  operations_digest sha256:5e03c615a61b08d89abeaf6ed2e918dadf96e2f07198d48c0380df1fb38c8009",
++    "COMPILED OBLIGATIONS",
++    "  Eligible standing subsets: snapshots check these only with --compiled-operations.",
++    "  Step preconditions, dynamic rules and frames still require a walk.",
++    "  [alethic] reimburse_expense.pre_submitted -> every expense_reimbursed fact has a matching expense_submitted_to_workday fact",
++    "      $.operations[id=reimburse_expense].compiled[0]",
++    "  [deontic] reimburse_expense.pre_has_approver -> every expense_reimbursed fact has a matching expense_approved_by fact",
++    "      $.operations[id=reimburse_expense].compiled[1]",
++    "RETAINED (transition-only)",
++    "  approve_expense.pre_draft: transition-only: atom carries a literal",
++    "  submit_expense_to_workday.pre_approved: transition-only: atom carries a literal",
++    "  reimburse_expense.pre_settled: transition-only: conjunctive precondition of 2 atoms",
++    "  submit_pair.pre_both_approved: transition-only: conjunctive precondition of 2 atoms",
++    "DERIVATION STABILITY",
++    "  (none)",
++    "FRAME MODALITY BY FACT TYPE",
++    "  chain_has_threshold: alethic (close_chain, lower_chain_threshold, raise_chain_threshold, set_initial_threshold)",
++    "  expense_approved_by: alethic (approve_expense)",
++    "  expense_has_status: deontic (submit_expense_to_workday)",
++    "  expense_has_tag: alethic (annotate_expense, clear_tags, tag_expense, tag_expense_pair)",
++    "  expense_is_urgent: alethic (flag_expense)",
++    "  expense_reimbursed: alethic (reimburse_expense)",
++    "  expense_submitted_to_workday: deontic (submit_expense_to_workday)",
++    "OK: <tmp>/model.orm.json is a valid GND ORM model"
++   ],
++   "stderr": []
++  },
++  "validate-trace/A": {
++   "argv": [
++    "gnd",
++    "validate",
++    "<tmp>/model.orm.json",
++    "--trace"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ],
++   "stderr": []
++  },
++  "validate-trace/B": {
++   "argv": [
++    "gnd",
++    "validate",
++    "<tmp>/model.orm.json",
++    "--trace"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ],
++   "stderr": []
++  },
++  "check-snapshot/control": {
++   "argv": [
++    "gnd",
++    "check",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml"
++   ],
++   "exit": 0,
++   "stdout": [
++    "BLOCKING (alethic)",
++    "  (none)",
++    "ADVISORY (deontic)",
++    "  (none)",
++    "pass=6 fail=0 warning=0 unchecked=0 vacuous=0",
++    "COVERAGE",
++    "  expense_has_status: declared, facts=5",
++    "  expense_approved_by: declared, facts=2",
++    "  expense_submitted_to_workday: declared, facts=2",
++    "  chain_has_threshold: declared, facts=1",
++    "  expense_is_urgent: declared, facts=1",
++    "  expense_has_tag: declared, facts=3",
++    "  expense_reimbursed: declared, facts=1"
++   ],
++   "stderr": []
++  },
++  "check-snapshot/A": {
++   "argv": [
++    "gnd",
++    "check",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ],
++   "stderr": []
++  },
++  "check-snapshot/B": {
++   "argv": [
++    "gnd",
++    "check",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ],
++   "stderr": []
++  },
++  "check-audit/control": {
++   "argv": [
++    "gnd",
++    "check",
++    "<tmp>/model.orm.json",
++    "--pre",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--steps",
++    "<tmp>/steps.json",
++    "--post",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
++   ],
++   "exit": 0,
++   "stdout": [
++    "PRE-STATE",
++    "STEP 1 (approve_expense)",
++    "STEP 2 (submit_expense_to_workday)",
++    "FRAME",
++    "  expense_approved_by: alethic (all-alethic; approve_expense)",
++    "  expense_has_status: deontic (deontic-toucher; submit_expense_to_workday)",
++    "  expense_submitted_to_workday: deontic (deontic-toucher; submit_expense_to_workday)",
++    "POST-STATE"
++   ],
++   "stderr": []
++  },
++  "check-audit/A": {
++   "argv": [
++    "gnd",
++    "check",
++    "<tmp>/model.orm.json",
++    "--pre",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--steps",
++    "<tmp>/steps.json",
++    "--post",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ],
++   "stderr": []
++  },
++  "check-audit/B": {
++   "argv": [
++    "gnd",
++    "check",
++    "<tmp>/model.orm.json",
++    "--pre",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--steps",
++    "<tmp>/steps.json",
++    "--post",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ],
++   "stderr": []
++  },
++  "check-plan/control": {
++   "argv": [
++    "gnd",
++    "check",
++    "<tmp>/model.orm.json",
++    "--pre",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--steps",
++    "<tmp>/steps.json"
++   ],
++   "exit": 0,
++   "stdout": [
++    "PRE-STATE",
++    "STEP 1 (approve_expense)",
++    "STEP 2 (submit_expense_to_workday)",
++    "COMPUTED POST",
++    "{\"facts\": {\"chain_has_threshold\": [{\"chain\": \"<value>\", \"threshold\": <value>}], \"expense_approved_by\": [{\"approver\": \"<value>\", \"expense\": <value>}, {\"approver\": \"<value>\", \"expense\": <value>}, {\"approver\": \"<value>\", \"expense\": <value>}], \"expense_has_status\": [{\"expense\": <value>, \"status\": \"<value>\"}, {\"expense\": <value>, \"status\": \"<value>\"}, {\"expense\": <value>, \"status\": \"<value>\"}, {\"expens",
++    "FRAME COMPARISON: not applicable -- post is computed",
++    "POST-STATE"
++   ],
++   "stderr": []
++  },
++  "check-plan/A": {
++   "argv": [
++    "gnd",
++    "check",
++    "<tmp>/model.orm.json",
++    "--pre",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--steps",
++    "<tmp>/steps.json"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ],
++   "stderr": []
++  },
++  "check-plan/B": {
++   "argv": [
++    "gnd",
++    "check",
++    "<tmp>/model.orm.json",
++    "--pre",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--steps",
++    "<tmp>/steps.json"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ],
++   "stderr": []
++  },
++  "verify/control": {
++   "argv": [
++    "gnd",
++    "verify",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--no-extraction"
++   ],
++   "exit": 0,
++   "stdout": [
++    "EXTRACTION: state=skipped (extraction opted out (--no-extraction))",
++    "BLOCKING (alethic)",
++    "  (none)",
++    "ADVISORY (deontic)",
++    "  (none)",
++    "pass=6 fail=0 warning=0 unchecked=0 vacuous=0",
++    "COVERAGE",
++    "  expense_has_status: declared, facts=5",
++    "  expense_approved_by: declared, facts=2",
++    "  expense_submitted_to_workday: declared, facts=2",
++    "  chain_has_threshold: declared, facts=1",
++    "  expense_is_urgent: declared, facts=1",
++    "  expense_has_tag: declared, facts=3",
++    "  expense_reimbursed: declared, facts=1"
++   ],
++   "stderr": []
++  },
++  "verify/A": {
++   "argv": [
++    "gnd",
++    "verify",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--no-extraction"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ],
++   "stderr": []
++  },
++  "verify/B": {
++   "argv": [
++    "gnd",
++    "verify",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--no-extraction"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ],
++   "stderr": []
++  },
++  "verbalize-population/control": {
++   "argv": [
++    "gnd",
++    "verbalize",
++    "population",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml"
++   ],
++   "exit": 0,
++   "stdout": [
++    "FACT chain_has_threshold[0]: '<value>' has threshold '500'.",
++    "FACT expense_approved_by[0]: '42' is approved by '<value>'.",
++    "FACT expense_approved_by[1]: '43' is approved by '<value>'.",
++    "FACT expense_has_status[0]: '41' has status '<value>'.",
++    "FACT expense_has_status[1]: '42' has status '<value>'.",
++    "FACT expense_has_status[2]: '43' has status '<value>'.",
++    "FACT expense_has_status[3]: '44' has status '<value>'.",
++    "FACT expense_has_status[4]: '45' has status '<value>'.",
++    "FACT expense_has_tag[0]: '41' is tagged '<value>'.",
++    "FACT expense_has_tag[1]: '42' is tagged '<value>'.",
++    "FACT expense_has_tag[2]: '42' is tagged '<value>'.",
++    "FACT expense_is_urgent[0]: '42' is urgent.",
++    "FACT expense_reimbursed[0]: '42' is reimbursed '900' on '<value>'.",
++    "FACT expense_submitted_to_workday[0]: '42' is submitted to Workday as '<value>'.",
++    "FACT expense_submitted_to_workday[1]: '43' is submitted to Workday as '<value>'."
++   ],
++   "stderr": []
++  },
++  "verbalize-population/A": {
++   "argv": [
++    "gnd",
++    "verbalize",
++    "population",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "invalid model, population, anchors, or document"
++   ]
++  },
++  "verbalize-population/B": {
++   "argv": [
++    "gnd",
++    "verbalize",
++    "population",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "invalid model, population, anchors, or document"
++   ]
++  },
++  "why-not/control": {
++   "argv": [
++    "gnd",
++    "why-not",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/compiled-snapshot/nonnumeric.pop.json",
++    "--fact-type",
++    "question_literal"
++   ],
++   "exit": 0,
++   "stdout": [
++    "{\"clauses\": [{\"blocker\": {\"asserted_not_read\": false, \"derivation\": \"base\", \"fact_type\": \"question_mentions_literal\", \"ground\": false, \"index\": 0, \"kind\": \"atom\", \"near_miss_count\": 0, \"near_miss_truncated\": false, \"near_misses\": \"redacted\", \"roles\": {\"fact_type\": {\"bound\": false, \"variable\": \"$f\"}, \"literal\": {\"bound\": false, \"variable\": \"$l\"}, \"role\": {\"bound\": false, \"variable\": \"$r\"}}, \"sample"
++   ],
++   "stderr": []
++  },
++  "why-not/A": {
++   "argv": [
++    "gnd",
++    "why-not",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/compiled-snapshot/nonnumeric.pop.json",
++    "--fact-type",
++    "question_literal"
++   ],
++   "exit": 3,
++   "stdout": [
++    "{\"clauses\": [], \"exit_code\": 3, \"fact_type\": null, \"mode\": null, \"order\": null, \"reason\": \"input-invalid\", \"schema_version\": \"gnd-why-not/2\", \"status\": \"refused\", \"unavailable\": null, \"view\": \"redacted\", \"work\": {}}"
++   ],
++   "stderr": []
++  },
++  "why-not/B": {
++   "argv": [
++    "gnd",
++    "why-not",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/compiled-snapshot/nonnumeric.pop.json",
++    "--fact-type",
++    "question_literal"
++   ],
++   "exit": 3,
++   "stdout": [
++    "{\"clauses\": [], \"exit_code\": 3, \"fact_type\": null, \"mode\": null, \"order\": null, \"reason\": \"input-invalid\", \"schema_version\": \"gnd-why-not/2\", \"status\": \"refused\", \"unavailable\": null, \"view\": \"redacted\", \"work\": {}}"
++   ],
++   "stderr": []
++  },
++  "diff/control": {
++   "argv": [
++    "gnd",
++    "diff",
++    "<tmp>/model.orm.json",
++    "<tmp>/edited.orm.json"
++   ],
++   "exit": 0,
++   "stdout": [
++    "DIFF sha256:c8af316b78dbaed32b9254c00b351294fc8a36e03336de55c91e2a142d7c007b sha256:e8554c0ca3b55c0f584f1a34ba5ae817b8e7ecd0e021eb6cc58b2bf3e412fb16",
++    "Entailment rows: 2",
++    "  a->b constraints[0] implies",
++    "  b->a constraints[0] implies",
++    "POPULATION synth-a-conforming: A=0 B=0",
++    "POPULATION synth-b-conforming: A=0 B=0",
++    "NOT DERIVABLE a: one-tuple-past-containment: no subset-side tuple constructible from existing instances that is absent from the superset (or the subset side spans several fact types or value-typed roles)",
++    "NOT DERIVABLE a: one-tuple-past-containment: no subset-side tuple constructible from existing instances that is absent from the superset (or the subset side spans several fact types or value-typed roles)",
++    "NOT DERIVABLE b: one-tuple-past-containment: no subset-side tuple constructible from existing instances that is absent from the superset (or the subset side spans several fact types or value-typed roles)",
++    "NOT DERIVABLE b: one-tuple-past-containment: no subset-side tuple constructible from existing instances that is absent from the superset (or the subset side spans several fact types or value-typed roles)"
++   ],
++   "stderr": []
++  },
++  "diff/A": {
++   "argv": [
++    "gnd",
++    "diff",
++    "<tmp>/model.orm.json",
++    "<tmp>/edited.orm.json"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "ERROR: diff:invalid-model:ModelValidationError"
++   ]
++  },
++  "diff/B": {
++   "argv": [
++    "gnd",
++    "diff",
++    "<tmp>/model.orm.json",
++    "<tmp>/edited.orm.json"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "ERROR: diff:invalid-model:ModelValidationError"
++   ]
++  },
++  "export-pyrel/control": {
++   "argv": [
++    "gnd",
++    "export",
++    "pyrel",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 0,
++   "stdout": [
++    "Exported PyRel program to <tmp>/out"
++   ],
++   "stderr": []
++  },
++  "export-pyrel/A": {
++   "argv": [
++    "gnd",
++    "export",
++    "pyrel",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 0,
++   "stdout": [
++    "Exported PyRel program to <tmp>/out"
++   ],
++   "stderr": []
++  },
++  "export-pyrel/B": {
++   "argv": [
++    "gnd",
++    "export",
++    "pyrel",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 0,
++   "stdout": [
++    "Exported PyRel program to <tmp>/out"
++   ],
++   "stderr": []
++  },
++  "export-pyrel-rules-duckdb/control": {
++   "argv": [
++    "gnd",
++    "export",
++    "pyrel",
++    "<tmp>/model.orm.json",
++    "--rules",
++    "duckdb",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 0,
++   "stdout": [
++    "Exported the model's rules as PyRel requirements (duckdb version) to <tmp>/out"
++   ],
++   "stderr": []
++  },
++  "export-pyrel-rules-duckdb/A": {
++   "argv": [
++    "gnd",
++    "export",
++    "pyrel",
++    "<tmp>/model.orm.json",
++    "--rules",
++    "duckdb",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "cannot write the rules program: invalid model: model validation failed: $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ]
++  },
++  "export-pyrel-rules-duckdb/B": {
++   "argv": [
++    "gnd",
++    "export",
++    "pyrel",
++    "<tmp>/model.orm.json",
++    "--rules",
++    "duckdb",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "cannot write the rules program: invalid model: model validation failed: $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ]
++  },
++  "export-pyrel-rules-lqp/control": {
++   "argv": [
++    "gnd",
++    "export",
++    "pyrel",
++    "<tmp>/model.orm.json",
++    "--rules",
++    "lqp",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 0,
++   "stdout": [
++    "Exported the model's rules as PyRel requirements (lqp version) to <tmp>/out"
++   ],
++   "stderr": []
++  },
++  "export-pyrel-rules-lqp/A": {
++   "argv": [
++    "gnd",
++    "export",
++    "pyrel",
++    "<tmp>/model.orm.json",
++    "--rules",
++    "lqp",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "cannot write the rules program: invalid model: model validation failed: $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ]
++  },
++  "export-pyrel-rules-lqp/B": {
++   "argv": [
++    "gnd",
++    "export",
++    "pyrel",
++    "<tmp>/model.orm.json",
++    "--rules",
++    "lqp",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "cannot write the rules program: invalid model: model validation failed: $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ]
++  },
++  "export-souffle/control": {
++   "argv": [
++    "gnd",
++    "export",
++    "souffle",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--raw",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 0,
++   "stdout": [
++    "{\"version\": 1, \"kind\": \"souffle-export-result\", \"exit_code\": 0, \"status\": \"exported\", \"reason\": null, \"assurance\": \"none\", \"counts\": {\"fact_types\": 7, \"clauses\": 0, \"input_rows\": 15, \"encoded_cells\": 30, \"emission_visits\": 66}}"
++   ],
++   "stderr": []
++  },
++  "export-souffle/A": {
++   "argv": [
++    "gnd",
++    "export",
++    "souffle",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--raw",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [
++    "{\"version\": 1, \"kind\": \"souffle-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"counts\": {\"fact_types\": 0, \"clauses\": 0, \"input_rows\": 0, \"encoded_cells\": 0, \"emission_visits\": 0}}"
++   ],
++   "stderr": []
++  },
++  "export-souffle/B": {
++   "argv": [
++    "gnd",
++    "export",
++    "souffle",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--raw",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [
++    "{\"version\": 1, \"kind\": \"souffle-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"counts\": {\"fact_types\": 0, \"clauses\": 0, \"input_rows\": 0, \"encoded_cells\": 0, \"emission_visits\": 0}}"
++   ],
++   "stderr": []
++  },
++  "export-lean/control": {
++   "argv": [
++    "gnd",
++    "export",
++    "lean",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--toolchain",
++    "leanprover/lean4:v4.32.0"
++   ],
++   "exit": 2,
++   "stdout": [
++    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 2, \"status\": \"unsupported\", \"reason\": \"fragment-unsupported\", \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 0, \"fact_types\": 0, \"clauses\": 0, \"constraints\": 0, \"carrier_values\": 0, \"input_rows\": 0, \"emission_visits\": 0}}"
++   ],
++   "stderr": []
++  },
++  "export-lean/A": {
++   "argv": [
++    "gnd",
++    "export",
++    "lean",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--toolchain",
++    "leanprover/lean4:v4.32.0"
++   ],
++   "exit": 3,
++   "stdout": [
++    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 0, \"fact_types\": 0, \"clauses\": 0, \"constraints\": 0, \"carrier_values\": 0, \"input_rows\": 0, \"emission_visits\": 0}}"
++   ],
++   "stderr": []
++  },
++  "export-lean/B": {
++   "argv": [
++    "gnd",
++    "export",
++    "lean",
++    "<tmp>/model.orm.json",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--toolchain",
++    "leanprover/lean4:v4.32.0"
++   ],
++   "exit": 3,
++   "stdout": [
++    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 0, \"fact_types\": 0, \"clauses\": 0, \"constraints\": 0, \"carrier_values\": 0, \"input_rows\": 0, \"emission_visits\": 0}}"
++   ],
++   "stderr": []
++  },
++  "export-lean-operation-free/control": {
++   "argv": [
++    "gnd",
++    "export",
++    "lean",
++    "<tmp>/model.orm.json",
++    "<tmp>/population.json",
++    "--toolchain",
++    "leanprover/lean4:v4.32.0"
++   ],
++   "exit": 0,
++   "stdout": [
++    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 0, \"status\": \"exported\", \"reason\": null, \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 1, \"fact_types\": 2, \"clauses\": 0, \"constraints\": 0, \"input_rows\": 2, \"carrier_values\": 1, \"emission_visits\": 7}}"
++   ],
++   "stderr": []
++  },
++  "export-lean-operation-free/A": {
++   "argv": [
++    "gnd",
++    "export",
++    "lean",
++    "<tmp>/model.orm.json",
++    "<tmp>/population.json",
++    "--toolchain",
++    "leanprover/lean4:v4.32.0"
++   ],
++   "exit": 3,
++   "stdout": [
++    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 0, \"fact_types\": 0, \"clauses\": 0, \"constraints\": 0, \"carrier_values\": 0, \"input_rows\": 0, \"emission_visits\": 0}}"
++   ],
++   "stderr": []
++  },
++  "export-ossie/control": {
++   "argv": [
++    "gnd",
++    "export",
++    "ossie",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out",
++    "--loss-report",
++    "<tmp>/out.loss"
++   ],
++   "exit": 0,
++   "stdout": [
++    "Exported Ossie ontology to <tmp>/out",
++    "Exported Ossie semantic model and mapping to <tmp>/out.semantic_model.yaml and <tmp>/out.mapping.yaml"
++   ],
++   "stderr": []
++  },
++  "export-ossie/A": {
++   "argv": [
++    "gnd",
++    "export",
++    "ossie",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out",
++    "--loss-report",
++    "<tmp>/out.loss"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "invalid Ossie export input: model validation failed: $: Additional properties are not allowed ('trace_rules' was unexpected)"
++   ]
++  },
++  "export-ossie/B": {
++   "argv": [
++    "gnd",
++    "export",
++    "ossie",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out",
++    "--loss-report",
++    "<tmp>/out.loss"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "invalid Ossie export input: model validation failed: $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ]
++  },
++  "export-ilp/control": {
++   "argv": [
++    "gnd",
++    "export",
++    "ilp",
++    "<tmp>/model.orm.json",
++    "--labels",
++    "<tmp>/labels.json",
++    "--target",
++    "neutral",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 0,
++   "stdout": [
++    "EXPORTED 2 examples and 4 facts to <tmp>/out (neutral)",
++    "export_sha256 ab0dcbbc7de8532dd979ade73d7ed3508ce0a925afe58c02db49034d8fc7975f",
++    "work 6 (ceiling 500002)"
++   ],
++   "stderr": []
++  },
++  "export-ilp/A": {
++   "argv": [
++    "gnd",
++    "export",
++    "ilp",
++    "<tmp>/model.orm.json",
++    "--labels",
++    "<tmp>/labels.json",
++    "--target",
++    "neutral",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "invalid model: model validation failed: $: Additional properties are not allowed ('trace_rules' was unexpected)"
++   ]
++  },
++  "export-ilp/B": {
++   "argv": [
++    "gnd",
++    "export",
++    "ilp",
++    "<tmp>/model.orm.json",
++    "--labels",
++    "<tmp>/labels.json",
++    "--target",
++    "neutral",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "invalid model: model validation failed: $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ]
++  },
++  "codegen/control": {
++   "argv": [
++    "gnd",
++    "codegen",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 0,
++   "stdout": [
++    "generated project for <tmp>/model.orm.json -> <tmp>/out",
++    "  model_orm/__init__.py [derived] created",
++    "  model_orm/tools.py [derived] created",
++    "  artifacts/model.orm.projection.schema.json [derived] created",
++    "  artifacts/model.orm.verbalization.txt [derived] created",
++    "  artifacts/model.orm.applicable.json [derived] created",
++    "  artifacts/model.orm.artifacts.json [derived] created",
++    "  SKILL.md [derived] created",
++    "  architecture.contract.yaml [extension] created",
++    "  test_architecture_smoke_transition_expense.py [extension] created",
++    "  references/gnd-model-orm-notes.md [extension] created",
++    "  pyproject.toml [extension] created"
++   ],
++   "stderr": []
++  },
++  "codegen/A": {
++   "argv": [
++    "gnd",
++    "codegen",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ],
++   "stderr": []
++  },
++  "codegen/B": {
++   "argv": [
++    "gnd",
++    "codegen",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ],
++   "stderr": []
++  },
++  "conformance/control": {
++   "argv": [
++    "gnd",
++    "conformance",
++    "<tmp>/model.orm.json",
++    "<tmp>/project"
++   ],
++   "exit": 0,
++   "stdout": [
++    "conformance for model.orm.json (11 recorded file(s))",
++    "  integrity: 0 finding(s)",
++    "  currency: 0 finding(s)",
++    "  structural: 0 finding(s)",
++    "  architecture: 0 finding(s)",
++    "",
++    "architecture declaration: architecture.contract.yaml sha256 39304253d2e1612d439bc307d1b70aa33f245659b9fa5ff079024923fe483e8d",
++    "  declared: 0 module(s), 0 symbol(s), 4 artifact(s), 0 artifact requirement(s), 0 entry point(s), 0 smoke row(s)",
++    "  scanned: 1 file(s) whose bytes assertion #4 obtained",
++    "    architecture.contract.yaml",
++    "",
++    "no drift: 7 derived file(s) match the manifest, the model has not moved since generation, and 7 model fact type(s) are named by the emitted surface",
++    "",
++    "unexamined by integrity: 4 file(s) not digest-gated",
++    "  architecture.contract.yaml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "  pyproject.toml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "  references/gnd-model-orm-notes.md [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "  test_architecture_smoke_transition_expense.py [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "",
++    "limits of a green result:",
++    "  manifest-co-edit: a manifest cannot record its own digest, so an edit to a derived file that is CO-EDITED with its manifest entry is undetectable by digest comparison; this is an integrity bound, not tamper evidence (gnd doctor has the identical limit)",
++    "  extension-unexamined: extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "  green-is-not-correctness: a green digest comparison says the derived surface is unedited and current, never that the generated code is correct (G-08)",
++    "  structural-surface-only: assertion #3 binds the NAMES and SIGNATURES of the emitted tools to the fact types and role names that the model declares; it does not read a function body. A tool whose name and parameters agree with the model may still compute the wrong thing, and the only check that catches that is the runtime verifier over the population the generated agent actually produces",
++    "  architecture-static-only: assertion #4 checks declared paths, module-level positional shape, fact-type membership, recognized path expressions and whole-AST flag or subcommand string presence without executing project code; string presence does not prove argparse wiring, declared exits are unverified without smoke rows, unrecognized expressions and cross-module indirection are not guessed, compu"
++   ],
++   "stderr": []
++  },
++  "conformance/A": {
++   "argv": [
++    "gnd",
++    "conformance",
++    "<tmp>/model.orm.json",
++    "<tmp>/project"
++   ],
++   "exit": 3,
++   "stdout": [
++    "conformance for model.orm.json (11 recorded file(s))",
++    "ERROR: model.orm.json did not load (cause: invalid-model), so the structural assertion could not run — this is NOT a conformance finding, and nothing was established about the generated project in either direction",
++    "  integrity: 0 finding(s)",
++    "  currency: 1 finding(s)",
++    "  structural: DID NOT RUN — this is not a pass",
++    "  architecture: DID NOT RUN — this is not a pass",
++    "",
++    "architecture declaration: no readable contract binding",
++    "  declared: unavailable",
++    "  scanned: 0 file(s) whose bytes assertion #4 obtained",
++    "",
++    "DRIFT [model-digest-mismatch] model.orm.json: the model moved and the code did not: model.orm.json hashes to 27f2e8bc04d4… now, and the manifest was written against 72bfa77fc3c9…. Re-run `gnd codegen` to bring the generated project back to the model",
++    "",
++    "unexamined by integrity: 4 file(s) not digest-gated",
++    "  architecture.contract.yaml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "  pyproject.toml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "  references/gnd-model-orm-notes.md [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "  test_architecture_smoke_transition_expense.py [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "",
++    "limits of a green result:",
++    "  manifest-co-edit: a manifest cannot record its own digest, so an edit to a derived file that is CO-EDITED with its manifest entry is undetectable by digest comparison; this is an integrity bound, not tamper evidence (gnd doctor has the identical limit)",
++    "  extension-unexamined: extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "  green-is-not-correctness: a green digest comparison says the derived surface is unedited and current, never that the generated code is correct (G-08)",
++    "  structural-surface-only: assertion #3 binds the NAMES and SIGNATURES of the emitted tools to the fact types and role names that the model declares; it does not read a function body. A tool whose name and parameters agree with the model may still compute the wrong thing, and the only check that catches that is the runtime verifier over the population the generated agent actually produces",
++    "  architecture-static-only: assertion #4 checks declared paths, module-level positional shape, fact-type membership, recognized path expressions and whole-AST flag or subcommand string presence without executing project code; string presence does not prove argparse wiring, declared exits are unverified without smoke rows, unrecognized expressions and cross-module indirection are not guessed, compu"
++   ],
++   "stderr": []
++  },
++  "conformance/B": {
++   "argv": [
++    "gnd",
++    "conformance",
++    "<tmp>/model.orm.json",
++    "<tmp>/project"
++   ],
++   "exit": 3,
++   "stdout": [
++    "conformance for model.orm.json (11 recorded file(s))",
++    "ERROR: model.orm.json did not load (cause: invalid-model), so the structural assertion could not run — this is NOT a conformance finding, and nothing was established about the generated project in either direction",
++    "  integrity: 0 finding(s)",
++    "  currency: 1 finding(s)",
++    "  structural: DID NOT RUN — this is not a pass",
++    "  architecture: DID NOT RUN — this is not a pass",
++    "",
++    "architecture declaration: no readable contract binding",
++    "  declared: unavailable",
++    "  scanned: 0 file(s) whose bytes assertion #4 obtained",
++    "",
++    "DRIFT [model-digest-mismatch] model.orm.json: the model moved and the code did not: model.orm.json hashes to 296177544eb2… now, and the manifest was written against 72bfa77fc3c9…. Re-run `gnd codegen` to bring the generated project back to the model",
++    "",
++    "unexamined by integrity: 4 file(s) not digest-gated",
++    "  architecture.contract.yaml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "  pyproject.toml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "  references/gnd-model-orm-notes.md [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "  test_architecture_smoke_transition_expense.py [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "",
++    "limits of a green result:",
++    "  manifest-co-edit: a manifest cannot record its own digest, so an edit to a derived file that is CO-EDITED with its manifest entry is undetectable by digest comparison; this is an integrity bound, not tamper evidence (gnd doctor has the identical limit)",
++    "  extension-unexamined: extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
++    "  green-is-not-correctness: a green digest comparison says the derived surface is unedited and current, never that the generated code is correct (G-08)",
++    "  structural-surface-only: assertion #3 binds the NAMES and SIGNATURES of the emitted tools to the fact types and role names that the model declares; it does not read a function body. A tool whose name and parameters agree with the model may still compute the wrong thing, and the only check that catches that is the runtime verifier over the population the generated agent actually produces",
++    "  architecture-static-only: assertion #4 checks declared paths, module-level positional shape, fact-type membership, recognized path expressions and whole-AST flag or subcommand string presence without executing project code; string presence does not prove argparse wiring, declared exits are unverified without smoke rows, unrecognized expressions and cross-module indirection are not guessed, compu"
++   ],
++   "stderr": []
++  },
++  "synth/control": {
++   "argv": [
++    "gnd",
++    "synth",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 0,
++   "stdout": [
++    "OK: wrote 1 conforming population(s) under <tmp>/out",
++    "  seed 10793744174796460733: <tmp>/out/conforming/model.orm.conforming.seed10793744174796460733.json (band 0, conforming)",
++    "  pool: conforming/pool.1ac18117556378b5.pool.json (1ac18117556378b5)"
++   ],
++   "stderr": []
++  },
++  "synth/A": {
++   "argv": [
++    "gnd",
++    "synth",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR: <tmp>/model.orm.json: model validation failed: $: Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "stderr": []
++  },
++  "synth/B": {
++   "argv": [
++    "gnd",
++    "synth",
++    "<tmp>/model.orm.json",
++    "--out",
++    "<tmp>/out"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR: <tmp>/model.orm.json: model validation failed: $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "stderr": []
++  },
++  "malformed/wrong-type": {
++   "argv": [
++    "gnd",
++    "check",
++    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
++    "--pre",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--steps",
++    "<tmp>/wrong-type.json",
++    "--post",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.steps[1].bindings.expense: step 1 binds '<value>' to parameter 'expense' of 'approve_expense', declared 'expense' whose values are Integer [transition:binding-type]"
++   ],
++   "stderr": []
++  },
++  "api.transition/wrong-type": [
++   {
++    "path": "$.steps[1].bindings.expense",
++    "rule_id": "transition:binding-type"
++   }
++  ],
++  "malformed/missing": {
++   "argv": [
++    "gnd",
++    "check",
++    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
++    "--pre",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--steps",
++    "<tmp>/missing.json",
++    "--post",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.steps[1].bindings: step 1 binds ['expense'] for operation 'approve_expense', which declares ['approver', 'expense']; missing ['approver'] [transition:bindings-mismatch]"
++   ],
++   "stderr": []
++  },
++  "api.transition/missing": [
++   {
++    "path": "$.steps[1].bindings",
++    "rule_id": "transition:bindings-mismatch"
++   }
++  ],
++  "malformed/extra": {
++   "argv": [
++    "gnd",
++    "check",
++    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
++    "--pre",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--steps",
++    "<tmp>/extra.json",
++    "--post",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.steps[1].bindings: step 1 binds ['approver', 'expense', 'note'] for operation 'approve_expense', which declares ['approver', 'expense']; unexpected ['note'] [transition:bindings-mismatch]"
++   ],
++   "stderr": []
++  },
++  "api.transition/extra": [
++   {
++    "path": "$.steps[1].bindings",
++    "rule_id": "transition:bindings-mismatch"
++   }
++  ],
++  "malformed/undeclared-operation": {
++   "argv": [
++    "gnd",
++    "check",
++    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
++    "--pre",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--steps",
++    "<tmp>/undeclared-operation.json",
++    "--post",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.steps[2].op: step 2 names operation 'cancel_expense', which this model does not declare [transition:unknown-operation]"
++   ],
++   "stderr": []
++  },
++  "api.transition/undeclared-operation": [
++   {
++    "path": "$.steps[2].op",
++    "rule_id": "transition:unknown-operation"
++   }
++  ],
++  "malformed/event-id-on-a-step": {
++   "argv": [
++    "gnd",
++    "check",
++    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
++    "--pre",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--steps",
++    "<tmp>/event-id-on-a-step.json",
++    "--post",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.steps[0]: Additional properties are not allowed ('event_id' was unexpected) [transition:steps-shape]"
++   ],
++   "stderr": []
++  },
++  "api.transition/event-id-on-a-step": [
++   {
++    "path": "$.steps[0]",
++    "rule_id": "transition:steps-shape"
++   }
++  ],
++  "malformed/second-step-boolean": {
++   "argv": [
++    "gnd",
++    "check",
++    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
++    "--pre",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/pre.pop.yaml",
++    "--steps",
++    "<tmp>/second-step-boolean.json",
++    "--post",
++    "<repo>/tests/fixtures/public-transition-trace/expense/walks/clean-walk/post.pop.yaml"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR at $.steps[2].bindings.approver: step 2 binds <value> to parameter 'approver' of 'approve_expense', declared 'approver' whose values are String [transition:binding-type]"
++   ],
++   "stderr": []
++  },
++  "api.transition/second-step-boolean": [
++   {
++    "path": "$.steps[2].bindings.approver",
++    "rule_id": "transition:binding-type"
++   }
++  ],
++  "coverage-transition/audit": {
++   "argv": [
++    "gnd",
++    "coverage",
++    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
++    "--transition",
++    "<tmp>/audit.json"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR: <tmp>/audit.json has schema_version 7; transition evidence requires 3"
++   ],
++   "stderr": []
++  },
++  "coverage-transition/plan": {
++   "argv": [
++    "gnd",
++    "coverage",
++    "<repo>/tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml",
++    "--transition",
++    "<tmp>/plan.json"
++   ],
++   "exit": 3,
++   "stdout": [
++    "ERROR: <tmp>/plan.json has schema_version 8; transition evidence requires 3"
++   ],
++   "stderr": []
++  },
++  "evaluation-session/stats": {
++   "session_calls": 2,
++   "session_fresh_calls": 0,
++   "extension_context_calls": 4,
++   "extension_context_fallbacks": 0,
++   "constraint_calls": 48,
++   "constraint_fallbacks": 0,
++   "hits": 24,
++   "misses": 16,
++   "bypasses": 8,
++   "lookups": 48,
++   "generation": 2,
++   "entries": 5,
++   "rows": 13,
++   "bytes": 945749
++  },
++  "check-receipt/other-model": {
++   "error": "ReceiptRefused",
++   "reason": "model-object"
++  },
++  "step-finding": {
++   "family": "step",
++   "locator": "$.steps[1].preconditions[id=pre_approved]",
++   "kind": "precondition",
++   "modality": "alethic",
++   "verdict": "fail",
++   "message": "step 1 (submit_expense_to_workday) requires expense_has_status to hold for {'expense': <value>, 'status': '<value>'}, and it does not",
++   "reason_code": null,
++   "offending_facts": [],
++   "direction": null,
++   "fact_type": "expense_has_status",
++   "obligation": "pre_approved",
++   "value": null
++  },
++  "effect-finding": {
++   "family": "step",
++   "locator": "$.steps[1].effects[0].retract",
++   "kind": "retract-target",
++   "modality": "alethic",
++   "verdict": "fail",
++   "message": "step 1 (clear_tags) retracts expense_has_tag matching {'expense': <value>}, and no fact matches",
++   "reason_code": null,
++   "offending_facts": [],
++   "direction": null,
++   "fact_type": "expense_has_tag",
++   "obligation": null,
++   "value": null
++  },
++  "session-evolve-prepared/tests": {
++   "tests": [
++    "test_session_keeps_a_denied_walk_and_replays_the_accepted_retry",
++    "test_diff_and_evolve_treat_a_changed_operation_differently",
++    "test_prepared_operation_checks_by_backend"
++   ],
++   "result": "3 passed"
++  },
++  "session/result": {
++   "acceptance_modes": [
++    "transition"
++   ],
++   "attempt_count": 2,
++   "best_attempt": 2,
++   "best_attempt_manifest_sha256": "e805e9a72e7fb55379a7f1167622d468dec4949e43a48cc1cc3cd6ca5da46e1d",
++   "best_candidate_sha256": "e1c9c3bcd9cd170d2ee9078895fa4390685ce5926d8e105cf674c3aac7599013",
++   "best_ranking": [],
++   "contract_sha256": "7c859307aec3fd023f00038345f6254f06ce30b4aaa11d920e2f3d5e663138a2",
++   "disposition": "accepted",
++   "ranking_policy": null,
++   "redaction": null,
++   "referenced_evidence_digests": {
++    "attempt_manifest_sha256": "e805e9a72e7fb55379a7f1167622d468dec4949e43a48cc1cc3cd6ca5da46e1d"
++   },
++   "run_id": "run-0001",
++   "schema_version": 6,
++   "terminal_reason": "all required cases accepted",
++   "walk_floors": [
++    {
++     "case_id": "walk",
++     "discharged": true,
++     "forbidden_ops": 1,
++     "required_ops": 1,
++     "role": "required"
++    }
++   ]
++  },
++  "session/feedback-0001": {
++   "acceptance_ready": false,
++   "audience": "candidate",
++   "candidate_edit_context": {
++    "allowed_fixes": [
++     "add-fact",
++     "replace-fact",
++     "delete-fact",
++     "replace-artifact"
++    ],
++    "artifacts": [],
++    "base_candidate_sha256": "abfee61c2dd89b6ba4cf603026c8c285460bcd9f8e1d30064fd216974f040909"
++   },
++   "candidate_sha256": "abfee61c2dd89b6ba4cf603026c8c285460bcd9f8e1d30064fd216974f040909",
++   "case_payload_sha256s": [
++    [
++     "walk",
++     "8a6141e9bee80d451c3a525f771810e1baca0b5761cc179415c8be9cac163754"
++    ]
++   ],
++   "contract_id": "EXP-920-trace-walk",
++   "contract_sha256": "7c859307aec3fd023f00038345f6254f06ce30b4aaa11d920e2f3d5e663138a2",
++   "diagnostic": [],
++   "disposition": "retry",
++   "normalized_verifier_signature": "c1e38acbab317f61b27ec1b95af6318c3795378a13e7f82edc8949ca19b24070",
++   "payload_exit": [
++    [
++     "walk",
++     0
++    ]
++   ],
++   "process_exit": 0,
++   "redaction": null,
++   "required": [
++    {
++     "band": 0,
++     "case_id": "walk",
++     "command": "transition",
++     "constraint_findings": [],
++     "role": "required",
++     "steps": [
++      {
++       "index": 1,
++       "operation_id": "submit_expense_to_workday",
++       "outcome": "accepted"
++      }
++     ],
++     "unmet_walk_floors": [
++      {
++       "kind": "required-op-missing",
++       "operation_id": "approve_expense"
++      }
++     ]
++    }
++   ],
++   "run_id": "run-0001",
++   "schema_version": 8,
++   "source_attempt_index": 1
++  },
++  "session/feedback-0002": {
++   "acceptance_ready": true,
++   "audience": "candidate",
++   "candidate_edit_context": {
++    "allowed_fixes": [
++     "add-fact",
++     "replace-fact",
++     "delete-fact",
++     "replace-artifact"
++    ],
++    "artifacts": [],
++    "base_candidate_sha256": "e1c9c3bcd9cd170d2ee9078895fa4390685ce5926d8e105cf674c3aac7599013"
++   },
++   "candidate_sha256": "e1c9c3bcd9cd170d2ee9078895fa4390685ce5926d8e105cf674c3aac7599013",
++   "case_payload_sha256s": [
++    [
++     "walk",
++     "b68b9c400a6814e5cb6ce4168a24114b191912a585eae399dbf1eb1949b96f18"
++    ]
++   ],
++   "contract_id": "EXP-920-trace-walk",
++   "contract_sha256": "7c859307aec3fd023f00038345f6254f06ce30b4aaa11d920e2f3d5e663138a2",
++   "diagnostic": [],
++   "disposition": "accepted",
++   "normalized_verifier_signature": "b37a3ebf781a10bf0ffa90b49a63a918e32f6ae04bbbe64b0ae331f1a5691b0b",
++   "payload_exit": [
++    [
++     "walk",
++     0
++    ]
++   ],
++   "process_exit": 0,
++   "redaction": null,
++   "required": [
++    {
++     "band": 0,
++     "case_id": "walk",
++     "command": "transition",
++     "constraint_findings": [],
++     "role": "required",
++     "steps": [
++      {
++       "index": 1,
++       "operation_id": "approve_expense",
++       "outcome": "accepted"
++      },
++      {
++       "index": 2,
++       "operation_id": "submit_expense_to_workday",
++       "outcome": "accepted"
++      }
++     ],
++     "unmet_walk_floors": []
++    }
++   ],
++   "run_id": "run-0001",
++   "schema_version": 8,
++   "source_attempt_index": 2
++  }
++ }
++}
+diff --git a/.gnd-planning/milestones/trace-tool-integration/notes/auto-intake.md b/.gnd-planning/milestones/trace-tool-integration/notes/auto-intake.md
+index 3f8dacce..a979479d 100644
+--- a/.gnd-planning/milestones/trace-tool-integration/notes/auto-intake.md
++++ b/.gnd-planning/milestones/trace-tool-integration/notes/auto-intake.md
+@@ -24,3 +24,4 @@ Not covered by the relayed selections: consent to change client settings for pri
+ - December 23, 2026 · Token capture. The entry check for phase 1 exited 0 in this session. The run ID stays private.
+ - December 23, 2026 · Plan review round 2 returned three valid responses (claude, codex, qwen); the bar is four ([evidence](reviews/plan-r2/FINDINGS.md)). The plan gate stays open and phase 1 implementation has not started. To resume: a ruling on the review bar, or authority for another round.
+ - December 23, 2026 · Owner ruling, given directly in this session. Asked "Accept three valid reviews and let me rule on draft r4?", the owner answered "yes". Effect: the plan gate accepts round 2's three valid responses, and r4 may be ruled on without another review. The question named the plan review only, so the close still needs four valid responses.
++- December 23, 2026 · Relayed by the coordinating session, for all eight milestones: the owner selected "Yes, all eight" for one read-only Codex review per phase on the existing login, plus at most one more after a blocking fix; and "Yes, all eight" for proceeding with the older component checker that the commit hook runs. The newer component check has not passed here: admission exits 2 with `missing_reader`. The coordinating session confirmed the plan gate ruling and asked that work pause at 70% of the 5-hour limit or 88% of the weekly limit.
+diff --git a/.gnd-planning/milestones/trace-tool-integration/notes/phase-2-spec.md b/.gnd-planning/milestones/trace-tool-integration/notes/phase-2-spec.md
+new file mode 100644
+index 00000000..f9290199
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-tool-integration/notes/phase-2-spec.md
+@@ -0,0 +1,134 @@
++# Phase 2 · Vectors, migration and public documentation
++
++## 1. Status
++
++**Draft, not ruled.** December 23, 2026. Waiting for the coordinating session to confirm that milestone 19 has closed the phase that owns the labelled cases. Rows marked *(19)* depend on those labels and are not final. No file named here exists yet unless it is linked.
++
++## 2. Provenance
++
++[Plan r4](trace-tool-integration-plan.md) sections 2, 4, 5 and 9; the [compatibility contract](tool-compatibility.md) from phase 1. The labelled histories were read for planning on branch `claude/trace-policy-coverage-6a9b1e` (`notes/histories.json`, `reader-a.json`, `reader-b.json`). They were not copied.
++
++## 3. Obligations
++
++| Source | Obligation | Discharge |
++|---|---|---|
++| Plan C2 | Versioned cancellation, read-after-write and legacy vectors with expected reports | §6 vectors, T1 to T4 |
++| Plan C2 | Future expectations reviewed independently, with target test, pending until run | §6 status rule, T5 |
++| Plan C2 | Passing refusal tests; gaps pinned with a pending refusal | Phase 1 table, T6 |
++| Plan C3 | Public guide, matrix, diagram, upgrade and rollback, explicit refusals, reference updates | §6 documentation, T7 |
++| Plan §5 | List of affected skills, navigation entries for the coordinator | §6 documentation |
++| Contract | The schema change and the refusals land together | §6 upgrade order |
++| Contract | Pyrel rules programs, Lean, Soufflé and PyRel engines were not run | Stated in the public matrix |
++
++## 4. Standing rules
++
++1. Totality and 2. input caps: the vector reader is test code over trusted files.
++3. Validation order: the guide states the observed order: model, population, steps shape, digests, bindings, coverage, rules.
++4. One walk over all kinds: one matrix source. The public table is checked against `consumers.json`, not written twice by hand.
++5. One home: the public guide owns user-facing wording after phase 2. The contract keeps the evidence.
++6. Measure: every "today" expectation is produced by a run.
++
++## 5. Goal
++
++`uv run pytest -q tests/test_trace_vectors.py` exits 0 with every `today` expectation run and every `future` expectation reported as pending. The strict documentation build and link check exit 0.
++
++## 6. Design
++
++### Vectors
++
++Each folder `tests/fixtures/trace-compatibility/v1/<case>/` holds `model.orm.json`, `pre.pop.json`, `steps.json` and `vector.json`:
++
++```json
++{
++  "vector_schema": 1,
++  "id": "cancellation-other-reservation",
++  "policy": "A cancellation needs an earlier check of the same reservation.",
++  "events": [{"id": "e1", "step": 1}],
++  "today": {"consumer": "gnd check", "exit": 0, "findings": []},
++  "future": {
++    "status": "pending",
++    "owner": "trace-audit",
++    "target_test": "tests/test_trace_audit.py::test_vector",
++    "verdict": "fail",
++    "event_ids": ["e2"],
++    "reviewed_by": []
++  }
++}
++```
++
++`vector_schema` versions this test format only. It is not a public GND format and does not suggest a trace rule syntax. Event IDs live beside the walk because a step refuses an extra key today.
++
++| Case | Shows | `today` | `future` |
++|---|---|---|---|
++| `expense-legacy` | An existing walk keeps its report | exit 0, version 7 | unchanged: same report |
++| `cancellation-checked` *(19, H01)* | Check, then cancel the same reservation | run | pass |
++| `cancellation-other-reservation` *(19, H06)* | The check was for another reservation. The reader label allows the cancellation on other evidence, so the vector must separate the narrow rule from the policy | run | to be labelled |
++| `cancellation-late-check` *(19, H05)* | The check comes after the cancellation | run | to be labelled |
++| `cancellation-stale-check` *(19, H07)* | The flight is replaced after the check | run | to be labelled |
++| `read-after-write` | A read returns a value other than the one just written | the walk cannot carry a result: `transition:steps-shape` | fail at the read |
++| `read-after-write-clean` | The read returns the written value | same | pass |
++
++H02 (ambiguous) and H10 (unknown) stay out, as milestone 19 asks. A cancellation vector uses its label only after two independent readers agree.
++
++**Status rule.** A `future` block leaves `pending` only in the milestone named as `owner`, in the change that runs it. The test fails if a pending block has no owner, target test or verdict.
++
++**Independent review of expectations.** A reviewer in another tool gets the policy sentence, the walk and the events, without the expected verdict, and states a verdict. Disagreement is recorded and the case stays unlabelled.
++
++### Upgrade and rollback order
++
++1. Add an explicit refusal with a named cause to every consumer that is not in the must-support set. `uses_temporal` is the existing pattern: temporal models are refused consumer by consumer.
++2. Extend the model schema and the supporting commands in the same release.
++3. Convert each phase 1 row by updating its A and B expectations.
++
++Rollback: an older GND refuses a model with trace rules at the shared schema (exit 3), except `gnd export pyrel` (gap G1), which accepts it. Models and walks without trace rules need no change in either direction. Reports 7, 8 and 9 keep their shape.
++
++### Documentation
++
++| Page | Change |
++|---|---|
++| `docs/reference/trace-compatibility.md` | New: what is supported today, the matrix, the diagram, refusals with their messages, upgrade, rollback, pending cases |
++| `docs/assets/trace-evidence-flow.svg` | New: the evidence path, with a text equivalent on the page |
++| `docs/reference/capabilities.md` | A row that says trace rules are not supported, with a link |
++| `docs/reference/python-api.md` | A receipt is evidence and not permission |
++| `docs/reference/formats.md` | The two step numbering bases |
++| `docs/guides/data-and-transitions.md` | A link from the walk section |
++| `docs/compatibility.md` | One sentence next to the temporal list |
++
++Commands on the page use the `gnd-run` markers. For the coordinator: a navigation entry "Trace compatibility" under Reference, and a link from the docs index.
++
++Skill texts to update if the review agrees: gnd-build, gnd-experiment, gnd-review and gnd-orm-core. Packaged skill manifests and both discovery roots change with them.
++
++## 7. Decisions
++
++| ID | Question | Proposed answer |
++|---|---|---|
++| D1 | May the vectors reuse milestone 19's text? | Copy the minimum with its digest and source path, after that phase closes |
++| D2 | One narrow rule or the whole cancellation policy? | The narrow rule per vector. The whole policy stays in milestone 19 |
++| D3 | Edit skill texts here or in the milestone that ships support? | In the shipping milestone. Phase 2 lists them |
++| D4 | Fix G1 before the schema change? | Yes, as an issue proposed to the owner. It is a defect today |
++
++## 8. Tests
++
++| ID | Case | Expected |
++|---|---|---|
++| T1 | Every `today` block through the CLI | Recorded exit and findings |
++| T2 | The same through `gnd.api.transition` | Equal report |
++| T3 | `expense-legacy` against the fixture walk | Equal bytes of input, version 7 |
++| T4 | A walk step with a result key | Exit 3, `transition:steps-shape` |
++| T5 | Every `future` block | Owner, target test and verdict present; no pending case counted as passed |
++| T6 | Phase 1 table | Still passes |
++| T7 | Public matrix against `consumers.json` | Same rows and decisions; build, links and tutorial tests exit 0 |
++
++Commands are in plan section 9, with the guard list from the project rules.
++
++## 9. Out of scope
++
++Evaluating a trace rule, choosing its syntax, repairing G1 to G6, the end-to-end tutorial, and edits to shared navigation.
++
++## 10. Size
++
++dvt-estimate {"source":[0,0],"tests":[120,260],"fixtures":[300,900],"generated":[0,0]}
++
++## 11. Approval instrument
++
++Corpus first: the vectors and their narrated expectations are ruled before the reader is written, because expected verdicts are the contract that milestones 21 and 22 implement.
+diff --git a/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/BRIEF.md b/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/BRIEF.md
+new file mode 100644
+index 00000000..2b27c74c
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/BRIEF.md
+@@ -0,0 +1,102 @@
++# Review brief: a phase's diff
++
++You are an independent reviewer, working in a different tool from the one that produced
++this work. Nothing here asks you to agree with it. Answer from the files themselves, not
++from any summary of them, including this brief's.
++
++## The question
++
++Is every decision in notes/tool-compatibility.md supported by the run or the code it cites, and can each test fail if the behaviour it describes changes?
++
++## Claims to test
++
++The author claims what follows. For each, try to show where it is false: a claim is
++met only if you looked for the case that breaks it and did not find one.
++
++- C1. Every consumer row has an owner, version, negative case and two decisions, and no row rests on a shared parser alone
++- C2. Rows marked silent really say nothing about operations, and gnd export pyrel really accepts both unknown-rule models
++- C3. The loader census is complete and its exclusions are stated honestly
++- C4. The step finding, receipt, session replay and coverage claims match the source
++
++## The change under review
++
++The work from `76333aca1668fd0866dfd89ab4e122a1d8dfc4b4` to the working tree at `0255a2c0e478`. Its diff is `.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/diff.patch`.
++
++## What to read
++
++Paths are relative to the repository root, the directory you start in. Before you rely
++on a file, check its SHA-256 (`shasum -a 256 <path>`); if one differs, say so first in
++your answer: you are not reading the bytes this brief names.
++
++| File | SHA-256 |
++|---|---|
++| `.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/diff.patch` | `84cee14fcbe08c1eeb9335a8a2d8fa0009d1dabca36f6797a2332640fe41222e` |
++| `.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json` | `59bc57c659a74a8b01822da2c4cf9323eb8c3e032e10b0a1ec0b14a0b8a7fc08` |
++| `.gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md` | `706a50adfa50b89ee7f64b9b374dc88fd2721a40dab32d01df48873cf3f5210e` |
++| `tests/fixtures/trace-compatibility/consumers.json` | `72439915aa337bc22cafee46563bdaf9985ea21553a5e52bbc5f8c1d70aef5d3` |
++| `tests/test_trace_tool_compatibility.py` | `05c261806de5780b5d8f0899453e7a8dbe5cca6a75890cd60e6a82face03fba8` |
++| `.gnd-planning/milestones/trace-tool-integration/notes/phase-1-spec.md` | `17b218ede2ac2c14e98fcf3bdc109556745d8a6884a60849701d5f833ca3f45c` |
++| `.gnd-planning/milestones/trace-tool-integration/notes/trace-tool-integration-plan.md` | `cf598444909ec491f94ff4748024e4cd072e78965bbe925849c7e8b3d3c37a50` |
++
++You may read anything else in the repository that helps you answer.
++
++## A standing check: code fitted to its examples
++
++Whatever the question above, also look in the code this change adds or changes for a
++solution that handles the examples in its tests and fixtures, and not the whole class of
++input it is given:
++
++- a regular expression, string split, slice or index over structured text (JSON, YAML,
++  TOML, source code, paths, command lines) that a parser or an existing reader in this
++  repository already reads;
++- a pattern over output this project renders itself (a report, a table, a log line), where
++  the code could have been handed the data instead;
++- a pattern fitted to the fixtures: it matches every committed example and fails on a
++  legal input with other whitespace, quoting, casing, nesting, Unicode or a line break;
++- a branch on one literal name, file or message, added to make one case pass;
++- a second matcher for something an existing helper already does.
++
++A regular expression is not a finding in itself: one that states the whole grammar of a
++flat token (an identifier, a version number, a hex digest) is the right tool. For each
++suspect, build a legal input that the tests and fixtures lack and run the code on it.
++Report a finding only with that input: what the code returned and what it should have
++returned. A suspicion with no breaking input is style: label it so. In your list of what
++you checked, name each matcher you tried and the input you tried it with.
++
++Form your initial opinion independently. Compare the diff with its approved baseline.
++For each material new or changed decision, check the following evidence.
++
++- GND-first. Name the decision owner and guarded rule for each changed public outcome.
++  Trace facts to sources. Unless Legacy applies, compare the diff with the declarations
++  even when checks are clean. Challenge a procedural claim. Flag an undeclared policy or
++  ignored verdict with an input and consumer. For an external predicate, inspect the unsupported
++  capability, input and result contracts, unavailable case, scoped ruling and regression.
++- MVP-first. Identify the first real input, public action, expected output and checkpoint.
++  Challenge each prerequisite with an omission result or a scoped constraint.
++- Structured inputs. Follow the existing reader from source bytes to typed values
++  and check each consumer for a second parse of rendered output.
++- General repairs. State the failed invariant. Reproduce the original case, then vary
++  a legal input with the model fixed. For a modeled decision, try a changed model
++  with the original input fixed. Show which public result changes in each challenge.
++- Reuse first. Name the existing component, the search or implementation evidence,
++  and what the change reuses, adapts or adds.
++- Executable evidence. Record independent expected and observed public outcomes for
++  the allowed case, refusal and bypass control. Report missing proof, a second decision
++  owner or a reproduced failure against the affected change in the existing ledger.
++
++## Rules
++
++- Read only. Do not edit, create, stage, commit, push or post anything.
++- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do
++  not print environment variables. If you need one, name it and go on without it.
++- A finding names its file and line and the consequence someone would observe. Run what
++  you can to show it; where you only read, say so.
++
++## What to return
++
++1. Findings, each with an id (F1, F2, ...), file and line, what is wrong, the observable
++   consequence, and how to reproduce it. A finding with no observable consequence is
++   style: label it so.
++2. What you checked and found true.
++3. What you could not check, and why.
++4. A last line: `VERDICT: APPROVE` or `VERDICT: CHANGES_REQUESTED`.
+diff --git a/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/FINDINGS.md b/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/FINDINGS.md
+new file mode 100644
+index 00000000..bd10635c
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/FINDINGS.md
+@@ -0,0 +1,16 @@
++# Findings ledger: phase-1-r1
++
++One reviewer, Codex. One reviewer is one reviewer. Classes are the driver's, set before any repair.
++
++| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
++|---|---|---|---|---|---|---|
++| F1 | Retained samples contradict the contract | yes | blocking | fixed | 8ab5ad6e | The generator used an unresolved temporary folder; macOS reaches it through a symlink. pytest used resolved folders, so the tests did reach the claimed behaviour |
++| F2 | Python, session and skill rows lack evidence or a decision | yes | blocking | fixed | 8ab5ad6e | C1 asks for both decisions and a sample per row |
++| F3 | Census misses five modules under `examples` | yes | blocking | fixed | 8ab5ad6e | `plan_apps/core.py` checks proposed walks |
++| F4 | Silence and program assertions pass on changed behaviour | yes | blocking | fixed | 8ab5ad6e | Each listed variation passed the old predicate |
++| F5 | Completeness test cannot see a missing row | yes | hardening | fixed | 8ab5ad6e | |
++| F6 | Diff test accepts a failed command | yes | hardening | fixed | 8ab5ad6e | |
++| F7 | Not every step finding has a rule ID | yes | hardening | fixed | 8ab5ad6e | `retract-target` on `clear_tags` |
++| F8 | Stale-receipt case depends on YAML quoting | yes | hardening | fixed | 8ab5ad6e | |
++| F9 | JSON checked as text | yes | hardening | fixed | 8ab5ad6e | |
++| F10 | Samples keep fixture bindings | yes | hardening | fixed | 8ab5ad6e | Synthetic data, but the spec forbids it |
+diff --git a/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/brief.json b/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/brief.json
+new file mode 100644
+index 00000000..3fe223aa
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/brief.json
+@@ -0,0 +1,50 @@
++{
++  "base": "76333aca1668fd0866dfd89ab4e122a1d8dfc4b4",
++  "base_commit": "76333aca1668fd0866dfd89ab4e122a1d8dfc4b4",
++  "claims": [
++    "Every consumer row has an owner, version, negative case and two decisions, and no row rests on a shared parser alone",
++    "Rows marked silent really say nothing about operations, and gnd export pyrel really accepts both unknown-rule models",
++    "The loader census is complete and its exclusions are stated honestly",
++    "The step finding, receipt, session replay and coverage claims match the source"
++  ],
++  "created": "2026-12-23T18:52:28.774306+00:00",
++  "deleted": [],
++  "dirty": false,
++  "files": [
++    {
++      "path": ".gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/diff.patch",
++      "sha256": "84cee14fcbe08c1eeb9335a8a2d8fa0009d1dabca36f6797a2332640fe41222e"
++    },
++    {
++      "path": ".gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json",
++      "sha256": "59bc57c659a74a8b01822da2c4cf9323eb8c3e032e10b0a1ec0b14a0b8a7fc08"
++    },
++    {
++      "path": ".gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md",
++      "sha256": "706a50adfa50b89ee7f64b9b374dc88fd2721a40dab32d01df48873cf3f5210e"
++    },
++    {
++      "path": "tests/fixtures/trace-compatibility/consumers.json",
++      "sha256": "72439915aa337bc22cafee46563bdaf9985ea21553a5e52bbc5f8c1d70aef5d3"
++    },
++    {
++      "path": "tests/test_trace_tool_compatibility.py",
++      "sha256": "05c261806de5780b5d8f0899453e7a8dbe5cca6a75890cd60e6a82face03fba8"
++    },
++    {
++      "path": ".gnd-planning/milestones/trace-tool-integration/notes/phase-1-spec.md",
++      "sha256": "17b218ede2ac2c14e98fcf3bdc109556745d8a6884a60849701d5f833ca3f45c"
++    },
++    {
++      "path": ".gnd-planning/milestones/trace-tool-integration/notes/trace-tool-integration-plan.md",
++      "sha256": "cf598444909ec491f94ff4748024e4cd072e78965bbe925849c7e8b3d3c37a50"
++    }
++  ],
++  "head": "0255a2c0e478f17901c135fe66529c7aa2ce507a",
++  "left_out": [],
++  "notes": [],
++  "pr": null,
++  "question": "Is every decision in notes/tool-compatibility.md supported by the run or the code it cites, and can each test fail if the behaviour it describes changes?",
++  "subject": "phase",
++  "version": 1
++}
+diff --git a/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/review.md b/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/review.md
+new file mode 100644
+index 00000000..9f54af6d
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/review.md
+@@ -0,0 +1,121 @@
++## Findings
++
++**F1 — High · The retained evidence contradicts the compatibility contract.**  
++`evidence/phase-1/samples.json:6–40,589–627,1357–1369` and `notes/tool-compatibility.md:27–28,39`
++
++The saved coverage and diff runs stopped at filesystem checks before exercising the claimed behavior.
++
++| Probe | Expected | Recorded |
++|---|---|---|
++| Coverage control | 0 | 74, symlink refusal |
++| Coverage A and B | 3, schema refusal | 74, symlink refusal |
++| Diff control | 0 | 3, `diff:model-symlink` |
++| Diff A and B | 3, invalid model | 3, `diff:model-symlink` |
++| Coverage transition | 3, report version refusal | 74, symlink refusal |
++
++I compared all 68 CLI expectations against the retained streams. Eight lack the expected exit or text, including two truncated samples. The source supports the coverage version mismatch, but the retained run never reached it.
++
++Reproduce by comparing the corresponding JSON entries with `consumers.json`. Regenerate the evidence using resolved paths and verify the recorded causes.
++
++**F2 — High · Multiple consumer decisions lack independent evidence.**  
++`notes/tool-compatibility.md:17,56–83` and `tests/test_trace_tool_compatibility.py:263–303`
++
++The Python and session table has no unknown-rule decision column. The retained samples contain no receipt, prepared-backend, session, replay, evolution or redacted-finding results. `EvaluationSession` is only constructed and pickled. Its caching behavior is never exercised.
++
++The skill rows also lack the promised separate observations. For example, `src/gnd/skills/gnd-populate/SKILL.md:8` directs verification with extraction artifacts, while the fixture explicitly disables extraction. The review row has no review execution. Composition and migration have no B6 observations.
++
++Reproduce by enumerating the sample keys and searching the test for these entry points. Removing `EvaluationSession.transition` would leave its new test unaffected. C1 remains incomplete.
++
++**F3 — High · The loader census misses five direct callers.**  
++`notes/tool-compatibility.md:125–138`
++
++A search for direct `load_model` and `load_model_bytes` calls outside `src/gnd/model` found 48 modules. Five are missing from both the assignments and exclusions.
++
++- `src/gnd/examples/literature/assertion_admission.py:290`
++- `src/gnd/examples/literature/interop.py:103`
++- `src/gnd/examples/literature/lineage_run.py:183`
++- `src/gnd/examples/literature/revision.py:82`
++- `src/gnd/examples/plan_apps/core.py:49`
++
++The last omission is material. `core.py:156–159,214–225` checks proposed walks through Python and generated PyRel programs. A future schema change could affect this consumer without triggering any compatibility review.
++
++Reproduce with `rg -l '\b(load_model|load_model_bytes)\(' src/gnd -g '*.py'` and compare the results against the census.
++
++**F4 — High · The silence and generated-program assertions allow behavior changes to pass.**  
++`tests/test_trace_tool_compatibility.py:118–130,141–147` and `tests/fixtures/trace-compatibility/consumers.json:444,471,498,652`
++
++I evaluated the assertion predicates in memory against these alternate outputs.
++
++| Input variation | Predicate result | Required result |
++|---|---|---|
++| Snapshot output adds `Operations omitted` | Pass | Fail |
++| Generated project adds `submit_expense_to_workday` alone | Pass | Fail |
++| PyRel B embeds the unmodified control in `MODEL_TEXT` | Pass | Fail |
++| LQP output contains an operation dictionary but no plan checks | Pass | Fail |
++| Validate trace loses `model_digest` | Pass | Fail |
++| Verbalization contains only the first operation header | Pass | Fail |
++
++The PyRel admission test calls the imported helper on the original document. It cannot detect a generated program that strips the unknown key during export. Inspect the generated Python through `ast`, verify the embedded document, and exercise admission on that document. Check all declared operation IDs and omission notices.
++
++**F5 — Medium · The completeness test cannot detect missing evidence or consumers.**  
++`tests/test_trace_tool_compatibility.py:133–138`
++
++Removing the entire `codegen` row still satisfies every completeness predicate. The boundary assertion checks only that supplied IDs belong to the allowed set. The test never reads the contract or samples.
++
++This also explains how F1 survives the proposed T9 guard. Reproduce by evaluating the three assertions with `codegen` removed. They all pass.
++
++**F6 — Medium · The diff test accepts a failed command as proof of silence.**  
++`tests/test_trace_tool_compatibility.py:231–235`
++
++The JSON invocation discards the exit code and stderr. The actual retained `diff/control` failure has empty stdout. Both negative substring assertions pass on that output.
++
++Require successful execution, parse the JSON, and inspect the relevant report fields. Otherwise a regression that breaks JSON diff entirely can satisfy this test.
++
++**F7 — Medium · The step finding claim overstates the available rule identity.**  
++`notes/tool-compatibility.md:64,89–97` and `src/gnd/transition.py:605,1034–1056`
++
++`TransitionVerdict.obligation` is optional. A `retract-target` finding supplies a locator without an obligation ID.
++
++A concrete input is `clear_tags` with `expense: 44` against the clean expense pre-state. The operation is declared at `v2_expense.orm.yaml:896`, and expense 44 has no tags. The retract branch produces a finding for `$.steps[1].effects[0].retract` without an obligation. An existing example of this finding shape appears in `tests/fixtures/pyrel-rules-plans/expected.json:1415–1423`.
++
++The documented join by operation and obligation ID cannot recover every finding's source. Limit that claim to the finding families that carry an obligation.
++
++**F8 — Medium · The stale-receipt mutation depends on YAML quoting.**  
++`tests/test_trace_tool_compatibility.py:276–280`
++
++Changing the valid population spelling from `tag: "travel"` to `tag: 'travel'` preserves the population. The literal replacement then returns unchanged text. The test supplies the original population and incorrectly expects `population-changed`.
++
++I reproduced the unchanged replacement in memory. Mutate the parsed population through its existing reader and verify that the intended fact changed.
++
++**F9 — Medium · Structured output checks depend on formatting.**  
++`tests/test_trace_tool_compatibility.py:121–130` and `tests/fixtures/trace-compatibility/consumers.json:374–396,501–525,528–552`
++
++Compact serialization of the saved Lean and why-not refusal objects preserves every field but fails the expected substring. A compact Soufflé manifest containing `{"excluded":{"operations":"all"}}` also fails. Conversely, the same formatted value under `included` passes the manifest predicate.
++
++Parse the JSON and assert `reason`, `status` and `excluded.operations` at their actual locations.
++
++**F10 — Medium · Retained samples contain raw bindings despite the phase requirement.**  
++`evidence/phase-1/samples.json:395,1239,1329,1348–1351`
++
++The samples retain approver names, expense identifiers, malformed binding values and computed facts. The phase specification explicitly requires samples without raw bindings. These are synthetic fixtures, so I found no evidence of real personal-data disclosure. The evidence still fails the stated normalization requirement.
++
++## What I checked and found true
++
++- All seven SHA-256 values match the brief. The supplied patch matches the four reviewed files against `76333aca1668fd0866dfd89ab4e122a1d8dfc4b4`.
++- All 23 CLI fixture IDs appear in the contract. The fixture defines 68 control and unknown-rule cases.
++- **Plain PyRel export accepts both probes.** The retained control, A and B runs exit 0. `export/emit.py:52–68` embeds the document, and `export/pyrel_runtime.py:994–1077,1882–1884` admits it without checking those unknown fields. The corresponding validate probes exit 3.
++- Both digests in the retained `validate --trace` output match the clean walk. The modified-operation probe recomputes its operations digest.
++- The six retained malformed walks have the documented exit and locations. The shape and binding layers use different numbering bases.
++- Receipt identity and population checks agree with `api.py:236–252`. Replay checks candidate inventory, reconstructed feedback and terminal evidence. Session versions agree with `exp/session_profile.py:45–46`.
++- Coverage selects its frozen transition report version through `coverage.py:439–452,977,1076`. The reported incompatibility with versions 7 and 8 follows from that code.
++- Soufflé declares the operation exclusion in its manifest. Lean rejects operation-bearing models during fragment classification. Its A and B samples actually show earlier input validation, which should be distinguished from the control's fragment refusal.
++- The source supports the precondition-specific finding and redaction explanation. The expense model carries the cited quote on `pre_approved`.
++- The standing matcher checks included the alternate outputs in F4 and F9, the missing fixture row in F5, empty diff stdout in F6, alternate YAML quoting in F8, and reversing the session steps before the `[1:]` slice. The latter retains the approval, showing that the setup depends on fixture order.
++
++## What I could not check
++
++The automated approval request for SSH access to beast-3 failed. I kept Python tests off this Mac as instructed. The alternate-output checks were in-memory evaluations of the assertion predicates. I did not execute pytest, native engines, the generated PyRel program or a fresh session replay.
++
++An additional one-line change to `notes/auto-intake.md` appeared during review. I excluded it from the named patch review. All seven requested hashes remained unchanged. I made no filesystem changes.
++
++**VERDICT: CHANGES_REQUESTED**
+\ No newline at end of file
+diff --git a/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/run.json b/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/run.json
+new file mode 100644
+index 00000000..2b0f263e
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/run.json
+@@ -0,0 +1,37 @@
++{
++  "argv": [
++    "codex",
++    "exec",
++    "--json",
++    "-c",
++    "model_reasoning_effort=\"high\"",
++    "--sandbox",
++    "read-only",
++    "--color",
++    "never",
++    "--skip-git-repo-check",
++    "--add-dir",
++    "{dir}",
++    "-o",
++    "{dir}/review.md",
++    "Read {dir}/BRIEF.md and follow it."
++  ],
++  "brief_sha256": "b5c2c8c065e7c5f2af113dcef51672822f46fefb64e03bf8e22965b526697763",
++  "codex_session": "start",
++  "effort": "high",
++  "exit": 0,
++  "finished": "2026-12-23T18:55:51+00:00",
++  "model": "codex default",
++  "pid": 36700,
++  "review_sha256": "3427c05fd6154b2b5e15617d8d7015885e478b790630976acb561ab9155d4c30",
++  "reviewer": "codex",
++  "started": "2026-12-23T18:52:34+00:00",
++  "state": "done",
++  "stdout": "review.log",
++  "timeout_minutes": 60,
++  "turn_usage": {
++    "cached_input_tokens": 2256765,
++    "input_tokens": 2361966,
++    "output_tokens": 10459
++  }
++}
+diff --git a/.gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md b/.gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md
+new file mode 100644
+index 00000000..d683f3ed
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md
+@@ -0,0 +1,146 @@
++# Tool compatibility contract
++
++Phase 1 of milestone 20 · December 23, 2026 · GND 0.7.8 at 92096d86 plus the process fix at 3e9a9bae.
++
++This page says what each GND tool does today with an operation walk, and what it does with a model that carries a rule it does not know. Milestones 21, 22 and 24 build on it. It changes no behaviour.
++
++## What to know first
++
++1. **Walks work the same in the CLI and Python.** `gnd check` and `gnd.api.transition` return equal reports, equal refusals and equal error locations.
++2. **No tool supports trace rules.** Almost every tool refuses an unknown rule, but only because one shared schema refuses unknown keys. None has a check of its own. Once the schema accepts a trace rule, that protection disappears everywhere at the same moment.
++3. **`gnd export pyrel` already lacks the protection.** It exits 0 on a model that `gnd validate` rejects, and the exported program admits the model too.
++4. **Nine rows leave operations out without saying so, and two more drop the rules inside them.** `codegen` and `extract` list each operation's reading and parameters but not its preconditions, effects or dynamic rules. These eleven will drop trace rules silently unless they get an explicit refusal first.
++5. **`gnd coverage --transition` cannot read the walk reports that `gnd check` writes.**
++
++## How to read the rows
++
++Every row was run by `tests/test_trace_tool_compatibility.py` against `tests/fixtures/trace-compatibility/consumers.json`. Output is in [samples.json](../evidence/phase-1/samples.json) under the row ID, written by [make_samples.py](../evidence/phase-1/make_samples.py), which stops if a run disagrees with the table. "Version" is the report or format version seen in the run. All rows are GND 0.7.8.
++
++- **Walk decision**: `supported`, `operations only`, `omits with notice`, `silent`, `refuses`, `absent`. A `silent` row mentions no operation in its output or files. The loader's own warnings about single dynamic rules are not counted as a notice.
++- **Unknown rule**: result for a key at the top of the model (A) and inside an operation (B). `refuses (loader)` means exit 3 from the shared schema, with `jsonschema:additionalProperties` for A and `jsonschema:unevaluatedProperties` for B. The plan defines each value.
++- The **negative case** is the A and B run unless the row names another.
++
++## CLI consumers
++
++| ID | Consumer | Owner (file, symbol) | Version | Walk decision today | Unknown rule | Required of the milestones |
++|---|---|---|---|---|---|---|
++| B1 `coverage` | Census of model elements | `src/gnd/commands/checking.py` `_cmd_coverage`; `src/gnd/coverage.py` `build_coverage` | census text | operations only: lists 13 operations as unclaimed | refuses (loader) | Refuse, or list trace rules as elements |
++| B1 `coverage --transition` | Walk report as evidence | `src/gnd/coverage.py` `_accepted_schema_versions` | accepts 3 or 4, by model | refuses versions 7 and 8, exit 3, "transition evidence requires 3" | not reached | **Gap G2** |
++| B1 `verbalize-model` | Review text | `src/gnd/model_verbalization.py` `render_model_verbalization` | text | operations only: renders each operation with its quote | refuses (loader) | Refuse until it renders them |
++| B1 `extract` | Extraction bundle | `src/gnd/extract/service.py` `_cmd_extract` | bundle | operations only, incomplete: `verbalization.txt` lists readings and parameters; preconditions, effects and dynamic rules are dropped without a notice | refuses (loader) | Refuse |
++| B2 `validate` | Model check | `src/gnd/commands/checking.py` `_cmd_validate` | text | operations only | refuses (loader) | **Must support** |
++| B2 `validate-trace` | Digests and compiled obligations | `src/gnd/output.py` `_print_trace` | text | operations only: prints both digests a walk must carry | refuses (loader) | **Must support** |
++| B2 `check-snapshot` | One population | `src/gnd/commands/checking.py` `_cmd_check` | text | silent: operation rules are not mentioned without `--compiled-operations` | refuses (loader) | **Must support**: say that trace rules were not judged |
++| B2 `check-audit` | Walk with a declared post-state | `src/gnd/commands/checking.py` `_cmd_transition`; `src/gnd/transition.py` `evaluate` | report 7, or 9 with redaction | supported | refuses (loader) | **Must support** |
++| B2 `check-plan` | Walk with a computed post-state | same; `evaluate_plan` | report 8, or 9 with redaction | supported | refuses (loader) | **Must support** |
++| B2 `verify` | Derived verifier over a population | `gnd.commands.verify` | text | silent | refuses (loader) | Refuse |
++| B5 `verbalize-population` | Facts as sentences | `src/gnd/commands/checking.py` `_cmd_verbalize_population` | text | silent | refuses, exit 3, without a cause: "invalid model, population, anchors, or document" | Refuse with a cause |
++| B5 `why-not` | Missing derived fact | `src/gnd/witness/why_not.py` `explain` | `gnd-why-not/2` | silent | refuses, exit 3, `input-invalid` | Refuse with a cause |
++| B6 `diff` | Two models | `src/gnd/diff.py` `diff_models` | `gnd-diff/1` | silent: a changed precondition gives different model digests and only `implies` rows, exit 0 | refuses, exit 3, `diff:invalid-model` | **Gap G4** |
++| B6 `compose` | Several populations into one | `src/gnd/commands/checking.py` `_cmd_compose` | record | not applicable: its input is anchored facts. Run on the packaged composition model, which has no operations | A refuses, exit 3, "invalid model"; B was not run | Refuse with a cause |
++| B7 `export-pyrel` | Standalone checker | `src/gnd/export/emit.py` `render_pyrel`; `src/gnd/export/pyrel_runtime.py` `admit_model` | program | silent | **accepts, exit 0 (A and B)** | **Gap G1** |
++| B7 `export-pyrel-rules-duckdb` | Rules program | `src/gnd/export/pyrel_rules.py` `_plan_checks` | program | operations only: holds every operation and precondition and has a `--steps` option; it was not run | refuses (loader) | Refuse |
++| B7 `export-pyrel-rules-lqp` | Rules program | same | program | operations only: holds the same rules but has no `--steps` option, so it judges no walk; not run | refuses (loader) | Refuse |
++| B7 `export-souffle` | Derivation bundle | `src/gnd/export/souffle.py` manifest `excluded` | bundle 1 | omits with notice: `"operations": "all"` in the bundle manifest. The console result does not say it | refuses, exit 3, `input-invalid` | Refuse with a cause |
++| B7 `export-lean` | Finite Lean model | `src/gnd/export/lean.py` `classify` | result 1 | refuses, exit 2, `fragment-unsupported` | refuses earlier: the control itself is refused | Keep |
++| B7 `export-lean-operation-free` | Same, on a model without operations | same | result 1 | not applicable to this control | A refuses, exit 3, `input-invalid`; B refuses earlier | Refuse with a cause |
++| B7 `export-ossie` | Ossie ontology | `src/gnd/export/ossie.py` `_metadata` | `gnd-ossie-loss/1` | omits with notice: the loss report lists `/operations` as `extension` | refuses (loader) | Keep, and name trace rules in the loss report |
++| B7 `export-ilp` | Learner bridge | `src/gnd/export/ilp_service.py` | neutral form | silent | refuses (loader) | Refuse |
++| B8 `codegen` | Generated project | `src/gnd/codegen/service.py` `_cmd_codegen` | project | operations only, incomplete: same list in `artifacts/`; no operation function, no precondition, no notice | refuses (loader) | **Gap G3** |
++| B8 `conformance` | Project against model | `src/gnd/conformance/service.py` `run_conformance` | text | silent: "no drift" for a project without any operation rule. A changed operation shows only as changed model bytes | refuses, exit 3, `cause: invalid-model` | **Gap G3** |
++| B8 `synth` | Synthetic populations | `src/gnd/synth/service.py` `_cmd_synth` | corpus | silent | refuses (loader) | Refuse |
++
++`synth`, `verify`, `extract`, `verbalize-population`, `why-not` and `export-ilp` never claimed to handle operations. Their silence is harmless today. It stops being harmless when a model's policy lives in a trace rule.
++
++## Python, session and agent consumers
++
++"Loader only" means the entry point takes a loaded model, so `load_model` refuses A and B before the consumer sees them. It has no check of its own. That was run for `load_model`, `api.transition` and `api.prepare_derivations`.
++
++| ID | Consumer | Owner (file, symbol) | Version | Decision today | Unknown rule | Negative case that was run |
++|---|---|---|---|---|---|---|
++| B2 | `gnd.api.transition` | `src/gnd/api.py` `transition` | 7, 8, 9 | supported; equal to the CLI | refuses (loader), exit 3 | Six malformed walks give exit 3 with equal issues |
++| B3 | `CheckReceipt` | `src/gnd/api.py` `check_with_receipt`, `_validate_pre_receipt` | in process | supported as evidence. Accepted repeatedly, so it is **not** a permission to act | loader only | Other model: `model-object`. Changed population: `population-changed`. Pickling: `TypeError` |
++| B3 | `EvaluationSession` | `src/gnd/api.py` `EvaluationSession` | in process | supported as a cache: two calls give the same report as a plain call | loader only | After `close`: `ReuseRefused`. Pickling: `TypeError` |
++| B3 | Monitor | none | n/a | absent: `git grep -il monitor -- 'src/gnd/*.py'` returns nothing | absent | n/a |
++| B4 | `gnd exp run` with a walk | `src/gnd/exp/session_v7.py`; `src/gnd/exp/session_eval.py` `walk_floor_gaps` | contract 7, feedback 8, result 6 | supported: a proposal without the required approval is denied, the retry accepted, both retained. Feedback names the missing operation and withholds its binding | loader only; read in the code, not run | Attempt 1 is denied |
++| B4 | Session replay | `src/gnd/exp/session_replay.py` `reconstruct` | attempt 9 | supported offline | loader only; read in the code, not run | A replaced candidate raises `ValueError` |
++| B5 | Finding to source | `src/gnd/transition.py` `TransitionVerdict` | 7, 8, 9 | **Gap G5**: no step finding has `source`, `status` or a quote | not applicable | A failed precondition with a redacted fact type; a retraction that matches nothing |
++| B6 | `gnd evolve preview` | `src/gnd/evolve/service.py` `_enforce_operations_gate` | in process | refuses to change an existing operation. Adding one is allowed | loader only; not run | A changed reading raises `EvolutionOperationsGatedError` |
++| B6 | Old walk, new signature | `src/gnd/transition.py` `verify_digests` | steps 1 | refuses, exit 3, `transition:operations-digest-mismatch` | not applicable | A parameter was added |
++| B6 | Migration | gnd-migrate skill | n/a | not applicable: it updates version pins and prompts. No code migrates models, walks or reports | not applicable | n/a |
++| B7 | `check_operations_result` | `src/gnd/operation_backends.py` `check_selected_operations` | in process | Python supported. DuckDB and Soufflé refuse. PyRel needs its own interpreter and was not run | refuses (loader), run through `prepare_derivations` | DuckDB and Soufflé: `unsupported-operation-backend` |
++| B10 | Packaged plan apps | `src/gnd/examples/plan_apps/core.py` `Example` | n/a | supported: they check a proposed walk through Python and an exported program before acting on the example's own state | refuses (loader), run through `Example.digests` | A and B raise `ModelValidationError` |
++| B10 | Dispatch of real actions | none in the GND runtime. The host program calls its own tools | n/a | absent. `gnd exp run` starts an agent process and judges the files it leaves; it does not mediate calls | absent | n/a |
++| B10 | MCP adapter | none | n/a | absent: `git grep -nwi mcp -- 'src/gnd/*.py'` returns nothing | absent | n/a |
++
++Walk floors are the closest thing to a trace rule today. They check that an operation is present or absent, with some of its bindings, and say nothing about order.
++
++## Skills
++
++A skill is instruction text with no entry point. Nothing here was run as a skill, so these rows carry **no support decision**. They say which rows above a skill inherits from the commands its text names.
++
++| Skill | Commands it names | What follows from the rows above |
++|---|---|---|
++| gnd-formalize, gnd-model | `validate`, `verbalize model`, `coverage` | A rule's quote survives into the model and the review text. Coverage names uncovered elements; it does not show uncovered policy text |
++| gnd-populate | `extract`, `verify` with extraction artifacts | Produces no walk. `verify` was run here only without extraction |
++| gnd-build, gnd-codegen, gnd-conformance | `codegen`, `conformance` | Inherits G3 |
++| gnd-experiment, gnd-dev-session | `exp run` | A denied attempt stays denied in the retained session |
++| gnd-review | `review panel`, `review finalize` | Used twice for this milestone's plan. It reads named files by digest and does not read a verdict from them. Its handling of a rejected attempt was not tested |
++
++Phase 2 decides which skill texts need a sentence on trace rules. The likely ones are gnd-build, gnd-experiment, gnd-review and gnd-orm-core.
++
++## Path of the evidence
++
++```text
++policy sentence
++  └─ user_quote on the rule            model file, written by an author
++       └─ rule ID and location          gnd check / api.transition, read from the model
++            └─ step number, binding     report 7, 8 or 9
++                 ├─ session feedback    gnd exp run keeps report, steps and digests
++                 │    └─ replay         reconstruct(), offline
++                 └─ back to the quote   join by operation and rule ID (G5), for preconditions and
++                                        dynamic rules; a finding about an effect has a location only
++```
++
++| Question | Answer today |
++|---|---|
++| Who reads the model? | Every consumer through `gnd.model`, except `export pyrel`, which parses the document itself |
++| Who supplies the result of an action? | The caller: a declared post-state, or a post-state GND computes from the declared effects. Neither is an observation of the real system |
++| Who can act? | Only the host program |
++| Who keeps evidence? | `gnd exp run`. The CLI and Python return a report and store nothing |
++
++Step locations count from 1 in binding and rule findings (`$.steps[1]`) and from 0 in shape errors (`$.steps[0]`). A consumer that maps an error to an event must handle both.
++
++## Gaps
++
++| ID | Gap | Proposed owner | Needed before |
++|---|---|---|---|
++| G1 | `export pyrel` accepts a model GND rejects, and so does the exported program | Defect in today's product: propose an issue to the owner | The model schema accepts trace rules (21) |
++| G2 | `coverage --transition` accepts no report that `gnd check` writes for a walk | Milestone 21 | Walk evidence is cited in coverage |
++| G3 | Generated projects hold no operation rule, only a list of readings, and conformance does not say so | Milestone 22 | Any claim that a generated application passes through a monitor |
++| G4 | `gnd diff` ignores operations | Propose an issue to the owner | Policy versions are compared with it |
++| G5 | Step findings carry no source or status. A finding about an effect (`retract-target`) has no rule ID either | Milestone 24 | Repair feedback cites policy text |
++| G6 | Two step numbering bases | Milestone 21 | Errors are mapped to events |
++
++## Decision on first-release support
++
++`gnd check`, `gnd validate` and the Python API must support trace rules. Every other consumer must refuse them with a named cause until its own support is shown. This is the delegated answer from plan section 10, for the owner's review.
++
++It follows from finding 2 that the milestone which extends the schema must add those refusals **in the same change**. Relying on the shared schema would turn the eleven rows of finding 4 into silent drops.
++
++## Loader census
++
++Modules outside `src/gnd/model` that name `load_model` or `load_model_bytes`, by row or reason: `git grep -lE '\b(load_model|load_model_bytes)\b' -- 'src/gnd/*.py'`. None of the excluded ones was run on a walk.
++
++| Assigned to | Modules |
++|---|---|
++| Rows above | `api`, `checking_service`, `commands/checking`, `model_verbalization`, `extract/service`, `codegen/service`, `conformance/service`, `synth/service`, `witness/service`, `prepared_derivations`, `export/emit`, `export/pyrel_rules`, `export/souffle_io`, `export/lean_io`, `export/ossie`, `export/ilp_service`, `exp/session`, `exp/session_contract`, `exp/session_replay`, `exp/session_v7`, `exp/cli_service`, `evolve/service` |
++| Helper for a listed row | `cli`, `population`, `disclosure`, `checker/_core`, `batch`, `snapshot_worker`, `codegen/typed_rows`, `export/include_roots`, `export/verification_service`, `synth/guarded_service`, `exp/spec`, `witness/io` |
++| Derivation evidence, no operations: `witness`, `replay`, counts | `witness/count_membership`, `witness/flattening` |
++| Growth and questions, model authoring only | `needs`, `questionrules`, `question_binding`, `decisions`, `acceptance`, `score_policy`, `runrecord`, `gapreport`, `catalogue`, `datafile`, `discover/service`, `discover/from_reply`, `discover/solver_questions`, `evolve/consolidation`, `evolve/consolidation_inputs`, `evolve/publication` |
++| Packaged examples: `plan_apps/core` has a row above; the others admit literature facts and use no walk | `examples/plan_apps/core`, `examples/literature/assertion_admission`, `examples/literature/interop`, `examples/literature/lineage_run`, `examples/literature/revision` |
++| Script of a packaged skill, adoption only | `skills/gnd-adopt/scripts/verify_migration` |
++| Imports, which write a model | `ossie_import`, `rai_import` |
++| Separate evidence kinds | `judgments`, `duckdb_check`, `measure/service`, `fidelity/service`, `fidelity/doccheck_service`, `recovery/verify`, `extract/flatten_service`, `export/applications` |
++
++The excluded modules use the shared loader, so today they refuse an unknown rule there. That is read from the code and was not run, so no support or refusal is claimed for them. The change that extends the schema must revisit this list.
+diff --git a/tests/fixtures/trace-compatibility/consumers.json b/tests/fixtures/trace-compatibility/consumers.json
+new file mode 100644
+index 00000000..03b37372
+--- /dev/null
++++ b/tests/fixtures/trace-compatibility/consumers.json
+@@ -0,0 +1,752 @@
++{
++ "_comment": "Observed behaviour of each CLI consumer. control, A and B give [exit, text in the output, or fields of its JSON]; null means the variant cannot be built. A adds an unknown key to the model, B adds it to its first operation. See the milestone 20 contract, notes/tool-compatibility.md.",
++ "small_model": {
++  "version": 2,
++  "source": {
++   "kind": "text-conversation",
++   "confidence": "standard",
++   "mode": "one-shot"
++  },
++  "object_types": [
++   {
++    "id": "token",
++    "name": "Token",
++    "kind": "value",
++    "primitive": "String"
++   }
++  ],
++  "fact_types": [
++   {
++    "id": "recorded",
++    "reading": "{Token} is recorded",
++    "roles": [
++     {
++      "object_type": "token",
++      "role_name": "value"
++     }
++    ]
++   },
++   {
++    "id": "permitted",
++    "reading": "{Token} is permitted",
++    "roles": [
++     {
++      "object_type": "token",
++      "role_name": "value"
++     }
++    ]
++   }
++  ],
++  "constraints": [
++   {
++    "id": "recorded_is_permitted",
++    "type": "subset",
++    "subset_role_seq": [
++     {
++      "fact_type": "recorded",
++      "role": "value"
++     }
++    ],
++    "superset_role_seq": [
++     {
++      "fact_type": "permitted",
++      "role": "value"
++     }
++    ],
++    "modality": "alethic",
++    "source": "explicit",
++    "status": "confirmed",
++    "provenance": {
++     "csdp_step": 7,
++     "user_quote": "Recorded facts require a permit."
++    }
++   }
++  ],
++  "operations": [
++   {
++    "id": "record",
++    "reading": "{Token} is recorded",
++    "parameters": [
++     {
++      "name": "x",
++      "object_type": "token"
++     }
++    ],
++    "preconditions": [
++     {
++      "id": "pre_permitted",
++      "modality": "alethic",
++      "require": [
++       {
++        "fact_type": "permitted",
++        "bind": {
++         "value": "$x"
++        }
++       }
++      ],
++      "source": "explicit",
++      "status": "confirmed",
++      "provenance": {
++       "csdp_step": 7,
++       "user_quote": "Recorded facts require a permit."
++      }
++     }
++    ],
++    "effects": [
++     {
++      "assert": {
++       "fact_type": "recorded",
++       "bind": {
++        "value": "$x"
++       }
++      }
++     }
++    ],
++    "frame": {
++     "modality": "alethic"
++    },
++    "source": "explicit",
++    "status": "confirmed",
++    "provenance": {
++     "csdp_step": 7,
++     "user_quote": "Recorded facts require a permit."
++    }
++   }
++  ]
++ },
++ "small_population": {
++  "population": {
++   "model": "model.orm.json",
++   "source": "fixture",
++   "covers": [
++    "recorded",
++    "permitted"
++   ]
++  },
++  "facts": {
++   "recorded": [
++    {
++     "value": "a"
++    }
++   ],
++   "permitted": [
++    {
++     "value": "a"
++    }
++   ]
++  }
++ },
++ "consumers": [
++  {
++   "id": "coverage",
++   "boundary": "B1",
++   "base": "expense",
++   "argv": [
++    "coverage",
++    "{model}"
++   ],
++   "control": [
++    0,
++    "OPERATIONS CENSUS"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "lists": "operation:{id} "
++  },
++  {
++   "id": "verbalize-model",
++   "boundary": "B1",
++   "base": "expense",
++   "argv": [
++    "verbalize",
++    "model",
++    "{model}"
++   ],
++   "control": [
++    0,
++    "=== Header ==="
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "lists": "[operation:{id}]"
++  },
++  {
++   "id": "extract",
++   "boundary": "B1",
++   "base": "expense",
++   "argv": [
++    "extract",
++    "{model}",
++    "--out",
++    "{out}"
++   ],
++   "control": [
++    0,
++    "extracted bundle"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "drops_rules": true
++  },
++  {
++   "id": "compose",
++   "boundary": "B6",
++   "base": "composition",
++   "argv": [
++    "compose",
++    "{model}",
++    "{composition}",
++    "--out",
++    "{out}",
++    "--record",
++    "{out}.record"
++   ],
++   "control": [
++    0,
++    "Composed 5 fact(s) from 2 source(s)."
++   ],
++   "A": [
++    3,
++    "invalid model"
++   ],
++   "B": null
++  },
++  {
++   "id": "validate",
++   "boundary": "B2",
++   "base": "expense",
++   "argv": [
++    "validate",
++    "{model}"
++   ],
++   "control": [
++    0,
++    "is a valid GND ORM model"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ]
++  },
++  {
++   "id": "validate-trace",
++   "boundary": "B2",
++   "base": "expense",
++   "argv": [
++    "validate",
++    "{model}",
++    "--trace"
++   ],
++   "control": [
++    0,
++    "COMPILED OBLIGATIONS"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ]
++  },
++  {
++   "id": "check-snapshot",
++   "boundary": "B2",
++   "base": "expense",
++   "argv": [
++    "check",
++    "{model}",
++    "{pre}"
++   ],
++   "control": [
++    0,
++    "BLOCKING (alethic)"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "silent": true
++  },
++  {
++   "id": "check-audit",
++   "boundary": "B2",
++   "base": "expense",
++   "argv": [
++    "check",
++    "{model}",
++    "--pre",
++    "{pre}",
++    "--steps",
++    "{steps}",
++    "--post",
++    "{post}"
++   ],
++   "control": [
++    0,
++    "STEP 2 (submit_expense_to_workday)"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ]
++  },
++  {
++   "id": "check-plan",
++   "boundary": "B2",
++   "base": "expense",
++   "argv": [
++    "check",
++    "{model}",
++    "--pre",
++    "{pre}",
++    "--steps",
++    "{steps}"
++   ],
++   "control": [
++    0,
++    "STEP 2 (submit_expense_to_workday)"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ]
++  },
++  {
++   "id": "verify",
++   "boundary": "B2",
++   "base": "expense",
++   "argv": [
++    "verify",
++    "{model}",
++    "{pre}",
++    "--no-extraction"
++   ],
++   "control": [
++    0,
++    "extraction opted out"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "silent": true
++  },
++  {
++   "id": "verbalize-population",
++   "boundary": "B5",
++   "base": "expense",
++   "argv": [
++    "verbalize",
++    "population",
++    "{model}",
++    "{pre}"
++   ],
++   "control": [
++    0,
++    "FACT chain_has_threshold[0]"
++   ],
++   "A": [
++    3,
++    "invalid model, population, anchors, or document"
++   ],
++   "B": [
++    3,
++    "invalid model, population, anchors, or document"
++   ],
++   "silent": true
++  },
++  {
++   "id": "why-not",
++   "boundary": "B5",
++   "base": "derived",
++   "argv": [
++    "why-not",
++    "{model}",
++    "{pre}",
++    "--fact-type",
++    "question_literal"
++   ],
++   "control": [
++    0,
++    {
++     "exit_code": 0
++    }
++   ],
++   "A": [
++    3,
++    {
++     "status": "refused",
++     "reason": "input-invalid"
++    }
++   ],
++   "B": [
++    3,
++    {
++     "status": "refused",
++     "reason": "input-invalid"
++    }
++   ],
++   "silent": true
++  },
++  {
++   "id": "diff",
++   "boundary": "B6",
++   "base": "small",
++   "argv": [
++    "diff",
++    "{model}",
++    "{edited}"
++   ],
++   "control": [
++    0,
++    "DIFF sha256:"
++   ],
++   "A": [
++    3,
++    "diff:invalid-model:ModelValidationError"
++   ],
++   "B": [
++    3,
++    "diff:invalid-model:ModelValidationError"
++   ],
++   "silent": true
++  },
++  {
++   "id": "export-pyrel",
++   "boundary": "B7",
++   "base": "expense",
++   "argv": [
++    "export",
++    "pyrel",
++    "{model}",
++    "--out",
++    "{out}"
++   ],
++   "control": [
++    0,
++    "Exported PyRel program"
++   ],
++   "A": [
++    0,
++    "Exported PyRel program"
++   ],
++   "B": [
++    0,
++    "Exported PyRel program"
++   ]
++  },
++  {
++   "id": "export-pyrel-rules-duckdb",
++   "boundary": "B7",
++   "base": "expense",
++   "argv": [
++    "export",
++    "pyrel",
++    "{model}",
++    "--rules",
++    "duckdb",
++    "--out",
++    "{out}"
++   ],
++   "control": [
++    0,
++    "(duckdb version)"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ]
++  },
++  {
++   "id": "export-pyrel-rules-lqp",
++   "boundary": "B7",
++   "base": "expense",
++   "argv": [
++    "export",
++    "pyrel",
++    "{model}",
++    "--rules",
++    "lqp",
++    "--out",
++    "{out}"
++   ],
++   "control": [
++    0,
++    "(lqp version)"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ]
++  },
++  {
++   "id": "export-souffle",
++   "boundary": "B7",
++   "base": "expense",
++   "argv": [
++    "export",
++    "souffle",
++    "{model}",
++    "{pre}",
++    "--raw",
++    "--out",
++    "{out}"
++   ],
++   "control": [
++    0,
++    {
++     "status": "exported"
++    }
++   ],
++   "A": [
++    3,
++    {
++     "status": "input-refused",
++     "reason": "input-invalid"
++    }
++   ],
++   "B": [
++    3,
++    {
++     "status": "input-refused",
++     "reason": "input-invalid"
++    }
++   ]
++  },
++  {
++   "id": "export-lean",
++   "boundary": "B7",
++   "base": "expense",
++   "argv": [
++    "export",
++    "lean",
++    "{model}",
++    "{pre}",
++    "--toolchain",
++    "leanprover/lean4:v4.32.0"
++   ],
++   "control": [
++    2,
++    {
++     "status": "unsupported",
++     "reason": "fragment-unsupported"
++    }
++   ],
++   "A": [
++    3,
++    {
++     "status": "input-refused",
++     "reason": "input-invalid"
++    }
++   ],
++   "B": [
++    3,
++    {
++     "status": "input-refused",
++     "reason": "input-invalid"
++    }
++   ]
++  },
++  {
++   "id": "export-lean-operation-free",
++   "boundary": "B7",
++   "base": "operation-free",
++   "argv": [
++    "export",
++    "lean",
++    "{model}",
++    "{pre}",
++    "--toolchain",
++    "leanprover/lean4:v4.32.0"
++   ],
++   "control": [
++    0,
++    {
++     "status": "exported"
++    }
++   ],
++   "A": [
++    3,
++    {
++     "status": "input-refused",
++     "reason": "input-invalid"
++    }
++   ],
++   "B": null
++  },
++  {
++   "id": "export-ossie",
++   "boundary": "B7",
++   "base": "expense",
++   "argv": [
++    "export",
++    "ossie",
++    "{model}",
++    "--out",
++    "{out}",
++    "--loss-report",
++    "{out}.loss"
++   ],
++   "control": [
++    0,
++    "Exported Ossie ontology"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ]
++  },
++  {
++   "id": "export-ilp",
++   "boundary": "B7",
++   "base": "small",
++   "argv": [
++    "export",
++    "ilp",
++    "{model}",
++    "--labels",
++    "{labels}",
++    "--target",
++    "neutral",
++    "--out",
++    "{out}"
++   ],
++   "control": [
++    0,
++    "EXPORTED"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "silent": true
++  },
++  {
++   "id": "codegen",
++   "boundary": "B8",
++   "base": "expense",
++   "argv": [
++    "codegen",
++    "{model}",
++    "--out",
++    "{out}"
++   ],
++   "control": [
++    0,
++    "generated project"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "drops_rules": true
++  },
++  {
++   "id": "conformance",
++   "boundary": "B8",
++   "base": "expense",
++   "argv": [
++    "conformance",
++    "{model}",
++    "{project}"
++   ],
++   "control": [
++    0,
++    "no drift"
++   ],
++   "A": [
++    3,
++    "did not load (cause: invalid-model)"
++   ],
++   "B": [
++    3,
++    "did not load (cause: invalid-model)"
++   ],
++   "silent": true
++  },
++  {
++   "id": "synth",
++   "boundary": "B8",
++   "base": "expense",
++   "argv": [
++    "synth",
++    "{model}",
++    "--out",
++    "{out}"
++   ],
++   "control": [
++    0,
++    "OK: wrote"
++   ],
++   "A": [
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "B": [
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
++   ],
++   "silent": true
++  }
++ ]
++}
+diff --git a/tests/test_trace_tool_compatibility.py b/tests/test_trace_tool_compatibility.py
+new file mode 100644
+index 00000000..e510d2e4
+--- /dev/null
++++ b/tests/test_trace_tool_compatibility.py
+@@ -0,0 +1,544 @@
++"""What each existing GND consumer does with a walk and with a rule it does not know.
++
++Expectations are observations of current behaviour, including its gaps. A repair
++updates the row here and in the compatibility contract of milestone 20.
++"""
++
++from __future__ import annotations
++
++import ast
++import copy
++import hashlib
++import json
++import os
++import pickle
++import re
++import sys
++from pathlib import Path
++from typing import Any
++
++import pytest
++from ruamel.yaml import YAML
++from support.cli_runner import run_main
++from support.repository import REPO_ROOT
++
++from gnd import api
++from gnd.incremental_state import ReuseRefused
++from gnd.model import load_model
++from gnd.population import load_population, load_population_bytes
++from gnd.transition import operations_digest, transition_model_identity
++
++FIXTURES = REPO_ROOT / "tests/fixtures"
++EXPENSE = FIXTURES / "public-transition-trace/expense"
++WALK = EXPENSE / "walks/clean-walk"
++DERIVED = FIXTURES / "compiled-snapshot"
++COMPOSITION = REPO_ROOT / "src/gnd/examples/composition"
++SESSION = FIXTURES / "public-walk-floor/session"
++TABLE = json.loads((FIXTURES / "trace-compatibility/consumers.json").read_text(encoding="utf-8"))
++CONSUMERS = TABLE["consumers"]
++UNKNOWN = {"trace_rules": [{"id": "read_before_cancel"}]}
++
++
++def _read(path: Path) -> Any:
++    return json.loads(path.read_text(encoding="utf-8"))
++
++
++def _write(path: Path, document: Any) -> Path:
++    path.write_text(json.dumps(document), encoding="utf-8")
++    return path
++
++
++def _base(name: str) -> tuple[dict, Path | dict]:
++    """The model document and the population of one named control."""
++    if name == "expense":
++        return _read(EXPENSE / "v2_expense.orm.yaml"), WALK / "pre.pop.yaml"
++    if name == "derived":
++        return _read(DERIVED / "model.orm.json"), DERIVED / "nonnumeric.pop.json"
++    if name == "composition":
++        return json.loads(json.dumps(YAML(typ="safe").load(COMPOSITION / "model.orm.yaml"), default=str)), {}
++    model = copy.deepcopy(TABLE["small_model"])
++    if name == "operation-free":
++        del model["operations"]
++        del model["constraints"]
++    return model, TABLE["small_population"]
++
++
++def _probe(document: dict, variant: str) -> dict:
++    changed = copy.deepcopy(document)
++    if variant == "A":
++        changed.update(copy.deepcopy(UNKNOWN))
++    elif variant == "B":
++        changed["operations"][0].update(copy.deepcopy(UNKNOWN))
++    return changed
++
++
++def _steps(document: dict, steps: list | None = None) -> dict:
++    walk = _read(WALK / "steps.json")
++    walk["operations_digest"] = operations_digest(document["operations"])
++    if steps is not None:
++        walk["steps"] = steps
++    return walk
++
++
++def _labels(tmp_path: Path, model: Path, population: Path) -> Path:
++    rows = [{"id": name, "path": population.name, "class": name,
++             "sha256": hashlib.sha256(population.read_bytes()).hexdigest()}
++            for name in ("positive", "negative")]
++    return _write(tmp_path / "labels.json", {
++        "schema_version": "gnd-labels/1", "mode": "class", "populations": rows,
++        "model_sha256": hashlib.sha256(model.read_bytes()).hexdigest(),
++        "rules": {"id:recorded_is_permitted": {"fires_on": "negative"}}})
++
++
++def _arguments(row: dict, variant: str, tmp_path: Path) -> tuple[list[str], Path]:
++    control, population = _base(row["base"])
++    model = _write(tmp_path / "model.orm.json", _probe(control, variant))
++    if isinstance(population, dict):
++        population = _write(tmp_path / "population.json", population)
++    values = {"model": model, "pre": population, "post": WALK / "post.pop.yaml", "out": tmp_path / "out",
++              "composition": COMPOSITION / "composition"}
++    wanted = " ".join(row["argv"])
++    if "{steps}" in wanted:
++        values["steps"] = _write(tmp_path / "steps.json", _steps(_probe(control, variant)))
++    if "{labels}" in wanted:
++        values["labels"] = _labels(tmp_path, model, population)
++    if "{edited}" in wanted:
++        edited = copy.deepcopy(control)
++        edited["operations"][0]["preconditions"][0]["modality"] = "deontic"
++        values["edited"] = _write(tmp_path / "edited.orm.json", edited)
++    if "{project}" in wanted:
++        (tmp_path / "clean").mkdir()
++        clean = _write(tmp_path / "clean" / "model.orm.json", control)
++        values["project"] = tmp_path / "project"
++        assert run_main(["codegen", str(clean), "--out", str(values["project"])]).returncode == 0
++    return [part.format(**values) for part in row["argv"]], values["out"]
++
++
++def _produced(out: Path) -> str:
++    paths = sorted(out.rglob("*")) if out.is_dir() else sorted(out.parent.glob(out.name + "*"))
++    return "\n".join(p.read_text(encoding="utf-8") for p in paths if p.is_file())
++
++
++def _run_row(name: str, variant: str, tmp_path: Path) -> tuple[Any, Path]:
++    argv, out = _arguments(next(row for row in CONSUMERS if row["id"] == name), variant, tmp_path)
++    return run_main(argv), out
++
++
++CASES = [(row, variant) for row in CONSUMERS for variant in ("control", "A", "B") if row[variant] is not None]
++
++
++def assert_expected(expected: list, code: int, stdout: bytes, stderr: bytes) -> None:
++    printed = (stdout + stderr).decode()
++    assert code == expected[0], printed
++    if isinstance(expected[1], dict):
++        payload = json.loads(stdout)
++        assert {key: payload.get(key) for key in expected[1]} == expected[1]
++    else:
++        assert expected[1] in printed
++
++
++@pytest.mark.parametrize(("row", "variant"), CASES, ids=[f"{row['id']}-{variant}" for row, variant in CASES])
++def test_consumer_on_control_and_unknown_rule(row: dict, variant: str, tmp_path: Path) -> None:
++    argv, out = _arguments(row, variant, tmp_path)
++    result = run_main(argv)
++    assert_expected(row[variant], result.returncode, result.stdout, result.stderr)
++    if variant != "control":
++        return
++    document, _ = _base(row["base"])
++    # The loader warns about individual dynamic rules on every command. That is not a notice of omission.
++    printed = "\n".join(line for line in (result.stdout + result.stderr).decode().splitlines()
++                        if not line.startswith("WARNING at "))
++    output = printed.replace(str(tmp_path), "") + _produced(out)
++    operations = document.get("operations", [])
++    if row.get("silent"):
++        # Neither an operation nor the subject itself is mentioned, in the output or in any file.
++        assert re.search(r"\boperations?\b", output, re.IGNORECASE) is None
++        # An ID without an underscore, such as "count", is also an ordinary word.
++        assert [op["id"] for op in operations if "_" in op["id"] and op["id"] in output] == []
++    if "lists" in row:
++        assert [op["id"] for op in operations if row["lists"].format(id=op["id"]) not in printed] == []
++    if row.get("drops_rules"):
++        rules = [rule for op in operations for kind in ("preconditions", "dynamic_rules") for rule in op.get(kind, [])]
++        assert all(op["parameters"][0]["name"] in output for op in operations)
++        assert "=== Operations ===" in output
++        assert [rule["id"] for rule in rules if rule["id"] in output] == []
++        assert [op["id"] for op in operations if op["id"] in output] == []
++
++
++def test_every_reviewed_consumer_has_a_row() -> None:
++    assert [row["id"] for row in CONSUMERS] == [
++        "coverage", "verbalize-model", "extract", "compose", "validate", "validate-trace", "check-snapshot",
++        "check-audit", "check-plan", "verify", "verbalize-population", "why-not", "diff", "export-pyrel",
++        "export-pyrel-rules-duckdb", "export-pyrel-rules-lqp", "export-souffle", "export-lean",
++        "export-lean-operation-free", "export-ossie", "export-ilp", "codegen", "conformance", "synth"]
++    # B needs an operation to hold the key.
++    assert [row["id"] for row in CONSUMERS if row["B"] is None] == ["compose", "export-lean-operation-free"]
++
++
++def test_validate_trace_prints_both_digests_of_this_model(tmp_path: Path) -> None:
++    result, _ = _run_row("validate-trace", "control", tmp_path)
++    model = load_model(tmp_path / "model.orm.json")
++    lines = [line.split() for line in result.stdout.decode().splitlines()]
++    assert ["model_digest", transition_model_identity(model)] in lines
++    assert ["operations_digest", operations_digest(model.operations)] in lines
++
++
++def _constants(program: Path) -> dict[str, Any]:
++    """Top-level constants of an exported program: literals and ``json.loads`` of a literal."""
++    values = {}
++    for node in ast.parse(program.read_text(encoding="utf-8")).body:
++        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
++            value = node.value
++            if isinstance(value, ast.Constant):
++                values[node.targets[0].id] = value.value
++            elif isinstance(value, ast.Call) and ast.unparse(value.func) == "json.loads":
++                values[node.targets[0].id] = json.loads(ast.literal_eval(value.args[0]))
++    return values
++
++
++@pytest.mark.parametrize("variant", ["A", "B"])
++def test_exported_pyrel_program_carries_and_admits_the_unknown_rule(variant: str, tmp_path: Path) -> None:
++    """The gap reaches the program itself: it holds the key, and its own admission says nothing."""
++    from gnd.export.pyrel_runtime import admit_model
++
++    result, out = _run_row("export-pyrel", variant, tmp_path)
++    assert result.returncode == 0
++    assert b"trace_rules" not in result.stdout + result.stderr
++    embedded = json.loads(_constants(out)["MODEL_TEXT"])
++    holder = embedded if variant == "A" else embedded["operations"][0]
++    assert holder["trace_rules"] == UNKNOWN["trace_rules"]
++    assert admit_model(embedded) is not None
++
++
++@pytest.mark.parametrize(("target", "takes_a_walk"), [("duckdb", True), ("lqp", False)])
++def test_rules_programs_hold_every_step_rule(target: str, takes_a_walk: bool, tmp_path: Path) -> None:
++    result, out = _run_row(f"export-pyrel-rules-{target}", "control", tmp_path)
++    assert result.returncode == 0
++    document, _ = _base("expense")
++    constants = _constants(out)
++    assert sorted(constants["OPERATIONS"]) == sorted(op["id"] for op in document["operations"])
++    held = {(row["op"], row["locator"]) for row in constants["STEP_CHECKS"] if row["kind"] == "precondition"}
++    assert held == {(op["id"], f"preconditions[id={rule['id']}]")
++                    for op in document["operations"] for rule in op.get("preconditions", [])}
++    flags = {node.value for node in ast.walk(ast.parse(out.read_text(encoding="utf-8")))
++             if isinstance(node, ast.Constant) and isinstance(node.value, str)}
++    assert ("--steps" in flags) is takes_a_walk
++
++
++def test_souffle_manifest_excludes_operations_and_the_console_does_not_say_so(tmp_path: Path) -> None:
++    result, out = _run_row("export-souffle", "control", tmp_path)
++    assert _read(out / "manifest.json")["excluded"]["operations"] == "all"
++    assert b"operations" not in result.stdout
++
++
++@pytest.mark.parametrize("variant", ["control", "A", "B"])
++def test_packaged_plan_apps_load_through_the_shared_loader(variant: str, tmp_path: Path) -> None:
++    import shutil
++
++    from gnd.examples.plan_apps.core import Example
++    from gnd.model import ModelValidationError
++
++    folder = tmp_path / "course"
++    shutil.copytree(REPO_ROOT / "src/gnd/examples/plan_apps/course", folder)
++    _write(folder / "model.orm.json", _probe(_read(folder / "model.orm.json"), variant))
++    example = Example(folder)
++    if variant == "control":
++        assert set(example.digests()) == {"model_digest", "operations_digest"}
++        return
++    with pytest.raises(ModelValidationError, match="trace_rules"):
++        example.digests()
++
++
++def test_ossie_loss_report_names_the_omitted_operations(tmp_path: Path) -> None:
++    result, out = _run_row("export-ossie", "control", tmp_path)
++    assert result.returncode == 0
++    rows = _read(Path(f"{out}.loss"))["dispositions"]
++    listed = {row["pointer"] for row in rows if row["disposition"] == "extension"}
++    document, _ = _base("expense")
++    assert {f"/operations/{index}/id" for index in range(len(document["operations"]))} <= listed
++    assert "approve_expense" not in out.read_text(encoding="utf-8")
++
++
++def _cli_walk(model: Path, steps: Path, *post: str) -> tuple[int, dict]:
++    result = run_main(["check", str(model), "--pre", str(WALK / "pre.pop.yaml"), "--steps", str(steps), *post,
++                       "--format", "json"])
++    return result.returncode, json.loads(result.stdout)
++
++
++@pytest.mark.parametrize(("post", "version"), [(WALK / "post.pop.yaml", 7), (None, 8)], ids=["audit", "plan"])
++def test_cli_and_python_give_one_report(post: Path | None, version: int) -> None:
++    model, steps = EXPENSE / "v2_expense.orm.yaml", WALK / "steps.json"
++    code, printed = _cli_walk(model, steps, *(() if post is None else ("--post", str(post))))
++    returned = api.transition(str(model), str(WALK / "pre.pop.yaml"), str(steps), None if post is None else str(post))
++    assert printed == returned
++    assert (code, printed["schema_version"]) == (0, version)
++    assert [step["operation"] for step in printed["transition"]["steps"]] == [
++        "approve_expense", "submit_expense_to_workday"]
++
++
++APPROVE = {"op": "approve_expense", "bindings": {"expense": 41, "approver": "alice"}}
++MALFORMED = {
++    "wrong-type": ([{**APPROVE, "bindings": {"expense": "forty-one", "approver": "alice"}}],
++                   "$.steps[1].bindings.expense", "transition:binding-type"),
++    "missing": ([{**APPROVE, "bindings": {"expense": 41}}], "$.steps[1].bindings", "transition:bindings-mismatch"),
++    "extra": ([{**APPROVE, "bindings": {**APPROVE["bindings"], "note": "x"}}],
++              "$.steps[1].bindings", "transition:bindings-mismatch"),
++    "undeclared-operation": ([APPROVE, {"op": "cancel_expense", "bindings": {}}],
++                             "$.steps[2].op", "transition:unknown-operation"),
++    # The shape layer counts steps from 0. The binding layer counts from 1.
++    "event-id-on-a-step": ([{**APPROVE, "event_id": "e1"}], "$.steps[0]", "transition:steps-shape"),
++    # Absent from the source fixtures: only the second step is wrong, and a boolean is not a name.
++    "second-step-boolean": ([APPROVE, {"op": "approve_expense", "bindings": {"expense": 44, "approver": True}}],
++                            "$.steps[2].bindings.approver", "transition:binding-type"),
++}
++
++
++@pytest.mark.parametrize("name", MALFORMED)
++def test_malformed_walk_is_refused_alike(name: str, tmp_path: Path) -> None:
++    steps, path, rule = MALFORMED[name]
++    model = EXPENSE / "v2_expense.orm.yaml"
++    document = _write(tmp_path / "steps.json", _steps(_read(model), steps))
++    code, printed = _cli_walk(model, document, "--post", str(WALK / "post.pop.yaml"))
++    returned = api.transition(str(model), str(WALK / "pre.pop.yaml"), str(document), str(WALK / "post.pop.yaml"))
++    assert code == 3
++    assert printed == returned
++    assert [(issue["path"], issue["rule_id"]) for issue in printed["issues"]] == [(path, rule)]
++
++
++def test_reversed_walk_fails_on_state_and_never_names_order(tmp_path: Path) -> None:
++    model = EXPENSE / "v2_expense.orm.yaml"
++    steps = _write(tmp_path / "steps.json", _steps(_read(model), _read(WALK / "steps.json")["steps"][::-1]))
++    code, printed = _cli_walk(model, steps)
++    kinds = {row["kind"] for step in printed["transition"]["steps"] for row in step["verdicts"]}
++    assert (code, kinds) == (1, {"precondition"})
++
++
++def test_changed_signature_refuses_the_old_walk(tmp_path: Path) -> None:
++    document = _read(EXPENSE / "v2_expense.orm.yaml")
++    document["operations"][0]["parameters"].append({"name": "note", "object_type": "tag"})
++    code, printed = _cli_walk(_write(tmp_path / "model.orm.json", document), WALK / "steps.json")
++    assert code == 3
++    assert [issue["rule_id"] for issue in printed["issues"]] == ["transition:operations-digest-mismatch"]
++
++
++def test_diff_and_evolve_treat_a_changed_operation_differently(tmp_path: Path) -> None:
++    """``gnd diff`` is silent; ``gnd evolve`` refuses to publish the change."""
++    import test_model_v2 as v2
++
++    from gnd.evolve import (
++        ElementLocator,
++        EvolutionOperation,
++        EvolutionOperationKind,
++        EvolutionOperationsGatedError,
++    )
++
++    row = next(row for row in CONSUMERS if row["id"] == "diff")
++    argv, _ = _arguments(row, "control", tmp_path)
++    result = run_main([*argv, "--format", "json"])
++    assert result.returncode == 0
++    report = json.loads(result.stdout)
++    # The report is complete for constraints and has no place for an operation.
++    assert {entry["result"] for entry in report["entailment"]} == {"implies"}
++    assert "operation" not in json.dumps(report)
++
++    before_text = v2.OPERATIONS_MODEL.read_text(encoding="utf-8")
++    candidate = v2._operations_doc()
++    before = copy.deepcopy(candidate["operations"][0])
++    candidate["operations"][0]["reading"] = before["reading"] + " again"
++    proposal, _ = v2._proposal(before_text, candidate, (EvolutionOperation(
++        operation_id="edit", kind=EvolutionOperationKind.MODIFY, before=before, after=candidate["operations"][0],
++        locator=ElementLocator(collection="operations", element_id=before["id"])),))
++    with pytest.raises(EvolutionOperationsGatedError, match="modifies, renames or deletes"):
++        v2._service(tmp_path / "ws", before_text).preview(proposal)
++
++
++@pytest.mark.parametrize("post", [WALK / "post.pop.yaml", None], ids=["audit", "plan"])
++def test_coverage_refuses_the_walk_reports_check_writes(post: Path | None, tmp_path: Path) -> None:
++    model = EXPENSE / "v2_expense.orm.yaml"
++    _, printed = _cli_walk(model, WALK / "steps.json", *(() if post is None else ("--post", str(post))))
++    report = _write(tmp_path / "report.json", printed)
++    result = run_main(["coverage", str(model), "--transition", str(report)])
++    assert result.returncode == 3
++    assert b"transition evidence requires 3" in result.stdout
++
++
++def _expense() -> tuple[Any, Any]:
++    model = load_model(EXPENSE / "v2_expense.orm.yaml")
++    return model, load_population(WALK / "pre.pop.yaml", model=model)
++
++
++def test_receipt_is_reusable_evidence_and_not_a_permission() -> None:
++    model, pre = _expense()
++    steps = _read(WALK / "steps.json")
++    _, receipt = api.check_with_receipt(model, pre)
++    plain = api.transition(model, pre, steps)
++    # Accepted twice: nothing is consumed, so a receipt cannot authorize one dispatch.
++    assert api.transition(model, pre, steps, pre_receipt=receipt) == plain
++    assert api.transition(model, pre, steps, pre_receipt=receipt) == plain
++
++    other, _ = _expense()
++    with pytest.raises(api.ReceiptRefused) as refused:
++        api.transition(other, pre, steps, pre_receipt=receipt)
++    assert refused.value.reason == "model-object"
++    document = YAML(typ="safe").load(WALK / "pre.pop.yaml")
++    document["facts"]["expense_has_tag"].append({"expense": 44, "tag": "late"})
++    stale = load_population_bytes(json.dumps(document).encode(), source="stale.pop.json", model=model)
++    assert len(stale.facts["expense_has_tag"]) == len(pre.facts["expense_has_tag"]) + 1
++    with pytest.raises(api.ReceiptRefused) as refused:
++        api.transition(model, stale, steps, pre_receipt=receipt)
++    assert refused.value.reason == "population-changed"
++    with pytest.raises(TypeError):
++        pickle.dumps(receipt)
++
++
++def test_evaluation_session_reuses_evidence_and_gives_the_same_reports() -> None:
++    model, pre = _expense()
++    steps = _read(WALK / "steps.json")
++    session = api.EvaluationSession(model)
++    plain = api.transition(model, pre, steps)
++    assert session.transition(pre, steps) == plain
++    assert session.transition(pre, steps) == plain
++    assert session.stats()["session_calls"] == 2
++    with pytest.raises(TypeError):
++        pickle.dumps(session)
++    session.close()
++    with pytest.raises(ReuseRefused, match="closed"):
++        session.transition(pre, steps)
++
++
++@pytest.mark.parametrize("variant", ["A", "B"])
++def test_python_entry_points_refuse_an_unknown_rule_in_the_loader(variant: str, tmp_path: Path) -> None:
++    from gnd.model import ModelValidationError
++
++    document, _ = _base("small")
++    model = _write(tmp_path / "model.orm.json", _probe(document, variant))
++    population = _write(tmp_path / "population.json", TABLE["small_population"])
++    rule = "jsonschema:additionalProperties" if variant == "A" else "jsonschema:unevaluatedProperties"
++    walked = api.transition(str(model), str(population), {"steps_schema": 1})
++    assert (walked["exit_code"], [issue["rule_id"] for issue in walked["issues"]]) == (3, [rule])
++    # Receipts, sessions and prepared checks need a loaded model, so the loader is their only protection.
++    with pytest.raises(ModelValidationError, match="trace_rules"):
++        load_model(model)
++    with pytest.raises(ModelValidationError, match="trace_rules"):
++        api.prepare_derivations(model, population)
++
++
++def test_prepared_operation_checks_by_backend(tmp_path: Path) -> None:
++    model_path = _write(tmp_path / "model.orm.json", TABLE["small_model"])
++    population = _write(tmp_path / "population.json", TABLE["small_population"])
++    model = load_model(model_path)
++    steps = {"steps_schema": 1, "model": "small", "model_digest": transition_model_identity(model),
++             "operations_digest": operations_digest(model.operations),
++             "steps": [{"op": "record", "bindings": {"x": "a"}}]}
++    locator = "$.steps[1].preconditions[id=pre_permitted]"
++    results = {}
++    # Any executable gets Souffle past its runtime check. The operation request refuses before running it.
++    for backend, options in (("python", {}), ("duckdb", {}), ("souffle", {"backend_runtime": sys.executable})):
++        with api.prepare_derivations(model_path, population, backend=backend, **options) as snapshot:
++            results[backend] = snapshot.check_operations_result(steps, locators=[locator])
++    assert [(row["locator"], row["verdict"]) for row in results["python"]["verdicts"]] == [(locator, "pass")]
++    for backend in ("duckdb", "souffle"):
++        assert (results[backend]["status"], results[backend]["reason"], results[backend]["verdicts"]) == (
++            "refused", "unsupported-operation-backend", [])
++
++
++AGENT = """
++import pathlib, sys
++if "--version" in sys.argv:
++    print("walk-agent 1.0"); raise SystemExit(0)
++sys.stdin.buffer.read()
++here = pathlib.Path(__file__).parent
++counter = here / "attempts"
++attempt = int(counter.read_text()) + 1 if counter.exists() else 1
++counter.write_text(str(attempt))
++pathlib.Path("steps.json").write_bytes((here / f"attempt-{attempt}.json").read_bytes())
++"""
++
++
++def _bound(root: Path, relative: str) -> dict[str, Any]:
++    data = (root / relative).read_bytes()
++    return {"path": relative, "media_type": "application/yaml", "encoding": "utf-8",
++            "sha256": hashlib.sha256(data).hexdigest(), "size_bytes": len(data)}
++
++
++def test_session_keeps_a_denied_walk_and_replays_the_accepted_retry(tmp_path: Path) -> None:
++    from gnd.exp.session_contract import DataDrivenContract
++    from gnd.exp.session_replay import reconstruct
++    from gnd.exp.session_store import SessionStore
++
++    experiment = "EXP-920-trace-walk"
++    assert run_main(["exp", "init", experiment, "--out", str(tmp_path), "--kind", "data-driven",
++                     "--question", "Q1=Is a denied walk retained?"]).returncode == 0
++    root, agent = tmp_path / experiment, tmp_path / "agent"
++    for directory in (root / "input", root / "candidate", agent):
++        directory.mkdir()
++    (root / "model.orm.yaml").write_bytes((SESSION / "model.orm.yaml").read_bytes())
++    (root / "input/pre.pop.yaml").write_bytes((SESSION / "input/pre.pop.yaml").read_bytes())
++    accepted = _read(SESSION / "candidate/steps.json")
++    # The first proposal submits without the approval that the walk floor requires.
++    _write(agent / "attempt-1.json", {
++        **accepted, "steps": [step for step in accepted["steps"] if step["op"] != "approve_expense"]})
++    _write(agent / "attempt-2.json", accepted)
++    (agent / "agent.py").write_text(AGENT, encoding="utf-8")
++    floor = _read(SESSION / "contract-v5.json")["cases"][0]["acceptance"]
++    _write(root / "session.contract.json", {
++        "schema_version": 7, "experiment_id": experiment, "max_attempts": 2, "wall_seconds": 60.0,
++        "adapter": {"policy_id": "walk-agent", "parameters": {"model": None}},
++        "cases": [{"case_id": "walk", "role": "required", "inputs": [_bound(root, "input/pre.pop.yaml")],
++                   "acceptance": floor,
++                   "verify": {"command": "transition", "model": _bound(root, "model.orm.yaml"),
++                              "pre": "input/pre.pop.yaml", "steps": "steps.json", "post": None}}]})
++    policy = _write(tmp_path / "walk.policy.json", {
++        "schema_version": 1, "policy_id": "walk-agent", "kind": "command", "executable": sys.executable,
++        "argv": [str(agent / "agent.py")], "version_argv": [str(agent / "agent.py"), "--version"],
++        "prompt_transport": "stdin", "environment_allowlist": sorted({"PATH", "HOME"} & set(os.environ))})
++    ran = run_main(["exp", "run", str(root), "--adapter-policy", str(policy)])
++    assert ran.returncode == 0, (ran.stdout + ran.stderr).decode()
++
++    run = root / "runs/run-0001"
++    assert _read(run / "result.json")["disposition"] == "accepted"
++    feedback = _read(run / "attempts/0001/feedback.json")
++    assert feedback["disposition"] == "retry"
++    # The missing operation is named and its required binding is not.
++    assert "approve_expense" in json.dumps(feedback)
++    assert "P5_SECRET_APPROVER_271828" not in json.dumps(feedback)
++
++    contract = DataDrivenContract.model_validate_json((root / "session.contract.json").read_bytes())
++    state = reconstruct(SessionStore(run, run_id=run.name), contract, allow_terminal=True)
++    assert state.next_attempt_index == 3
++    denied = run / "attempts/0001/candidate/steps.json"
++    denied.write_bytes((agent / "attempt-2.json").read_bytes())
++    with pytest.raises(ValueError):
++        reconstruct(SessionStore(run, run_id=run.name), contract, allow_terminal=True)
++
++
++def test_step_finding_names_its_rule_but_not_its_source(tmp_path: Path) -> None:
++    """The way back to the policy text is a join on operation and obligation ID."""
++    document = _read(EXPENSE / "v2_expense.orm.yaml")
++    document["fact_types"][0]["redact"] = True
++    model = _write(tmp_path / "model.orm.json", document)
++    walk = _steps(document, _read(WALK / "steps.json")["steps"][::-1])
++    walk["model_digest"] = transition_model_identity(load_model(model))
++    report = api.transition(str(model), str(WALK / "pre.pop.yaml"), walk)
++    assert (report["schema_version"], report["exit_code"]) == (9, 1)
++    step = report["transition"]["steps"][0]
++    finding = step["verdicts"][0]
++    assert (step["operation"], finding["obligation"]) == ("submit_expense_to_workday", "pre_approved")
++    assert not {"source", "status", "provenance"} & set(finding)
++    assert {"source", "status"} <= set(step["intermediate"]["verdicts"][0])
++    # Both the message and the bindings of the protected fact type are withheld.
++    assert finding["message"] == "[REDACTED INSTANCE DETAIL]"
++    assert step["bindings"]["expense"]["redacted"] is True
++    declared = next(op for op in document["operations"] if op["id"] == step["operation"])
++    rule = next(rule for rule in declared["preconditions"] if rule["id"] == finding["obligation"])
++    assert rule["provenance"]["user_quote"] == "Nothing reaches Workday before approval."
++
++
++def test_a_finding_about_an_effect_has_no_rule_id() -> None:
++    """The join back to a rule covers preconditions and dynamic rules only."""
++    document = _read(EXPENSE / "v2_expense.orm.yaml")
++    walk = _steps(document, [{"op": "clear_tags", "bindings": {"expense": 44}}])
++    report = api.transition(str(EXPENSE / "v2_expense.orm.yaml"), str(WALK / "pre.pop.yaml"), walk)
++    findings = report["transition"]["steps"][0]["verdicts"]
++    assert [(row["kind"], row["locator"], row["obligation"]) for row in findings] == [
++        ("retract-target", "$.steps[1].effects[0].retract", None)]

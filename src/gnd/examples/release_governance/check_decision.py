@@ -300,6 +300,8 @@ def compare(lean_outcomes, gnd_verdicts):
 
 def read_sources(claim, proofs):
     """Read every source once. The statement and audit never come from the author's folder."""
+    if sha256(Path(__file__).read_bytes()) != COMMAND_SHA256:
+        raise Refused("sources-changed")
     try:
         return {name: ((PROOFS if name in REVIEWER_OWNED else proofs) / f"{name}.lean").read_bytes()
                 for name in [*claim["sources"], "Audit"]}

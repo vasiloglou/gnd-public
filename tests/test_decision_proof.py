@@ -256,6 +256,25 @@ def test_sources_edited_during_a_run_are_refused(tmp_path, capsys, monkeypatch, 
     assert (code, shown["reason"]) == (3, "sources-changed")
 
 
+def test_a_command_edited_after_loading_is_refused(tmp_path, capsys, monkeypatch, bundle):
+    # Codex phase review round 3, F1.
+    copied = tmp_path / "command"
+    shutil.copytree(EXAMPLE, copied)
+    spec = importlib.util.spec_from_file_location("copied_command", copied / "check_decision.py")
+    command = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(command)
+    monkeypatch.setattr(command, "find_toolchain", lambda *_: Path("/nonexistent"))
+    monkeypatch.setattr(command.Lean, "identity", lambda self: {"pin": command.PIN})
+    monkeypatch.setattr(command.Lean, "compile", lambda *a: None)
+    monkeypatch.setattr(command, "audit", lambda *a: None)
+    assert command.main(["prove", str(bundle), "--out", str(tmp_path / "e.json")]) == 0
+    with (copied / "check_decision.py").open("a") as handle:
+        handle.write("# edited\n")
+    capsys.readouterr()
+    assert command.main(["confirm", str(bundle), str(tmp_path / "e.json")]) == 3
+    assert json.loads(capsys.readouterr().out)["reason"] == "sources-changed"
+
+
 @pytest.mark.parametrize("value", [True, 1.0, "1", 2, None])
 def test_evidence_version_is_exact(tmp_path, capsys, monkeypatch, bundle, value):
     stand_in(monkeypatch)

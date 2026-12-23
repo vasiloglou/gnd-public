@@ -503,13 +503,13 @@ Prove or refute one release decision against the exported approved_requested rul
 | `replay(lean, model, witness)` | function | 278 | Ask GND's checker for its own verdict on every rule, by declared ID. |
 | `compare(lean_outcomes, gnd_verdicts)` | function | 296 | Both sides must reject. A rule that passes cannot support a disagreement. |
 | `read_sources(claim, proofs)` | function | 301 | Read every source once. The statement and audit never come from the author's folder. |
-| `bind(files, sources, chosen)` | function | 310 | Everything the result depends on that can be read without a toolchain. |
-| `run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out)` | function | 325 | Return (exit code, evidence document) for one claim. |
-| `load_evidence(path)` | function | 371 | Read saved evidence as untrusted data. |
-| `confirm(bundle, evidence, *, proofs, toolchain, seconds)` | function | 389 | Refuse stale evidence without running Lean, then run the claim again. |
-| `check_output(path, bundle)` | function | 405 | Refuse an unusable output before any work, and never write into the bundle. |
-| `write_new(path, data)` | function | 414 | (no docstring) |
-| `main(argv)` | function | 424 | (no docstring) |
+| `bind(files, sources, chosen)` | function | 312 | Everything the result depends on that can be read without a toolchain. |
+| `run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out)` | function | 327 | Return (exit code, evidence document) for one claim. |
+| `load_evidence(path)` | function | 373 | Read saved evidence as untrusted data. |
+| `confirm(bundle, evidence, *, proofs, toolchain, seconds)` | function | 391 | Refuse stale evidence without running Lean, then run the claim again. |
+| `check_output(path, bundle)` | function | 407 | Refuse an unusable output before any work, and never write into the bundle. |
+| `write_new(path, data)` | function | 416 | (no docstring) |
+| `main(argv)` | function | 426 | (no docstring) |
 
 ## gnd.examples.release_governance.prepare_facts — `src/gnd/examples/release_governance/prepare_facts.py`
 Components: examples.governance_facts

@@ -1,0 +1,980 @@
+diff --git a/.gnd-planning/milestones/formal-verification/notes/auto-intake.md b/.gnd-planning/milestones/formal-verification/notes/auto-intake.md
+index 60eafcf4..fe1cdd0d 100644
+--- a/.gnd-planning/milestones/formal-verification/notes/auto-intake.md
++++ b/.gnd-planning/milestones/formal-verification/notes/auto-intake.md
+@@ -48,3 +48,10 @@ Not answered yet: whether Codex may review the phase diff.
+ ## Owner answer in this session, December 23, 2026
+ 
+ Asked "Are three valid reviews enough for this plan gate?", the owner typed "yes" here. It covers this plan gate only. The phase diff reviewer and the bar for the close panel are not covered.
++
++## Owner answers in this session, December 23, 2026, before the phase review
++
++Selected in the question dialog.
++
++- Phase diff review: "Yes, up to two". Codex may read this milestone's diff, read-only, on the owner's existing login. A second review only if a blocking finding has to be repaired.
++- Close panel: "Three is enough". One light panel run. Stop and report below three valid responses.
+diff --git a/.gnd-planning/milestones/formal-verification/notes/phase-1-spec.md b/.gnd-planning/milestones/formal-verification/notes/phase-1-spec.md
+index 0b136587..97ced00f 100644
+--- a/.gnd-planning/milestones/formal-verification/notes/phase-1-spec.md
++++ b/.gnd-planning/milestones/formal-verification/notes/phase-1-spec.md
+@@ -176,3 +176,6 @@ This prose, under D1.
+ 4. **The evidence also binds** the generated selection module and the command itself.
+ 5. **The runner's version check can start a download.** `tools/run_tutorials.py` calls `lake --version` in a folder with no pin. On this machine elan's default is `stable`, so the first tutorial run began fetching Lean 4.37 and stopped at the runner's 30 second limit. Nothing was installed. Later runs set `GND_TUTORIAL_LAKE` to the pinned toolchain, and the page now says so. The runner itself is outside this phase.
+ 6. **The site build and link check fail on the base.** `zensical build --strict` and `tools/check_docs.py site` exit 1 at `92096d86` with the same two broken links in `release-notes` and `python-api`.
++7. **Codex round 1 found seven ways to get a wrong success, and all reproduced** ([ledger](reviews/phase-1-r1/FINDINGS.md)). The statement and audit now always come from the command's folder. Unexpected files in the build folder, raw field reads and compiler simplification entries are refused. A disagreement needs `violated` and `fail`. Sources are read once and compared again at the end. Evidence is compared by its JSON encoding. New reason: `sources-changed`.
++8. **Limit of the replaced-body check.** It sees replacements that a compiled module records. An `attribute [local csimp]` affects compilation inside one file and leaves no entry, so it is not detected. The theorem is about the Lean definition, and the page already excludes compiled builds.
++9. **The example README is pinned** by `checkpoints/manifest.json`, which records an earlier native run. The README edit was reverted and the note moved to `decision-proof/README.md`.
+diff --git a/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/BRIEF.md b/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/BRIEF.md
+new file mode 100644
+index 00000000..66a810ac
+--- /dev/null
++++ b/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/BRIEF.md
+@@ -0,0 +1,136 @@
++# Review brief: a phase's diff
++
++You are an independent reviewer, working in a different tool from the one that produced
++this work. Nothing here asks you to agree with it. Answer from the files themselves, not
++from any summary of them, including this brief's.
++
++## The question
++
++Can check_decision.py report proved, disagreement or a confirmed result when it should not? Try to construct: a proof of a different or weaker statement that passes the audit; a candidate that depends on the reference rule or whose compiled body differs; an unchecked declaration that leanchecker is not given; evidence that stays valid after the model, releases, statement, candidate or toolchain changes; a disagreement GND did not reproduce on the same population. Check that the tutorial in docs/runtimes/lean.md claims no more than the code establishes. Findings need a concrete input and the observed or expected wrong result. Out of scope: a general verifier, new gnd commands, exporter changes, CI.
++
++## The change under review
++
++The work from `cc9494e4` to the working tree at `357095048344`. Its diff is `.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/diff.patch`.
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/agreement.json (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/components-full.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/components.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-original.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-renamed.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-reversed.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/consumers-1.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/direct-offline.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/disagreement.json (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/guards-3.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/native-1.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/native-2.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/prove.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/refute.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/ruff.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/tutorial-lean.txt (not tracked yet, so not in the diff: read it whole)
++- new: .gnd-planning/milestones/formal-verification/evidence/phase-1/witness.pop.json (not tracked yet, so not in the diff: read it whole)
++
++## What to read
++
++Paths are relative to the repository root, the directory you start in. Before you rely
++on a file, check its SHA-256 (`shasum -a 256 <path>`); if one differs, say so first in
++your answer: you are not reading the bytes this brief names.
++
++| File | SHA-256 |
++|---|---|
++| `.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/diff.patch` | `6a2302542da6d096c1cf46463a398a907d75ef221ece8cd688583978d23beaab` |
++| `.gnd-planning/milestones/formal-verification/notes/auto-intake.md` | `e6f8408b934fdfe15a242437ea294a5313c16dbd17509d9de5bfc230957a5c7d` |
++| `.gnd-planning/milestones/formal-verification/notes/phase-1-spec.md` | `1e42b916be197affc360517f3f62a0e4bd2174ff8c54a48c93ab1c94bce3d79f` |
++| `dev/components/COMPONENTS.md` | `6c391149f736e55119e8bd99e1a135020d410eb65e9ca4a2ecd2140ff8afbb86` |
++| `dev/components/graph.md` | `becccf552c3401e47938350bbb41cc781c46b9ef9c78ff294a5d287ec7d09e86` |
++| `dev/components/modules/examples.md` | `fe0da5e00b7745beefbb57245dd92b845c1c0612a43fa5c9f3ef90e88cc6b56d` |
++| `docs/runtimes/lean.md` | `8b437899a9acbcd9c8001888fcf3c50e69006444d636ff50ca71c4280884d5e5` |
++| `src/gnd/examples/release_governance/README.md` | `3b6b76ed10bfaa345dcb12cf8a07ec43441e35dd56e9ee03a4f839d748b091db` |
++| `src/gnd/examples/release_governance/check_decision.py` | `f531d61dfbbe2d41d8bd0893ecef9187a674ee249eb3c65b17ccea51485522ee` |
++| `src/gnd/examples/release_governance/decision-proof/Agreement.lean` | `5c73b91bb7c40697acc3020ccaa777f217415e32df2ed6cab605a098bc9a90bb` |
++| `src/gnd/examples/release_governance/decision-proof/AlwaysAccept.lean` | `fd19d1bbf705890fc81a6d63f2e599e9a130f66b557f898e39d1bd91acb9935a` |
++| `src/gnd/examples/release_governance/decision-proof/Audit.lean` | `29e175fae3807406e42552a3389b4cb2fdad51d04264bdc619f3341576a13e91` |
++| `src/gnd/examples/release_governance/decision-proof/Candidate.lean` | `4cc07cf89d1bf7f0953acac479e8928a90de3e65f3a123298f98bc8cf941ce7f` |
++| `src/gnd/examples/release_governance/decision-proof/Disagreement.lean` | `ca3df47aead395fd01d65bcb619e6de8ad58410cda735572102faeb6f1aec41d` |
++| `src/gnd/examples/release_governance/decision-proof/Statement.lean` | `1a1cc82de8a7cdc48acd4c17c96ed98b67b459e0cc9e3bb7c1c2f8ed946adb43` |
++| `tests/test_decision_proof.py` | `76ec6043f8bbfaa76dbcace8ce515440b9ad16df1254d735ac58ea0e40640db9` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/agreement.json` | `fc679ee7ddeaf240bf7c37565b1ee6a15507d54bcf74b75cdeddc31a4c45a741` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/components-full.txt` | `de6def089213ef71ab0fa2c5aa6efac6210422e03fc81873eb338f4f924ebfc2` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/components.txt` | `055a346f34f4d7e5d2037ce46b9ec088faebe323bf80b27ce860a62ac162e922` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-original.txt` | `32e95d98d14404e092e07f0e60c4d9b97356ba86582b44dceb2dde08f36a469d` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-renamed.txt` | `29ba117279b602f3c9e46a72fb11bb3869912461b017a5d8424591c1d734cd37` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-reversed.txt` | `94459b4eef8cc6b3b279c7ae0fa06d5998ad173f626c4df4f38fd415387342ae` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/consumers-1.txt` | `417d96a579cf7f27ffc1b4f1494aaba0781c591ce218e1855583c84a7860c9c6` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/direct-offline.txt` | `bf2dfd36ce9e6dd18b034f549ae17075b51e01ffc09db76e002c497203df1823` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/disagreement.json` | `232aedd5f7b7a9eee63457fb21efa46a15fd36224e7b38814f87efabb7902896` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/guards-3.txt` | `bdd5005cb2a61006c71dc97d499013cd80b22ebb43bb88d3aefc9ef9ca1216a7` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/native-1.txt` | `7ad056552f6d95eeffe4475bc19d199e3148149aa7c4759a47dd8fdb8a54215e` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/native-2.txt` | `d50ee899623aa56ae92ebbed9a69a63b720946a8b61905352299e9aacf6dacaf` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/prove.txt` | `f7217968526b1c07dd4972387b46a762226efc6ec1986cd3fc5b9cfbd8341c49` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/refute.txt` | `54a611a89607878fce5319b6cdfbd31ec7f3b69f43bd34ecc5c5bedd625ba355` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/ruff.txt` | `9f0d5c600b434ca98bf0ffab541a36f0011d682a4fff29d5d84f54b0375f82ce` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/tutorial-lean.txt` | `206a06eb6f47464fd3cde9520a55171c158d7b144455ea35aac2c097823f4865` |
++| `.gnd-planning/milestones/formal-verification/evidence/phase-1/witness.pop.json` | `470222e4aa6aaa1af098ffa8971108b74b295510a15c7c7541782949d657d395` |
++| `src/gnd/export/lean.py` | `43172bc92fbcb633642259ec250d0b01e1f581bcee9869c6be677db24bd9d76d` |
++
++You may read anything else in the repository that helps you answer.
++
++## A standing check: code fitted to its examples
++
++Whatever the question above, also look in the code this change adds or changes for a
++solution that handles the examples in its tests and fixtures, and not the whole class of
++input it is given:
++
++- a regular expression, string split, slice or index over structured text (JSON, YAML,
++  TOML, source code, paths, command lines) that a parser or an existing reader in this
++  repository already reads;
++- a pattern over output this project renders itself (a report, a table, a log line), where
++  the code could have been handed the data instead;
++- a pattern fitted to the fixtures: it matches every committed example and fails on a
++  legal input with other whitespace, quoting, casing, nesting, Unicode or a line break;
++- a branch on one literal name, file or message, added to make one case pass;
++- a second matcher for something an existing helper already does.
++
++A regular expression is not a finding in itself: one that states the whole grammar of a
++flat token (an identifier, a version number, a hex digest) is the right tool. For each
++suspect, build a legal input that the tests and fixtures lack and run the code on it.
++Report a finding only with that input: what the code returned and what it should have
++returned. A suspicion with no breaking input is style: label it so. In your list of what
++you checked, name each matcher you tried and the input you tried it with.
++
++Form your initial opinion independently. Compare the diff with its approved baseline.
++For each material new or changed decision, check the following evidence.
++
++- GND-first. Name the decision owner and guarded rule for each changed public outcome.
++  Trace facts to sources. Unless Legacy applies, compare the diff with the declarations
++  even when checks are clean. Challenge a procedural claim. Flag an undeclared policy or
++  ignored verdict with an input and consumer. For an external predicate, inspect the unsupported
++  capability, input and result contracts, unavailable case, scoped ruling and regression.
++- MVP-first. Identify the first real input, public action, expected output and checkpoint.
++  Challenge each prerequisite with an omission result or a scoped constraint.
++- Structured inputs. Follow the existing reader from source bytes to typed values
++  and check each consumer for a second parse of rendered output.
++- General repairs. State the failed invariant. Reproduce the original case, then vary
++  a legal input with the model fixed. For a modeled decision, try a changed model
++  with the original input fixed. Show which public result changes in each challenge.
++- Reuse first. Name the existing component, the search or implementation evidence,
++  and what the change reuses, adapts or adds.
++- Executable evidence. Record independent expected and observed public outcomes for
++  the allowed case, refusal and bypass control. Report missing proof, a second decision
++  owner or a reproduced failure against the affected change in the existing ledger.
++
++## Rules
++
++- Read only. Do not edit, create, stage, commit, push or post anything.
++- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do
++  not print environment variables. If you need one, name it and go on without it.
++- A finding names its file and line and the consequence someone would observe. Run what
++  you can to show it; where you only read, say so.
++
++## What to return
++
++1. Findings, each with an id (F1, F2, ...), file and line, what is wrong, the observable
++   consequence, and how to reproduce it. A finding with no observable consequence is
++   style: label it so.
++2. What you checked and found true.
++3. What you could not check, and why.
++4. A last line: `VERDICT: APPROVE` or `VERDICT: CHANGES_REQUESTED`.
+diff --git a/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/FINDINGS.md b/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/FINDINGS.md
+new file mode 100644
+index 00000000..070c272e
+--- /dev/null
++++ b/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/FINDINGS.md
+@@ -0,0 +1,29 @@
++# Findings ledger: phase-1-r1
++
++One row per finding the review returned, under the reviewer's own id. Fill every cell:
++
++- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
++- Class: blocking, hardening or completeness, assigned here, not by the reviewer
++  (review-convergence.md).
++- Disposition: fixed, deferred, rejected or open.
++- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
++  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
++- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
++  for a rejected one.
++
++If the review returned no findings, replace the table with the line: No findings.
++
++| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
++|---|---|---|---|---|---|---|
++| F1 | The author's folder supplied the audited statement | yes | blocking | fixed | fc5a6a62 | planted fault `statement supplied by the author` |
++| F2 | An extra imported module escaped kernel replay | yes | blocking | fixed | fc5a6a62 | planted fault `extra module` |
++| F3 | A csimp theorem replaced compiled behavior unseen | yes | blocking | fixed | fc5a6a62 | planted fault `replaced by csimp` |
++| F4 | A raw field read hid the reviewed relation | yes | blocking | fixed | fc5a6a62 | planted fault `raw projection` |
++| F5 | A passing rule could support a disagreement | yes | blocking | fixed | fc5a6a62 | `test_only_a_rejection_on_both_sides_is_a_disagreement` |
++| F6 | Bound source bytes could differ from compiled bytes | yes | blocking | fixed | fc5a6a62 | `test_sources_edited_during_a_run_are_refused` |
++| F7 | Evidence version `true` was confirmed | yes | hardening | fixed | fc5a6a62 | `test_evidence_version_is_exact`. Fixed here because evidence reading is this phase's deliverable |
++| F8 | The README edit broke a pinned checkpoint | yes | blocking | fixed | fc5a6a62 | `test_checkpoint_identities_and_semantic_outputs` and the decision tutorial |
++
++F1 to F7 were reproduced through the command or its functions on `58e694e1` before the fix: the new cases failed there. The reviewer also tried SSH to beast-3 without success and ran nothing.
++
++One reviewer is one reviewer. The reviewer noted that a multi-line list from Lean would break the witness reader; the rows are now printed on one line each.
+diff --git a/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/brief.json b/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/brief.json
+new file mode 100644
+index 00000000..3b32b304
+--- /dev/null
++++ b/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/brief.json
+@@ -0,0 +1,171 @@
++{
++  "base": "cc9494e4",
++  "base_commit": "cc9494e425c4ad8823725f067bc55edf9ecf741d",
++  "claims": [],
++  "created": "2026-12-23T18:50:25.903199+00:00",
++  "deleted": [],
++  "dirty": false,
++  "files": [
++    {
++      "path": ".gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/diff.patch",
++      "sha256": "6a2302542da6d096c1cf46463a398a907d75ef221ece8cd688583978d23beaab"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/notes/auto-intake.md",
++      "sha256": "e6f8408b934fdfe15a242437ea294a5313c16dbd17509d9de5bfc230957a5c7d"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/notes/phase-1-spec.md",
++      "sha256": "1e42b916be197affc360517f3f62a0e4bd2174ff8c54a48c93ab1c94bce3d79f"
++    },
++    {
++      "path": "dev/components/COMPONENTS.md",
++      "sha256": "6c391149f736e55119e8bd99e1a135020d410eb65e9ca4a2ecd2140ff8afbb86"
++    },
++    {
++      "path": "dev/components/graph.md",
++      "sha256": "becccf552c3401e47938350bbb41cc781c46b9ef9c78ff294a5d287ec7d09e86"
++    },
++    {
++      "path": "dev/components/modules/examples.md",
++      "sha256": "fe0da5e00b7745beefbb57245dd92b845c1c0612a43fa5c9f3ef90e88cc6b56d"
++    },
++    {
++      "path": "docs/runtimes/lean.md",
++      "sha256": "8b437899a9acbcd9c8001888fcf3c50e69006444d636ff50ca71c4280884d5e5"
++    },
++    {
++      "path": "src/gnd/examples/release_governance/README.md",
++      "sha256": "3b6b76ed10bfaa345dcb12cf8a07ec43441e35dd56e9ee03a4f839d748b091db"
++    },
++    {
++      "path": "src/gnd/examples/release_governance/check_decision.py",
++      "sha256": "f531d61dfbbe2d41d8bd0893ecef9187a674ee249eb3c65b17ccea51485522ee"
++    },
++    {
++      "path": "src/gnd/examples/release_governance/decision-proof/Agreement.lean",
++      "sha256": "5c73b91bb7c40697acc3020ccaa777f217415e32df2ed6cab605a098bc9a90bb"
++    },
++    {
++      "path": "src/gnd/examples/release_governance/decision-proof/AlwaysAccept.lean",
++      "sha256": "fd19d1bbf705890fc81a6d63f2e599e9a130f66b557f898e39d1bd91acb9935a"
++    },
++    {
++      "path": "src/gnd/examples/release_governance/decision-proof/Audit.lean",
++      "sha256": "29e175fae3807406e42552a3389b4cb2fdad51d04264bdc619f3341576a13e91"
++    },
++    {
++      "path": "src/gnd/examples/release_governance/decision-proof/Candidate.lean",
++      "sha256": "4cc07cf89d1bf7f0953acac479e8928a90de3e65f3a123298f98bc8cf941ce7f"
++    },
++    {
++      "path": "src/gnd/examples/release_governance/decision-proof/Disagreement.lean",
++      "sha256": "ca3df47aead395fd01d65bcb619e6de8ad58410cda735572102faeb6f1aec41d"
++    },
++    {
++      "path": "src/gnd/examples/release_governance/decision-proof/Statement.lean",
++      "sha256": "1a1cc82de8a7cdc48acd4c17c96ed98b67b459e0cc9e3bb7c1c2f8ed946adb43"
++    },
++    {
++      "path": "tests/test_decision_proof.py",
++      "sha256": "76ec6043f8bbfaa76dbcace8ce515440b9ad16df1254d735ac58ea0e40640db9"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/agreement.json",
++      "sha256": "fc679ee7ddeaf240bf7c37565b1ee6a15507d54bcf74b75cdeddc31a4c45a741"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/components-full.txt",
++      "sha256": "de6def089213ef71ab0fa2c5aa6efac6210422e03fc81873eb338f4f924ebfc2"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/components.txt",
++      "sha256": "055a346f34f4d7e5d2037ce46b9ec088faebe323bf80b27ce860a62ac162e922"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-original.txt",
++      "sha256": "32e95d98d14404e092e07f0e60c4d9b97356ba86582b44dceb2dde08f36a469d"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-renamed.txt",
++      "sha256": "29ba117279b602f3c9e46a72fb11bb3869912461b017a5d8424591c1d734cd37"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-reversed.txt",
++      "sha256": "94459b4eef8cc6b3b279c7ae0fa06d5998ad173f626c4df4f38fd415387342ae"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/consumers-1.txt",
++      "sha256": "417d96a579cf7f27ffc1b4f1494aaba0781c591ce218e1855583c84a7860c9c6"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/direct-offline.txt",
++      "sha256": "bf2dfd36ce9e6dd18b034f549ae17075b51e01ffc09db76e002c497203df1823"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/disagreement.json",
++      "sha256": "232aedd5f7b7a9eee63457fb21efa46a15fd36224e7b38814f87efabb7902896"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/guards-3.txt",
++      "sha256": "bdd5005cb2a61006c71dc97d499013cd80b22ebb43bb88d3aefc9ef9ca1216a7"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/native-1.txt",
++      "sha256": "7ad056552f6d95eeffe4475bc19d199e3148149aa7c4759a47dd8fdb8a54215e"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/native-2.txt",
++      "sha256": "d50ee899623aa56ae92ebbed9a69a63b720946a8b61905352299e9aacf6dacaf"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/prove.txt",
++      "sha256": "f7217968526b1c07dd4972387b46a762226efc6ec1986cd3fc5b9cfbd8341c49"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/refute.txt",
++      "sha256": "54a611a89607878fce5319b6cdfbd31ec7f3b69f43bd34ecc5c5bedd625ba355"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/ruff.txt",
++      "sha256": "9f0d5c600b434ca98bf0ffab541a36f0011d682a4fff29d5d84f54b0375f82ce"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/tutorial-lean.txt",
++      "sha256": "206a06eb6f47464fd3cde9520a55171c158d7b144455ea35aac2c097823f4865"
++    },
++    {
++      "path": ".gnd-planning/milestones/formal-verification/evidence/phase-1/witness.pop.json",
++      "sha256": "470222e4aa6aaa1af098ffa8971108b74b295510a15c7c7541782949d657d395"
++    },
++    {
++      "path": "src/gnd/export/lean.py",
++      "sha256": "43172bc92fbcb633642259ec250d0b01e1f581bcee9869c6be677db24bd9d76d"
++    }
++  ],
++  "head": "3570950483443f5cfc180bc5c7752d14837572a8",
++  "left_out": [],
++  "notes": [
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/agreement.json (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/components-full.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/components.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-original.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-renamed.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/confirm-reversed.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/consumers-1.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/direct-offline.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/disagreement.json (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/guards-3.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/native-1.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/native-2.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/prove.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/refute.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/ruff.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/tutorial-lean.txt (not tracked yet, so not in the diff: read it whole)",
++    "new: .gnd-planning/milestones/formal-verification/evidence/phase-1/witness.pop.json (not tracked yet, so not in the diff: read it whole)"
++  ],
++  "pr": null,
++  "question": "Can check_decision.py report proved, disagreement or a confirmed result when it should not? Try to construct: a proof of a different or weaker statement that passes the audit; a candidate that depends on the reference rule or whose compiled body differs; an unchecked declaration that leanchecker is not given; evidence that stays valid after the model, releases, statement, candidate or toolchain changes; a disagreement GND did not reproduce on the same population. Check that the tutorial in docs/runtimes/lean.md claims no more than the code establishes. Findings need a concrete input and the observed or expected wrong result. Out of scope: a general verifier, new gnd commands, exporter changes, CI.",
++  "subject": "phase",
++  "version": 1
++}
+diff --git a/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/review.md b/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/review.md
+new file mode 100644
+index 00000000..1697a2f9
+--- /dev/null
++++ b/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/review.md
+@@ -0,0 +1,97 @@
++## Findings
++
++**F1 — Critical · The proof author can replace the statement being audited.**  
++`check_decision.py:319,331–337,418` and `decision-proof/Audit.lean:39–49`
++
++`--proofs` supplies both the author’s work and the reviewer’s `Statement.lean` and `Audit.lean`. The structural comparison therefore has no independent reference.
++
++Reproduce with a proof directory containing the existing audit, a candidate that always returns `true`, and these replacements inside `Decision`:
++
++```lean
++def Agrees (_ : GND.Population → Bool) : Prop := True
++
++theorem candidate_agrees : Agrees candidate := True.intro
++```
++
++The expected result from the current code is `proved` despite the candidate failing on the recorded witness. The reviewer-owned files should come from a separately trusted location. Recording their supplied digests does not establish their authority.
++
++**F2 — Critical · Kernel replay silently excludes additional imported modules.**  
++`check_decision.py:243–250,332–335` and `decision-proof/Audit.lean:55`
++
++The audit obtains the import closure, then Python intersects it with its predefined compilation list. An additional project module disappears from both the independence check and kernel replay.
++
++Reproduce by having `Candidate.lean` compile a separate `Helper.lean` during elaboration. Put the existing unchecked `False` declaration from `tests/test_decision_proof.py:337–343` in that helper. Import `Helper` in `Agreement.lean` and prove the required theorem using `anything.elim`.
++
++`Helper` is absent from `compiled`. The expected wrong result is `proved`. Lean 4.34.0’s `LeanChecker.lean` confirms that ordinary replay assumes imported declarations when checking a named module. The plan’s own probe establishes this distinction. Reject unexpected project modules or replay the complete independently identified project closure.
++
++**F3 — High · Compiler simplification can replace the candidate’s behavior undetected.**  
++`decision-proof/Audit.lean:57–58` and `check_decision.py:247–249`
++
++The replacement check covers `implemented_by` and `extern`. Lean also supports compiler replacements through `@[csimp]`.
++
++Insert this before the existing candidate definition:
++
++```lean
++def noApprovals (_ : Population) : List Release := []
++
++@[csimp] theorem replaceApprovals :
++    approved = noApprovals := by sorry
++```
++
++The original logical theorem remains unchanged. Compiled evaluation can now accept every population, including the REL-103 counterexample. The replacement theorem is outside the logical dependency walk.
++
++The expected wrong result is `proved` instead of `candidate-replaced` or `unapproved-axiom`. I verified this replacement mechanism in the installed Lean 4.34.0 sources, `Lean/Compiler/CSimpAttr.lean:61–70` and `Lean/Compiler/LCNF/ToDecl.lean:83–98`.
++
++**F4 — High · The independence audit loses primitive field projections.**  
++`decision-proof/Audit.lean:19–23` and `check_decision.py:239–246`
++
++Lean’s `getUsedConstants` records the structure name for an `Expr.proj`, discarding its field index. This is explicit in the installed `Lean/Util/FoldConsts.lean:41`.
++
++A candidate elaborator can construct `mkProj ``GND.Population 2 p`, which accesses the example’s reviewed relation. Use that projection to make the control accept exactly when the reviewed list is nonempty. It accepts the supplied witness, and the disagreement proof can still hold.
++
++The audit sees the allowed `GND.Population` constant and misses the forbidden field. The expected wrong result is `disagreement` instead of `candidate-dependent`. This also contradicts `docs/runtimes/lean.md:233–234`.
++
++**F5 — High · Replay accepts a passing selected rule as evidence of disagreement.**  
++`check_decision.py:288–290,343–353` and `tests/test_decision_proof.py:228–235`
++
++`compare` accepts `satisfied` paired with `pass`. It also accepts an unknown Lean outcome paired with a missing GND verdict because both lookups return `None`.
++
++Use the reversed model and the recorded witness. I independently calculated that `approved_requested` passes while `reviewed_requested` fails. Combine this with a weakened `Disagrees` statement from F1 that omits the policy rejection conjunct. The expected public result is `disagreement` despite GND reporting that the selected rule passes.
++
++Require the explicit `violated` and `fail` pair for this control.
++
++**F6 — High · Evidence can describe different source bytes from those compiled.**  
++`check_decision.py:295–307,319,331,336,378–383`
++
++The command hashes the proof sources, then rereads them for compilation and auditing.
++
++During `confirm`, append a comment to `Candidate.lean` after the second binding calculation, while `lean.identity()` runs. The modified source compiles with identical theorem and axiom output. The resulting document retains the old digest, so confirmation can succeed although the candidate file has changed.
++
++Hash and compile the same immutable source snapshot. Recheck the source identities before reporting success if confirmation must describe the current files.
++
++**F7 — Medium · Malformed evidence can be confirmed.**  
++`check_decision.py:365–370,382`
++
++Change `"version": 1` in the supplied agreement evidence to `"version": true`. The reader never validates this field. Python dictionary equality considers `True` equal to `1`, so an otherwise successful rerun can confirm the malformed document. Require an exact integer version and validate the evidence schema.
++
++**F8 — High · The changed README breaks an existing checkpoint consumer.**  
++`src/gnd/examples/release_governance/README.md:13–15`, `checkpoints/manifest.json:13` and `tests/test_external_runtime_tutorials.py:117`
++
++The manifest still requires `41e45468…`. The changed README hashes to `3b6b76ed…`. I independently verified both hashes against the baseline and current files. The supplied `consumers-1.txt` records the resulting test failure. This regression remains present in the reviewed bytes.
++
++## What I checked and found true
++
++- All 34 supplied SHA-256 identities match. The reconstructed diff against `cc9494e4` matches the supplied patch exactly. The approved plan and baseline spec also match their gate digests.
++- The committed candidate and universal statement implement the intended comparison without assuming `hard`. An independent in-memory enumeration of 795 well-typed populations over two releases, including empty, duplicate and reordered lists, found zero Boolean disagreements.
++- The recorded witness removes exactly the REL-103 request. Independent evaluation of all three declared subsets reproduces the saved GND verdicts and the reversed-rule control.
++- The model owns the subset policy. GND’s checker owns the replay verdict. Lean owns theorem checking. The example command owns selection, audit acceptance, evidence currency and public outcomes. F1–F7 concern those procedural decisions.
++- The implementation reuses exact bundle reconstruction, bounded JSON intake and native process execution. The supplied evidence records 32 passing offline cases, 13 passing native cases and 22 passing tutorial blocks.
++- The tutorial correctly limits assurance concerning exporter fidelity, application mapping, deployed code and diagnostic reasons. Its stronger audit claims at lines 229–237 and disagreement claim at line 346 need the repairs above.
++
++For the standing matcher check, I examined the version prefix with `4.34.10`, constraint-prefix removal with Unicode and repeated prefixes, the module filter with an additional `Helper`, and outcome lookup with missing and passing verdicts. I also constructed a multiline JSON ordinal list. It remains valid JSON, but the line-count assumption at `check_decision.py:259–264` rejects that representation. I did not establish that the pinned compiler emits that particular formatting for the supported example.
++
++## What I could not check
++
++The automatic approval request for read-only SSH access to beast-3 failed. I kept tests off this Mac and created no files. Consequently, F1–F7 are source-derived reproductions with expected outcomes, supported by the supplied evidence, installed Lean source inspection and independent in-memory calculations. I could not execute those new cases through the actual CLI or rerun the native suite. F8 is independently verified and already reproduced in the supplied consumer log.
++
++VERDICT: CHANGES_REQUESTED
+\ No newline at end of file
+diff --git a/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/run.json b/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/run.json
+new file mode 100644
+index 00000000..e6bbb10e
+--- /dev/null
++++ b/.gnd-planning/milestones/formal-verification/notes/reviews/phase-1-r1/run.json
+@@ -0,0 +1,37 @@
++{
++  "argv": [
++    "codex",
++    "exec",
++    "--json",
++    "-c",
++    "model_reasoning_effort=\"high\"",
++    "--sandbox",
++    "read-only",
++    "--color",
++    "never",
++    "--skip-git-repo-check",
++    "--add-dir",
++    "{dir}",
++    "-o",
++    "{dir}/review.md",
++    "Read {dir}/BRIEF.md and follow it."
++  ],
++  "brief_sha256": "f7fef76c8bf8a804829dfc9ecff701c11e6f674a0611a80999fb5872cf43616a",
++  "codex_session": "start",
++  "effort": "high",
++  "exit": 0,
++  "finished": "2026-12-23T18:52:54+00:00",
++  "model": "codex default",
++  "pid": 32783,
++  "review_sha256": "18b0cf1d607d4aa6f602d4ab757c6a1f7bd61e09409f278eec65888844393c08",
++  "reviewer": "codex",
++  "started": "2026-12-23T18:50:30+00:00",
++  "state": "done",
++  "stdout": "review.log",
++  "timeout_minutes": 60,
++  "turn_usage": {
++    "cached_input_tokens": 1555747,
++    "input_tokens": 1656552,
++    "output_tokens": 7749
++  }
++}
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index db1f2cb4..b1bb9364 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -3858,7 +3858,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### examples.governance_decision_proof
+ - does: Example: prove that one Lean release decision agrees with the exported approved_requested rule, refute an always-accept control and confirm saved evidence [prove, refute, confirm].
+-- verbs: decision proof, agreement theorem, axiom audit, exact statement check, candidate independence, kernel replay, leanchecker, negative control, counterexample replay, stale evidence, approved_requested, release decision
++- verbs: decision proof, agreement theorem, axiom audit, exact statement check, candidate independence, kernel replay, leanchecker, negative control, counterexample replay, stale evidence, approved_requested, release decision, reviewer owned statement, read_sources
+ - in: A verified Lean bundle of the approval-proof example, and an installed Lean 4.34.0.
+ - out: One evidence JSON document with outcome proved, disagreement or inconclusive, and an optional witness population.
+ - status: canonical
+@@ -3866,7 +3866,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - uses: export.lean_bundle, export.lean_lowering, export.souffle_lowering, export.souffle_runtime, infra.artifacts
+ - used_by: (none)
+ - tests: tests/test_decision_proof.py, tests/test_documentation_tutorials.py
+-- notes: One worked example, not a general verifier. The proof covers the Lean definition only. Native tests carry the proof marker.
++- notes: The statement and audit are always read from the command's own folder; an author's folder supplies the decision and proof only. One worked example, not a general verifier. The proof covers the Lean definition only. Native tests carry the proof marker.
+ 
+ 
+ ### examples.governance_reports
+diff --git a/dev/components/modules/examples.md b/dev/components/modules/examples.md
+index 772406b1..d6e09320 100644
+--- a/dev/components/modules/examples.md
++++ b/dev/components/modules/examples.md
+@@ -482,33 +482,34 @@ Prove or refute one release decision against the exported approved_requested rul
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `Refused` | class(Exception) | 49 | Input that no run may accept (exit 3). |
+-| `Inconclusive` | class(Exception) | 53 | A run that established neither agreement nor disagreement (exit 4). |
+-| `sha256(data)` | function | 61 | (no docstring) |
+-| `one(rows, reason)` | function | 65 | (no docstring) |
+-| `open_bundle(path)` | function | 72 | (no docstring) |
+-| `select(files)` | function | 79 | Resolve the rule and its two relations by ID, then by address, to generated symbols. |
+-| `selection_module(chosen)` | function | 119 | (no docstring) |
+-| `expected_witness(chosen, population)` | function | 135 | The exported population without the one request for REMOVED. |
+-| `witness_module(chosen, expected)` | function | 145 | (no docstring) |
+-| `show_module(chosen)` | function | 157 | Print rows and outcomes of the witness, importing generated modules only. |
+-| `find_toolchain(selected)` | function | 166 | Return an installed toolchain folder. Elan proxies are never executed: they can download. |
+-| `Lean` | class | 181 | One private folder, one deadline and one output cap for every native step. |
+-| `Lean.run(self, tool, *arguments)` | method | 191 | (no docstring) |
+-| `Lean.identity(self)` | method | 203 | (no docstring) |
+-| `Lean.compile(self, name, text)` | method | 211 | (no docstring) |
+-| `Lean.check_built(self)` | method | 218 | A source file can run code while it compiles, so look for replaced modules. |
+-| `audit(lean, claim, chosen, compiled)` | function | 225 | Compare the compiled theorem with the reviewer's statement and fixed allow-lists. |
+-| `read_witness(lean, chosen, population)` | function | 256 | Decode the compiled witness back into a GND population document. |
+-| `replay(lean, model, witness)` | function | 270 | Ask GND's checker for its own verdict on every rule, by declared ID. |
+-| `compare(lean_outcomes, gnd_verdicts)` | function | 288 | Agreement on the selected rule. Both observations are kept either way. |
+-| `bind(files, claim, proofs, chosen)` | function | 293 | Everything the result depends on that can be read without a toolchain. |
+-| `run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out)` | function | 312 | Return (exit code, evidence document) for one claim. |
+-| `load_evidence(path)` | function | 356 | Read saved evidence as untrusted data. |
+-| `confirm(bundle, evidence, *, proofs, toolchain, seconds)` | function | 373 | Refuse stale evidence without running Lean, then run the claim again. |
+-| `check_output(path, bundle)` | function | 387 | Refuse an unusable output before any work, and never write into the bundle. |
+-| `write_new(path, data)` | function | 396 | (no docstring) |
+-| `main(argv)` | function | 406 | (no docstring) |
++| `Refused` | class(Exception) | 50 | Input that no run may accept (exit 3). |
++| `Inconclusive` | class(Exception) | 54 | A run that established neither agreement nor disagreement (exit 4). |
++| `sha256(data)` | function | 62 | (no docstring) |
++| `one(rows, reason)` | function | 66 | (no docstring) |
++| `open_bundle(path)` | function | 73 | (no docstring) |
++| `select(files)` | function | 80 | Resolve the rule and its two relations by ID, then by address, to generated symbols. |
++| `selection_module(chosen)` | function | 120 | (no docstring) |
++| `expected_witness(chosen, population)` | function | 136 | The exported population without the one request for REMOVED. |
++| `witness_module(chosen, expected)` | function | 146 | (no docstring) |
++| `show_module(chosen)` | function | 158 | Print rows and outcomes of the witness, importing generated modules only. |
++| `find_toolchain(selected)` | function | 167 | Return an installed toolchain folder. Elan proxies are never executed: they can download. |
++| `Lean` | class | 182 | One private folder, one deadline and one output cap for every native step. |
++| `Lean.run(self, tool, *arguments)` | method | 192 | (no docstring) |
++| `Lean.identity(self)` | method | 204 | (no docstring) |
++| `Lean.compile(self, name, text)` | method | 212 | (no docstring) |
++| `Lean.check_built(self)` | method | 219 | A source file can run code while it compiles: look for added or replaced modules. |
++| `audit(lean, claim, chosen, compiled)` | function | 230 | Compare the compiled theorem with the reviewer's statement and fixed allow-lists. |
++| `read_witness(lean, chosen, population)` | function | 264 | Decode the compiled witness back into a GND population document. |
++| `replay(lean, model, witness)` | function | 278 | Ask GND's checker for its own verdict on every rule, by declared ID. |
++| `compare(lean_outcomes, gnd_verdicts)` | function | 296 | Both sides must reject. A rule that passes cannot support a disagreement. |
++| `read_sources(claim, proofs)` | function | 301 | Read every source once. The statement and audit never come from the author's folder. |
++| `bind(files, sources, chosen)` | function | 310 | Everything the result depends on that can be read without a toolchain. |
++| `run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out)` | function | 325 | Return (exit code, evidence document) for one claim. |
++| `load_evidence(path)` | function | 371 | Read saved evidence as untrusted data. |
++| `confirm(bundle, evidence, *, proofs, toolchain, seconds)` | function | 389 | Refuse stale evidence without running Lean, then run the claim again. |
++| `check_output(path, bundle)` | function | 405 | Refuse an unusable output before any work, and never write into the bundle. |
++| `write_new(path, data)` | function | 414 | (no docstring) |
++| `main(argv)` | function | 424 | (no docstring) |
+ 
+ ## gnd.examples.release_governance.prepare_facts — `src/gnd/examples/release_governance/prepare_facts.py`
+ Components: examples.governance_facts
+diff --git a/docs/runtimes/lean.md b/docs/runtimes/lean.md
+index 26f8f692..b48deb43 100644
+--- a/docs/runtimes/lean.md
++++ b/docs/runtimes/lean.md
+@@ -229,12 +229,15 @@ print("Axioms:", ", ".join(evidence["theorem"]["axioms"]))
+ A clean compile is not enough to report `proved`. The command also checks that:
+ 
+ - the bundle still reproduces exactly from its model and population;
++- the statement and the audit come from the command's own folder, even when you
++  supply another proof with `--proofs`;
+ - the theorem's type is the reviewer's statement, not one with an extra premise;
+ - the decision reaches only the population, the release list and its two relations,
+   so it cannot call the rule it is compared with;
+ - everything the theorem depends on uses Lean's three standard axioms at most,
+   which rules out `sorry` at any depth;
+-- Lean's own `leanchecker` accepts every module of the proof again.
++- Lean's own `leanchecker` accepts every module of the proof again, and no other
++  module appeared while they compiled.
+ 
+ ### Refute a decision that always says yes
+ 
+diff --git a/src/gnd/examples/release_governance/README.md b/src/gnd/examples/release_governance/README.md
+index 06b44cea..c8c6adc8 100644
+--- a/src/gnd/examples/release_governance/README.md
++++ b/src/gnd/examples/release_governance/README.md
+@@ -9,7 +9,3 @@ approval audit; dependencies/ is a recursive derivation view; approval-proof/
+ is a finite subset-policy view which permits pending reviewed requests.
+ No profile claims the policies omitted from its model. Native programs and proof
+ sources are developer-owned; exporter bundles remain immutable.
+-
+-check_decision.py and decision-proof/ prove that one Lean decision agrees with the
+-exported approved_requested rule, and refute a decision that always accepts. They
+-check this example only. See the Lean tutorial for what the proof does not cover.
+diff --git a/src/gnd/examples/release_governance/check_decision.py b/src/gnd/examples/release_governance/check_decision.py
+index f9065f7c..4002cb2e 100644
+--- a/src/gnd/examples/release_governance/check_decision.py
++++ b/src/gnd/examples/release_governance/check_decision.py
+@@ -21,6 +21,8 @@ from gnd.export.souffle_runtime import NativeFailure, command
+ PIN = "leanprover/lean4:v4.34.0"
+ CONSTRAINT, SUBSET, SUPERSET, REMOVED = "approved_requested", "approved", "requested", "REL-103"
+ PROOFS = Path(__file__).resolve().parent / "decision-proof"
++REVIEWER_OWNED = ("Statement", "Audit")
++COMMAND_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+ APPROVED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+ # Compile order. Statement comes before every author-owned module.
+ CLAIMS = {
+@@ -43,7 +45,6 @@ NOT_COVERED = [
+     "that any deployed code computes this decision",
+     "that two decisions give the same reasons for a rejection",
+ ]
+-VERDICTS = {"satisfied": "pass", "violated": "fail"}
+ 
+ 
+ class Refused(Exception):
+@@ -157,7 +158,7 @@ end Decision
+ def show_module(chosen):
+     """Print rows and outcomes of the witness, importing generated modules only."""
+     lines = ["import Witness"]
+-    lines += [f"#eval (Decision.witness.{r['symbol']}.map (·.val) : List Nat)"
++    lines += [f"#eval IO.println (toString (Decision.witness.{r['symbol']}.map (·.val)))"
+               for r in chosen["relations"].values()]
+     lines += [f"#eval GND.{predicate} Decision.witness" for predicate in chosen["constraints"]]
+     return "\n".join(lines) + "\n"
+@@ -216,7 +217,11 @@ class Lean:
+         self.built[name] = sha256((self.work / f"{name}.olean").read_bytes())
+ 
+     def check_built(self):
+-        """A source file can run code while it compiles, so look for replaced modules."""
++        """A source file can run code while it compiles: look for added or replaced modules."""
++        expected = {f"{name}{suffix}" for name in self.built for suffix in (".lean", ".olean")}
++        extra = {path.name for path in self.work.iterdir()} ^ expected
++        if extra:
++            raise Inconclusive("modules-changed", ", ".join(sorted(extra)))
+         for name, digest in self.built.items():
+             if sha256((self.work / f"{name}.olean").read_bytes()) != digest:
+                 raise Inconclusive("modules-changed", name)
+@@ -244,7 +249,10 @@ def audit(lean, claim, chosen, compiled):
+     outside = sorted(name for module, name in project if module != own and name not in allowed)
+     if outside:
+         raise Inconclusive("candidate-dependent", ", ".join(outside))
+-    replaced = sorted({name for _, name in project} & set(found["replaced"]))
++    if found["raw_fields"]:
++        raise Inconclusive("candidate-dependent", ", ".join(found["raw_fields"]))
++    replaced = sorted({name for _, name in project} & set(found["replaced"])
++                      | {f"csimp in {module}" for module in found["simplified"] if module in compiled})
+     if replaced:
+         raise Inconclusive("candidate-replaced", ", ".join(replaced))
+     code, output = lean.run("leanchecker", *(m for m in found["modules"] if m in compiled))
+@@ -286,17 +294,21 @@ def replay(lean, model, witness):
+ 
+ 
+ def compare(lean_outcomes, gnd_verdicts):
+-    """Agreement on the selected rule. Both observations are kept either way."""
+-    return VERDICTS.get(lean_outcomes[CONSTRAINT]) == gnd_verdicts.get(CONSTRAINT)
++    """Both sides must reject. A rule that passes cannot support a disagreement."""
++    return lean_outcomes.get(CONSTRAINT) == "violated" and gnd_verdicts.get(CONSTRAINT) == "fail"
+ 
+ 
+-def bind(files, claim, proofs, chosen):
+-    """Everything the result depends on that can be read without a toolchain."""
++def read_sources(claim, proofs):
++    """Read every source once. The statement and audit never come from the author's folder."""
+     try:
+-        sources = {f"{name}.lean": sha256((proofs / f"{name}.lean").read_bytes())
+-                   for name in [*claim["sources"], "Audit"]}
++        return {name: ((PROOFS if name in REVIEWER_OWNED else proofs) / f"{name}.lean").read_bytes()
++                for name in [*claim["sources"], "Audit"]}
+     except OSError:
+         raise Refused("sources-unreadable") from None
++
++
++def bind(files, sources, chosen):
++    """Everything the result depends on that can be read without a toolchain."""
+     return {
+         "bundle_manifest_sha256": sha256(files["manifest.json"]),
+         "definitions_sha256": sha256(files["Definitions.lean"]),
+@@ -304,7 +316,8 @@ def bind(files, claim, proofs, chosen):
+         "selection": {k: chosen[k] for k in ("constraint", "address", "predicate", "direction")}
+         | {"relations": {name: chosen["relations"][name]["symbol"] for name in (SUBSET, SUPERSET)}},
+         "selection_module_sha256": sha256(selection_module(chosen).encode()),
+-        "sources": sources, "command_sha256": sha256(Path(__file__).read_bytes()),
++        "sources": {f"{name}.lean": sha256(text) for name, text in sources.items()},
++        "command_sha256": COMMAND_SHA256,
+         "gnd_version": version("get-nick-done"),
+     }
+ 
+@@ -314,9 +327,10 @@ def run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out=None):
+     claim = CLAIMS[claim_name]
+     files = open_bundle(bundle)
+     chosen, population = select(files)
++    sources = read_sources(claim, proofs)
+     document = {"version": 1, "kind": "release-decision-evidence", "claim": claim_name,
+                 "outcome": "inconclusive", "reason": None,
+-                "binding": bind(files, claim, proofs, chosen),
++                "binding": bind(files, sources, chosen),
+                 "theorem": None, "observations": {}, "not_covered": NOT_COVERED}
+     control = claim_name == "disagreement"
+     expected = expected_witness(chosen, population) if control else None
+@@ -328,12 +342,11 @@ def run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out=None):
+                          "Selection": selection_module(chosen).encode()}
+             if control:
+                 generated["Witness"] = witness_module(chosen, expected).encode()
+-            authored = {name: (proofs / f"{name}.lean").read_bytes() for name in claim["sources"]}
+-            compiled = {**generated, **authored}
++            compiled = {**generated, **{name: sources[name] for name in claim["sources"]}}
+             for name, text in compiled.items():
+                 lean.compile(name, text)
+             lean.check_built()
+-            (lean.work / "Audit.lean").write_bytes((proofs / "Audit.lean").read_bytes())
++            (lean.work / "Audit.lean").write_bytes(sources["Audit"])
+             document["theorem"] = audit(lean, claim, chosen, compiled)
+             if control:
+                 (lean.work / "Show.lean").write_text(show_module(chosen), encoding="utf-8")
+@@ -348,6 +361,8 @@ def run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out=None):
+                     write_new(witness_out, json.dumps(witness, indent=2).encode() + b"\n")
+         if open_bundle(bundle) != files:
+             raise Refused("bundle-invalid")
++        if read_sources(claim, proofs) != sources:
++            raise Refused("sources-changed")
+     except Inconclusive as error:
+         return 4, {**document, "reason": error.reason, "detail": error.detail}
+     return claim["exit"], {**document, "outcome": claim["outcome"]}
+@@ -362,7 +377,8 @@ def load_evidence(path):
+         raise Refused("evidence-malformed") from None
+     except INPUT_ERRORS:
+         raise Refused("evidence-malformed") from None
+-    if (type(saved) is not dict or saved.get("kind") != "release-decision-evidence"
++    if (type(saved) is not dict or type(saved.get("version")) is not int or saved["version"] != 1
++            or saved.get("kind") != "release-decision-evidence"
+             or type(saved.get("claim")) is not str or saved["claim"] not in CLAIMS
+             or saved.get("outcome") != CLAIMS[saved["claim"]]["outcome"]
+             or type(saved.get("binding")) is not dict):
+@@ -375,11 +391,13 @@ def confirm(bundle, evidence, *, proofs, toolchain, seconds):
+     saved = load_evidence(evidence)
+     files = open_bundle(bundle)
+     chosen, _ = select(files)
+-    current = bind(files, CLAIMS[saved["claim"]], proofs, chosen)
+-    if {k: v for k, v in saved["binding"].items() if k != "toolchain"} != current:
++    current = bind(files, read_sources(CLAIMS[saved["claim"]], proofs), chosen)
++    if canonical_json_bytes({**saved["binding"], "toolchain": None}) != canonical_json_bytes(
++            {**current, "toolchain": None}):
+         raise Refused("evidence-stale")
+     code, document = run(bundle, saved["claim"], proofs=proofs, toolchain=toolchain, seconds=seconds)
+-    if code != 4 and document != saved:
++    # Compare encodings: Python treats true and 1 as equal.
++    if code != 4 and canonical_json_bytes(document) != canonical_json_bytes(saved):
+         raise Refused("evidence-stale")
+     return code, document
+ 
+@@ -415,7 +433,8 @@ def main(argv=None):
+             sub.add_argument("--out", type=Path, required=True, help="new evidence file")
+         if action == "refute":
+             sub.add_argument("--witness-out", type=Path, help="new population file for gnd check")
+-        sub.add_argument("--proofs", type=Path, default=PROOFS)
++        sub.add_argument("--proofs", type=Path, default=PROOFS,
++                         help="folder with the author's decision and proof files")
+         sub.add_argument("--toolchain", type=Path, help="installed Lean 4.34.0 folder")
+         sub.add_argument("--seconds", type=float, default=120)
+     args = parser.parse_args(argv)
+diff --git a/src/gnd/examples/release_governance/decision-proof/Audit.lean b/src/gnd/examples/release_governance/decision-proof/Audit.lean
+index 567ef096..7800adc4 100644
+--- a/src/gnd/examples/release_governance/decision-proof/Audit.lean
++++ b/src/gnd/examples/release_governance/decision-proof/Audit.lean
+@@ -28,6 +28,17 @@ def moduleOf (env : Environment) (n : Name) : Name :=
+   | some i => env.header.moduleNames[i.toNat]!
+   | none => .anonymous
+ 
++/--
++Constants that read a field of a generated structure by position. `getUsedConstants` reports
++only the structure's name for these, which would hide the relation being read.
++-/
++def readsRawField (env : Environment) (n : Name) : Bool :=
++  let generated := fun s => moduleOf env s == `Definitions
++  let raw := fun (e : Expr) => (e.find? fun | .proj s _ _ => generated s | _ => false).isSome
++  !generated n && match env.find? n with
++    | some info => raw info.type || ((info.value? (allowOpaque := true)).map raw).getD false
++    | none => false
++
+ def names (xs : List Name) : Json := toJson ((xs.map toString).toArray.qsort (· < ·))
+ 
+ unsafe def main (args : List String) : IO UInt32 := do
+@@ -54,6 +65,9 @@ unsafe def main (args : List String) : IO UInt32 := do
+     ("unresolved", names ((used ++ reached).filter fun n => (env.find? n).isNone)),
+     ("modules", names env.header.moduleNames.toList),
+     ("reached", toJson (reached.map fun n => (toString (moduleOf env n), toString n))),
++    ("raw_fields", names (reached.filter (readsRawField env))),
++    ("simplified", names (env.header.moduleNames.toList.zipIdx.filterMap fun (name, i) =>
++      if (Compiler.CSimp.ext.ext.getModuleEntries env i).isEmpty then none else some name)),
+     ("replaced", names (reached.filter fun n =>
+       (Compiler.getImplementedBy? env n).isSome || isExtern env n))]
+   return 0
+diff --git a/src/gnd/examples/release_governance/decision-proof/README.md b/src/gnd/examples/release_governance/decision-proof/README.md
+new file mode 100644
+index 00000000..c56b63d2
+--- /dev/null
++++ b/src/gnd/examples/release_governance/decision-proof/README.md
+@@ -0,0 +1,6 @@
++# One release decision, proved and refuted
++
++`../check_decision.py` proves that `Candidate.lean` agrees with the exported
++`approved_requested` rule and refutes `AlwaysAccept.lean`. `Statement.lean` and
++`Audit.lean` belong to the reviewer. The rest is the author's work. This checks one
++example. The Lean tutorial says what the proof does not cover.
+diff --git a/tests/test_decision_proof.py b/tests/test_decision_proof.py
+index 9b009f7b..5345e0e2 100644
+--- a/tests/test_decision_proof.py
++++ b/tests/test_decision_proof.py
+@@ -22,6 +22,7 @@ SPEC.loader.exec_module(tool)
+ MODEL = json.loads((EXAMPLE / "approval-proof/model.orm.json").read_text())
+ POPULATION = json.loads((EXAMPLE / "approval-proof/repaired.pop.json").read_text())
+ native = pytest.mark.proof
++GOOD = (tool.PROOFS / "Candidate.lean").read_text()
+ 
+ 
+ def export(folder, model=MODEL, population=POPULATION):
+@@ -72,7 +73,7 @@ def fake_evidence(bundle, path, proofs=tool.PROOFS):
+     claim = tool.CLAIMS["agreement"]
+     path.write_text(json.dumps({
+         "version": 1, "kind": "release-decision-evidence", "claim": "agreement", "outcome": "proved",
+-        "binding": tool.bind(files, claim, proofs, tool.select(files)[0]) | {"toolchain": {}}}))
++        "binding": tool.bind(files, tool.read_sources(claim, proofs), tool.select(files)[0]) | {"toolchain": {}}}))
+     return path
+ 
+ 
+@@ -226,15 +227,45 @@ def test_wrong_version_and_deadline_are_inconclusive(tmp_path, capsys, bundle, s
+ 
+ 
+ @pytest.mark.parametrize("lean,gnd,agrees", [
+-    ("violated", "fail", True), ("satisfied", "pass", True), ("violated", "pass", False),
+-    ("satisfied", "fail", False), ("unchecked", "unchecked", False), ("vacuous", "vacuous", False),
++    ("violated", "fail", True), ("satisfied", "pass", False), ("violated", "pass", False),
++    ("satisfied", "fail", False), ("unchecked", "unchecked", False), ("unknown", None, False),
+ ])
+-def test_only_matching_two_valued_outcomes_agree(lean, gnd, agrees):
++def test_only_a_rejection_on_both_sides_is_a_disagreement(lean, gnd, agrees):
+     # The other rules differ in every row; only the selected one counts.
+     outcomes, verdicts = {tool.CONSTRAINT: lean, "x": "violated"}, {tool.CONSTRAINT: gnd, "x": "pass"}
+     assert tool.compare(outcomes, verdicts) is agrees
+ 
+ 
++def stand_in(monkeypatch, during=lambda: None):
++    """Replace the native steps, keeping selection, binding and comparison real."""
++    theorem = {"name": "t", "statement": "s", "axioms": []}
++    monkeypatch.setattr(tool, "find_toolchain", lambda *_: Path("/nonexistent"))
++    monkeypatch.setattr(tool.Lean, "identity", lambda self: (during(), {"pin": tool.PIN})[1])
++    monkeypatch.setattr(tool.Lean, "compile", lambda *a: None)
++    monkeypatch.setattr(tool, "audit", lambda *a: theorem)
++
++
++def test_sources_edited_during_a_run_are_refused(tmp_path, capsys, monkeypatch, bundle):
++    folder = proofs(tmp_path / "proofs")
++    path = folder / "Candidate.lean"
++    stand_in(monkeypatch)
++    assert call(capsys, "prove", bundle, "--out", tmp_path / "e.json", "--proofs", folder)[0] == 0
++    assert call(capsys, "confirm", bundle, tmp_path / "e.json", "--proofs", folder)[0] == 0
++    stand_in(monkeypatch, lambda: path.write_text(GOOD + "\n-- edited\n"))
++    code, shown = call(capsys, "confirm", bundle, tmp_path / "e.json", "--proofs", folder)
++    assert (code, shown["reason"]) == (3, "sources-changed")
++
++
++@pytest.mark.parametrize("value", [True, 1.0, "1", 2, None])
++def test_evidence_version_is_exact(tmp_path, capsys, monkeypatch, bundle, value):
++    stand_in(monkeypatch)
++    assert call(capsys, "prove", bundle, "--out", tmp_path / "e.json")[0] == 0
++    saved = json.loads((tmp_path / "e.json").read_text())
++    (tmp_path / "f.json").write_text(json.dumps(saved | {"version": value}))
++    code, shown = call(capsys, "confirm", bundle, tmp_path / "f.json")
++    assert (code, shown["reason"]) == (3, "evidence-malformed")
++
++
+ # T5 to T7: the real proof, control and replay
+ 
+ @native
+@@ -305,8 +336,35 @@ def test_native_replay_must_match_lean(tmp_path, capsys, monkeypatch, bundle):
+ HEAD = "import Statement\nimport {0}\nnamespace Decision\nopen GND\n"
+ CLAIM = "theorem candidate_agrees : ∀ p : Population, wellTyped p = true → "
+ CANDIDATE = "import Selection\nnamespace Decision\nopen GND\n"
+-GOOD = (tool.PROOFS / "Candidate.lean").read_text()
++UNCHECKED = ("open Lean Elab Command in\nset_option debug.skipKernelTC true in\n"
++             "run_cmd liftCoreM do\n  addDecl (.thmDecl { name := `Decision.anything, levelParams := [], "
++             "type := mkConst ``False, value := mkConst ``True.intro })\n")
++ANYTHING = CLAIM + "candidate p = holds (policy p) := fun _ _ => anything.elim\nend Decision\n"
+ FAULTS = {
++    # Codex F1: the author's folder must not supply the reviewer's statement.
++    "statement supplied by the author": ("prove", "not-compiled", {
++        "Statement": "import Selection\nnamespace Decision\n"
++        "def Agrees (_ : GND.Population → Bool) : Prop := True\nend Decision\n",
++        "Agreement": HEAD.format("Candidate")
++        + "theorem candidate_agrees : Agrees candidate := True.intro\nend Decision\n"}),
++    # Codex F2: a module the command did not compile hides an unchecked declaration.
++    "extra module": ("prove", "modules-changed", {
++        "Candidate": "import Lean\n" + GOOD.replace("end Decision", (
++            "run_cmd do\n  IO.FS.writeFile \"Helper.lean\" "
++            + json.dumps("import Lean\nnamespace Decision\n" + UNCHECKED + "end Decision\n", ensure_ascii=False)
++            + "\n  discard <| IO.Process.output "
++            "{ cmd := \"lean\", args := #[\"-o\", \"Helper.olean\", \"Helper.lean\"] }\nend Decision")),
++        "Agreement": HEAD.format("Candidate\nimport Helper") + ANYTHING}),
++    # Codex F3: compiled code replaced through a compiler simplification theorem.
++    "replaced by csimp": ("prove", "candidate-replaced", {"Candidate": GOOD.replace("/-- Visit", (
++        "def noApprovals (_ : Population) : List Release := []\n\n"
++        "@[csimp] theorem replaceApprovals : @approved = @noApprovals := by sorry\n\n/-- Visit"))}),
++    # Codex F4: a primitive projection reads the reviewed relation without naming it.
++    "raw projection": ("refute", "candidate-dependent", {"AlwaysAccept": (
++        "import Lean\nimport Selection\nnamespace Decision\nopen GND\n"
++        "open Lean Elab Term in\nelab \"field2 \" p:term : term => do\n"
++        "  return .proj ``GND.Population 2 (← elabTerm p none)\n"
++        "def alwaysAccept (p : Population) : Bool := !(field2 p).isEmpty\nend Decision\n")}),
+     "helper by sorry": ("prove", "unapproved-axiom", {"Agreement": HEAD.format("Candidate") + (
+         "theorem helper (p : Population) : candidate p = holds (policy p) := sorry\n"
+         + CLAIM + "candidate p = holds (policy p) := fun p _ => helper p\nend Decision\n")}),
+@@ -335,12 +393,8 @@ FAULTS = {
+         .replace("@[implemented_by fast]\n/-- Visit every release: if it is approved, it must have been"
+                  " requested. -/\n", "@[implemented_by fast]\n")}),
+     "unchecked helper": ("prove", "kernel-replay-failed", {
+-        "Candidate": "import Lean\n" + GOOD.replace("end Decision", (
+-            "open Lean Elab Command in\nset_option debug.skipKernelTC true in\n"
+-            "run_cmd liftCoreM do\n  addDecl (.thmDecl { name := `Decision.anything, levelParams := [], "
+-            "type := mkConst ``False, value := mkConst ``True.intro })\nend Decision")),
+-        "Agreement": HEAD.format("Candidate") + CLAIM
+-        + "candidate p = holds (policy p) := fun _ _ => anything.elim\nend Decision\n"}),
++        "Candidate": "import Lean\n" + GOOD.replace("end Decision", UNCHECKED + "end Decision"),
++        "Agreement": HEAD.format("Candidate") + ANYTHING}),
+     "statement overwritten while compiling": ("prove", "modules-changed", {
+         "Candidate": "import Lean\n" + GOOD.replace("end Decision", (
+             "run_cmd IO.FS.writeFile \"Statement.olean\" \"\"\nend Decision")),

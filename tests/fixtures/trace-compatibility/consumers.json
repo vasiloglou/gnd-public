@@ -180,7 +180,8 @@
     3,
     "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
    ],
-   "lists": "[operation:{id}]"
+   "lists": "[operation:{id}]",
+   "quotes": true
   },
   {
    "id": "extract",

@@ -19,7 +19,7 @@ from typing import Any
 
 import pytest
 from ruamel.yaml import YAML
-from support.cli_runner import run_main
+from support.cli_runner import run_main, run_process
 from support.repository import REPO_ROOT
 
 from gnd import api
@@ -145,24 +145,51 @@ def test_consumer_on_control_and_unknown_rule(row: dict, variant: str, tmp_path:
     if variant != "control":
         return
     document, _ = _base(row["base"])
-    # The loader warns about individual dynamic rules on every command. That is not a notice of omission.
-    printed = "\n".join(line for line in (result.stdout + result.stderr).decode().splitlines()
-                        if not line.startswith("WARNING at "))
-    output = printed.replace(str(tmp_path), "") + _produced(out)
+    output = own_output(result, tmp_path / "model.orm.json").replace(str(tmp_path), "") + _produced(out)
     operations = document.get("operations", [])
     if row.get("silent"):
         # Neither an operation nor the subject itself is mentioned, in the output or in any file.
         assert re.search(r"\boperations?\b", output, re.IGNORECASE) is None
-        # An ID without an underscore, such as "count", is also an ordinary word.
-        assert [op["id"] for op in operations if "_" in op["id"] and op["id"] in output] == []
+        # An ID such as "record" is also an ordinary word, so only its quoted form counts.
+        assert [op["id"] for op in operations
+                if (op["id"] if "_" in op["id"] else f'"op": "{op["id"]}"') in output] == []
     if "lists" in row:
-        assert [op["id"] for op in operations if row["lists"].format(id=op["id"]) not in printed] == []
+        assert [op["id"] for op in operations if row["lists"].format(id=op["id"]) not in output] == []
+    if row.get("quotes"):
+        quotes = [rule["provenance"]["user_quote"] for op in operations for rule in [op, *op.get("preconditions", [])]
+                  if "user_quote" in rule["provenance"]]
+        assert len(quotes) == 6
+        assert [quote for quote in quotes if quote not in output] == []
     if row.get("drops_rules"):
-        rules = [rule for op in operations for kind in ("preconditions", "dynamic_rules") for rule in op.get(kind, [])]
-        assert all(op["parameters"][0]["name"] in output for op in operations)
-        assert "=== Operations ===" in output
-        assert [rule["id"] for rule in rules if rule["id"] in output] == []
+        verbalization = next(out.rglob("*.verbalization.txt")).read_text(encoding="utf-8")
+        section = verbalization.split("=== Operations ===\n")[1]
+        assert section.split("=== ")[0].strip() == _operation_list(document)
+        # That heading is the only mention. No notice says that the rules inside the operations are missing.
+        assert len(re.findall(r"\boperations?\b", output, re.IGNORECASE)) == 1
         assert [op["id"] for op in operations if op["id"] in output] == []
+
+
+def own_output(result: Any, model: Path) -> str:
+    """The consumer's output without the loader's warnings about this model's dynamic rules."""
+    known = {f"WARNING at {issue.path}: {issue.message} [{issue.rule_id}]" for issue in load_model(model).warnings}
+    lines = (result.stdout + result.stderr).decode().splitlines()
+    return "\n".join(line for line in lines if line not in known)
+
+
+def _operation_list(document: dict) -> str:
+    """Every operation as its reading and typed parameters, and nothing else."""
+    types = {kind["id"]: kind for kind in document["object_types"]}
+
+    def primitive(kind: dict) -> str:
+        return kind.get("primitive") or primitive(types[kind["reference"]["value_type"]])
+
+    blocks = []
+    for operation in document["operations"]:
+        reading = re.sub(r"\{(\w+)(?::(\w+))?\}", lambda m: m[1] + (f" ({m[2]})" if m[2] else ""), operation["reading"])
+        parameters = [(entry["name"], types[entry["object_type"]]) for entry in operation["parameters"]]
+        blocks.append("\n".join([reading, *(f"  - {name}: {kind['name']} ({primitive(kind)})"
+                                            for name, kind in parameters)]))
+    return "\n\n".join(blocks)
 
 
 def test_every_reviewed_consumer_has_a_row() -> None:
@@ -171,6 +198,7 @@ def test_every_reviewed_consumer_has_a_row() -> None:
         "check-audit", "check-plan", "verify", "verbalize-population", "why-not", "diff", "export-pyrel",
         "export-pyrel-rules-duckdb", "export-pyrel-rules-lqp", "export-souffle", "export-lean",
         "export-lean-operation-free", "export-ossie", "export-ilp", "codegen", "conformance", "synth"]
+    assert all(row["control"] and row["A"] for row in CONSUMERS)
     # B needs an operation to hold the key.
     assert [row["id"] for row in CONSUMERS if row["B"] is None] == ["compose", "export-lean-operation-free"]
 
@@ -220,9 +248,20 @@ def test_rules_programs_hold_every_step_rule(target: str, takes_a_walk: bool, tm
     held = {(row["op"], row["locator"]) for row in constants["STEP_CHECKS"] if row["kind"] == "precondition"}
     assert held == {(op["id"], f"preconditions[id={rule['id']}]")
                     for op in document["operations"] for rule in op.get("preconditions", [])}
-    flags = {node.value for node in ast.walk(ast.parse(out.read_text(encoding="utf-8")))
-             if isinstance(node, ast.Constant) and isinstance(node.value, str)}
-    assert ("--steps" in flags) is takes_a_walk
+    # Both programs parse their arguments before they need PyRel.
+    refused = run_process([sys.executable, "-I", str(out), "--steps", "walk.json"])
+    answer = (refused.stdout + refused.stderr).decode()
+    assert refused.returncode != 0
+    assert ("--pre PRE.json --steps STEPS.json" in answer) is takes_a_walk
+    assert ("unrecognized arguments: --steps" in answer) is not takes_a_walk
+
+
+def test_exported_pyrel_program_never_reads_the_operations_it_carries(tmp_path: Path) -> None:
+    result, out = _run_row("export-pyrel", "control", tmp_path)
+    assert "operation" not in own_output(result, tmp_path / "model.orm.json").replace(str(tmp_path), "")
+    program = ast.parse(out.read_text(encoding="utf-8"))
+    assert len(json.loads(_constants(out)["MODEL_TEXT"])["operations"]) == 13
+    assert not [node for node in ast.walk(program) if isinstance(node, ast.Constant) and node.value == "operations"]
 
 
 def test_souffle_manifest_excludes_operations_and_the_console_does_not_say_so(tmp_path: Path) -> None:
@@ -247,6 +286,32 @@ def test_packaged_plan_apps_load_through_the_shared_loader(variant: str, tmp_pat
         return
     with pytest.raises(ModelValidationError, match="trace_rules"):
         example.digests()
+
+
+@pytest.mark.parametrize(("attempt", "accepted"), [(1, False), (3, True)])
+def test_packaged_plan_app_judges_a_proposed_walk(attempt: int, accepted: bool, tmp_path: Path) -> None:
+    """Run with its GND backend. The app uses one backend per run, and PyRel was not available."""
+    from gnd.examples.plan_apps.core import Example, check, steps_document
+
+    example = Example(REPO_ROOT / "src/gnd/examples/plan_apps/course")
+    proposed = _read(example.folder / f"plans/attempt-{attempt}.steps.json")["steps"]
+    walk = _write(tmp_path / "steps.json", steps_document(example, proposed))
+    judged = check(example, example.state, walk, "gnd", None)
+    assert (judged["exit"] == 0, judged["failures"] == []) == (accepted, accepted)
+
+
+def test_conformance_sees_a_changed_operation_only_as_changed_bytes(tmp_path: Path) -> None:
+    row = next(row for row in CONSUMERS if row["id"] == "conformance")
+    argv, _ = _arguments(row, "control", tmp_path)
+    document = _read(Path(argv[1]))
+    # The same model with other spacing, and a model whose operation changed, get the same finding.
+    for changed, indent in ((document, 1), (json.loads(json.dumps(document).replace("pre_draft", "pre_open")), None)):
+        Path(argv[1]).write_text(json.dumps(changed, indent=indent), encoding="utf-8")
+        result = run_main([*argv, "--format", "json"])
+        assert result.returncode == 13
+        assert b"model-digest-mismatch" in result.stdout
+        assert b"pre_open" not in result.stdout
+        assert b"approve_expense" not in result.stdout
 
 
 def test_ossie_loss_report_names_the_omitted_operations(tmp_path: Path) -> None:
@@ -321,16 +386,25 @@ def test_changed_signature_refuses_the_old_walk(tmp_path: Path) -> None:
     assert [issue["rule_id"] for issue in printed["issues"]] == ["transition:operations-digest-mismatch"]
 
 
-def test_diff_and_evolve_treat_a_changed_operation_differently(tmp_path: Path) -> None:
-    """``gnd diff`` is silent; ``gnd evolve`` refuses to publish the change."""
+def preview_changed_operation(tmp_path: Path) -> None:
+    """Ask ``gnd evolve`` to edit the reading of an existing operation."""
     import test_model_v2 as v2
 
-    from gnd.evolve import (
-        ElementLocator,
-        EvolutionOperation,
-        EvolutionOperationKind,
-        EvolutionOperationsGatedError,
-    )
+    from gnd.evolve import ElementLocator, EvolutionOperation, EvolutionOperationKind
+
+    before_text = v2.OPERATIONS_MODEL.read_text(encoding="utf-8")
+    candidate = v2._operations_doc()
+    before = copy.deepcopy(candidate["operations"][0])
+    candidate["operations"][0]["reading"] = before["reading"] + " again"
+    proposal, _ = v2._proposal(before_text, candidate, (EvolutionOperation(
+        operation_id="edit", kind=EvolutionOperationKind.MODIFY, before=before, after=candidate["operations"][0],
+        locator=ElementLocator(collection="operations", element_id=before["id"])),))
+    v2._service(tmp_path / "ws", before_text).preview(proposal)
+
+
+def test_diff_and_evolve_treat_a_changed_operation_differently(tmp_path: Path) -> None:
+    """``gnd diff`` is silent; ``gnd evolve`` refuses to publish the change."""
+    from gnd.evolve import EvolutionOperationsGatedError
 
     row = next(row for row in CONSUMERS if row["id"] == "diff")
     argv, _ = _arguments(row, "control", tmp_path)
@@ -341,15 +415,8 @@ def test_diff_and_evolve_treat_a_changed_operation_differently(tmp_path: Path) -
     assert {entry["result"] for entry in report["entailment"]} == {"implies"}
     assert "operation" not in json.dumps(report)
 
-    before_text = v2.OPERATIONS_MODEL.read_text(encoding="utf-8")
-    candidate = v2._operations_doc()
-    before = copy.deepcopy(candidate["operations"][0])
-    candidate["operations"][0]["reading"] = before["reading"] + " again"
-    proposal, _ = v2._proposal(before_text, candidate, (EvolutionOperation(
-        operation_id="edit", kind=EvolutionOperationKind.MODIFY, before=before, after=candidate["operations"][0],
-        locator=ElementLocator(collection="operations", element_id=before["id"])),))
     with pytest.raises(EvolutionOperationsGatedError, match="modifies, renames or deletes"):
-        v2._service(tmp_path / "ws", before_text).preview(proposal)
+        preview_changed_operation(tmp_path)
 
 
 @pytest.mark.parametrize("post", [WALK / "post.pop.yaml", None], ids=["audit", "plan"])
@@ -423,20 +490,28 @@ def test_python_entry_points_refuse_an_unknown_rule_in_the_loader(variant: str, 
         api.prepare_derivations(model, population)
 
 
-def test_prepared_operation_checks_by_backend(tmp_path: Path) -> None:
+PREPARED_LOCATOR = "$.steps[1].preconditions[id=pre_permitted]"
+
+
+def prepared_results(tmp_path: Path) -> dict[str, dict]:
     model_path = _write(tmp_path / "model.orm.json", TABLE["small_model"])
     population = _write(tmp_path / "population.json", TABLE["small_population"])
     model = load_model(model_path)
     steps = {"steps_schema": 1, "model": "small", "model_digest": transition_model_identity(model),
              "operations_digest": operations_digest(model.operations),
              "steps": [{"op": "record", "bindings": {"x": "a"}}]}
-    locator = "$.steps[1].preconditions[id=pre_permitted]"
     results = {}
     # Any executable gets Souffle past its runtime check. The operation request refuses before running it.
     for backend, options in (("python", {}), ("duckdb", {}), ("souffle", {"backend_runtime": sys.executable})):
         with api.prepare_derivations(model_path, population, backend=backend, **options) as snapshot:
-            results[backend] = snapshot.check_operations_result(steps, locators=[locator])
-    assert [(row["locator"], row["verdict"]) for row in results["python"]["verdicts"]] == [(locator, "pass")]
+            results[backend] = snapshot.check_operations_result(steps, locators=[PREPARED_LOCATOR])
+    return results
+
+
+def test_prepared_operation_checks_by_backend(tmp_path: Path) -> None:
+    results = prepared_results(tmp_path)
+    assert [(row["locator"], row["verdict"]) for row in results["python"]["verdicts"]] == [
+        (PREPARED_LOCATOR, "pass")]
     for backend in ("duckdb", "souffle"):
         assert (results[backend]["status"], results[backend]["reason"], results[backend]["verdicts"]) == (
             "refused", "unsupported-operation-backend", [])

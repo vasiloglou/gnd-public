@@ -1,7 +1,7 @@
 {
  "gnd": "0.7.8",
  "source": "92096d86 plus 3e9a9bae",
- "note": "Model warnings are left out. Fixture values are masked. Streams stop at 40 lines and lines at 400 characters.",
+ "note": "The loader's warnings are left out. Fixture values are masked. JSON is whole; text stops at 40 lines, lines at 400 characters.",
  "samples": {
   "coverage/control": {
    "argv": [
@@ -96,7 +96,7 @@
     "[object-type:approver] Approver is identified by ApproverName. reference={\"mode\":\"popular\",\"value_type\":\"approver_name\"} canonical={\"id\":\"approver\",\"kind\":\"entity\",\"name\":\"Approver\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"approver_name\"}}",
     "[object-type:approver_name] ApproverName is a value of type String. canonical={\"id\":\"approver_name\",\"kind\":\"value\",\"name\":\"ApproverName\",\"primitive\":\"String\"}",
     "[object-type:chain_id] ChainId is a value of type String. canonical={\"id\":\"chain_id\",\"kind\":\"value\",\"name\":\"ChainId\",\"primitive\":\"String\"}",
-    "[object-type:expense] Expense is identified by ExpenseId. reference={\"mode\":\"popular\",\"value_type\":\"expense_id\"} canonical={\"id\":\"expense\",\"kind\":\"entity\",\"name\":\"Expense\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"expense_id\"}}",
+    "[object-type:expense] Expense is identified by ExpenseId. reference={\"mode\":\"popular\",\"value_type\":\"expense_id\"} canonical={\"id\":\"<value>\",\"kind\":\"entity\",\"name\":\"Expense\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"expense_id\"}}",
     "[object-type:expense_id] ExpenseId is a value of type Integer. canonical={\"id\":\"expense_id\",\"kind\":\"value\",\"name\":\"ExpenseId\",\"primitive\":\"Integer\"}",
     "[object-type:expense_status] ExpenseStatus is a value of type String. canonical={\"id\":\"expense_status\",\"kind\":\"value\",\"name\":\"ExpenseStatus\",\"primitive\":\"String\"}",
     "[object-type:paid_on] PaidOn is a value of type Date. canonical={\"id\":\"paid_on\",\"kind\":\"value\",\"name\":\"PaidOn\",\"primitive\":\"Date\"}",
@@ -108,26 +108,26 @@
     "",
     "=== Fact Types ===",
     "[fact-type:chain_has_threshold] ApprovalChain has threshold ThresholdEur. reading=\"{ApprovalChain} has threshold {ThresholdEur}\" canonical={\"id\":\"chain_has_threshold\",\"reading\":\"{ApprovalChain} has threshold {ThresholdEur}\"}",
-    "[role:chain_has_threshold:chain] chain is played by ApprovalChain. canonical={\"object_type\":\"approval_chain\",\"role_name\":\"chain\"}",
+    "[role:chain_has_threshold:chain] chain is played by ApprovalChain. canonical={\"object_type\":\"approval_chain\",\"role_name\":\"<value>\"}",
     "[role:chain_has_threshold:threshold] threshold is played by ThresholdEur. canonical={\"object_type\":\"threshold_eur\",\"role_name\":\"threshold\"}",
     "[constraint:fact_types[chain_has_threshold]:uniqueness:c235a58757782c1b6ba7651b65ba53d94d678ad04a355393550da7879aac2910:0] [from explicit, confirmed; modality=alethic] Each combination of chain occurs at most once. source=explicit status=confirmed modality=alethic provenance={\"csdp_step\":4,\"user_quote\":\"A chain has one approval threshold.\"} canonical={\"id\":\"one_threshold_per_chain\",\"modality\":\"ale",
     "[fact-type:expense_approved_by] Expense is approved by Approver. reading=\"{Expense} is approved by {Approver}\" canonical={\"id\":\"expense_approved_by\",\"reading\":\"{Expense} is approved by {Approver}\"}",
-    "[role:expense_approved_by:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
+    "[role:expense_approved_by:expense] expense is played by Expense. canonical={\"object_type\":\"<value>\",\"role_name\":\"<value>\"}",
     "[role:expense_approved_by:approver] approver is played by Approver. canonical={\"object_type\":\"approver\",\"role_name\":\"approver\"}",
     "[constraint:fact_types[expense_approved_by]:uniqueness:8fce9333038404fbeea18c1678e5c3d9a8ba3c7e53298371b724919d155cba09:0] [from explicit, confirmed; modality=alethic] Each combination of expense occurs at most once. source=explicit status=confirmed modality=alethic provenance={\"csdp_step\":4,\"user_quote\":\"One approver signs off on an expense.\"} canonical={\"id\":\"one_approver_per_expense\",\"modality\"",
     "[fact-type:expense_has_status] Expense has status ExpenseStatus. reading=\"{Expense} has status {ExpenseStatus}\" canonical={\"id\":\"expense_has_status\",\"reading\":\"{Expense} has status {ExpenseStatus}\"}",
-    "[role:expense_has_status:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
+    "[role:expense_has_status:expense] expense is played by Expense. canonical={\"object_type\":\"<value>\",\"role_name\":\"<value>\"}",
     "[role:expense_has_status:status] status is played by ExpenseStatus. canonical={\"object_type\":\"expense_status\",\"role_name\":\"status\"}",
     "[constraint:fact_types[expense_has_status]:mandatory:e35deb6b00038277aacbad95066d809471a73a62ff4e219c432e518206e6479c:0] [from explicit, confirmed; modality=alethic] Each instance must play role expense. source=explicit status=confirmed modality=alethic provenance={\"csdp_step\":4,\"user_quote\":\"Every expense has a state from the moment it is filed.\"} canonical={\"modality\":\"alethic\",\"provenance\":{\"cs",
     "[constraint:fact_types[expense_has_status]:uniqueness:b00c01100a654454a0da0ac6b3282c345ab8f77c49d40501d7dcebbc7b9d495c:0] [from explicit, confirmed; modality=alethic] Each combination of expense occurs at most once. source=explicit status=confirmed modality=alethic provenance={\"csdp_step\":4,\"user_quote\":\"An expense is in exactly one state at a time.\"} canonical={\"id\":\"one_status_per_expense\",\"moda",
     "[fact-type:expense_has_tag] Expense is tagged Tag. reading=\"{Expense} is tagged {Tag}\" canonical={\"id\":\"expense_has_tag\",\"reading\":\"{Expense} is tagged {Tag}\"}",
-    "[role:expense_has_tag:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
+    "[role:expense_has_tag:expense] expense is played by Expense. canonical={\"object_type\":\"<value>\",\"role_name\":\"<value>\"}",
     "[role:expense_has_tag:tag] tag is played by Tag. canonical={\"object_type\":\"tag\",\"role_name\":\"tag\"}",
     "[fact-type:expense_is_urgent] Expense is urgent. reading=\"{Expense} is urgent\" canonical={\"id\":\"expense_is_urgent\",\"reading\":\"{Expense} is urgent\"}",
-    "[role:expense_is_urgent:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
+    "[role:expense_is_urgent:expense] expense is played by Expense. canonical={\"object_type\":\"<value>\",\"role_name\":\"<value>\"}",
     "[fact-type:expense_reimbursed] Expense is reimbursed ReimbursementAmount on PaidOn. reading=\"{Expense} is reimbursed {ReimbursementAmount} on {PaidOn}\" canonical={\"id\":\"expense_reimbursed\",\"reading\":\"{Expense} is reimbursed {ReimbursementAmount} on {PaidOn}\"}",
-    "[role:expense_reimbursed:expense] expense is played by Expense. canonical={\"object_type\":\"expense\",\"role_name\":\"expense\"}",
-    "[role:expense_reimbursed:amount] amount is played by ReimbursementAmount. canonical={\"object_type\":\"reimbursement_amount\",\"role_name\":\"amount\"}",
+    "[role:expense_reimbursed:expense] expense is played by Expense. canonical={\"object_type\":\"<value>\",\"role_name\":\"<value>\"}",
+    "[role:expense_reimbursed:amount] amount is played by ReimbursementAmount. canonical={\"object_type\":\"reimbursement_amount\",\"role_name\":\"<value>\"}",
     "... 76 more lines"
    ],
    "stderr": []
@@ -466,7 +466,7 @@
     "STEP 1 (approve_expense)",
     "STEP 2 (submit_expense_to_workday)",
     "COMPUTED POST",
-    "{\"facts\": {\"chain_has_threshold\": [{\"chain\": \"<value>\", \"threshold\": <value>}], \"expense_approved_by\": [{\"approver\": \"<value>\", \"expense\": <value>}, {\"approver\": \"<value>\", \"expense\": <value>}, {\"approver\": \"<value>\", \"expense\": <value>}], \"expense_has_status\": [{\"expense\": <value>, \"status\": \"<value>\"}, {\"expense\": <value>, \"status\": \"<value>\"}, {\"expense\": <value>, \"status\": \"<value>\"}, {\"expens",
+    "{\"facts\": {\"chain_has_threshold\": [{\"<value>\": \"<value>\", \"threshold\": <value>}], \"expense_approved_by\": [{\"approver\": \"<value>\", \"<value>\": <value>}, {\"approver\": \"<value>\", \"<value>\": <value>}, {\"approver\": \"<value>\", \"<value>\": <value>}], \"expense_has_status\": [{\"<value>\": <value>, \"status\": \"<value>\"}, {\"<value>\": <value>, \"status\": \"<value>\"}, {\"<value>\": <value>, \"status\": \"<value>\"}, {\"<val",
     "FRAME COMPARISON: not applicable -- post is computed",
     "POST-STATE"
    ],
@@ -569,21 +569,21 @@
    ],
    "exit": 0,
    "stdout": [
-    "FACT chain_has_threshold[0]: '<value>' has threshold '500'.",
-    "FACT expense_approved_by[0]: '42' is approved by '<value>'.",
-    "FACT expense_approved_by[1]: '43' is approved by '<value>'.",
-    "FACT expense_has_status[0]: '41' has status '<value>'.",
-    "FACT expense_has_status[1]: '42' has status '<value>'.",
-    "FACT expense_has_status[2]: '43' has status '<value>'.",
-    "FACT expense_has_status[3]: '44' has status '<value>'.",
-    "FACT expense_has_status[4]: '45' has status '<value>'.",
-    "FACT expense_has_tag[0]: '41' is tagged '<value>'.",
-    "FACT expense_has_tag[1]: '42' is tagged '<value>'.",
-    "FACT expense_has_tag[2]: '42' is tagged '<value>'.",
-    "FACT expense_is_urgent[0]: '42' is urgent.",
-    "FACT expense_reimbursed[0]: '42' is reimbursed '900' on '<value>'.",
-    "FACT expense_submitted_to_workday[0]: '42' is submitted to Workday as '<value>'.",
-    "FACT expense_submitted_to_workday[1]: '43' is submitted to Workday as '<value>'."
+    "FACT chain_has_threshold[0]: '<value>' has threshold '<value>'.",
+    "FACT expense_approved_by[0]: '<value>' is approved by '<value>'.",
+    "FACT expense_approved_by[1]: '<value>' is approved by '<value>'.",
+    "FACT expense_has_status[0]: '<value>' has status '<value>'.",
+    "FACT expense_has_status[1]: '<value>' has status '<value>'.",
+    "FACT expense_has_status[2]: '<value>' has status '<value>'.",
+    "FACT expense_has_status[3]: '<value>' has status '<value>'.",
+    "FACT expense_has_status[4]: '<value>' has status '<value>'.",
+    "FACT expense_has_tag[0]: '<value>' is tagged '<value>'.",
+    "FACT expense_has_tag[1]: '<value>' is tagged '<value>'.",
+    "FACT expense_has_tag[2]: '<value>' is tagged '<value>'.",
+    "FACT expense_is_urgent[0]: '<value>' is urgent.",
+    "FACT expense_reimbursed[0]: '<value>' is reimbursed '<value>' on '<value>'.",
+    "FACT expense_submitted_to_workday[0]: '<value>' is submitted to Workday as '<value>'.",
+    "FACT expense_submitted_to_workday[1]: '<value>' is submitted to Workday as '<value>'."
    ],
    "stderr": []
   },
@@ -625,9 +625,111 @@
     "question_literal"
    ],
    "exit": 0,
-   "stdout": [
-    "{\"clauses\": [{\"blocker\": {\"asserted_not_read\": false, \"derivation\": \"base\", \"fact_type\": \"question_mentions_literal\", \"ground\": false, \"index\": 0, \"kind\": \"atom\", \"near_miss_count\": 0, \"near_miss_truncated\": false, \"near_misses\": \"redacted\", \"roles\": {\"fact_type\": {\"bound\": false, \"variable\": \"$f\"}, \"literal\": {\"bound\": false, \"variable\": \"$l\"}, \"role\": {\"bound\": false, \"variable\": \"$r\"}}, \"sample"
-   ],
+   "stdout": {
+    "clauses": [
+     {
+      "blocker": {
+       "asserted_not_read": false,
+       "derivation": "base",
+       "fact_type": "question_mentions_literal",
+       "ground": false,
+       "index": 0,
+       "kind": "atom",
+       "near_miss_count": 0,
+       "near_miss_truncated": false,
+       "near_misses": "redacted",
+       "roles": {
+        "fact_type": {
+         "bound": false,
+         "variable": "$f"
+        },
+        "literal": {
+         "bound": false,
+         "variable": "$l"
+        },
+        "role": {
+         "bound": false,
+         "variable": "$r"
+        }
+       },
+       "sample_count": 1,
+       "samples": "redacted"
+      },
+      "clause_index": 0,
+      "descent": null,
+      "descent_stopped": "not-derived",
+      "steps": [
+       {
+        "count": 0,
+        "fact_type": "question_mentions_literal",
+        "index": 0,
+        "kind": "atom"
+       }
+      ],
+      "steps_after_blocker": "not-evaluated"
+     },
+     {
+      "blocker": {
+       "asserted_not_read": false,
+       "derivation": "base",
+       "fact_type": "question_compares",
+       "ground": false,
+       "index": 0,
+       "kind": "atom",
+       "near_miss_count": 0,
+       "near_miss_truncated": false,
+       "near_misses": "redacted",
+       "roles": {
+        "fact_type": {
+         "bound": false,
+         "variable": "$f"
+        },
+        "literal": {
+         "bound": false,
+         "variable": "$l"
+        },
+        "op": {
+         "bound": false,
+         "variable": "$op"
+        },
+        "role": {
+         "bound": false,
+         "variable": "$r"
+        }
+       },
+       "sample_count": 1,
+       "samples": "redacted"
+      },
+      "clause_index": 1,
+      "descent": null,
+      "descent_stopped": "not-derived",
+      "steps": [
+       {
+        "count": 0,
+        "fact_type": "question_compares",
+        "index": 0,
+        "kind": "atom"
+       }
+      ],
+      "steps_after_blocker": "not-evaluated"
+     }
+    ],
+    "exit_code": 0,
+    "fact_type": "question_literal",
+    "mode": "rule",
+    "order": "declared",
+    "reason": null,
+    "schema_version": "gnd-why-not/2",
+    "status": "blocked",
+    "unavailable": null,
+    "view": "redacted",
+    "work": {
+     "binding_cells": 0,
+     "joins": 0,
+     "pre_joins": 0,
+     "probes": 0
+    }
+   },
    "stderr": []
   },
   "why-not/A": {
@@ -640,9 +742,19 @@
     "question_literal"
    ],
    "exit": 3,
-   "stdout": [
-    "{\"clauses\": [], \"exit_code\": 3, \"fact_type\": null, \"mode\": null, \"order\": null, \"reason\": \"input-invalid\", \"schema_version\": \"gnd-why-not/2\", \"status\": \"refused\", \"unavailable\": null, \"view\": \"redacted\", \"work\": {}}"
-   ],
+   "stdout": {
+    "clauses": [],
+    "exit_code": 3,
+    "fact_type": null,
+    "mode": null,
+    "order": null,
+    "reason": "input-invalid",
+    "schema_version": "gnd-why-not/2",
+    "status": "refused",
+    "unavailable": null,
+    "view": "redacted",
+    "work": {}
+   },
    "stderr": []
   },
   "why-not/B": {
@@ -655,9 +767,19 @@
     "question_literal"
    ],
    "exit": 3,
-   "stdout": [
-    "{\"clauses\": [], \"exit_code\": 3, \"fact_type\": null, \"mode\": null, \"order\": null, \"reason\": \"input-invalid\", \"schema_version\": \"gnd-why-not/2\", \"status\": \"refused\", \"unavailable\": null, \"view\": \"redacted\", \"work\": {}}"
-   ],
+   "stdout": {
+    "clauses": [],
+    "exit_code": 3,
+    "fact_type": null,
+    "mode": null,
+    "order": null,
+    "reason": "input-invalid",
+    "schema_version": "gnd-why-not/2",
+    "status": "refused",
+    "unavailable": null,
+    "view": "redacted",
+    "work": {}
+   },
    "stderr": []
   },
   "diff/control": {
@@ -867,9 +989,21 @@
     "<tmp>/out"
    ],
    "exit": 0,
-   "stdout": [
-    "{\"version\": 1, \"kind\": \"souffle-export-result\", \"exit_code\": 0, \"status\": \"exported\", \"reason\": null, \"assurance\": \"none\", \"counts\": {\"fact_types\": 7, \"clauses\": 0, \"input_rows\": 15, \"encoded_cells\": 30, \"emission_visits\": 66}}"
-   ],
+   "stdout": {
+    "version": 1,
+    "kind": "souffle-export-result",
+    "exit_code": 0,
+    "status": "exported",
+    "reason": null,
+    "assurance": "none",
+    "counts": {
+     "fact_types": 7,
+     "clauses": 0,
+     "input_rows": 15,
+     "encoded_cells": 30,
+     "emission_visits": 66
+    }
+   },
    "stderr": []
   },
   "export-souffle/A": {
@@ -884,9 +1018,21 @@
     "<tmp>/out"
    ],
    "exit": 3,
-   "stdout": [
-    "{\"version\": 1, \"kind\": \"souffle-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"counts\": {\"fact_types\": 0, \"clauses\": 0, \"input_rows\": 0, \"encoded_cells\": 0, \"emission_visits\": 0}}"
-   ],
+   "stdout": {
+    "version": 1,
+    "kind": "souffle-export-result",
+    "exit_code": 3,
+    "status": "input-refused",
+    "reason": "input-invalid",
+    "assurance": "none",
+    "counts": {
+     "fact_types": 0,
+     "clauses": 0,
+     "input_rows": 0,
+     "encoded_cells": 0,
+     "emission_visits": 0
+    }
+   },
    "stderr": []
   },
   "export-souffle/B": {
@@ -901,9 +1047,21 @@
     "<tmp>/out"
    ],
    "exit": 3,
-   "stdout": [
-    "{\"version\": 1, \"kind\": \"souffle-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"counts\": {\"fact_types\": 0, \"clauses\": 0, \"input_rows\": 0, \"encoded_cells\": 0, \"emission_visits\": 0}}"
-   ],
+   "stdout": {
+    "version": 1,
+    "kind": "souffle-export-result",
+    "exit_code": 3,
+    "status": "input-refused",
+    "reason": "input-invalid",
+    "assurance": "none",
+    "counts": {
+     "fact_types": 0,
+     "clauses": 0,
+     "input_rows": 0,
+     "encoded_cells": 0,
+     "emission_visits": 0
+    }
+   },
    "stderr": []
   },
   "export-lean/control": {
@@ -917,9 +1075,24 @@
     "leanprover/lean4:v4.32.0"
    ],
    "exit": 2,
-   "stdout": [
-    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 2, \"status\": \"unsupported\", \"reason\": \"fragment-unsupported\", \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 0, \"fact_types\": 0, \"clauses\": 0, \"constraints\": 0, \"carrier_values\": 0, \"input_rows\": 0, \"emission_visits\": 0}}"
-   ],
+   "stdout": {
+    "version": 1,
+    "kind": "lean-export-result",
+    "exit_code": 2,
+    "status": "unsupported",
+    "reason": "fragment-unsupported",
+    "assurance": "none",
+    "proof_status": "unproved",
+    "counts": {
+     "object_types": 0,
+     "fact_types": 0,
+     "clauses": 0,
+     "constraints": 0,
+     "carrier_values": 0,
+     "input_rows": 0,
+     "emission_visits": 0
+    }
+   },
    "stderr": []
   },
   "export-lean/A": {
@@ -933,9 +1106,24 @@
     "leanprover/lean4:v4.32.0"
    ],
    "exit": 3,
-   "stdout": [
-    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 0, \"fact_types\": 0, \"clauses\": 0, \"constraints\": 0, \"carrier_values\": 0, \"input_rows\": 0, \"emission_visits\": 0}}"
-   ],
+   "stdout": {
+    "version": 1,
+    "kind": "lean-export-result",
+    "exit_code": 3,
+    "status": "input-refused",
+    "reason": "input-invalid",
+    "assurance": "none",
+    "proof_status": "unproved",
+    "counts": {
+     "object_types": 0,
+     "fact_types": 0,
+     "clauses": 0,
+     "constraints": 0,
+     "carrier_values": 0,
+     "input_rows": 0,
+     "emission_visits": 0
+    }
+   },
    "stderr": []
   },
   "export-lean/B": {
@@ -949,9 +1137,24 @@
     "leanprover/lean4:v4.32.0"
    ],
    "exit": 3,
-   "stdout": [
-    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 0, \"fact_types\": 0, \"clauses\": 0, \"constraints\": 0, \"carrier_values\": 0, \"input_rows\": 0, \"emission_visits\": 0}}"
-   ],
+   "stdout": {
+    "version": 1,
+    "kind": "lean-export-result",
+    "exit_code": 3,
+    "status": "input-refused",
+    "reason": "input-invalid",
+    "assurance": "none",
+    "proof_status": "unproved",
+    "counts": {
+     "object_types": 0,
+     "fact_types": 0,
+     "clauses": 0,
+     "constraints": 0,
+     "carrier_values": 0,
+     "input_rows": 0,
+     "emission_visits": 0
+    }
+   },
    "stderr": []
   },
   "export-lean-operation-free/control": {
@@ -965,9 +1168,24 @@
     "leanprover/lean4:v4.32.0"
    ],
    "exit": 0,
-   "stdout": [
-    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 0, \"status\": \"exported\", \"reason\": null, \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 1, \"fact_types\": 2, \"clauses\": 0, \"constraints\": 0, \"input_rows\": 2, \"carrier_values\": 1, \"emission_visits\": 7}}"
-   ],
+   "stdout": {
+    "version": 1,
+    "kind": "lean-export-result",
+    "exit_code": 0,
+    "status": "exported",
+    "reason": null,
+    "assurance": "none",
+    "proof_status": "unproved",
+    "counts": {
+     "object_types": 1,
+     "fact_types": 2,
+     "clauses": 0,
+     "constraints": 0,
+     "input_rows": 2,
+     "carrier_values": 1,
+     "emission_visits": 7
+    }
+   },
    "stderr": []
   },
   "export-lean-operation-free/A": {
@@ -981,9 +1199,24 @@
     "leanprover/lean4:v4.32.0"
    ],
    "exit": 3,
-   "stdout": [
-    "{\"version\": 1, \"kind\": \"lean-export-result\", \"exit_code\": 3, \"status\": \"input-refused\", \"reason\": \"input-invalid\", \"assurance\": \"none\", \"proof_status\": \"unproved\", \"counts\": {\"object_types\": 0, \"fact_types\": 0, \"clauses\": 0, \"constraints\": 0, \"carrier_values\": 0, \"input_rows\": 0, \"emission_visits\": 0}}"
-   ],
+   "stdout": {
+    "version": 1,
+    "kind": "lean-export-result",
+    "exit_code": 3,
+    "status": "input-refused",
+    "reason": "input-invalid",
+    "assurance": "none",
+    "proof_status": "unproved",
+    "counts": {
+     "object_types": 0,
+     "fact_types": 0,
+     "clauses": 0,
+     "constraints": 0,
+     "carrier_values": 0,
+     "input_rows": 0,
+     "emission_visits": 0
+    }
+   },
    "stderr": []
   },
   "export-ossie/control": {
@@ -1272,8 +1505,8 @@
    "exit": 0,
    "stdout": [
     "OK: wrote 1 conforming population(s) under <tmp>/out",
-    "  seed 10793744174796460733: <tmp>/out/conforming/model.orm.conforming.seed10793744174796460733.json (band 0, conforming)",
-    "  pool: conforming/pool.1ac18117556378b5.pool.json (1ac18117556378b5)"
+    "  seed 6936932460432573359: <tmp>/out/conforming/model.orm.conforming.seed6936932460432573359.json (band 0, conforming)",
+    "  pool: conforming/pool.9fa1d7d8527218d0.pool.json (9fa1d7d8527218d0)"
    ],
    "stderr": []
   },
@@ -1319,7 +1552,7 @@
    ],
    "exit": 3,
    "stdout": [
-    "ERROR at $.steps[1].bindings.expense: step 1 binds '<value>' to parameter 'expense' of 'approve_expense', declared 'expense' whose values are Integer [transition:binding-type]"
+    "ERROR at $.steps[1].bindings.expense: step 1 binds '<value>' to parameter '<value>' of 'approve_expense', declared '<value>' whose values are Integer [transition:binding-type]"
    ],
    "stderr": []
   },
@@ -1343,7 +1576,7 @@
    ],
    "exit": 3,
    "stdout": [
-    "ERROR at $.steps[1].bindings: step 1 binds ['expense'] for operation 'approve_expense', which declares ['approver', 'expense']; missing ['approver'] [transition:bindings-mismatch]"
+    "ERROR at $.steps[1].bindings: step 1 binds ['<value>'] for operation 'approve_expense', which declares ['approver', '<value>']; missing ['approver'] [transition:bindings-mismatch]"
    ],
    "stderr": []
   },
@@ -1367,7 +1600,7 @@
    ],
    "exit": 3,
    "stdout": [
-    "ERROR at $.steps[1].bindings: step 1 binds ['approver', 'expense', 'note'] for operation 'approve_expense', which declares ['approver', 'expense']; unexpected ['note'] [transition:bindings-mismatch]"
+    "ERROR at $.steps[1].bindings: step 1 binds ['approver', '<value>', 'note'] for operation 'approve_expense', which declares ['approver', '<value>']; unexpected ['note'] [transition:bindings-mismatch]"
    ],
    "stderr": []
   },
@@ -1503,7 +1736,7 @@
    "kind": "precondition",
    "modality": "alethic",
    "verdict": "fail",
-   "message": "step 1 (submit_expense_to_workday) requires expense_has_status to hold for {'expense': <value>, 'status': '<value>'}, and it does not",
+   "message": "step 1 (submit_expense_to_workday) requires expense_has_status to hold for {'<value>': <value>, 'status': 'approved'}, and it does not",
    "reason_code": null,
    "offending_facts": [],
    "direction": null,
@@ -1517,7 +1750,7 @@
    "kind": "retract-target",
    "modality": "alethic",
    "verdict": "fail",
-   "message": "step 1 (clear_tags) retracts expense_has_tag matching {'expense': <value>}, and no fact matches",
+   "message": "step 1 (clear_tags) retracts expense_has_tag matching {'<value>': <value>}, and no fact matches",
    "reason_code": null,
    "offending_facts": [],
    "direction": null,
@@ -1525,13 +1758,103 @@
    "obligation": null,
    "value": null
   },
-  "session-evolve-prepared/tests": {
-   "tests": [
-    "test_session_keeps_a_denied_walk_and_replays_the_accepted_retry",
-    "test_diff_and_evolve_treat_a_changed_operation_differently",
-    "test_prepared_operation_checks_by_backend"
+  "check-operations-result": {
+   "python": {
+    "backend": "python",
+    "kind": "operations",
+    "status": "ok",
+    "reason": null,
+    "verdicts": [
+     {
+      "locator": "$.steps[1].preconditions[id=pre_permitted]",
+      "operation": "record",
+      "step": 1,
+      "kind": "precondition",
+      "modality": "alethic",
+      "verdict": "pass",
+      "reason_code": null
+     }
+    ]
+   },
+   "duckdb": {
+    "backend": "duckdb",
+    "kind": "operations",
+    "status": "refused",
+    "reason": "unsupported-operation-backend",
+    "verdicts": []
+   },
+   "souffle": {
+    "backend": "souffle",
+    "kind": "operations",
+    "status": "refused",
+    "reason": "unsupported-operation-backend",
+    "verdicts": []
+   }
+  },
+  "evolve/changed-operation": {
+   "error": "EvolutionOperationsGatedError",
+   "message": "evolution operations gated: this proposal modifies, renames or deletes the operation(s) ['attach_review_note']. `gnd evolve` owns additive operation deltas only; for this one, hand-edit the model, confirm `gnd validate` exits 0, run a review panel over the diff, and append a record citing both."
+  },
+  "conformance/changed-operation": {
+   "argv": [
+    "gnd",
+    "conformance",
+    "<tmp>/model.orm.json",
+    "<tmp>/project"
    ],
-   "result": "3 passed"
+   "exit": 13,
+   "stdout": [
+    "conformance for model.orm.json (11 recorded file(s))",
+    "  integrity: 0 finding(s)",
+    "  currency: 1 finding(s)",
+    "  structural: 0 finding(s)",
+    "  architecture: 0 finding(s)",
+    "",
+    "architecture declaration: architecture.contract.yaml sha256 39304253d2e1612d439bc307d1b70aa33f245659b9fa5ff079024923fe483e8d",
+    "  declared: 0 module(s), 0 symbol(s), 4 artifact(s), 0 artifact requirement(s), 0 entry point(s), 0 smoke row(s)",
+    "  scanned: 1 file(s) whose bytes assertion #4 obtained",
+    "    architecture.contract.yaml",
+    "",
+    "DRIFT [model-digest-mismatch] model.orm.json: the model moved and the code did not: model.orm.json hashes to 49f4030a60ff… now, and the manifest was written against 72bfa77fc3c9…. Re-run `gnd codegen` to bring the generated project back to the model",
+    "",
+    "unexamined by integrity: 4 file(s) not digest-gated",
+    "  architecture.contract.yaml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  pyproject.toml [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  references/gnd-model-orm-notes.md [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  test_architecture_smoke_transition_expense.py [extension] — extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "",
+    "limits of a green result:",
+    "  manifest-co-edit: a manifest cannot record its own digest, so an edit to a derived file that is CO-EDITED with its manifest entry is undetectable by digest comparison; this is an integrity bound, not tamper evidence (gnd doctor has the identical limit)",
+    "  extension-unexamined: extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+    "  green-is-not-correctness: a green digest comparison says the derived surface is unedited and current, never that the generated code is correct (G-08)",
+    "  structural-surface-only: assertion #3 binds the NAMES and SIGNATURES of the emitted tools to the fact types and role names that the model declares; it does not read a function body. A tool whose name and parameters agree with the model may still compute the wrong thing, and the only check that catches that is the runtime verifier over the population the generated agent actually produces",
+    "  architecture-static-only: assertion #4 checks declared paths, module-level positional shape, fact-type membership, recognized path expressions and whole-AST flag or subcommand string presence without executing project code; string presence does not prove argparse wiring, declared exits are unverified without smoke rows, unrecognized expressions and cross-module indirection are not guessed, compu"
+   ],
+   "stderr": []
+  },
+  "plan-app/attempt-1": {
+   "exit": 1,
+   "checks": [
+    {
+     "where": "state 1",
+     "check": "prerequisites_first",
+     "status": "violated"
+    },
+    {
+     "where": "state 2",
+     "check": "prerequisites_first",
+     "status": "violated"
+    },
+    {
+     "where": "state 3",
+     "check": "prerequisites_first",
+     "status": "violated"
+    }
+   ]
+  },
+  "plan-app/attempt-3": {
+   "exit": 0,
+   "checks": []
   },
   "session/result": {
    "acceptance_modes": [
@@ -1539,7 +1862,7 @@
    ],
    "attempt_count": 2,
    "best_attempt": 2,
-   "best_attempt_manifest_sha256": "e805e9a72e7fb55379a7f1167622d468dec4949e43a48cc1cc3cd6ca5da46e1d",
+   "best_attempt_manifest_sha256": "c8e0a5e6216fcbc740e375730504f52ada13cb9a208ba8862927798fede3c520",
    "best_candidate_sha256": "e1c9c3bcd9cd170d2ee9078895fa4390685ce5926d8e105cf674c3aac7599013",
    "best_ranking": [],
    "contract_sha256": "7c859307aec3fd023f00038345f6254f06ce30b4aaa11d920e2f3d5e663138a2",
@@ -1547,7 +1870,7 @@
    "ranking_policy": null,
    "redaction": null,
    "referenced_evidence_digests": {
-    "attempt_manifest_sha256": "e805e9a72e7fb55379a7f1167622d468dec4949e43a48cc1cc3cd6ca5da46e1d"
+    "attempt_manifest_sha256": "c8e0a5e6216fcbc740e375730504f52ada13cb9a208ba8862927798fede3c520"
    },
    "run_id": "run-0001",
    "schema_version": 6,

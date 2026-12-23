@@ -9,14 +9,14 @@ This page says what each GND tool does today with an operation walk, and what it
 1. **Walks work the same in the CLI and Python.** `gnd check` and `gnd.api.transition` return equal reports, equal refusals and equal error locations.
 2. **No tool supports trace rules.** Almost every tool refuses an unknown rule, but only because one shared schema refuses unknown keys. None has a check of its own. Once the schema accepts a trace rule, that protection disappears everywhere at the same moment.
 3. **`gnd export pyrel` already lacks the protection.** It exits 0 on a model that `gnd validate` rejects, and the exported program admits the model too.
-4. **Nine rows leave operations out without saying so, and two more drop the rules inside them.** `codegen` and `extract` list each operation's reading and parameters but not its preconditions, effects or dynamic rules. These eleven will drop trace rules silently unless they get an explicit refusal first.
+4. **Eight rows never mention operations, two more drop the rules inside them, and one carries them unused.** `codegen` and `extract` list each operation's reading and parameters but not its preconditions, effects or dynamic rules. `export-pyrel` embeds the whole model and never reads its operations. These eleven will drop trace rules silently unless they get an explicit refusal first.
 5. **`gnd coverage --transition` cannot read the walk reports that `gnd check` writes.**
 
 ## How to read the rows
 
 Every row was run by `tests/test_trace_tool_compatibility.py` against `tests/fixtures/trace-compatibility/consumers.json`. Output is in [samples.json](../evidence/phase-1/samples.json) under the row ID, written by [make_samples.py](../evidence/phase-1/make_samples.py), which stops if a run disagrees with the table. "Version" is the report or format version seen in the run. All rows are GND 0.7.8.
 
-- **Walk decision**: `supported`, `operations only`, `omits with notice`, `silent`, `refuses`, `absent`. A `silent` row mentions no operation in its output or files. The loader's own warnings about single dynamic rules are not counted as a notice.
+- **Walk decision**: `supported`, `operations only`, `omits with notice`, `silent`, `refuses`, `absent`. A `silent` row says nothing about operations being left out. The loader's own warnings about single dynamic rules are not counted as a notice. Each other word is used as the plan defines it.
 - **Unknown rule**: result for a key at the top of the model (A) and inside an operation (B). `refuses (loader)` means exit 3 from the shared schema, with `jsonschema:additionalProperties` for A and `jsonschema:unevaluatedProperties` for B. The plan defines each value.
 - The **negative case** is the A and B run unless the row names another.
 
@@ -26,7 +26,7 @@ Every row was run by `tests/test_trace_tool_compatibility.py` against `tests/fix
 |---|---|---|---|---|---|---|
 | B1 `coverage` | Census of model elements | `src/gnd/commands/checking.py` `_cmd_coverage`; `src/gnd/coverage.py` `build_coverage` | census text | operations only: lists 13 operations as unclaimed | refuses (loader) | Refuse, or list trace rules as elements |
 | B1 `coverage --transition` | Walk report as evidence | `src/gnd/coverage.py` `_accepted_schema_versions` | accepts 3 or 4, by model | refuses versions 7 and 8, exit 3, "transition evidence requires 3" | not reached | **Gap G2** |
-| B1 `verbalize-model` | Review text | `src/gnd/model_verbalization.py` `render_model_verbalization` | text | operations only: renders each operation with its quote | refuses (loader) | Refuse until it renders them |
+| B1 `verbalize-model` | Review text | `src/gnd/model_verbalization.py` `render_model_verbalization` | text | operations only: renders every operation, with a quote where the model has one (six quotes here; nine of 13 operations have none) | refuses (loader) | Refuse until it renders them |
 | B1 `extract` | Extraction bundle | `src/gnd/extract/service.py` `_cmd_extract` | bundle | operations only, incomplete: `verbalization.txt` lists readings and parameters; preconditions, effects and dynamic rules are dropped without a notice | refuses (loader) | Refuse |
 | B2 `validate` | Model check | `src/gnd/commands/checking.py` `_cmd_validate` | text | operations only | refuses (loader) | **Must support** |
 | B2 `validate-trace` | Digests and compiled obligations | `src/gnd/output.py` `_print_trace` | text | operations only: prints both digests a walk must carry | refuses (loader) | **Must support** |
@@ -38,9 +38,9 @@ Every row was run by `tests/test_trace_tool_compatibility.py` against `tests/fix
 | B5 `why-not` | Missing derived fact | `src/gnd/witness/why_not.py` `explain` | `gnd-why-not/2` | silent | refuses, exit 3, `input-invalid` | Refuse with a cause |
 | B6 `diff` | Two models | `src/gnd/diff.py` `diff_models` | `gnd-diff/1` | silent: a changed precondition gives different model digests and only `implies` rows, exit 0 | refuses, exit 3, `diff:invalid-model` | **Gap G4** |
 | B6 `compose` | Several populations into one | `src/gnd/commands/checking.py` `_cmd_compose` | record | not applicable: its input is anchored facts. Run on the packaged composition model, which has no operations | A refuses, exit 3, "invalid model"; B was not run | Refuse with a cause |
-| B7 `export-pyrel` | Standalone checker | `src/gnd/export/emit.py` `render_pyrel`; `src/gnd/export/pyrel_runtime.py` `admit_model` | program | silent | **accepts, exit 0 (A and B)** | **Gap G1** |
-| B7 `export-pyrel-rules-duckdb` | Rules program | `src/gnd/export/pyrel_rules.py` `_plan_checks` | program | operations only: holds every operation and precondition and has a `--steps` option; it was not run | refuses (loader) | Refuse |
-| B7 `export-pyrel-rules-lqp` | Rules program | same | program | operations only: holds the same rules but has no `--steps` option, so it judges no walk; not run | refuses (loader) | Refuse |
+| B7 `export-pyrel` | Standalone checker | `src/gnd/export/emit.py` `render_pyrel`; `src/gnd/export/pyrel_runtime.py` `admit_model` | program | silent: the program embeds the model with its operations, never reads them, and says nothing | **accepts, exit 0 (A and B)**, and carries the unknown rule | **Gap G1** |
+| B7 `export-pyrel-rules-duckdb` | Rules program | `src/gnd/export/pyrel_rules.py` `_plan_checks` | program | operations only: holds every operation and precondition and accepts `--steps`. Only its argument handling was run, not PyRel | refuses (loader) | Refuse |
+| B7 `export-pyrel-rules-lqp` | Rules program | same | program | operations only: holds the same rules but rejects `--steps`, so it judges no walk. Only its argument handling was run | refuses (loader) | Refuse |
 | B7 `export-souffle` | Derivation bundle | `src/gnd/export/souffle.py` manifest `excluded` | bundle 1 | omits with notice: `"operations": "all"` in the bundle manifest. The console result does not say it | refuses, exit 3, `input-invalid` | Refuse with a cause |
 | B7 `export-lean` | Finite Lean model | `src/gnd/export/lean.py` `classify` | result 1 | refuses, exit 2, `fragment-unsupported` | refuses earlier: the control itself is refused | Keep |
 | B7 `export-lean-operation-free` | Same, on a model without operations | same | result 1 | not applicable to this control | A refuses, exit 3, `input-invalid`; B refuses earlier | Refuse with a cause |
@@ -69,7 +69,7 @@ Every row was run by `tests/test_trace_tool_compatibility.py` against `tests/fix
 | B6 | Old walk, new signature | `src/gnd/transition.py` `verify_digests` | steps 1 | refuses, exit 3, `transition:operations-digest-mismatch` | not applicable | A parameter was added |
 | B6 | Migration | gnd-migrate skill | n/a | not applicable: it updates version pins and prompts. No code migrates models, walks or reports | not applicable | n/a |
 | B7 | `check_operations_result` | `src/gnd/operation_backends.py` `check_selected_operations` | in process | Python supported. DuckDB and Soufflé refuse. PyRel needs its own interpreter and was not run | refuses (loader), run through `prepare_derivations` | DuckDB and Soufflé: `unsupported-operation-backend` |
-| B10 | Packaged plan apps | `src/gnd/examples/plan_apps/core.py` `Example` | n/a | supported: they check a proposed walk through Python and an exported program before acting on the example's own state | refuses (loader), run through `Example.digests` | A and B raise `ModelValidationError` |
+| B10 | Packaged plan apps | `src/gnd/examples/plan_apps/core.py` `check`, `Example` | n/a | supported with the GND backend: the course app rejects attempt 1 and accepts attempt 3. It uses one backend per run; its PyRel backend was not run | refuses (loader), run through `Example.digests` | Attempt 1 breaks `prerequisites_first`; A and B raise `ModelValidationError` |
 | B10 | Dispatch of real actions | none in the GND runtime. The host program calls its own tools | n/a | absent. `gnd exp run` starts an agent process and judges the files it leaves; it does not mediate calls | absent | n/a |
 | B10 | MCP adapter | none | n/a | absent: `git grep -nwi mcp -- 'src/gnd/*.py'` returns nothing | absent | n/a |
 

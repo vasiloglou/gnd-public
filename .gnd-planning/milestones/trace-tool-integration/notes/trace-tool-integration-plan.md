@@ -117,11 +117,11 @@ A trace rule format, evaluator, monitor, proxy or MCP adapter; requiring every b
 
 ## 8. Execution and approval
 
-`auto=true` covers the plan, spec and close rulings of this milestone. The maintained light panel reviews the plan and the close. The code quorum is three; this project's bar is four reviewers, so a gate needs four valid responses. One completed round per gate. Round 1 of the plan review failed its quorum; repeating it needs the owner's or the coordinating session's go-ahead.
+`auto=true` covers the plan, spec and close rulings of this milestone. The maintained light panel reviews the plan and the close. The code quorum is three; this project's bar is four reviewers, so a gate needs four valid responses. One completed round per gate. Round 1 of the plan review failed its quorum; the coordinating session authorized round 2 on December 23, 2026, with no third round.
 
 Each phase diff gets one independent reviewer in a different tool, with an unseen legal input, and the record says it was one reviewer. Required private token capture follows the workflow; its setup needs the owner's own consent. Work is committed on the local topic branch. Pushing, pull requests, GitHub posts, merge, certification, releases and paid live-model experiments are not authorized.
 
-dvt-plan-review {"driver":"claude"}
+dvt-plan-review {"driver":"claude","decision":"owner selected","rounds":[1,2],"budget":2,"stop":"Stop after round 2 whatever its result; below four valid responses the gate stays open"}
 
 ## 9. Verification
 

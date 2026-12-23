@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/trace-tool-integration/notes/trace-tool-integration-plan.md",
+    "sha256": "aa3f1400009435e757f1f3114d71e3b8df2b55398a4d6693f27c86d09a9723ce",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Trace tool compatibility plan",
+    "criteria": [
+      "MVP first: distinguish blocking, hardening and completeness. Only report a blocking issue if it prevents the scoped observable outcome. No concerns is a valid answer.",
+      "Check the plan against the existing source on this revision, including gnd.api, gnd.commands.checking, gnd.transition, gnd.operation_backends, gnd.exp.session_replay, gnd.export, gnd.codegen, gnd.conformance and gnd.evolve. Cite a concrete false statement about the code, a missing consumer of operation walks, or a named symbol or path that does not exist.",
+      "Check that criteria C1, C2 and C3 can each be satisfied and can each fail. Check that the decision vocabulary and the unknown-rule probe can tell explicit refusal from a silent drop for every boundary B1 to B10.",
+      "Check phase dependencies, the split of work with milestones 19, 21, 22 and 24, the documentation requirement and the delegated answer in section 10. Restrict concerns to the named scope. Do not ask for a trace rule format, evaluator or monitor here.",
+      "Return the required JSON Lines schema exactly; one head then concern objects. No prose outside JSON objects."
+    ]
+  }
+}

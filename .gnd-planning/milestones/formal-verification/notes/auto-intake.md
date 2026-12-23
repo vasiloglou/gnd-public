@@ -1,0 +1,23 @@
+# Intake for formal-verification
+
+## December 23, 2026
+
+The coordinating session relayed these owner decisions, made on December 23, 2026 by selecting options there. This session did not hear them from the owner directly.
+
+- Approvals: "All eight, auto=true". Plan, spec and close rulings are delegated for this milestone. Open questions take the most conservative answer and are recorded for the owner.
+- Reviews: "Light panel" for every plan and close, using the maintained GND panel.
+- Documentation: "Full user docs", including an extended Lean tutorial.
+
+Not authorized: merging, pushing, pull requests, posting on GitHub, certification, releases, paid live-model experiments, and deleting other branches or worktrees. Commits stay on the local branch `claude/formal-verification-ff8245`.
+
+## Entry checks on December 23, 2026
+
+| Check | Result | Handling |
+|---|---|---|
+| Workflow selection | `milestone`, exit 0 | Continue |
+| Usage capture | No hook is configured on this machine | Setup changes owner settings. Asked through the coordinating session. Implementation waits |
+| Commit hook readiness | Exit 1, not installed in this clone | Same question |
+| Phase diff reviewer | Not named in the owner's review decision | Same question |
+| Component admission | Exit 2, `ambiguous_scope` on `.claude/skills/components/scripts/python_reach.py` | The project rules say to skip the shared text's component-index steps. The catalog in `dev/components/` is still kept current. Reported to the coordinating session |
+| Decision adoption | `incremental` by default | Procedural. The example adds no GND decision and changes no model |
+| Panel credentials | Names loaded and OpenRouter accepted the key | Ready |

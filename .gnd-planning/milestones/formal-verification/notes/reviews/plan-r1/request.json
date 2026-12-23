@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/formal-verification/notes/formal-verification-plan.md",
+    "sha256": "2242106d839c5d23a9ce6f556f3bbea7524d20b49a32251c749ca7b969328c15",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "First Lean agreement proof, issue 452",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Report a concern only with one concrete location in the plan and an observable consequence. Consult src/gnd/export/lean.py, src/gnd/export/lean_runtime.py, src/gnd/examples/release_governance and docs/runtimes/lean.md where needed.",
+      "Look for a way the plan could report proved for a false or different statement, accept a candidate that depends on the reference rule, accept stale evidence after the rule changes, or report a disagreement GND did not reproduce.",
+      "Check that proved, disagreement and inconclusive stay distinct, that the stated trust boundary is honest, and that each deliverable can be implemented and can fail its own check.",
+      "Scope is the first experiment in issue 452 only. Do not request a general verifier, a Python parser, a new CI gate, exporter changes or later roadmap items."
+    ]
+  }
+}

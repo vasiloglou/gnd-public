@@ -21,3 +21,9 @@ Not authorized: merging, pushing, pull requests, posting on GitHub, certificatio
 | Component admission | Exit 2, `ambiguous_scope` on `.claude/skills/components/scripts/python_reach.py` | The project rules say to skip the shared text's component-index steps. The catalog in `dev/components/` is still kept current. Reported to the coordinating session |
 | Decision adoption | `incremental` by default | Procedural. The example adds no GND decision and changes no model |
 | Panel credentials | Names loaded and OpenRouter accepted the key | Ready |
+
+## Status after plan review round 1, December 23, 2026
+
+- **Gate:** plan review. **Failure:** the light panel exited 16 with two valid responses. See [the round](reviews/plan-r1/FINDINGS.md).
+- **To resume:** a panel that reaches quorum. The process-cleanup race in `gnd.process` disables two seats and needs its own fix, which is outside this milestone. The owner or the coordinating session decides on the fix and on a second round.
+- **Also open:** usage capture, the commit hook and the phase diff reviewer. No implementation file exists.

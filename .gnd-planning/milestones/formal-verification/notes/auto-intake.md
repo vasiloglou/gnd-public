@@ -48,3 +48,10 @@ Not answered yet: whether Codex may review the phase diff.
 ## Owner answer in this session, December 23, 2026
 
 Asked "Are three valid reviews enough for this plan gate?", the owner typed "yes" here. It covers this plan gate only. The phase diff reviewer and the bar for the close panel are not covered.
+
+## Owner answers in this session, December 23, 2026, before the phase review
+
+Selected in the question dialog.
+
+- Phase diff review: "Yes, up to two". Codex may read this milestone's diff, read-only, on the owner's existing login. A second review only if a blocking finding has to be repaired.
+- Close panel: "Three is enough". One light panel run. Stop and report below three valid responses.

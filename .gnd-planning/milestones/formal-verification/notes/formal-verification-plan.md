@@ -1,6 +1,6 @@
 # Prove one release decision agrees with one exported GND rule
 
-Draft r1 · December 23, 2026 · 1 phase · [Milestone 33](https://github.com/vasiloglou/gnd-public/milestone/33) · [Issue #452](https://github.com/vasiloglou/gnd-public/issues/452). Plan review has not run. Base `92096d86c28f5fb79ae5300438fccae1340a1d20`. Authority is recorded in the [intake](auto-intake.md).
+Draft r2 · December 23, 2026 · 1 phase · [Milestone 33](https://github.com/vasiloglou/gnd-public/milestone/33) · [Issue #452](https://github.com/vasiloglou/gnd-public/issues/452). Plan review [round 1](reviews/plan-r1/FINDINGS.md) reached no quorum, so no panel opinion exists yet. Base `92096d86c28f5fb79ae5300438fccae1340a1d20`. Authority is recorded in the [intake](auto-intake.md).
 
 GND exports a finite policy to Lean and leaves its obligations unproved. This milestone supplies one worked proof beside that export. A small executable decision, written independently of the policy, is proved to return the same Boolean as the exported `approved_requested` rule for every well-typed population over the five declared release IDs. A deliberately wrong decision is refuted with an example that GND's own checker reproduces.
 
@@ -8,7 +8,7 @@ The first useful result is one command that reads a verified bundle and reports 
 
 dvt-mvp {"version":1,"outcome":"Report a checked proof that the release decision agrees with approved_requested on every well-typed population","core":["phase-1"],"requirement":"C1","command":"uv run pytest -q -m proof tests/test_decision_proof.py::test_native_agreement_is_proved --tb=short","expected":"Outcome proved, the exact universal statement, and only approved axioms","checkpoint":"first focused run"}
 
-dvt-plan-review {"driver":"claude"}
+dvt-plan-review {"driver":"claude","decision":"owner selected","rounds":[1,2],"budget":2,"stop":"No third round. Stop and report if round 2 also misses four valid responses"}
 
 dvt-close {"phases":["phase-1"],"questions":["Who owns running the proved function in an application?"],"requirements":{"C1":"uv run pytest -q -m proof tests/test_decision_proof.py --tb=short","C2":"uv run python tools/run_tutorials.py --group runtime-lean --lane lean"},"slow":{"command":"uv run pytest -q -m \"evidence or census\"","trigger":"Explicit owner request","reason":"No historical bytes or census inputs change"}}
 
@@ -141,7 +141,7 @@ A Python parser, a general program verifier, a new `gnd` command, a new CI requi
 
 ## 8. Execution and review
 
-The owner delegated plan, spec and close rulings with `auto=true` and selected the light panel for the plan and the close. At most one further panel per gate, and only for a missing quorum or a verified blocking repair. Stop when most findings are completeness or a repair causes the next finding. The phase diff has one reviewer in a different tool where the owner permits it. Merge, push, pull requests, publication and certification are not authorized.
+The owner delegated plan, spec and close rulings with `auto=true` and selected the light panel for the plan and the close. A gate needs four valid responses. The plan gate has a budget of two rounds. The close may take one further round, only for a missing quorum or a verified blocking repair. Stop when most findings are completeness or a repair causes the next finding. The phase diff has one reviewer in a different tool where the owner permits it. Merge, push, pull requests, publication and certification are not authorized.
 
 ## 9. Verification
 

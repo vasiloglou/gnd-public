@@ -27,3 +27,14 @@ Not authorized: merging, pushing, pull requests, posting on GitHub, certificatio
 - **Gate:** plan review. **Failure:** the light panel exited 16 with two valid responses. See [the round](reviews/plan-r1/FINDINGS.md).
 - **To resume:** a panel that reaches quorum. The process-cleanup race in `gnd.process` disables two seats and needs its own fix, which is outside this milestone. The owner or the coordinating session decides on the fix and on a second round.
 - **Also open:** usage capture, the commit hook and the phase diff reviewer. No implementation file exists.
+
+## Owner answers relayed on December 23, 2026
+
+The coordinating session reports that the owner answered there by selecting options.
+
+- Usage capture: "Install capture". The coordinating session installed the hooks and armed this worktree. The entry check in this session exited 0 on the first captured prompt.
+- Commit hook: "Install the hook". Delivered by merging the coordinating session's local branch at `c9d6507e`, which also fixes the process-exit race.
+- Plan review: a second light round. Four valid responses are required. No third round.
+- Component admission: following the project rules and keeping `dev/components` current is accepted by the coordinating session.
+
+Not answered yet: whether Codex may review the phase diff.

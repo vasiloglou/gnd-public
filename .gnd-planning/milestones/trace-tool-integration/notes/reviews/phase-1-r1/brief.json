@@ -1,0 +1,50 @@
+{
+  "base": "76333aca1668fd0866dfd89ab4e122a1d8dfc4b4",
+  "base_commit": "76333aca1668fd0866dfd89ab4e122a1d8dfc4b4",
+  "claims": [
+    "Every consumer row has an owner, version, negative case and two decisions, and no row rests on a shared parser alone",
+    "Rows marked silent really say nothing about operations, and gnd export pyrel really accepts both unknown-rule models",
+    "The loader census is complete and its exclusions are stated honestly",
+    "The step finding, receipt, session replay and coverage claims match the source"
+  ],
+  "created": "2026-12-23T18:52:28.774306+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "84cee14fcbe08c1eeb9335a8a2d8fa0009d1dabca36f6797a2332640fe41222e"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json",
+      "sha256": "59bc57c659a74a8b01822da2c4cf9323eb8c3e032e10b0a1ec0b14a0b8a7fc08"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md",
+      "sha256": "706a50adfa50b89ee7f64b9b374dc88fd2721a40dab32d01df48873cf3f5210e"
+    },
+    {
+      "path": "tests/fixtures/trace-compatibility/consumers.json",
+      "sha256": "72439915aa337bc22cafee46563bdaf9985ea21553a5e52bbc5f8c1d70aef5d3"
+    },
+    {
+      "path": "tests/test_trace_tool_compatibility.py",
+      "sha256": "05c261806de5780b5d8f0899453e7a8dbe5cca6a75890cd60e6a82face03fba8"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/phase-1-spec.md",
+      "sha256": "17b218ede2ac2c14e98fcf3bdc109556745d8a6884a60849701d5f833ca3f45c"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/trace-tool-integration-plan.md",
+      "sha256": "cf598444909ec491f94ff4748024e4cd072e78965bbe925849c7e8b3d3c37a50"
+    }
+  ],
+  "head": "0255a2c0e478f17901c135fe66529c7aa2ce507a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Is every decision in notes/tool-compatibility.md supported by the run or the code it cites, and can each test fail if the behaviour it describes changes?",
+  "subject": "phase",
+  "version": 1
+}

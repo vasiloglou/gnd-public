@@ -1,6 +1,6 @@
 # Prove one release decision agrees with one exported GND rule
 
-Draft r2 · December 23, 2026 · 1 phase · [Milestone 33](https://github.com/vasiloglou/gnd-public/milestone/33) · [Issue #452](https://github.com/vasiloglou/gnd-public/issues/452). Plan review [round 1](reviews/plan-r1/FINDINGS.md) reached no quorum, so no panel opinion exists yet. Base `92096d86c28f5fb79ae5300438fccae1340a1d20`. Authority is recorded in the [intake](auto-intake.md).
+Draft r3 · December 23, 2026 · 1 phase · [Milestone 33](https://github.com/vasiloglou/gnd-public/milestone/33) · [Issue #452](https://github.com/vasiloglou/gnd-public/issues/452). Plan review [round 2](reviews/plan-r2/FINDINGS.md) read draft r2 and returned three valid responses of the four the project requires. This draft repairs its findings, marked (p2), and no reviewer has read the repairs. No ruling exists. Base `92096d86c28f5fb79ae5300438fccae1340a1d20`. Authority is recorded in the [intake](auto-intake.md).
 
 GND exports a finite policy to Lean and leaves its obligations unproved. This milestone supplies one worked proof beside that export. A small executable decision, written independently of the policy, is proved to return the same Boolean as the exported `approved_requested` rule for every well-typed population over the five declared release IDs. A deliberately wrong decision is refuted with an example that GND's own checker reproduces.
 
@@ -10,7 +10,7 @@ dvt-mvp {"version":1,"outcome":"Report a checked proof that the release decision
 
 dvt-plan-review {"driver":"claude","decision":"owner selected","rounds":[1,2],"budget":2,"stop":"No third round. Stop and report if round 2 also misses four valid responses"}
 
-dvt-close {"phases":["phase-1"],"questions":["Who owns running the proved function in an application?"],"requirements":{"C1":"uv run pytest -q -m proof tests/test_decision_proof.py --tb=short","C2":"uv run python tools/run_tutorials.py --group runtime-lean --lane lean"},"slow":{"command":"uv run pytest -q -m \"evidence or census\"","trigger":"Explicit owner request","reason":"No historical bytes or census inputs change"}}
+dvt-close {"phases":["phase-1"],"questions":["Who owns running the proved function in an application?"],"requirements":{"C1":"uv run pytest -q -m proof tests/test_decision_proof.py --tb=short","C1-offline":"uv run pytest -q tests/test_decision_proof.py --tb=short","C2":"uv run python tools/run_tutorials.py --group runtime-lean --lane lean"},"slow":{"command":"uv run pytest -q -m \"evidence or census\"","trigger":"Explicit owner request","reason":"No historical bytes or census inputs change"}}
 
 ## 0. Binding design rules
 
@@ -50,7 +50,11 @@ Each probe ran in a private scratch folder under Lean 4.34.0 (commit `293d5d0c`)
 | Same witness, selected subset reversed | `approved_requested` passes, the run still exits 1 |
 | Reversed model exported again | The predicate is still `c2` and `source-map.json` is byte-identical |
 
-The last two rows decide the design. Symbol names and the source map cannot detect a changed rule, and an axiom listing alone cannot detect an unchecked declaration.
+| Release IDs renamed in the same sort order (p2) | The model and `Definitions.lean` are byte-identical. `source-map.json` and `manifest.json` differ |
+| Unchecked declaration in an imported helper (p2) | `leanchecker` on the final module alone exits 0, and exits 1 once the helper is named |
+| `lake --version` through elan with no toolchain and no network (p2) | It tries to download the toolchain |
+
+These rows decide the design. No single file detects every change, so evidence binds the whole bundle. An axiom listing alone cannot detect an unchecked declaration, and a kernel replay counts only for the modules it was given.
 
 ## 2. Contract
 
@@ -66,20 +70,26 @@ It covers empty lists, duplicates and every ordering, because `Population` holds
 
 **Candidate.** It visits every release in the extent and evaluates `!approved(x) || requested(x)`. It may reach only the population type, the extent and the two selected relations. Reaching any generated predicate, `holds`, `wellTyped`, `hard` or the reviewed relation is a refusal.
 
-**Audit.** The theorem's type must be structurally equal to the reviewer-owned statement applied to the candidate. The walk over its dependencies collects every axiom and compares it with a fixed list of Lean's three standard axioms. `sorryAx`, `native_decide` axioms and project axioms are refused at any depth. A candidate whose compiled body is replaced is refused. The pinned `leanchecker` replays the modules through the kernel.
+**Audit.** The theorem's type must be structurally equal to the reviewer-owned statement applied to the candidate. The walk over its dependencies collects every axiom and compares it with a fixed list of Lean's three standard axioms. `sorryAx`, `native_decide` axioms and project axioms are refused at any depth. A candidate whose compiled body is replaced is refused. The pinned `leanchecker` replays every module in the theorem's import closure that does not belong to the toolchain. That list comes from the loaded environment (p2).
 
-**Control.** Remove only the request for REL-103 from the exported population, found through the source map. Prove in Lean that the always-accept decision returns true while the policy does not hold, and that the universal claim is therefore false for it. Read the witness back out of Lean, decode it with the source map and check it with GND. The outcomes for the selected constraint must match.
+**Control.** Remove only the request for REL-103 from the exported population, found through the source map. The generated selection module defines that population once, as `witness` (p2). The reviewer-owned statement for the control is
+
+```lean
+wellTyped witness = true ∧ alwaysAccept witness = true ∧ holds (policy witness) = false
+```
+
+The refutation passes the same audit as the proof: exact statement, approved axioms and kernel replay (p2). The audit program evaluates that same `witness` constant and prints its rows. The command decodes them with the source map, requires the result to be the exported population minus exactly that one request, and checks that document with GND (p2). The outcomes for the selected constraint must match. A second theorem concludes that the universal claim is false for the always-accept decision.
 
 **Outcomes.**
 
 | Outcome | Exit | Requires |
 |---|---|---|
 | `proved` | 0 | Verified bundle, exact statement, independent candidate, approved axioms, kernel replay |
-| `disagreement` | 1 | A checked Lean disagreement and the same selected outcome from GND |
+| `disagreement` | 1 | Verified bundle, the audited refutation of the named witness, and the same selected outcome from GND on that witness (p2) |
 | `inconclusive` | 4 | Anything else, with a closed reason. Both observations are kept if Lean and GND differ |
 | refused input | 3 | Unverified bundle, unresolvable selection, malformed or stale evidence |
 
-**Evidence.** One JSON document binds the model, verified definitions, selection, candidate, statement, proof, audit program and toolchain by digest, with the theorem and axiom list. It is a record and carries no authority. Confirming it compares those digests with the bundle in hand and then runs the proof again. Changing the selected direction must be refused as stale before any proof is attempted.
+**Evidence.** One JSON document binds the bundle manifest, which covers the model, population, source map and definitions (p2). It also binds the selection, candidate, statement, proof, audit program, and the pinned `lean` and `leanchecker` binaries by digest, with the theorem and axiom list. It is a record and carries no authority. Confirming it compares those digests with the bundle in hand and then runs the proof again. Changing the selected direction, or renaming a release, must be refused as stale before any proof is attempted.
 
 ## 3. Dependencies and artifact homes
 
@@ -109,13 +119,13 @@ dvt-obligation {"id":"tutorial","producer":"phase-1","consumer":"phase-1"}
 
 Planted faults the phase must refuse, each with a case that fails without its check:
 
-1. `sorry` in a helper lemma, and a project axiom in a helper lemma.
+1. `sorry` in a helper lemma, and a project axiom in a helper lemma. The same `sorry` in the control's refutation (p2).
 2. An added premise under the expected theorem name.
 3. A candidate that reaches the reference predicate through a helper.
-4. A declaration that bypassed the kernel.
-5. Evidence from the original model offered with the reversed model's bundle.
-6. A Lean and GND disagreement on the selected outcome, simulated at the comparison.
-7. A missing tool, a wrong tool version and a timeout.
+4. A declaration that bypassed the kernel, placed in an imported helper (p2).
+5. Evidence from the original model offered with the reversed model's bundle, and with a bundle whose release IDs changed (p2).
+6. A Lean and GND disagreement on the selected outcome, simulated at the comparison, and a decoded population that is not the expected witness (p2).
+7. A missing toolchain, which must cause no download (p2), a wrong tool version and a timeout.
 
 Empty and duplicate lists are covered by the theorem and also shown by evaluating the candidate and policy on both.
 
@@ -133,7 +143,7 @@ The docs index, site navigation and `PROJECT.md` are owned by the coordinating s
 | The candidate is the policy restated | Reachability check, and a planted candidate that calls the policy |
 | Readers take the result as assurance about an application | The boundary is stated in the page, the evidence and the command output |
 | A tutorial example grows into a verifier | One selected constraint, one shape, no plug-in points |
-| A missing toolchain triggers a download | The command checks the installed version first and reports `inconclusive` |
+| A missing toolchain triggers a download | The command never runs an elan proxy. It finds the installed pinned toolchain directory and calls the binaries in it, or reports `inconclusive` (p2) |
 
 ## 7. Out of scope
 
@@ -154,7 +164,7 @@ The owner delegated plan, spec and close rulings with `auto=true` and selected t
 | Structure guards | the list in the project rules | No regression from the base |
 | Site and lint | `uv run --group docs zensical build --strict`, `uv run python tools/check_docs.py site`, `uv run ruff check` | No new finding against the base |
 
-The native cases need the `proof` marker, which the default configuration excludes. They are this milestone's own tests and are selected by name. No other `proof` test is brought into the gate.
+The native cases need the `proof` marker, which the default configuration excludes. Selecting that marker drops the offline cases, so C1 requires both commands (p2). A selected native case fails when the toolchain is absent; it never skips. They are this milestone's own tests and are selected by name. No other `proof` test is brought into the gate.
 
 ## 10. Decisions and open questions
 

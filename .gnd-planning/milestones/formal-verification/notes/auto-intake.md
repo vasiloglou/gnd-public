@@ -38,3 +38,9 @@ The coordinating session reports that the owner answered there by selecting opti
 - Component admission: following the project rules and keeping `dev/components` current is accepted by the coordinating session.
 
 Not answered yet: whether Codex may review the phase diff.
+
+## Status after plan review round 2, December 23, 2026
+
+- **Gate:** plan review. **Failure:** three valid responses of the four required. See [the round](reviews/plan-r2/FINDINGS.md). The round budget is spent.
+- **To resume:** an owner decision on the review bar. Draft r3 repairs all six findings and is unreviewed.
+- **Also open:** the phase diff reviewer. No implementation file exists.

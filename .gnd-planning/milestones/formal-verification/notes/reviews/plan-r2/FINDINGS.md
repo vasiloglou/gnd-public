@@ -19,3 +19,16 @@ The classes below are this session's own.
 | 2 | 3 valid | claude 5, codex 1, qwen 0 | 0/6 | 4/6 | medium | 1 approve, 2 revise |
 
 The declared budget of two rounds is spent. No third round is authorized.
+
+## Dispositions in draft r3
+
+Every repair is in `formal-verification-plan.md` and marked (p2) there. No reviewer has read them.
+
+| Seat | Id | Disposition | Repair | Failing case planned |
+|---|---|---|---|---|
+| codex | witness-replay-binding | repaired in draft | Section 2, Control: one named `witness` in the theorem, the output and the GND replay | Planted fault 6 |
+| claude | refutation-not-audited | repaired in draft | Section 2, Control and Outcomes: its own statement and the same audit | Planted fault 1 |
+| claude | kernel-replay-module-coverage | repaired in draft | Section 2, Audit: replay the whole project import closure | Planted fault 4 |
+| claude | evidence-omits-release-ids | repaired in draft | Section 2, Evidence: bind the bundle manifest | Planted fault 5 |
+| claude | close-command-deselects-offline-cases | repaired in draft | `dvt-close` and section 9: both commands | None, a selection rule |
+| claude | version-check-through-elan-shim | repaired in draft | Section 6: never run a proxy | Planted fault 7 |

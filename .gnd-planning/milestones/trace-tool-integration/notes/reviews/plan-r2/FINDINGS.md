@@ -13,13 +13,13 @@ December 23, 2026. Light panel, effort `high` (bound for Claude and Codex only),
 
 | Seat | Id | Class | Reproduced | Action | Disposition | Obligation | Target | Prior repair | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| claude | walk-decision-lacks-disclosed-omission | blocking | yes | add | open | C1 | | plan-r1/claude/decision-vocabulary-hides-drops | The Ossie loss report lists the operations at exit 0. |
-| claude | probe-control-fails-for-lean-and-souffle | blocking | yes | add | open | C1 | | plan-r1/claude/probe-masked-by-loader-and-digest | Both exports exit 3 on the unmodified expense model. |
-| claude | delegated-answer-blocks-digest-source | hardening | yes | add | open | C1 | | none | `validate --trace` prints the digest that every steps file must carry. |
-| claude | gnd-diff-missing-from-boundaries | hardening | yes | add | open | C1 | | none | `gnd diff` on two models that differ in one precondition exits 0 and does not mention the operation. |
-| claude | skill-rows-lack-evidence-method | hardening | yes | add | open | C1 | | none | The skills are instructions without an entry point of their own. |
-| qwen | must-support-binding-omits-milestone-24 | hardening | yes | simplify | open | C1 | | none | Milestone 24 consumes the contract and adds no trace rule. |
-| qwen | unknown-rule-probe-inconclusive-uncovered | completeness | yes | add | open | C1 | | plan-r1/claude/probe-masked-by-loader-and-digest | Why now: it is the same gap as the blocking control finding, closed by the same edit. |
+| claude | walk-decision-lacks-disclosed-omission | blocking | yes | add | fixed (b992e6d9) | C1 | | plan-r1/claude/decision-vocabulary-hides-drops | The Ossie loss report lists the operations at exit 0. |
+| claude | probe-control-fails-for-lean-and-souffle | blocking | yes | add | fixed (b992e6d9) | C1 | | plan-r1/claude/probe-masked-by-loader-and-digest | Both exports exit 3 on the unmodified expense model. |
+| claude | delegated-answer-blocks-digest-source | hardening | yes | add | fixed (b992e6d9) | C1 | | none | `validate --trace` prints the digest that every steps file must carry. |
+| claude | gnd-diff-missing-from-boundaries | hardening | yes | add | fixed (b992e6d9) | C1 | | none | `gnd diff` on two models that differ in one precondition exits 0 and does not mention the operation. |
+| claude | skill-rows-lack-evidence-method | hardening | yes | add | fixed (b992e6d9) | C1 | | none | The skills are instructions without an entry point of their own. |
+| qwen | must-support-binding-omits-milestone-24 | hardening | yes | simplify | fixed (b992e6d9) | C1 | | none | Milestone 24 consumes the contract and adds no trace rule. |
+| qwen | unknown-rule-probe-inconclusive-uncovered | completeness | yes | add | fixed (b992e6d9) | C1 | | plan-r1/claude/probe-masked-by-loader-and-digest | Why now: it is the same gap as the blocking control finding, closed by the same edit. |
 
 | Round | Valid seats | Concerns | Caused by the previous repair | Completeness | Blocking |
 |---|---|---|---|---|---|

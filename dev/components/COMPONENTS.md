@@ -3010,7 +3010,8 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - in: Trusted argv, real cwd, explicit environment, ProcessLimits and optional stdin bytes.
 - out: BoundedProcessResult with closed metadata and out-of-band byte streams.
 - checked: partial
-- notes: POSIX cleanup covers descendants remaining in the process group; adapter selection and credential policy belong to callers.
+- notes: POSIX cleanup covers descendants remaining in the process group; adapter selection and credential policy belong to callers. A group that empties by itself within 0.25 seconds of its leader's exit counts as a clean exit.
+- reread: 2026-12-23, read against src/gnd/process.py after the exit-settle change. Limits, masking and group cleanup are as described; still accurate.
 
 
 ### infra.report_payloads

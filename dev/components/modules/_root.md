@@ -1165,10 +1165,10 @@ Policy-neutral bounded process lifecycle.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `EnvironmentFact` | class(BaseModel) | 25 | A disclosed environment NAME and provenance, never its value. |
-| `ProcessLimits` | class(BaseModel) | 34 | Closed resource limits for one bounded process lifecycle. |
-| `BoundedProcessResult` | class(BaseModel) | 54 | Closed process evidence with raw streams available only out of band. |
-| `run_bounded_process(trusted_argv, *, cwd, env, limits, stdin_bytes, disclosed_names) -> BoundedProc…` | async function | 387 | Run trusted argv under one wall deadline and return closed evidence. |
+| `EnvironmentFact` | class(BaseModel) | 27 | A disclosed environment NAME and provenance, never its value. |
+| `ProcessLimits` | class(BaseModel) | 36 | Closed resource limits for one bounded process lifecycle. |
+| `BoundedProcessResult` | class(BaseModel) | 56 | Closed process evidence with raw streams available only out of band. |
+| `run_bounded_process(trusted_argv, *, cwd, env, limits, stdin_bytes, disclosed_names) -> BoundedProc…` | async function | 391 | Run trusted argv under one wall deadline and return closed evidence. |
 
 ## gnd.proof_bridge — `src/gnd/proof_bridge.py`
 Components: semantics.phase1_slice

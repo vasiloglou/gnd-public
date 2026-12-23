@@ -797,6 +797,53 @@ raise SystemExit(91)
 
 
 @pytest.mark.skipif(os.name != "posix", reason="process-group assertion is POSIX-specific")
+def test_helper_that_finishes_just_after_its_leader_is_a_clean_exit(tmp_path: Path) -> None:
+    done = tmp_path / "helper-done"
+    child = f"import pathlib,time;time.sleep(0.03);pathlib.Path({str(done)!r}).write_text('x')"
+    leader = (
+        "import subprocess,sys;"
+        f"subprocess.Popen([sys.executable,'-c',{child!r}],stdin=-3,stdout=-3,stderr=-3)"
+    )
+    result = asyncio.run(
+        run_bounded_process(
+            (sys.executable, "-c", leader),
+            cwd=tmp_path,
+            env={},
+            limits=_limits(timeout_seconds=10, terminate_grace_seconds=0.5),
+        )
+    )
+    assert (result.status, result.termination) == ("succeeded", "exited")
+    assert result.process_group_cleaned is True
+    assert done.exists(), "runner returned before the helper finished"
+
+
+@pytest.mark.skipif(os.name != "posix", reason="process-group assertion is POSIX-specific")
+@pytest.mark.parametrize("lasting", [False, True])
+def test_eperm_after_exit_is_a_survivor_only_when_it_lasts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lasting: bool
+) -> None:
+    probes = []
+
+    def killpg(_group: int, _signal: int) -> None:
+        probes.append(_signal)
+        if lasting or len(probes) < 3:
+            raise PermissionError(1, "not permitted")
+        raise ProcessLookupError(3, "gone")
+
+    monkeypatch.setattr(os, "killpg", killpg)
+    result = asyncio.run(
+        run_bounded_process(
+            (sys.executable, "-c", "pass"),
+            cwd=tmp_path,
+            env={},
+            limits=_limits(timeout_seconds=10, terminate_grace_seconds=0.05),
+        )
+    )
+    expected = ("cleanup-failed", False) if lasting else ("succeeded", True)
+    assert (result.status, result.process_group_cleaned) == expected
+
+
+@pytest.mark.skipif(os.name != "posix", reason="process-group assertion is POSIX-specific")
 def test_post_exit_descendant_cleanup_is_a_closed_invocation_failure(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

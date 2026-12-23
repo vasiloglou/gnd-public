@@ -1,0 +1,287 @@
+{
+  "version": 4,
+  "model_id": "urn:dev-tools:python-reach:1",
+  "source": {
+    "confidence": "standard",
+    "kind": "text-conversation",
+    "mode": "one-shot"
+  },
+  "object_types": [
+    {
+      "id": "value",
+      "name": "Value",
+      "kind": "value",
+      "primitive": "String"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "entry",
+      "reading": "{Value}",
+      "roles": [
+        {
+          "role_name": "owner",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "calls",
+      "reading": "{Value} {Value} {Value}",
+      "roles": [
+        {
+          "role_name": "owner",
+          "object_type": "value"
+        },
+        {
+          "role_name": "site",
+          "object_type": "value"
+        },
+        {
+          "role_name": "target",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "owner",
+          "object_type": "value"
+        },
+        {
+          "role_name": "site",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "reachable",
+      "reading": "{Value}",
+      "roles": [
+        {
+          "role_name": "owner",
+          "object_type": "value"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "clauses": [
+          {
+            "head": {
+              "owner": "$owner"
+            },
+            "body": [
+              {
+                "fact_type": "entry",
+                "bind": {
+                  "owner": "$owner"
+                }
+              }
+            ]
+          },
+          {
+            "head": {
+              "owner": "$target"
+            },
+            "body": [
+              {
+                "fact_type": "reachable",
+                "bind": {
+                  "owner": "$owner"
+                }
+              },
+              {
+                "fact_type": "calls",
+                "bind": {
+                  "owner": "$owner",
+                  "site": "$site",
+                  "target": "$target"
+                }
+              }
+            ]
+          },
+          {
+            "head": {
+              "owner": "$target"
+            },
+            "body": [
+              {
+                "fact_type": "reachable",
+                "bind": {
+                  "owner": "$owner"
+                }
+              },
+              {
+                "fact_type": "field_call",
+                "bind": {
+                  "owner": "$owner",
+                  "site": "$site",
+                  "creation": "$creation",
+                  "field": "$field"
+                }
+              },
+              {
+                "fact_type": "field_binding",
+                "bind": {
+                  "creation": "$creation",
+                  "field": "$field",
+                  "target": "$target"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "reachable_gap",
+      "reading": "{Value}",
+      "roles": [
+        {
+          "role_name": "site",
+          "object_type": "value"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "clauses": [
+          {
+            "head": {
+              "site": "$site"
+            },
+            "body": [
+              {
+                "fact_type": "reachable",
+                "bind": {
+                  "owner": "$owner"
+                }
+              },
+              {
+                "fact_type": "gap",
+                "bind": {
+                  "owner": "$owner",
+                  "site": "$site"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry",
+      "reading": "{Value} {Value} {Value}",
+      "roles": [
+        {
+          "role_name": "register",
+          "object_type": "value"
+        },
+        {
+          "role_name": "read",
+          "object_type": "value"
+        },
+        {
+          "role_name": "handler",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "retained",
+      "reading": "{Value} {Value} {Value}",
+      "roles": [
+        {
+          "role_name": "register",
+          "object_type": "value"
+        },
+        {
+          "role_name": "read",
+          "object_type": "value"
+        },
+        {
+          "role_name": "handler",
+          "object_type": "value"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "clauses": [
+          {
+            "head": {
+              "register": "$register",
+              "read": "$read",
+              "handler": "$handler"
+            },
+            "body": [
+              {
+                "fact_type": "registry",
+                "bind": {
+                  "register": "$register",
+                  "read": "$read",
+                  "handler": "$handler"
+                }
+              },
+              {
+                "fact_type": "reachable",
+                "bind": {
+                  "owner": "$register"
+                }
+              },
+              {
+                "fact_type": "reachable",
+                "bind": {
+                  "owner": "$read"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "field_binding",
+      "reading": "{Value} {Value} {Value}",
+      "roles": [
+        {
+          "role_name": "creation",
+          "object_type": "value"
+        },
+        {
+          "role_name": "field",
+          "object_type": "value"
+        },
+        {
+          "role_name": "target",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "field_call",
+      "reading": "{Value} {Value} {Value} {Value}",
+      "roles": [
+        {
+          "role_name": "owner",
+          "object_type": "value"
+        },
+        {
+          "role_name": "site",
+          "object_type": "value"
+        },
+        {
+          "role_name": "creation",
+          "object_type": "value"
+        },
+        {
+          "role_name": "field",
+          "object_type": "value"
+        }
+      ]
+    }
+  ],
+  "constraints": [],
+  "rejected_proposals": []
+}

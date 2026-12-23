@@ -28,6 +28,17 @@ def moduleOf (env : Environment) (n : Name) : Name :=
   | some i => env.header.moduleNames[i.toNat]!
   | none => .anonymous
 
+/--
+Constants that read a field of a generated structure by position. `getUsedConstants` reports
+only the structure's name for these, which would hide the relation being read.
+-/
+def readsRawField (env : Environment) (n : Name) : Bool :=
+  let generated := fun s => moduleOf env s == `Definitions
+  let raw := fun (e : Expr) => (e.find? fun | .proj s _ _ => generated s | _ => false).isSome
+  !generated n && match env.find? n with
+    | some info => raw info.type || ((info.value? (allowOpaque := true)).map raw).getD false
+    | none => false
+
 def names (xs : List Name) : Json := toJson ((xs.map toString).toArray.qsort (· < ·))
 
 unsafe def main (args : List String) : IO UInt32 := do
@@ -54,6 +65,9 @@ unsafe def main (args : List String) : IO UInt32 := do
     ("unresolved", names ((used ++ reached).filter fun n => (env.find? n).isNone)),
     ("modules", names env.header.moduleNames.toList),
     ("reached", toJson (reached.map fun n => (toString (moduleOf env n), toString n))),
+    ("raw_fields", names (reached.filter (readsRawField env))),
+    ("simplified", names (env.header.moduleNames.toList.zipIdx.filterMap fun (name, i) =>
+      if (Compiler.CSimp.ext.ext.getModuleEntries env i).isEmpty then none else some name)),
     ("replaced", names (reached.filter fun n =>
       (Compiler.getImplementedBy? env n).isSome || isExtern env n))]
   return 0

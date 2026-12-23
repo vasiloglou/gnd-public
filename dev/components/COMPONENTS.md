@@ -3858,7 +3858,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### examples.governance_decision_proof
 - does: Example: prove that one Lean release decision agrees with the exported approved_requested rule, refute an always-accept control and confirm saved evidence [prove, refute, confirm].
-- verbs: decision proof, agreement theorem, axiom audit, exact statement check, candidate independence, kernel replay, leanchecker, negative control, counterexample replay, stale evidence, approved_requested, release decision
+- verbs: decision proof, agreement theorem, axiom audit, exact statement check, candidate independence, kernel replay, leanchecker, negative control, counterexample replay, stale evidence, approved_requested, release decision, reviewer owned statement, read_sources
 - in: A verified Lean bundle of the approval-proof example, and an installed Lean 4.34.0.
 - out: One evidence JSON document with outcome proved, disagreement or inconclusive, and an optional witness population.
 - status: canonical
@@ -3866,7 +3866,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - uses: export.lean_bundle, export.lean_lowering, export.souffle_lowering, export.souffle_runtime, infra.artifacts
 - used_by: (none)
 - tests: tests/test_decision_proof.py, tests/test_documentation_tutorials.py
-- notes: One worked example, not a general verifier. The proof covers the Lean definition only. Native tests carry the proof marker.
+- notes: The statement and audit are always read from the command's own folder; an author's folder supplies the decision and proof only. One worked example, not a general verifier. The proof covers the Lean definition only. Native tests carry the proof marker.
 
 
 ### examples.governance_reports

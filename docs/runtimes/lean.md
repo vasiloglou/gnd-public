@@ -229,12 +229,15 @@ print("Axioms:", ", ".join(evidence["theorem"]["axioms"]))
 A clean compile is not enough to report `proved`. The command also checks that:
 
 - the bundle still reproduces exactly from its model and population;
+- the statement and the audit come from the command's own folder, even when you
+  supply another proof with `--proofs`;
 - the theorem's type is the reviewer's statement, not one with an extra premise;
 - the decision reaches only the population, the release list and its two relations,
   so it cannot call the rule it is compared with;
 - everything the theorem depends on uses Lean's three standard axioms at most,
   which rules out `sorry` at any depth;
-- Lean's own `leanchecker` accepts every module of the proof again.
+- Lean's own `leanchecker` accepts every module of the proof again, and no other
+  module appeared while they compiled.
 
 ### Refute a decision that always says yes
 

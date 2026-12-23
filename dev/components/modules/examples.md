@@ -482,33 +482,34 @@ Prove or refute one release decision against the exported approved_requested rul
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Refused` | class(Exception) | 49 | Input that no run may accept (exit 3). |
-| `Inconclusive` | class(Exception) | 53 | A run that established neither agreement nor disagreement (exit 4). |
-| `sha256(data)` | function | 61 | (no docstring) |
-| `one(rows, reason)` | function | 65 | (no docstring) |
-| `open_bundle(path)` | function | 72 | (no docstring) |
-| `select(files)` | function | 79 | Resolve the rule and its two relations by ID, then by address, to generated symbols. |
-| `selection_module(chosen)` | function | 119 | (no docstring) |
-| `expected_witness(chosen, population)` | function | 135 | The exported population without the one request for REMOVED. |
-| `witness_module(chosen, expected)` | function | 145 | (no docstring) |
-| `show_module(chosen)` | function | 157 | Print rows and outcomes of the witness, importing generated modules only. |
-| `find_toolchain(selected)` | function | 166 | Return an installed toolchain folder. Elan proxies are never executed: they can download. |
-| `Lean` | class | 181 | One private folder, one deadline and one output cap for every native step. |
-| `Lean.run(self, tool, *arguments)` | method | 191 | (no docstring) |
-| `Lean.identity(self)` | method | 203 | (no docstring) |
-| `Lean.compile(self, name, text)` | method | 211 | (no docstring) |
-| `Lean.check_built(self)` | method | 218 | A source file can run code while it compiles, so look for replaced modules. |
-| `audit(lean, claim, chosen, compiled)` | function | 225 | Compare the compiled theorem with the reviewer's statement and fixed allow-lists. |
-| `read_witness(lean, chosen, population)` | function | 256 | Decode the compiled witness back into a GND population document. |
-| `replay(lean, model, witness)` | function | 270 | Ask GND's checker for its own verdict on every rule, by declared ID. |
-| `compare(lean_outcomes, gnd_verdicts)` | function | 288 | Agreement on the selected rule. Both observations are kept either way. |
-| `bind(files, claim, proofs, chosen)` | function | 293 | Everything the result depends on that can be read without a toolchain. |
-| `run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out)` | function | 312 | Return (exit code, evidence document) for one claim. |
-| `load_evidence(path)` | function | 356 | Read saved evidence as untrusted data. |
-| `confirm(bundle, evidence, *, proofs, toolchain, seconds)` | function | 373 | Refuse stale evidence without running Lean, then run the claim again. |
-| `check_output(path, bundle)` | function | 387 | Refuse an unusable output before any work, and never write into the bundle. |
-| `write_new(path, data)` | function | 396 | (no docstring) |
-| `main(argv)` | function | 406 | (no docstring) |
+| `Refused` | class(Exception) | 50 | Input that no run may accept (exit 3). |
+| `Inconclusive` | class(Exception) | 54 | A run that established neither agreement nor disagreement (exit 4). |
+| `sha256(data)` | function | 62 | (no docstring) |
+| `one(rows, reason)` | function | 66 | (no docstring) |
+| `open_bundle(path)` | function | 73 | (no docstring) |
+| `select(files)` | function | 80 | Resolve the rule and its two relations by ID, then by address, to generated symbols. |
+| `selection_module(chosen)` | function | 120 | (no docstring) |
+| `expected_witness(chosen, population)` | function | 136 | The exported population without the one request for REMOVED. |
+| `witness_module(chosen, expected)` | function | 146 | (no docstring) |
+| `show_module(chosen)` | function | 158 | Print rows and outcomes of the witness, importing generated modules only. |
+| `find_toolchain(selected)` | function | 167 | Return an installed toolchain folder. Elan proxies are never executed: they can download. |
+| `Lean` | class | 182 | One private folder, one deadline and one output cap for every native step. |
+| `Lean.run(self, tool, *arguments)` | method | 192 | (no docstring) |
+| `Lean.identity(self)` | method | 204 | (no docstring) |
+| `Lean.compile(self, name, text)` | method | 212 | (no docstring) |
+| `Lean.check_built(self)` | method | 219 | A source file can run code while it compiles: look for added or replaced modules. |
+| `audit(lean, claim, chosen, compiled)` | function | 230 | Compare the compiled theorem with the reviewer's statement and fixed allow-lists. |
+| `read_witness(lean, chosen, population)` | function | 264 | Decode the compiled witness back into a GND population document. |
+| `replay(lean, model, witness)` | function | 278 | Ask GND's checker for its own verdict on every rule, by declared ID. |
+| `compare(lean_outcomes, gnd_verdicts)` | function | 296 | Both sides must reject. A rule that passes cannot support a disagreement. |
+| `read_sources(claim, proofs)` | function | 301 | Read every source once. The statement and audit never come from the author's folder. |
+| `bind(files, sources, chosen)` | function | 310 | Everything the result depends on that can be read without a toolchain. |
+| `run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out)` | function | 325 | Return (exit code, evidence document) for one claim. |
+| `load_evidence(path)` | function | 371 | Read saved evidence as untrusted data. |
+| `confirm(bundle, evidence, *, proofs, toolchain, seconds)` | function | 389 | Refuse stale evidence without running Lean, then run the claim again. |
+| `check_output(path, bundle)` | function | 405 | Refuse an unusable output before any work, and never write into the bundle. |
+| `write_new(path, data)` | function | 414 | (no docstring) |
+| `main(argv)` | function | 424 | (no docstring) |
 
 ## gnd.examples.release_governance.prepare_facts — `src/gnd/examples/release_governance/prepare_facts.py`
 Components: examples.governance_facts

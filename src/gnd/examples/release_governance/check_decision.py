@@ -21,6 +21,8 @@ from gnd.export.souffle_runtime import NativeFailure, command
 PIN = "leanprover/lean4:v4.34.0"
 CONSTRAINT, SUBSET, SUPERSET, REMOVED = "approved_requested", "approved", "requested", "REL-103"
 PROOFS = Path(__file__).resolve().parent / "decision-proof"
+REVIEWER_OWNED = ("Statement", "Audit")
+COMMAND_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 APPROVED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 # Compile order. Statement comes before every author-owned module.
 CLAIMS = {
@@ -43,7 +45,6 @@ NOT_COVERED = [
     "that any deployed code computes this decision",
     "that two decisions give the same reasons for a rejection",
 ]
-VERDICTS = {"satisfied": "pass", "violated": "fail"}
 
 
 class Refused(Exception):
@@ -157,7 +158,7 @@ end Decision
 def show_module(chosen):
     """Print rows and outcomes of the witness, importing generated modules only."""
     lines = ["import Witness"]
-    lines += [f"#eval (Decision.witness.{r['symbol']}.map (·.val) : List Nat)"
+    lines += [f"#eval IO.println (toString (Decision.witness.{r['symbol']}.map (·.val)))"
               for r in chosen["relations"].values()]
     lines += [f"#eval GND.{predicate} Decision.witness" for predicate in chosen["constraints"]]
     return "\n".join(lines) + "\n"
@@ -216,7 +217,11 @@ class Lean:
         self.built[name] = sha256((self.work / f"{name}.olean").read_bytes())
 
     def check_built(self):
-        """A source file can run code while it compiles, so look for replaced modules."""
+        """A source file can run code while it compiles: look for added or replaced modules."""
+        expected = {f"{name}{suffix}" for name in self.built for suffix in (".lean", ".olean")}
+        extra = {path.name for path in self.work.iterdir()} ^ expected
+        if extra:
+            raise Inconclusive("modules-changed", ", ".join(sorted(extra)))
         for name, digest in self.built.items():
             if sha256((self.work / f"{name}.olean").read_bytes()) != digest:
                 raise Inconclusive("modules-changed", name)
@@ -244,7 +249,10 @@ def audit(lean, claim, chosen, compiled):
     outside = sorted(name for module, name in project if module != own and name not in allowed)
     if outside:
         raise Inconclusive("candidate-dependent", ", ".join(outside))
-    replaced = sorted({name for _, name in project} & set(found["replaced"]))
+    if found["raw_fields"]:
+        raise Inconclusive("candidate-dependent", ", ".join(found["raw_fields"]))
+    replaced = sorted({name for _, name in project} & set(found["replaced"])
+                      | {f"csimp in {module}" for module in found["simplified"] if module in compiled})
     if replaced:
         raise Inconclusive("candidate-replaced", ", ".join(replaced))
     code, output = lean.run("leanchecker", *(m for m in found["modules"] if m in compiled))
@@ -286,17 +294,21 @@ def replay(lean, model, witness):
 
 
 def compare(lean_outcomes, gnd_verdicts):
-    """Agreement on the selected rule. Both observations are kept either way."""
-    return VERDICTS.get(lean_outcomes[CONSTRAINT]) == gnd_verdicts.get(CONSTRAINT)
+    """Both sides must reject. A rule that passes cannot support a disagreement."""
+    return lean_outcomes.get(CONSTRAINT) == "violated" and gnd_verdicts.get(CONSTRAINT) == "fail"
 
 
-def bind(files, claim, proofs, chosen):
-    """Everything the result depends on that can be read without a toolchain."""
+def read_sources(claim, proofs):
+    """Read every source once. The statement and audit never come from the author's folder."""
     try:
-        sources = {f"{name}.lean": sha256((proofs / f"{name}.lean").read_bytes())
-                   for name in [*claim["sources"], "Audit"]}
+        return {name: ((PROOFS if name in REVIEWER_OWNED else proofs) / f"{name}.lean").read_bytes()
+                for name in [*claim["sources"], "Audit"]}
     except OSError:
         raise Refused("sources-unreadable") from None
+
+
+def bind(files, sources, chosen):
+    """Everything the result depends on that can be read without a toolchain."""
     return {
         "bundle_manifest_sha256": sha256(files["manifest.json"]),
         "definitions_sha256": sha256(files["Definitions.lean"]),
@@ -304,7 +316,8 @@ def bind(files, claim, proofs, chosen):
         "selection": {k: chosen[k] for k in ("constraint", "address", "predicate", "direction")}
         | {"relations": {name: chosen["relations"][name]["symbol"] for name in (SUBSET, SUPERSET)}},
         "selection_module_sha256": sha256(selection_module(chosen).encode()),
-        "sources": sources, "command_sha256": sha256(Path(__file__).read_bytes()),
+        "sources": {f"{name}.lean": sha256(text) for name, text in sources.items()},
+        "command_sha256": COMMAND_SHA256,
         "gnd_version": version("get-nick-done"),
     }
 
@@ -314,9 +327,10 @@ def run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out=None):
     claim = CLAIMS[claim_name]
     files = open_bundle(bundle)
     chosen, population = select(files)
+    sources = read_sources(claim, proofs)
     document = {"version": 1, "kind": "release-decision-evidence", "claim": claim_name,
                 "outcome": "inconclusive", "reason": None,
-                "binding": bind(files, claim, proofs, chosen),
+                "binding": bind(files, sources, chosen),
                 "theorem": None, "observations": {}, "not_covered": NOT_COVERED}
     control = claim_name == "disagreement"
     expected = expected_witness(chosen, population) if control else None
@@ -328,12 +342,11 @@ def run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out=None):
                          "Selection": selection_module(chosen).encode()}
             if control:
                 generated["Witness"] = witness_module(chosen, expected).encode()
-            authored = {name: (proofs / f"{name}.lean").read_bytes() for name in claim["sources"]}
-            compiled = {**generated, **authored}
+            compiled = {**generated, **{name: sources[name] for name in claim["sources"]}}
             for name, text in compiled.items():
                 lean.compile(name, text)
             lean.check_built()
-            (lean.work / "Audit.lean").write_bytes((proofs / "Audit.lean").read_bytes())
+            (lean.work / "Audit.lean").write_bytes(sources["Audit"])
             document["theorem"] = audit(lean, claim, chosen, compiled)
             if control:
                 (lean.work / "Show.lean").write_text(show_module(chosen), encoding="utf-8")
@@ -348,6 +361,8 @@ def run(bundle, claim_name, *, proofs, toolchain, seconds, witness_out=None):
                     write_new(witness_out, json.dumps(witness, indent=2).encode() + b"\n")
         if open_bundle(bundle) != files:
             raise Refused("bundle-invalid")
+        if read_sources(claim, proofs) != sources:
+            raise Refused("sources-changed")
     except Inconclusive as error:
         return 4, {**document, "reason": error.reason, "detail": error.detail}
     return claim["exit"], {**document, "outcome": claim["outcome"]}
@@ -362,7 +377,8 @@ def load_evidence(path):
         raise Refused("evidence-malformed") from None
     except INPUT_ERRORS:
         raise Refused("evidence-malformed") from None
-    if (type(saved) is not dict or saved.get("kind") != "release-decision-evidence"
+    if (type(saved) is not dict or type(saved.get("version")) is not int or saved["version"] != 1
+            or saved.get("kind") != "release-decision-evidence"
             or type(saved.get("claim")) is not str or saved["claim"] not in CLAIMS
             or saved.get("outcome") != CLAIMS[saved["claim"]]["outcome"]
             or type(saved.get("binding")) is not dict):
@@ -375,11 +391,13 @@ def confirm(bundle, evidence, *, proofs, toolchain, seconds):
     saved = load_evidence(evidence)
     files = open_bundle(bundle)
     chosen, _ = select(files)
-    current = bind(files, CLAIMS[saved["claim"]], proofs, chosen)
-    if {k: v for k, v in saved["binding"].items() if k != "toolchain"} != current:
+    current = bind(files, read_sources(CLAIMS[saved["claim"]], proofs), chosen)
+    if canonical_json_bytes({**saved["binding"], "toolchain": None}) != canonical_json_bytes(
+            {**current, "toolchain": None}):
         raise Refused("evidence-stale")
     code, document = run(bundle, saved["claim"], proofs=proofs, toolchain=toolchain, seconds=seconds)
-    if code != 4 and document != saved:
+    # Compare encodings: Python treats true and 1 as equal.
+    if code != 4 and canonical_json_bytes(document) != canonical_json_bytes(saved):
         raise Refused("evidence-stale")
     return code, document
 
@@ -415,7 +433,8 @@ def main(argv=None):
             sub.add_argument("--out", type=Path, required=True, help="new evidence file")
         if action == "refute":
             sub.add_argument("--witness-out", type=Path, help="new population file for gnd check")
-        sub.add_argument("--proofs", type=Path, default=PROOFS)
+        sub.add_argument("--proofs", type=Path, default=PROOFS,
+                         help="folder with the author's decision and proof files")
         sub.add_argument("--toolchain", type=Path, help="installed Lean 4.34.0 folder")
         sub.add_argument("--seconds", type=float, default=120)
     args = parser.parse_args(argv)

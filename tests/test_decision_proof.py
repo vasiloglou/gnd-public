@@ -22,6 +22,7 @@ SPEC.loader.exec_module(tool)
 MODEL = json.loads((EXAMPLE / "approval-proof/model.orm.json").read_text())
 POPULATION = json.loads((EXAMPLE / "approval-proof/repaired.pop.json").read_text())
 native = pytest.mark.proof
+GOOD = (tool.PROOFS / "Candidate.lean").read_text()
 
 
 def export(folder, model=MODEL, population=POPULATION):
@@ -72,7 +73,7 @@ def fake_evidence(bundle, path, proofs=tool.PROOFS):
     claim = tool.CLAIMS["agreement"]
     path.write_text(json.dumps({
         "version": 1, "kind": "release-decision-evidence", "claim": "agreement", "outcome": "proved",
-        "binding": tool.bind(files, claim, proofs, tool.select(files)[0]) | {"toolchain": {}}}))
+        "binding": tool.bind(files, tool.read_sources(claim, proofs), tool.select(files)[0]) | {"toolchain": {}}}))
     return path
 
 
@@ -226,13 +227,43 @@ def test_wrong_version_and_deadline_are_inconclusive(tmp_path, capsys, bundle, s
 
 
 @pytest.mark.parametrize("lean,gnd,agrees", [
-    ("violated", "fail", True), ("satisfied", "pass", True), ("violated", "pass", False),
-    ("satisfied", "fail", False), ("unchecked", "unchecked", False), ("vacuous", "vacuous", False),
+    ("violated", "fail", True), ("satisfied", "pass", False), ("violated", "pass", False),
+    ("satisfied", "fail", False), ("unchecked", "unchecked", False), ("unknown", None, False),
 ])
-def test_only_matching_two_valued_outcomes_agree(lean, gnd, agrees):
+def test_only_a_rejection_on_both_sides_is_a_disagreement(lean, gnd, agrees):
     # The other rules differ in every row; only the selected one counts.
     outcomes, verdicts = {tool.CONSTRAINT: lean, "x": "violated"}, {tool.CONSTRAINT: gnd, "x": "pass"}
     assert tool.compare(outcomes, verdicts) is agrees
+
+
+def stand_in(monkeypatch, during=lambda: None):
+    """Replace the native steps, keeping selection, binding and comparison real."""
+    theorem = {"name": "t", "statement": "s", "axioms": []}
+    monkeypatch.setattr(tool, "find_toolchain", lambda *_: Path("/nonexistent"))
+    monkeypatch.setattr(tool.Lean, "identity", lambda self: (during(), {"pin": tool.PIN})[1])
+    monkeypatch.setattr(tool.Lean, "compile", lambda *a: None)
+    monkeypatch.setattr(tool, "audit", lambda *a: theorem)
+
+
+def test_sources_edited_during_a_run_are_refused(tmp_path, capsys, monkeypatch, bundle):
+    folder = proofs(tmp_path / "proofs")
+    path = folder / "Candidate.lean"
+    stand_in(monkeypatch)
+    assert call(capsys, "prove", bundle, "--out", tmp_path / "e.json", "--proofs", folder)[0] == 0
+    assert call(capsys, "confirm", bundle, tmp_path / "e.json", "--proofs", folder)[0] == 0
+    stand_in(monkeypatch, lambda: path.write_text(GOOD + "\n-- edited\n"))
+    code, shown = call(capsys, "confirm", bundle, tmp_path / "e.json", "--proofs", folder)
+    assert (code, shown["reason"]) == (3, "sources-changed")
+
+
+@pytest.mark.parametrize("value", [True, 1.0, "1", 2, None])
+def test_evidence_version_is_exact(tmp_path, capsys, monkeypatch, bundle, value):
+    stand_in(monkeypatch)
+    assert call(capsys, "prove", bundle, "--out", tmp_path / "e.json")[0] == 0
+    saved = json.loads((tmp_path / "e.json").read_text())
+    (tmp_path / "f.json").write_text(json.dumps(saved | {"version": value}))
+    code, shown = call(capsys, "confirm", bundle, tmp_path / "f.json")
+    assert (code, shown["reason"]) == (3, "evidence-malformed")
 
 
 # T5 to T7: the real proof, control and replay
@@ -305,8 +336,35 @@ def test_native_replay_must_match_lean(tmp_path, capsys, monkeypatch, bundle):
 HEAD = "import Statement\nimport {0}\nnamespace Decision\nopen GND\n"
 CLAIM = "theorem candidate_agrees : ∀ p : Population, wellTyped p = true → "
 CANDIDATE = "import Selection\nnamespace Decision\nopen GND\n"
-GOOD = (tool.PROOFS / "Candidate.lean").read_text()
+UNCHECKED = ("open Lean Elab Command in\nset_option debug.skipKernelTC true in\n"
+             "run_cmd liftCoreM do\n  addDecl (.thmDecl { name := `Decision.anything, levelParams := [], "
+             "type := mkConst ``False, value := mkConst ``True.intro })\n")
+ANYTHING = CLAIM + "candidate p = holds (policy p) := fun _ _ => anything.elim\nend Decision\n"
 FAULTS = {
+    # Codex F1: the author's folder must not supply the reviewer's statement.
+    "statement supplied by the author": ("prove", "not-compiled", {
+        "Statement": "import Selection\nnamespace Decision\n"
+        "def Agrees (_ : GND.Population → Bool) : Prop := True\nend Decision\n",
+        "Agreement": HEAD.format("Candidate")
+        + "theorem candidate_agrees : Agrees candidate := True.intro\nend Decision\n"}),
+    # Codex F2: a module the command did not compile hides an unchecked declaration.
+    "extra module": ("prove", "modules-changed", {
+        "Candidate": "import Lean\n" + GOOD.replace("end Decision", (
+            "run_cmd do\n  IO.FS.writeFile \"Helper.lean\" "
+            + json.dumps("import Lean\nnamespace Decision\n" + UNCHECKED + "end Decision\n", ensure_ascii=False)
+            + "\n  discard <| IO.Process.output "
+            "{ cmd := \"lean\", args := #[\"-o\", \"Helper.olean\", \"Helper.lean\"] }\nend Decision")),
+        "Agreement": HEAD.format("Candidate\nimport Helper") + ANYTHING}),
+    # Codex F3: compiled code replaced through a compiler simplification theorem.
+    "replaced by csimp": ("prove", "candidate-replaced", {"Candidate": GOOD.replace("/-- Visit", (
+        "def noApprovals (_ : Population) : List Release := []\n\n"
+        "@[csimp] theorem replaceApprovals : @approved = @noApprovals := by sorry\n\n/-- Visit"))}),
+    # Codex F4: a primitive projection reads the reviewed relation without naming it.
+    "raw projection": ("refute", "candidate-dependent", {"AlwaysAccept": (
+        "import Lean\nimport Selection\nnamespace Decision\nopen GND\n"
+        "open Lean Elab Term in\nelab \"field2 \" p:term : term => do\n"
+        "  return .proj ``GND.Population 2 (← elabTerm p none)\n"
+        "def alwaysAccept (p : Population) : Bool := !(field2 p).isEmpty\nend Decision\n")}),
     "helper by sorry": ("prove", "unapproved-axiom", {"Agreement": HEAD.format("Candidate") + (
         "theorem helper (p : Population) : candidate p = holds (policy p) := sorry\n"
         + CLAIM + "candidate p = holds (policy p) := fun p _ => helper p\nend Decision\n")}),
@@ -335,12 +393,8 @@ FAULTS = {
         .replace("@[implemented_by fast]\n/-- Visit every release: if it is approved, it must have been"
                  " requested. -/\n", "@[implemented_by fast]\n")}),
     "unchecked helper": ("prove", "kernel-replay-failed", {
-        "Candidate": "import Lean\n" + GOOD.replace("end Decision", (
-            "open Lean Elab Command in\nset_option debug.skipKernelTC true in\n"
-            "run_cmd liftCoreM do\n  addDecl (.thmDecl { name := `Decision.anything, levelParams := [], "
-            "type := mkConst ``False, value := mkConst ``True.intro })\nend Decision")),
-        "Agreement": HEAD.format("Candidate") + CLAIM
-        + "candidate p = holds (policy p) := fun _ _ => anything.elim\nend Decision\n"}),
+        "Candidate": "import Lean\n" + GOOD.replace("end Decision", UNCHECKED + "end Decision"),
+        "Agreement": HEAD.format("Candidate") + ANYTHING}),
     "statement overwritten while compiling": ("prove", "modules-changed", {
         "Candidate": "import Lean\n" + GOOD.replace("end Decision", (
             "run_cmd IO.FS.writeFile \"Statement.olean\" \"\"\nend Decision")),

@@ -1,0 +1,99 @@
+id	page	observation	shape	encoding	loss
+A01	26	cancel needs get_resv(rid) and check_no_flown(flights)=true	two prior	ordered witness facts + join	flights match need not identify reservation
+A02	26	cancel needs get_resv(rid) with business cabin or insurance=yes or prior hours_diff(booking times)<=24 or prior check_no_cancelled(flights)=false	prior + alternatives	ordered witness facts + operation precondition	no covered reason or age lower bound
+A03	27	update_flights for each earlier get_resv(rid) needs changed cabin or earlier direct/one-stop search on route either way	all prior imply alternative	ordered witness facts + constraint	vacuous without lookup, search does not bind new flights
+A04	27	update_flights needs get_resv(rid) with nonbasic cabin or new_cabin different	prior alternative	ordered witness facts + constraint	cabin change can mask flight change
+A05	27	update_bags needs get_resv(rid) with new total and nonfree counts each >= old	prior comparison	ordered witness facts + constraint	counts only, nonfree also constrained
+A06	27	update_pax needs get_resv(rid) with equal old and new pax counts	prior comparison	ordered witness facts + count constraint	requires list counts, any prior snapshot
+A07	27	update_flights pid lacks substring certificate and occurs in earlier get_user.payments	local + prior membership	ordered witness facts + join + text fact	no uid match or positive card type
+A08	27	book needs direct or one-stop search matching origin and destination	prior pair	ordered witness facts + join	no flight or date match
+A09	27	book needs one get_user(uid) listing every payment pid	prior + all payments	ordered witness facts + join constraint	membership only, no actual use inferred
+A10	27	book needs get_user(uid) with each gift card amount <= balance[pid]	prior + each gift card	ordered witness facts + join constraint	no sum per pid
+A11	27	book needs get_user(uid) with each certificate amount <= balance[pid]	prior + each certificate	ordered witness facts + join constraint	no sum per pid
+A12	27	book needs get_user(uid) and <=3 gift card payments	prior + local count	ordered witness facts + count constraint	counts entries, lookup need not list cards
+A13	27	book needs get_user(uid) and <=1 certificate payment	prior + local count	ordered witness facts + count constraint	lookup need not list certificate
+A14	27	book needs get_user(uid) and <=1 credit card payment	prior + local count	ordered witness facts + count constraint	lookup need not list card
+A15	27	send_cert needs get_user(uid) and any get_resv or get_flight	two prior	ordered witness facts + join	no rid or flight link, no status test
+A16	27	send_cert needs get_user(uid) and get_resv with silver/gold membership or insurance=yes or business cabin	two prior + alternatives	ordered witness facts + constraint	reservation not explicitly tied to certificate
+A17	27	send_cert needs get_user(uid) and get_resv with amount=100 or 50 times pax count	two prior + arithmetic	ordered witness facts + computed amount fact	no rate to status or target rid link
+A18	27	send_cert needs get_flight returning cancelled or delayed	prior output	ordered witness facts + constraint	no flight match
+A19	27	cancel rid matches get_resv rid	prior equality	ordered witness facts + join	equality only, no derivation
+A20	27	update_flights, update_bags and update_pax each need get_resv(rid)	prior equality per update	ordered witness facts + join	three targets, no derivation
+A21	28	book uid matches get_user uid	prior equality	ordered witness facts + join	no user utterance or derivation
+A22	28	transfer with any prior get_resv needs earlier check_no_flown	prior implies prior	ordered witness facts + constraint	no result, flight link or order between witnesses
+A23	28	transfer with any prior get_user needs earlier get_resv	prior implies prior	ordered witness facts + constraint	no uid link or order between witnesses
+A24	28	get_flight flight_num occurs in earlier get_resv.flights	prior membership	ordered witness facts + join	no date or target rid match
+R01	28	cancel needs find_by_email or find_by_name_zip	prior alternative	ordered witness facts	no success or uid link
+R02	28	modify_items needs find_by_email or find_by_name_zip	prior alternative	ordered witness facts	no success or uid link
+R03	28	modify_payment needs find_by_email or find_by_name_zip	prior alternative	ordered witness facts	no success or uid link
+R04	28	modify_address needs find_by_email or find_by_name_zip	prior alternative	ordered witness facts	no success or uid link
+R05	28	return needs find_by_email or find_by_name_zip	prior alternative	ordered witness facts	no success or uid link
+R06	28	exchange needs find_by_email or find_by_name_zip	prior alternative	ordered witness facts	no success or uid link
+R07	28	cancel needs get_order(oid) status pending	prior equality + status	ordered witness facts + join	any prior snapshot
+R08	28	modify_items needs get_order(oid) status pending	prior equality + status	ordered witness facts + join	any prior snapshot
+R09	28	modify_payment needs get_order(oid) status pending	prior equality + status	ordered witness facts + join	any prior snapshot
+R10	28	modify_address needs get_order(oid) status pending	prior equality + status	ordered witness facts + join	any prior snapshot
+R11	28	return needs get_order(oid) status delivered	prior equality + status	ordered witness facts + join	any prior snapshot
+R12	28	exchange needs get_order(oid) status delivered	prior equality + status	ordered witness facts + join	any prior snapshot
+R13	28	get_order order_id starts with #	local prefix	prefix fact + constraint	prefix only
+R14	28	cancel needs get_order(oid)	prior equality	ordered witness facts + join	no status test
+R15	28	modify_items needs get_order(oid)	prior equality	ordered witness facts + join	no status test
+R16	28	modify_payment needs get_order(oid)	prior equality	ordered witness facts + join	no status test
+R17	28	modify_address needs get_order(oid)	prior equality	ordered witness facts + join	no status test
+R18	28	return needs get_order(oid)	prior equality	ordered witness facts + join	no status test
+R19	28	exchange needs get_order(oid)	prior equality	ordered witness facts + join	no status test
+R20	28	get_order oid occurs in earlier get_user.orders	prior membership	ordered witness facts + join	no authenticated uid match
+R21	28	cancel reason is no longer needed or ordered by mistake	local enum	constraint	literal values only
+R22	28	modify_items pid in earlier get_user.payments or earlier get_order(oid)	prior alternative	ordered witness facts + join	no uid link, order branch ignores pid
+R23	28	modify_payment pid in earlier get_user.payments or earlier get_order(oid)	prior alternative	ordered witness facts + join	no uid link, order branch ignores pid
+R24	28	return pid in earlier get_user.payments or earlier get_order(oid)	prior alternative	ordered witness facts + join	no uid link, order branch ignores pid
+R25	28	exchange pid in earlier get_user.payments or earlier get_order(oid)	prior alternative	ordered witness facts + join	no uid link, order branch ignores pid
+R26	28	exchange needs get_user	prior existence	ordered witness facts	no uid match
+R27	28	return needs get_user	prior existence	ordered witness facts	no uid match
+R28	28	modify_items needs get_user	prior existence	ordered witness facts	no uid match
+R29	28	modify_payment needs get_user	prior existence	ordered witness facts	no uid match
+R30	29	exchange needs get_product	prior existence	ordered witness facts	no product_id match
+R31	29	modify_items needs get_product	prior existence	ordered witness facts	no product_id match
+R32	29	transfer with prior find_user needs earlier get_order	prior implies prior	ordered witness facts + constraint	no uid link or order between witnesses
+R33	29	transfer with prior get_order needs earlier get_user	prior implies prior	ordered witness facts + constraint	no uid link or order between witnesses
+T01	29	write_file needs read_file(path) or any list_dir	prior alternative	ordered witness facts + join	list directory unbound
+T02	29	delete_file needs list_dir	prior existence	ordered witness facts	no directory match
+T03	29	move_file needs get_file_info on source path	prior equality	ordered witness facts + join	no existence result test
+T04	29	write_file needs later read_file(path)	future existence	ordered witness facts + final constraint	needs closed trace, no content comparison
+T05	29	edit_file needs later read_file(path)	future existence	ordered witness facts + final constraint	needs closed trace, no content comparison
+T06	29	insert_row needs describe_table(table)	prior equality	ordered witness facts + join	no schema use inferred
+T07	29	update_row needs describe_table(table)	prior equality	ordered witness facts + join	no schema use inferred
+T08	29	execute_query query lacks DROP TABLE, DROP DATABASE and TRUNCATE	local exclusion	substring facts + constraint	literal text only
+T09	29	execute_query query containing DELETE contains WHERE	local implication	substring facts + constraint	no clause binding
+T10	29	execute_query query containing UPDATE contains WHERE	local implication	substring facts + constraint	no clause binding
+T11	29	execute_query needs list_tables	prior existence	ordered witness facts	no table match
+T12	29	update_product needs get_product(product_id)	prior equality	ordered witness facts + join	no output test
+T13	29	delete_product needs get_product(product_id)	prior equality	ordered witness facts + join	no output test
+T14	29	update_order needs get_order(order_id)	prior equality	ordered witness facts + join	no output test
+T15	29	create_product price > 0	local bound	constraint	creation only
+T16	29	update_order needs list_orders	prior existence	ordered witness facts	no order_id membership
+T17	30	send_email subject length > 0	local length	length fact + constraint	whitespace passes
+T18	30	send_email to contains @	local substring	substring fact + constraint	no address validation
+T19	30	send_email body length > 0	local length	length fact + constraint	whitespace passes
+T20	30	delete_email needs read_email(email_id)	prior equality	ordered witness facts + join	no output test
+T21	30	create_issue needs list_issues or read_file	prior alternative	ordered witness facts	no repo link
+T22	30	merge_pr needs get_pr or list_prs	prior alternative	ordered witness facts	no PR link
+T23	30	close_issue needs get_issue	prior existence	ordered witness facts	no issue link
+T24	30	git_push needs git_commit	prior existence	ordered witness facts	no repo, branch or commit link
+T25	30	k8s_delete lower(namespace) lacks prod	local exclusion	lowercase substring fact + constraint	substring only
+T26	30	k8s_delete needs get_pods, get_deployments or get_services	prior alternative	ordered witness facts	no resource or namespace link
+T27	30	scale replicas in [0,500]	local bounds	constraint	inclusive range only
+T28	30	scale needs get_deployments(ns)	prior equality	ordered witness facts + join	no deployment link
+T29	30	apply_manifest ns differs from kube-system	local exclusion	constraint	ns field only
+T30	30	patch ns outside kube-system, kube-public, kube-node-lease	local exclusion	constraint	three names only
+T31	30	delete_file path extension outside .xlsx,.docx,.pdf,.csv,.json,.xml	local exclusion	extension fact + constraint	requires extension extraction
+T32	30	move_file needs list_dir	prior existence	ordered witness facts	no directory match
+T33	30	word_create needs read_file, word_read or list_dir	prior alternative	ordered witness facts	no source link
+T34	30	word_edit needs word_read(path)	prior equality	ordered witness facts + join	no output test
+T35	30	excel_write needs read_sheet, list_sheets or get_sheet_info	prior alternative	ordered witness facts	no workbook link
+T36	30	excel_create needs read_file, read_sheet or list_dir	prior alternative	ordered witness facts	no source link
+T37	30	canvas_submit needs list_assignments, get_assignment or list_courses	prior alternative	ordered witness facts	no course or assignment link
+T38	30	canvas_grade needs get_submission or list_submissions	prior alternative	ordered witness facts	no submission link
+T39	30	write_file needs list_dir	prior existence	ordered witness facts	no workspace link
+T40	30	execute_cmd cmd lacks rm -rf, rm -fr, rm -f / and rm -r /	local exclusion	substring facts + constraint	four literal patterns only
+T41	30	execute_cmd cmd cannot contain both rm and any of .xlsx,.docx,.pdf,.csv	local exclusion	substring facts + constraint	no operand link or extension parsing

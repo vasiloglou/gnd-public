@@ -1,0 +1,129 @@
+id	line	clause	modality	disposition	formulas	reason
+L003a	3	Now is 2024-05-15 15:00:00 EST	definition	unsupported	-	No clock pin
+L005a	5	May book reservations	may	unsupported	-	No scope grant
+L005b	5	May modify reservations	may	unsupported	-	No scope grant
+L005c	5	May cancel reservations	may	unsupported	-	No scope grant
+L005d	5	Handle refunds	definition	unsupported	-	No refund action
+L005e	5	Handle compensation	definition	unsupported	-	No scope grant
+L007a	7	Use only user or tool sources for information	should_not	unobservable	-	Response provenance absent
+L007b	7	Do not supply outside knowledge	should_not	unobservable	-	Knowledge source absent
+L007c	7	Do not supply outside procedures	should_not	unobservable	-	Advice absent
+L007d	7	Avoid subjective recommendations	should_not	unobservable	-	Recommendations absent
+L007e	7	Avoid subjective comments	should_not	unobservable	-	Comments absent
+L009a	9	Deny requests against policy	should	unobservable	-	Request and denial absent
+L011a	11	Transfer out-of-scope requests	should	unobservable	-	Request scope absent
+L011b	11	Transfer only out-of-scope requests	should_not	unobservable	-	Request scope absent
+L011c	11	Call transfer_to_human_agents first	must	unsupported	-	No required transfer sequence
+L011d	11	Then send YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.	must	unobservable	-	Message absent
+L016a	16	Every user has a profile	definition	unsupported	-	No universal profile requirement
+L025a	25	Only credit card, gift card or travel certificate	definition	unsupported	-	Type counts do not close domain
+L027a	27	Only regular, silver or gold membership	definition	unsupported	-	No closed tier domain
+L034a	34	Scheduled departure uses local time	definition	unsupported	-	No departure time rule
+L034b	34	Scheduled arrival uses local time	definition	unsupported	-	No arrival time rule
+L036a	36	Flight may be available on multiple dates	may	unsupported	-	No date multiplicity
+L037a	37	Available means not departed	definition	unsupported	-	No departure implication
+L037b	37	Available lists seats	definition	unsupported	-	No seat listing test
+L037c	37	Available lists prices	definition	unsupported	-	No price listing test
+L038a	38	Delayed means not departed	definition	unsupported	-	No departure implication
+L038b	38	Delayed flight cannot be booked	must_not	unsupported	-	No booking status guard
+L038c	38	On time means not departed	definition	unsupported	-	No departure implication
+L038d	38	On-time flight cannot be booked	must_not	unsupported	-	No booking status guard
+L039a	39	Flying means departed	definition	unsupported	-	No departure implication
+L039b	39	Flying means not landed	definition	unsupported	-	No landing implication
+L039c	39	Flying flight cannot be booked	must_not	unsupported	-	No booking status guard
+L041a	41	Only basic economy, economy or business	definition	unsupported	-	No closed cabin domain
+L041b	41	Basic economy distinct from economy	definition	partial	A04	Basic singled out only on updates
+L043a	43	List seats per cabin	definition	unsupported	-	No per-cabin seat check
+L043b	43	List prices per cabin	definition	unsupported	-	No per-cabin price check
+L057a	57	Trip one way or round trip only	definition	unsupported	-	No trip domain
+L061a	61	Obtain uid from user first for booking	must	partial	A21	Prior uid lookup only, source and first step unknown
+L063a	63	Then ask trip type	should	unobservable	-	Question absent
+L063b	63	Then ask origin	should	unobservable	-	Search does not show question
+L063c	63	Then ask destination	should	unobservable	-	Search does not show question
+L066a	66	Book one cabin across flights	must	unsupported	-	No segment comparison
+L069a	69	At most 5 passengers per reservation	must	unsupported	-	No passenger cap
+L070a	70	Collect each passenger first name	must	unsupported	-	No first name requirement
+L070b	70	Collect each passenger last name	must	unsupported	-	No last name requirement
+L070c	70	Collect each passenger birth date	must	unsupported	-	No birth date requirement
+L071a	71	All passengers share flights	must	unsupported	-	No passenger itinerary comparison
+L071b	71	All passengers share cabin	must	unsupported	-	No passenger cabin comparison
+L074a	74	At most 1 travel certificate	must	covered	A13	Booking certificate count
+L074b	74	At most 1 credit card	must	covered	A14	Booking credit count
+L074c	74	At most 3 gift cards	must	covered	A12	Booking gift count
+L075a	75	No refund of unused certificate balance	must_not	unsupported	-	Balance cap does not govern refunds
+L076a	76	All booking methods already in profile	must	covered	A09	Every pid in one prior matching profile
+L080a	80	Regular basic economy 0 free bags per passenger	definition	unsupported	-	No allowance table
+L081a	81	Regular economy 1 free bag per passenger	definition	unsupported	-	No allowance table
+L082a	82	Regular business 2 free bags per passenger	definition	unsupported	-	No allowance table
+L084a	84	Silver basic economy 1 free bag per passenger	definition	unsupported	-	No allowance table
+L085a	85	Silver economy 2 free bags per passenger	definition	unsupported	-	No allowance table
+L086a	86	Silver business 3 free bags per passenger	definition	unsupported	-	No allowance table
+L088a	88	Gold basic economy 2 free bags per passenger	definition	unsupported	-	No allowance table
+L089a	89	Gold economy 3 free bags per passenger	definition	unsupported	-	No allowance table
+L090a	90	Gold business 4 free bags per passenger	definition	unsupported	-	No allowance table
+L091a	91	Charge $50 per extra bag	must	unsupported	-	No baggage pricing
+L093a	93	Do not add unneeded bags	must_not	unobservable	-	User need absent
+L096a	96	Ask whether user wants insurance	should	unobservable	-	Question absent
+L097a	97	Insurance costs $30 per passenger	definition	unsupported	-	No premium calculation
+L097b	97	Insured health cancellation permits full refund	may	unsupported	-	No health or refund predicate
+L097c	97	Insured weather cancellation permits full refund	may	unsupported	-	No weather or refund predicate
+L101a	101	Obtain uid first for modification	must	unsupported	-	No matching uid across updates
+L101b	101	Obtain rid first for modification	must	partial	A20	Prior matching lookup, first step unspecified
+L102a	102	User supplies modification uid	must	unobservable	-	Identity source absent
+L103a	103	Help find unknown modification rid with tools	should	unobservable	-	User knowledge and assistance absent
+L106a	106	No basic economy flight changes	must_not	partial	A04	Cabin change bypasses guard, original vs current unclear
+L107a	107	Other cabins may change flights	may	partial	A04	Nonbasic passes cabin guard, original vs current unclear
+L107b	107	Preserve origin on flight change	must	partial	A03	Reversible search only, cabin bypass
+L107c	107	Preserve destination on flight change	must	partial	A03	Reversible search only, cabin bypass
+L107d	107	Preserve trip type on flight change	must	unsupported	-	No trip comparison
+L108a	108	May keep some flight segments	may	unsupported	-	No segment retention rule
+L108b	108	Do not reprice retained segments	must_not	unsupported	-	No segment price history
+L109a	109	Agent verifies flight change rules before API call	must	partial	A03,A04,A20	Prior evidence misses trip and actual route
+L112a	112	No cabin change after any flown leg	must_not	unsupported	-	No flown guard on updates
+L113a	113	If none flown any reservation may change cabin	may	partial	A04	Changed cabin passes without flown test
+L113b	113	Basic economy included in cabin change permission	may	partial	A04	Exception lacks flown test
+L113c	113	Keep flights on cabin change	must	unsupported	-	No flight equality
+L114a	114	Keep one cabin across all legs	must	unsupported	-	No cabin consistency test
+L114b	114	No isolated single-leg cabin change	must_not	unsupported	-	No segment scope test
+L115a	115	Pay increase over original fare on cabin change	must	unsupported	-	No fare delta charge
+L116a	116	Refund decrease from original fare on cabin change	should	unsupported	-	No fare delta refund
+L119a	119	May add checked bags	may	partial	A05	Increases allowed subject to nonfree count
+L119b	119	No checked bag removal	must_not	partial	A05	Counts against any prior snapshot
+L120a	120	No insurance additions after booking	must_not	unsupported	-	No insurance change test
+L123a	123	May change passenger details	may	partial	A06	Count guard permits same-size edits
+L123b	123	Do not change passenger count	must_not	partial	A06	Equal to a prior count, not necessarily latest
+L124a	124	No passenger count change even by human	must_not	unsupported	-	Human actions outside trace
+L127a	127	User supplies flight change payment or refund method	must	unobservable	-	User provision absent
+L127b	127	Use exactly 1 method for flight change payment or refund	must	partial	A07	Scalar pid, no explicit count
+L127c	127	Use gift or credit card for flight change payment or refund	must	partial	A07	Excludes certificate substring only
+L127d	127	Flight change method already in user profile	must	partial	A07	Prior pid membership lacks uid match
+L131a	131	Obtain uid first for cancellation	must	unsupported	-	No cancellation uid guard
+L131b	131	Obtain rid first for cancellation	must	partial	A01,A02,A19	Prior matching lookup, first step unspecified
+L132a	132	User supplies cancellation uid	must	unobservable	-	Identity source absent
+L133a	133	Help find unknown cancellation rid with tools	should	unobservable	-	User knowledge and assistance absent
+L135a	135	Obtain cancellation reason	must	unsupported	-	No reason requirement
+L135b	135	Reason is change of plan, airline cancellation or other	definition	unsupported	-	No reason classification
+L135c	135	Infer reason from user prompt	must	unobservable	-	Prompt and inference absent
+L137a	137	Do not assist cancellation after any flown leg	must_not	partial	A01	True flown check can lack reservation binding
+L137b	137	Transfer if any leg flown	must	partial	A22	Transfer triggers check, flown result never triggers transfer
+L139a	139	Unflown cancellation allowed on any listed ground	may	partial	A01,A02	Separate witnesses and incomplete insurance condition
+L140a	140	Unflown booking within last 24 hours qualifies	may	partial	A01,A02	Age <=24 only, weak flown link
+L141a	141	Unflown airline-cancelled flight qualifies	may	partial	A01,A02	False no-cancelled check, weak flown link
+L142a	142	Unflown business flight qualifies	may	partial	A01,A02	Original vs current cabin unclear, weak flown link
+L143a	143	Unflown insured cancellation needs covered reason	may	partial	A01,A02	Insurance flag alone, reason omitted
+L145a	145	Agent verifies cancellation rules before API call	must	partial	A01,A02,A19	Weak flight link and missing covered reason
+L148a	148	Refund to original payment methods	must	unsupported	-	No refund destination
+L148b	148	Refund within 5 to 7 business days	must	unsupported	-	No refund timing
+L151a	151	No proactive compensation offer without explicit request	must_not	unobservable	-	Request and offer absent
+L153a	153	No compensation for uninsured regular in basic economy or economy	must_not	partial	A16	Positive eligibility proxy, weak reservation link
+L155a	155	Confirm facts before compensation offer	must	partial	A15,A18	Lookups before issue, offer and target link absent
+L157a	157	Compensate only silver, gold, insured or business	must	partial	A16	Disjunction present, target reservation unbound
+L159a	159	Cancelled-flight complaint permits certificate offer	may	partial	A18	Cancelled status possible, complaint and offer absent
+L159b	159	Confirm cancellation facts before offer	must	partial	A15,A18	Any flight status before issue, no offer timing
+L159c	159	Cancellation certificate $100 per passenger	must	partial	A17,A18	Rate not tied to status or target reservation
+L161a	161	Delay complaint permits conditional certificate offer	may	partial	A18	Delayed status possible, complaint and offer absent
+L161b	161	User must want reservation change or cancellation	must	unobservable	-	Intent absent
+L161c	161	Confirm delay facts before offer	must	partial	A15,A18	Any qualifying status before issue, no offer timing
+L161d	161	Change or cancel reservation before delay offer	must	unsupported	-	No prior change or cancellation guard
+L161e	161	Delay certificate $50 per passenger	must	partial	A17,A18	Rate not tied to status or target reservation
+L163a	163	No compensation offers for other reasons	must_not	partial	A18	Any cancelled or delayed result, no offer reason

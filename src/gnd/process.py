@@ -20,6 +20,8 @@ _READ_SIZE = 64 * 1024
 
 
 _MIN_POST_KILL_REAP_DRAIN_SECONDS = 0.5
+# How long the group may take to empty by itself after its leader exits.
+_EXITED_GROUP_SETTLE_SECONDS = 0.25
 
 
 class EnvironmentFact(BaseModel):
@@ -151,7 +153,9 @@ def _signal_group(pid: int, process: asyncio.subprocess.Process, sig: signal.Sig
             os.killpg(pid, sig)
         elif process.returncode is None:  # pragma: no cover - Windows best effort
             process.send_signal(sig)
-    except ProcessLookupError:
+    except (ProcessLookupError, PermissionError):
+        # EPERM: no member can be signalled. macOS also answers this while an
+        # exited group is torn down. The caller's group wait decides cleanup.
         pass
 
 
@@ -594,7 +598,11 @@ async def run_bounded_process(
 
     try:
         await await_before_deadline(wait_task)
-        if _group_exists(process.pid):
+        # A helper can finish just after its leader, and macOS answers EPERM for
+        # a few milliseconds while an exited group is torn down. Neither needs
+        # force. A group that is still there after this wait does.
+        settle = min(_EXITED_GROUP_SETTLE_SECONDS, max(0.0, deadline - time.monotonic()))
+        if not await _wait_group_gone(process.pid, settle):
             await finish_cleanup()
         else:
             await await_before_deadline(asyncio.gather(*tasks))

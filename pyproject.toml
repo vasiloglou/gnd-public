@@ -124,13 +124,15 @@ target-version = "py311"
 #
 # scripts/components_index.py is delivered from dev-tools (.devtools.toml) and
 # bound by .devtools-receipt.json. A lint fix to it is made in dev-tools and
-# arrives through the sync, never by a local edit.
+# arrives through the sync, never by a local edit. .devtools/commit-checks/ is the
+# commit hook delivered by the dvtm plugin's installer, excluded for the same reason.
 extend-exclude = [
     "**/EXP-*/runs/*/attempts/**",
     "**/EXP-*/candidate/**",
     "proof/v6/phase1/generated/**",
     ".gnd-planning/**",
     "scripts/components_index.py",
+    ".devtools/commit-checks/**",
 ]
 
 [tool.ruff.lint.per-file-ignores]

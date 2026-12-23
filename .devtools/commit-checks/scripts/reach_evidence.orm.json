@@ -1,0 +1,301 @@
+{
+  "version": 4,
+  "model_id": "urn:dev-tools:evidence:1",
+  "source": {
+    "confidence": "standard",
+    "kind": "text-conversation",
+    "mode": "one-shot"
+  },
+  "object_types": [
+    {
+      "id": "value",
+      "name": "Value",
+      "kind": "value",
+      "primitive": "String"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "obligation",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "id",
+          "object_type": "value"
+        },
+        {
+          "role_name": "root",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "disposition",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "id",
+          "object_type": "value"
+        },
+        {
+          "role_name": "root",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "witness",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "id",
+          "object_type": "value"
+        },
+        {
+          "role_name": "root",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "fallback",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "id",
+          "object_type": "value"
+        },
+        {
+          "role_name": "root",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "bounded",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "id",
+          "object_type": "value"
+        },
+        {
+          "role_name": "root",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "observed",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "id",
+          "object_type": "value"
+        },
+        {
+          "role_name": "root",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "covered",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "id",
+          "object_type": "value"
+        },
+        {
+          "role_name": "root",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "required",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "id",
+          "object_type": "value"
+        },
+        {
+          "role_name": "root",
+          "object_type": "value"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "clauses": [
+          {
+            "head": {
+              "id": "$id",
+              "root": "$root"
+            },
+            "body": [
+              {
+                "fact_type": "obligation",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "satisfied",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "id",
+          "object_type": "value"
+        },
+        {
+          "role_name": "root",
+          "object_type": "value"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "clauses": [
+          {
+            "head": {
+              "id": "$id",
+              "root": "$root"
+            },
+            "body": [
+              {
+                "fact_type": "required",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "disposition",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "witness",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "observed",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "covered",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              }
+            ]
+          },
+          {
+            "head": {
+              "id": "$id",
+              "root": "$root"
+            },
+            "body": [
+              {
+                "fact_type": "required",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "disposition",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "fallback",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "observed",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "covered",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              }
+            ]
+          },
+          {
+            "head": {
+              "id": "$id",
+              "root": "$root"
+            },
+            "body": [
+              {
+                "fact_type": "required",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "disposition",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "bounded",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "observed",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "covered",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "constraints": [],
+  "rejected_proposals": []
+}

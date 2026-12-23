@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "reason": "A reviewer process that exits cleanly was reported as forcibly terminated.",
+  "predecessor": ".gnd-planning/milestones/compiled-snapshot-obligations/evidence/CI/source-successors.json",
+  "predecessor_sha256": "bc74b5b0b46fcef779c3d7e8b6247013801174f0478db4667f1a8b549411a7fa",
+  "successors": [
+    {
+      "kind": "RF4",
+      "old": "gnd.agent_cli",
+      "name": "run_bounded_process",
+      "home": "gnd.process",
+      "base": "387aada2f5fad7289481bbc2e15c8dba629d8ce0",
+      "reason": "Give an exited leader's group 0.25 seconds to empty by itself before forcing cleanup. macOS answers EPERM briefly after exit, and claude leaves a helper that ends within about 30 ms.",
+      "before": {
+        "raw_sha256": "e33f1c2065a6b4e8a97b53e3474ffae4579b040f5927c3741c70e8324a4d521b",
+        "algorithm_sha256": "f5bfc92856ee445d8e5a799b9b76c44f04b79c68154b22eb8ddc20144c0e8d82",
+        "imports": []
+      },
+      "after": {
+        "raw_sha256": "b968c751936fac735317bc01065729ee81766390b13f3daaf1d5072951741020",
+        "algorithm_sha256": "8aabb1ed23a100c3d0f00e2c9d765ec2a91742095433f50518a481b4fee27a29",
+        "imports": []
+      }
+    },
+    {
+      "kind": "RF4",
+      "old": "gnd.agent_cli",
+      "name": "_signal_group",
+      "home": "gnd.process",
+      "base": "387aada2f5fad7289481bbc2e15c8dba629d8ce0",
+      "reason": "An EPERM from killpg no longer escapes the runner. The group wait that follows still decides whether cleanup succeeded.",
+      "before": {
+        "raw_sha256": "04c00d60644dcbc9d4d82c8519be1cf7b680128ebf465f5dd54506da9e2bd47c",
+        "algorithm_sha256": "856285c9c8ecea3d1d68979e5fc999a8282a7ef273c602f53dde6468786df2b6",
+        "imports": []
+      },
+      "after": {
+        "raw_sha256": "3848bf804111dc0583e0289d710230271adf49415991199281eedd6b4552670e",
+        "algorithm_sha256": "55250622b284559ed001037636bd0aafd69f39cb547766efb5c7e4d5519e42ac",
+        "imports": []
+      }
+    }
+  ]
+}

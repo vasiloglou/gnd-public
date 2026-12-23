@@ -1,5 +1,5 @@
 {
- "_comment": "Observed behaviour of each CLI consumer. control, A and B give [exit, text in the output]. A adds an unknown key to the model, B adds it to its first operation. See the milestone 20 contract, notes/tool-compatibility.md.",
+ "_comment": "Observed behaviour of each CLI consumer. control, A and B give [exit, text in the output, or fields of its JSON]; null means the variant cannot be built. A adds an unknown key to the model, B adds it to its first operation. See the milestone 20 contract, notes/tool-compatibility.md.",
  "small_model": {
   "version": 2,
   "source": {
@@ -147,7 +147,7 @@
    ],
    "control": [
     0,
-    "operation:approve_expense"
+    "OPERATIONS CENSUS"
    ],
    "A": [
     3,
@@ -156,7 +156,8 @@
    "B": [
     3,
     "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
-   ]
+   ],
+   "lists": "operation:{id} "
   },
   {
    "id": "verbalize-model",
@@ -169,7 +170,7 @@
    ],
    "control": [
     0,
-    "[operation:approve_expense]"
+    "=== Header ==="
    ],
    "A": [
     3,
@@ -178,7 +179,8 @@
    "B": [
     3,
     "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
-   ]
+   ],
+   "lists": "[operation:{id}]"
   },
   {
    "id": "extract",
@@ -202,7 +204,30 @@
     3,
     "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
    ],
-   "omits": "approve_expense"
+   "drops_rules": true
+  },
+  {
+   "id": "compose",
+   "boundary": "B6",
+   "base": "composition",
+   "argv": [
+    "compose",
+    "{model}",
+    "{composition}",
+    "--out",
+    "{out}",
+    "--record",
+    "{out}.record"
+   ],
+   "control": [
+    0,
+    "Composed 5 fact(s) from 2 source(s)."
+   ],
+   "A": [
+    3,
+    "invalid model"
+   ],
+   "B": null
   },
   {
    "id": "validate",
@@ -236,7 +261,7 @@
    ],
    "control": [
     0,
-    "operations_digest"
+    "COMPILED OBLIGATIONS"
    ],
    "A": [
     3,
@@ -268,7 +293,7 @@
     3,
     "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
    ],
-   "omits": "approve_expense"
+   "silent": true
   },
   {
    "id": "check-audit",
@@ -344,7 +369,7 @@
     3,
     "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
    ],
-   "omits": "approve_expense"
+   "silent": true
   },
   {
    "id": "verbalize-population",
@@ -368,7 +393,7 @@
     3,
     "invalid model, population, anchors, or document"
    ],
-   "omits": "approve_expense"
+   "silent": true
   },
   {
    "id": "why-not",
@@ -383,17 +408,25 @@
    ],
    "control": [
     0,
-    "\"status\""
+    {
+     "exit_code": 0
+    }
    ],
    "A": [
     3,
-    "\"reason\": \"input-invalid\""
+    {
+     "status": "refused",
+     "reason": "input-invalid"
+    }
    ],
    "B": [
     3,
-    "\"reason\": \"input-invalid\""
+    {
+     "status": "refused",
+     "reason": "input-invalid"
+    }
    ],
-   "omits": "filter_compare"
+   "silent": true
   },
   {
    "id": "diff",
@@ -416,7 +449,7 @@
     3,
     "diff:invalid-model:ModelValidationError"
    ],
-   "omits": "pre_permitted"
+   "silent": true
   },
   {
    "id": "export-pyrel",
@@ -440,8 +473,7 @@
    "B": [
     0,
     "Exported PyRel program"
-   ],
-   "contains": "MODEL_TEXT"
+   ]
   },
   {
    "id": "export-pyrel-rules-duckdb",
@@ -467,8 +499,7 @@
    "B": [
     3,
     "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
-   ],
-   "contains": "approve_expense"
+   ]
   },
   {
    "id": "export-pyrel-rules-lqp",
@@ -494,8 +525,7 @@
    "B": [
     3,
     "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
-   ],
-   "contains": "approve_expense"
+   ]
   },
   {
    "id": "export-souffle",
@@ -512,17 +542,24 @@
    ],
    "control": [
     0,
-    "\"status\": \"exported\""
+    {
+     "status": "exported"
+    }
    ],
    "A": [
     3,
-    "\"reason\": \"input-invalid\""
+    {
+     "status": "input-refused",
+     "reason": "input-invalid"
+    }
    ],
    "B": [
     3,
-    "\"reason\": \"input-invalid\""
-   ],
-   "contains": "\"operations\": \"all\""
+    {
+     "status": "input-refused",
+     "reason": "input-invalid"
+    }
+   ]
   },
   {
    "id": "export-lean",
@@ -538,15 +575,24 @@
    ],
    "control": [
     2,
-    "\"reason\": \"fragment-unsupported\""
+    {
+     "status": "unsupported",
+     "reason": "fragment-unsupported"
+    }
    ],
    "A": [
     3,
-    "\"reason\": \"input-invalid\""
+    {
+     "status": "input-refused",
+     "reason": "input-invalid"
+    }
    ],
    "B": [
     3,
-    "\"reason\": \"input-invalid\""
+    {
+     "status": "input-refused",
+     "reason": "input-invalid"
+    }
    ]
   },
   {
@@ -563,11 +609,16 @@
    ],
    "control": [
     0,
-    "\"status\": \"exported\""
+    {
+     "status": "exported"
+    }
    ],
    "A": [
     3,
-    "\"reason\": \"input-invalid\""
+    {
+     "status": "input-refused",
+     "reason": "input-invalid"
+    }
    ],
    "B": null
   },
@@ -595,8 +646,7 @@
    "B": [
     3,
     "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
-   ],
-   "omits": "approve_expense"
+   ]
   },
   {
    "id": "export-ilp",
@@ -625,7 +675,7 @@
     3,
     "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
    ],
-   "omits": "pre_permitted"
+   "silent": true
   },
   {
    "id": "codegen",
@@ -649,7 +699,7 @@
     3,
     "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
    ],
-   "omits": "approve_expense"
+   "drops_rules": true
   },
   {
    "id": "conformance",
@@ -672,7 +722,7 @@
     3,
     "did not load (cause: invalid-model)"
    ],
-   "omits": "approve_expense"
+   "silent": true
   },
   {
    "id": "synth",
@@ -696,7 +746,7 @@
     3,
     "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
    ],
-   "omits": "approve_expense"
+   "silent": true
   }
  ]
 }

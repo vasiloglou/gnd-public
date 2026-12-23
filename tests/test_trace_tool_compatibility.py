@@ -6,20 +6,24 @@ updates the row here and in the compatibility contract of milestone 20.
 
 from __future__ import annotations
 
+import ast
 import copy
 import hashlib
 import json
 import os
 import pickle
+import re
 import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
+from ruamel.yaml import YAML
 from support.cli_runner import run_main
 from support.repository import REPO_ROOT
 
 from gnd import api
+from gnd.incremental_state import ReuseRefused
 from gnd.model import load_model
 from gnd.population import load_population, load_population_bytes
 from gnd.transition import operations_digest, transition_model_identity
@@ -28,6 +32,7 @@ FIXTURES = REPO_ROOT / "tests/fixtures"
 EXPENSE = FIXTURES / "public-transition-trace/expense"
 WALK = EXPENSE / "walks/clean-walk"
 DERIVED = FIXTURES / "compiled-snapshot"
+COMPOSITION = REPO_ROOT / "src/gnd/examples/composition"
 SESSION = FIXTURES / "public-walk-floor/session"
 TABLE = json.loads((FIXTURES / "trace-compatibility/consumers.json").read_text(encoding="utf-8"))
 CONSUMERS = TABLE["consumers"]
@@ -49,6 +54,8 @@ def _base(name: str) -> tuple[dict, Path | dict]:
         return _read(EXPENSE / "v2_expense.orm.yaml"), WALK / "pre.pop.yaml"
     if name == "derived":
         return _read(DERIVED / "model.orm.json"), DERIVED / "nonnumeric.pop.json"
+    if name == "composition":
+        return json.loads(json.dumps(YAML(typ="safe").load(COMPOSITION / "model.orm.yaml"), default=str)), {}
     model = copy.deepcopy(TABLE["small_model"])
     if name == "operation-free":
         del model["operations"]
@@ -88,7 +95,8 @@ def _arguments(row: dict, variant: str, tmp_path: Path) -> tuple[list[str], Path
     model = _write(tmp_path / "model.orm.json", _probe(control, variant))
     if isinstance(population, dict):
         population = _write(tmp_path / "population.json", population)
-    values = {"model": model, "pre": population, "post": WALK / "post.pop.yaml", "out": tmp_path / "out"}
+    values = {"model": model, "pre": population, "post": WALK / "post.pop.yaml", "out": tmp_path / "out",
+              "composition": COMPOSITION / "composition"}
     wanted = " ".join(row["argv"])
     if "{steps}" in wanted:
         values["steps"] = _write(tmp_path / "steps.json", _steps(_probe(control, variant)))
@@ -107,52 +115,148 @@ def _arguments(row: dict, variant: str, tmp_path: Path) -> tuple[list[str], Path
 
 
 def _produced(out: Path) -> str:
-    paths = sorted(out.rglob("*")) if out.is_dir() else [out]
+    paths = sorted(out.rglob("*")) if out.is_dir() else sorted(out.parent.glob(out.name + "*"))
     return "\n".join(p.read_text(encoding="utf-8") for p in paths if p.is_file())
 
 
+def _run_row(name: str, variant: str, tmp_path: Path) -> tuple[Any, Path]:
+    argv, out = _arguments(next(row for row in CONSUMERS if row["id"] == name), variant, tmp_path)
+    return run_main(argv), out
+
+
 CASES = [(row, variant) for row in CONSUMERS for variant in ("control", "A", "B") if row[variant] is not None]
+
+
+def assert_expected(expected: list, code: int, stdout: bytes, stderr: bytes) -> None:
+    printed = (stdout + stderr).decode()
+    assert code == expected[0], printed
+    if isinstance(expected[1], dict):
+        payload = json.loads(stdout)
+        assert {key: payload.get(key) for key in expected[1]} == expected[1]
+    else:
+        assert expected[1] in printed
 
 
 @pytest.mark.parametrize(("row", "variant"), CASES, ids=[f"{row['id']}-{variant}" for row, variant in CASES])
 def test_consumer_on_control_and_unknown_rule(row: dict, variant: str, tmp_path: Path) -> None:
     argv, out = _arguments(row, variant, tmp_path)
     result = run_main(argv)
-    printed = (result.stdout + result.stderr).decode()
-    code, text = row[variant]
-    assert result.returncode == code, printed
-    assert text in printed
-    if code == 0:
-        produced = _produced(out) if out.exists() else ""
-        assert row.get("contains", "") in produced
-        if "omits" in row:
-            # Silent about operations, or silent on the console and honest in a side file.
-            assert row["omits"] not in printed.replace(str(tmp_path), "") + produced
+    assert_expected(row[variant], result.returncode, result.stdout, result.stderr)
+    if variant != "control":
+        return
+    document, _ = _base(row["base"])
+    # The loader warns about individual dynamic rules on every command. That is not a notice of omission.
+    printed = "\n".join(line for line in (result.stdout + result.stderr).decode().splitlines()
+                        if not line.startswith("WARNING at "))
+    output = printed.replace(str(tmp_path), "") + _produced(out)
+    operations = document.get("operations", [])
+    if row.get("silent"):
+        # Neither an operation nor the subject itself is mentioned, in the output or in any file.
+        assert re.search(r"\boperations?\b", output, re.IGNORECASE) is None
+        # An ID without an underscore, such as "count", is also an ordinary word.
+        assert [op["id"] for op in operations if "_" in op["id"] and op["id"] in output] == []
+    if "lists" in row:
+        assert [op["id"] for op in operations if row["lists"].format(id=op["id"]) not in printed] == []
+    if row.get("drops_rules"):
+        rules = [rule for op in operations for kind in ("preconditions", "dynamic_rules") for rule in op.get(kind, [])]
+        assert all(op["parameters"][0]["name"] in output for op in operations)
+        assert "=== Operations ===" in output
+        assert [rule["id"] for rule in rules if rule["id"] in output] == []
+        assert [op["id"] for op in operations if op["id"] in output] == []
 
 
-def test_the_table_is_complete() -> None:
-    names = [row["id"] for row in CONSUMERS]
-    assert len(names) == len(set(names))
-    assert {row["boundary"] for row in CONSUMERS} <= {f"B{n}" for n in range(1, 11)}
-    # B is unreachable only on a control without operations.
-    assert [row["id"] for row in CONSUMERS if row["B"] is None] == ["export-lean-operation-free"]
+def test_every_reviewed_consumer_has_a_row() -> None:
+    assert [row["id"] for row in CONSUMERS] == [
+        "coverage", "verbalize-model", "extract", "compose", "validate", "validate-trace", "check-snapshot",
+        "check-audit", "check-plan", "verify", "verbalize-population", "why-not", "diff", "export-pyrel",
+        "export-pyrel-rules-duckdb", "export-pyrel-rules-lqp", "export-souffle", "export-lean",
+        "export-lean-operation-free", "export-ossie", "export-ilp", "codegen", "conformance", "synth"]
+    # B needs an operation to hold the key.
+    assert [row["id"] for row in CONSUMERS if row["B"] is None] == ["compose", "export-lean-operation-free"]
 
 
-def test_exported_pyrel_program_carries_and_admits_the_unknown_rule() -> None:
-    """The gap reaches the program itself: its own admission reads the key and says nothing."""
+def test_validate_trace_prints_both_digests_of_this_model(tmp_path: Path) -> None:
+    result, _ = _run_row("validate-trace", "control", tmp_path)
+    model = load_model(tmp_path / "model.orm.json")
+    lines = [line.split() for line in result.stdout.decode().splitlines()]
+    assert ["model_digest", transition_model_identity(model)] in lines
+    assert ["operations_digest", operations_digest(model.operations)] in lines
+
+
+def _constants(program: Path) -> dict[str, Any]:
+    """Top-level constants of an exported program: literals and ``json.loads`` of a literal."""
+    values = {}
+    for node in ast.parse(program.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
+            value = node.value
+            if isinstance(value, ast.Constant):
+                values[node.targets[0].id] = value.value
+            elif isinstance(value, ast.Call) and ast.unparse(value.func) == "json.loads":
+                values[node.targets[0].id] = json.loads(ast.literal_eval(value.args[0]))
+    return values
+
+
+@pytest.mark.parametrize("variant", ["A", "B"])
+def test_exported_pyrel_program_carries_and_admits_the_unknown_rule(variant: str, tmp_path: Path) -> None:
+    """The gap reaches the program itself: it holds the key, and its own admission says nothing."""
     from gnd.export.pyrel_runtime import admit_model
 
-    control, _ = _base("expense")
-    for variant in ("A", "B"):
-        assert admit_model(_probe(control, variant)) is not None
+    result, out = _run_row("export-pyrel", variant, tmp_path)
+    assert result.returncode == 0
+    assert b"trace_rules" not in result.stdout + result.stderr
+    embedded = json.loads(_constants(out)["MODEL_TEXT"])
+    holder = embedded if variant == "A" else embedded["operations"][0]
+    assert holder["trace_rules"] == UNKNOWN["trace_rules"]
+    assert admit_model(embedded) is not None
+
+
+@pytest.mark.parametrize(("target", "takes_a_walk"), [("duckdb", True), ("lqp", False)])
+def test_rules_programs_hold_every_step_rule(target: str, takes_a_walk: bool, tmp_path: Path) -> None:
+    result, out = _run_row(f"export-pyrel-rules-{target}", "control", tmp_path)
+    assert result.returncode == 0
+    document, _ = _base("expense")
+    constants = _constants(out)
+    assert sorted(constants["OPERATIONS"]) == sorted(op["id"] for op in document["operations"])
+    held = {(row["op"], row["locator"]) for row in constants["STEP_CHECKS"] if row["kind"] == "precondition"}
+    assert held == {(op["id"], f"preconditions[id={rule['id']}]")
+                    for op in document["operations"] for rule in op.get("preconditions", [])}
+    flags = {node.value for node in ast.walk(ast.parse(out.read_text(encoding="utf-8")))
+             if isinstance(node, ast.Constant) and isinstance(node.value, str)}
+    assert ("--steps" in flags) is takes_a_walk
+
+
+def test_souffle_manifest_excludes_operations_and_the_console_does_not_say_so(tmp_path: Path) -> None:
+    result, out = _run_row("export-souffle", "control", tmp_path)
+    assert _read(out / "manifest.json")["excluded"]["operations"] == "all"
+    assert b"operations" not in result.stdout
+
+
+@pytest.mark.parametrize("variant", ["control", "A", "B"])
+def test_packaged_plan_apps_load_through_the_shared_loader(variant: str, tmp_path: Path) -> None:
+    import shutil
+
+    from gnd.examples.plan_apps.core import Example
+    from gnd.model import ModelValidationError
+
+    folder = tmp_path / "course"
+    shutil.copytree(REPO_ROOT / "src/gnd/examples/plan_apps/course", folder)
+    _write(folder / "model.orm.json", _probe(_read(folder / "model.orm.json"), variant))
+    example = Example(folder)
+    if variant == "control":
+        assert set(example.digests()) == {"model_digest", "operations_digest"}
+        return
+    with pytest.raises(ModelValidationError, match="trace_rules"):
+        example.digests()
 
 
 def test_ossie_loss_report_names_the_omitted_operations(tmp_path: Path) -> None:
-    row = next(row for row in CONSUMERS if row["id"] == "export-ossie")
-    argv, out = _arguments(row, "control", tmp_path)
-    assert run_main(argv).returncode == 0
+    result, out = _run_row("export-ossie", "control", tmp_path)
+    assert result.returncode == 0
     rows = _read(Path(f"{out}.loss"))["dispositions"]
-    assert {"pointer": "/operations/0/id", "disposition": "extension", "reason": "gnd-source"} in rows
+    listed = {row["pointer"] for row in rows if row["disposition"] == "extension"}
+    document, _ = _base("expense")
+    assert {f"/operations/{index}/id" for index in range(len(document["operations"]))} <= listed
+    assert "approve_expense" not in out.read_text(encoding="utf-8")
 
 
 def _cli_walk(model: Path, steps: Path, *post: str) -> tuple[int, dict]:
@@ -230,9 +334,12 @@ def test_diff_and_evolve_treat_a_changed_operation_differently(tmp_path: Path) -
 
     row = next(row for row in CONSUMERS if row["id"] == "diff")
     argv, _ = _arguments(row, "control", tmp_path)
-    printed = run_main([*argv, "--format", "json"]).stdout.decode()
-    assert "operation" not in printed
-    assert "pre_permitted" not in printed
+    result = run_main([*argv, "--format", "json"])
+    assert result.returncode == 0
+    report = json.loads(result.stdout)
+    # The report is complete for constraints and has no place for an operation.
+    assert {entry["result"] for entry in report["entailment"]} == {"implies"}
+    assert "operation" not in json.dumps(report)
 
     before_text = v2.OPERATIONS_MODEL.read_text(encoding="utf-8")
     candidate = v2._operations_doc()
@@ -273,15 +380,47 @@ def test_receipt_is_reusable_evidence_and_not_a_permission() -> None:
     with pytest.raises(api.ReceiptRefused) as refused:
         api.transition(other, pre, steps, pre_receipt=receipt)
     assert refused.value.reason == "model-object"
-    text = (WALK / "pre.pop.yaml").read_text(encoding="utf-8").replace('"travel"', '"hotel"')
-    stale = load_population_bytes(text.encode(), source="stale.pop.yaml", model=model)
+    document = YAML(typ="safe").load(WALK / "pre.pop.yaml")
+    document["facts"]["expense_has_tag"].append({"expense": 44, "tag": "late"})
+    stale = load_population_bytes(json.dumps(document).encode(), source="stale.pop.json", model=model)
+    assert len(stale.facts["expense_has_tag"]) == len(pre.facts["expense_has_tag"]) + 1
     with pytest.raises(api.ReceiptRefused) as refused:
         api.transition(model, stale, steps, pre_receipt=receipt)
     assert refused.value.reason == "population-changed"
     with pytest.raises(TypeError):
         pickle.dumps(receipt)
+
+
+def test_evaluation_session_reuses_evidence_and_gives_the_same_reports() -> None:
+    model, pre = _expense()
+    steps = _read(WALK / "steps.json")
+    session = api.EvaluationSession(model)
+    plain = api.transition(model, pre, steps)
+    assert session.transition(pre, steps) == plain
+    assert session.transition(pre, steps) == plain
+    assert session.stats()["session_calls"] == 2
     with pytest.raises(TypeError):
-        pickle.dumps(api.EvaluationSession(model))
+        pickle.dumps(session)
+    session.close()
+    with pytest.raises(ReuseRefused, match="closed"):
+        session.transition(pre, steps)
+
+
+@pytest.mark.parametrize("variant", ["A", "B"])
+def test_python_entry_points_refuse_an_unknown_rule_in_the_loader(variant: str, tmp_path: Path) -> None:
+    from gnd.model import ModelValidationError
+
+    document, _ = _base("small")
+    model = _write(tmp_path / "model.orm.json", _probe(document, variant))
+    population = _write(tmp_path / "population.json", TABLE["small_population"])
+    rule = "jsonschema:additionalProperties" if variant == "A" else "jsonschema:unevaluatedProperties"
+    walked = api.transition(str(model), str(population), {"steps_schema": 1})
+    assert (walked["exit_code"], [issue["rule_id"] for issue in walked["issues"]]) == (3, [rule])
+    # Receipts, sessions and prepared checks need a loaded model, so the loader is their only protection.
+    with pytest.raises(ModelValidationError, match="trace_rules"):
+        load_model(model)
+    with pytest.raises(ModelValidationError, match="trace_rules"):
+        api.prepare_derivations(model, population)
 
 
 def test_prepared_operation_checks_by_backend(tmp_path: Path) -> None:
@@ -337,7 +476,8 @@ def test_session_keeps_a_denied_walk_and_replays_the_accepted_retry(tmp_path: Pa
     (root / "input/pre.pop.yaml").write_bytes((SESSION / "input/pre.pop.yaml").read_bytes())
     accepted = _read(SESSION / "candidate/steps.json")
     # The first proposal submits without the approval that the walk floor requires.
-    _write(agent / "attempt-1.json", {**accepted, "steps": accepted["steps"][1:]})
+    _write(agent / "attempt-1.json", {
+        **accepted, "steps": [step for step in accepted["steps"] if step["op"] != "approve_expense"]})
     _write(agent / "attempt-2.json", accepted)
     (agent / "agent.py").write_text(AGENT, encoding="utf-8")
     floor = _read(SESSION / "contract-v5.json")["cases"][0]["acceptance"]
@@ -392,3 +532,13 @@ def test_step_finding_names_its_rule_but_not_its_source(tmp_path: Path) -> None:
     declared = next(op for op in document["operations"] if op["id"] == step["operation"])
     rule = next(rule for rule in declared["preconditions"] if rule["id"] == finding["obligation"])
     assert rule["provenance"]["user_quote"] == "Nothing reaches Workday before approval."
+
+
+def test_a_finding_about_an_effect_has_no_rule_id() -> None:
+    """The join back to a rule covers preconditions and dynamic rules only."""
+    document = _read(EXPENSE / "v2_expense.orm.yaml")
+    walk = _steps(document, [{"op": "clear_tags", "bindings": {"expense": 44}}])
+    report = api.transition(str(EXPENSE / "v2_expense.orm.yaml"), str(WALK / "pre.pop.yaml"), walk)
+    findings = report["transition"]["steps"][0]["verdicts"]
+    assert [(row["kind"], row["locator"], row["obligation"]) for row in findings] == [
+        ("retract-target", "$.steps[1].effects[0].retract", None)]

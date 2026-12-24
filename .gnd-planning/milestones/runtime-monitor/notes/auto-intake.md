@@ -26,3 +26,5 @@ Not authorized: merging to main, push, pull requests, GitHub posts, certificatio
 - December 23, 2026 · `usage_capture.py check` for phase 1 exited 0. Part 1a started on the coordinating session's prompt.
 
 - December 23, 2026 · Part 1a is written and tested with the double. The Codex review returned nothing (exit 1, provider filter) and was not repeated. Details, the size question and the next step: [part 1a status](part-1a-status.md).
+- December 23, 2026 · The owner answered "Yes, merge it" to a local merge of milestone 21's unfinished branch. Merged at 114ce5b9 in e92b44f2. The review and size questions are still open.
+- December 23, 2026 · Part 1b: contract r7 pinned and [spec amended](phase-1b-amendment.md), after the first code and not before it. All 88 scenario runs give the expected decisions on the real evaluator. Next: policy rows, offline parity, limits, recorded sessions.

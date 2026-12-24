@@ -51,7 +51,7 @@ Two points to settle before 1b:
 1. **`api.transition` does not take `max_work`.** The contract gives it only to `check_trace` and `TraceSession`. Our spec says that it is always passed. Until that changes, the default of 1,000,000 applies and the `max_work` setting has no effect. Requested from milestone 21: accept it in `api.transition`.
 2. **Uncovered status facts.** When the operation with the precondition also changes the uncovered fact, the refusal was `transition:frame-coverage`, not `trace:precondition-inputs-uncovered`. The gate answers `undecided` / `check-failed`; the scenario `precondition_facts_not_covered` expects `undecided` / `missing-evidence`. Both stop the call. The label or the gate's list of coverage refusals needs a written decision in the 1b amendment.
 
-Part 1b waits for the coordinating session to bring the evaluator to this branch, and for the owner's answers on review and size.
+Both points are settled in the [part 1b amendment](phase-1b-amendment.md).
 
 ## Requests, both answered in r7
 

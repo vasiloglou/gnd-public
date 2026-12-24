@@ -25,3 +25,10 @@ The panel read spec r5 beside the plan, not r6.
     26d4e03f6f130fdd856e0104cbb74b778f532d0cb1500b17fe37ed046ee7b604  phase-1-spec.md
     70ebba83f1a35c24432803107abef6de7868903c7fbe97afb82759a8bc7fe1df  inputs/trace-interface-r4.md
     04b58c114324c9976ee82c0c14d1f6d4f7a870b8978c09df7761307b0ab3ab13  tests/fixtures/runtime_gate/scenarios.json
+
+## Amendment for part 1b
+
+December 23, 2026. Delegated (auto=true) approved the [part 1b amendment](phase-1b-amendment.md) on the bytes below, after the connection was already committed. That order broke this ruling and is recorded there. The size limit and the independent review are not covered and wait for the owner.
+
+    abb614a0578938cb289543e3c34663debbbfb92ee5f65275651457ebe4624333  phase-1b-amendment.md
+    6c69d7e168f4fdbb621bbb75e97447a7410fbe0549fc97ea4b43a7ec3770680e  inputs/trace-interface-r7.md

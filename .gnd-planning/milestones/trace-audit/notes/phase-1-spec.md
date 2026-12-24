@@ -1,55 +1,105 @@
-# Phase 1 · Record and replay observations
+# Phase 1 · Call log and refusals
 
-Awaiting owner review · draft r1 · auto=false. Requires [trace-policy-coverage](../../trace-policy-coverage/notes/trace-policy-coverage-plan.md) gap evidence and [trace-tool-integration](../../trace-tool-integration/notes/trace-tool-integration-plan.md) compatibility contract.
+## 1. Status
+
+Draft r3 · December 23, 2026. Ruling: [phase-1-gate.md](phase-1-gate.md), once recorded. Draft r1 of December 13 is in history at e7549599.
 
 ## 2. Provenance
 
-[Plan r1](trace-audit-plan.md), sections 0–10, dated December 13, 2026. Source baseline c8223fcb. No plan or spec review has run. No prior phase in this milestone.
+The [plan](trace-audit-plan.md) (sections 2 to 6 and 9) and the [interface contract](trace-interface.md), which owns every format, message ID and verdict rule. Milestone 20's [consumer list](../../../../tests/fixtures/trace-compatibility/consumers.json) and [pending list](../../../../tests/fixtures/trace-compatibility/v1/pending.json).
 
 ## 3. Obligations
 
 | Source | Obligation | Discharge |
 |---|---|---|
-| Plan §§1–2 and §4 C1 | Record and replay observations | §§5–6 and the C1 cases in §8 |
-| Plan §§0, 3, 5–7 | Compatibility, scope and risk | §§4, 6 and 9 |
-| Plan §§8–10 | Evidence and unresolved decision | §§7–8 and 11 |
+| C1 | Legacy walks byte for byte; one case per refusal; missing, `false`, `null` and `[]` differ; equal calls stay two; every prefix accepted | T1 to T6 |
+| C2 | Every listed consumer refuses version 7 and names the cause | T7, T8 |
+| Plan §2 | One refusal in the shared loader, second entry point for supported callers | §6 Loader |
+| G6 | Schema 2 counts from 1 and names the call | T5 |
+| Task | The refusal ships with the format, `gnd exp run` included | T7 |
+| Coordinator | Take the merged G1 fix (524e35ca) before implementation | §10 |
 
-## 4. Standing rules applied
+## 4. Standing rules
 
-Handle absent or malformed observations explicitly. Bound repeated work separately from input size. Validate structure, identity and applicability before merits, preserving existing refusal order. Cover every supported kind through one reader. Keep normative behavior in the plan contract. Compare competing representations on the same labelled inputs. Record only redacted evidence.
+1. Total over arbitrary bytes: the log goes through the bounded steps reader. Shape comes before any field access.
+2. Validation order is fixed in contract section 2 and tested with logs that carry two defects.
+3. One home: operation and argument checks stay in `operation_binding_issues`; type checks use the population's predicate table; atoms use `patterns`.
+4. General rule, not examples: helper coverage uses the model's own derivation closure.
+5. No value of an argument or result in any message of a schema 2 log.
+6. Measure: legacy bytes are compared with the baseline commit, not with a copy made afterwards.
 
 ## 5. Goal
 
-Specify the versioned walk reader and result projections. Reuse existing parser and transition ordering. Report an offending event without leaking its payload.
+`gnd check MODEL --pre PRE --steps LOG` reads a call log, replays the state checks over it and writes report 18. Every other reader refuses a version 7 model.
 
-## 6. Design and evidence
+## 6. Design
 
-Adapt semantics.transitions and check.constraint_families in src/gnd/transition.py and src/gnd/constraint_families.py. Keep existing report readers in src/gnd/report.py compatible.
+### Loader
 
-Apply [the proposed contract](trace-audit-plan.md#2-proposed-contract) to the phase 1 boundary. Produce a case ledger with stable IDs, input references, independently expected results, observed results and disposition. Preserve counterexamples and separately identify unsupported paths. Bound work on repeated keys and long histories. Compare indexed results with simple exhaustive evaluation on small generated histories.
+- The model schema accepts version 7, operation `results`, `effects: []` and `trace_rules`, each only with version 7.
+- `src/gnd/trace_model.py` holds the semantic checks of `results` and `trace_rules`, the `TraceModel` class and `trace_rules_digest`.
+- `_finish_model` validates a version 7 document in full, builds the `TraceModel` and raises `TraceModelUnsupportedError` that carries it. `load_trace_model` calls `load_model` and takes the carried object. So one line decides, and a new reader is refused by default.
+- `TraceModelUnsupportedError` is a `ModelValidationError`. Existing handlers therefore print the issue and exit 3. Readers that hide the cause today get the cause added.
+- `refuse_trace_document` is called by the readers that parse a document without the loader: `export/pyrel_runtime.py` and the packaged `validate_model.py`.
 
-Specify the envelope version and allowed fields before adding a reader. Use the ordered position for sequence and the call ID for identity. Treat unknown future versions as explicit refusals. Preserve the old steps document as a first-class input. Compare normalized reports with the legacy baseline including failure location and post-state.
+### Log
 
-For a typed boolean projection try true, false, absent, explicit null and a string spelling of false. Apply the declared type and nullability. Also test two invocations of the same operation with distinct IDs and identical results. Both must survive replay as separate observations.
+`src/gnd/trace_log.py` reads a log in two ways with the same functions: the whole document, group by group, and one event at a time for phase 2. Its shape has its own schema file, `call-log.schema.json`, so the schema 1 file and its messages do not change.
 
-## 7. Decision
+`src/gnd/trace_service.py` owns the route: it decides by `steps_schema` and by the type of the model, runs the gates, replays the state and builds report 18.
 
-Which mutations invalidate each kind of evidence and which read discharges a repeated write? Preserve competing interpretations as separate cases pending a ruling. Do not infer a default from benchmark results.
+### State replay
 
-## 8. Tests and acceptance
+`_evaluate_to_state` gets one optional argument, the positions of calls without effects. For those, preconditions are judged and effects and dynamic rules are left out. The default keeps today's behaviour. A call that is not judged is left out of the replayed steps; it declares no effects, so nothing is lost. The replay ends for good when two calls with effects overlap.
 
-Replay legacy fixtures unchanged. Reject duplicate IDs, unknown result fields and inconsistent status. Distinguish a missing value from false and an empty collection.
+`start_state`, `effects`, `step` and `state.complete` are computed by one pass over the events in `trace_log.py`, before the replay runs.
 
-Regression selection for the existing consumers is `uv run python -m pytest -q tests/test_public_transition_trace.py tests/test_transition_report.py`. Add focused cases for C1, including an input absent from the source examples. Record any unavailable measurement and its effect on readiness. Run affected checks and review the evidence for sensitive fields before recording the phase.
+### Trace rules before phase 2
+
+A model with trace rules loads, and `gnd validate` accepts it. `gnd check` on a call log refuses it with `trace:unsupported-reader` until phase 2 adds the evaluator. A rule is never accepted and ignored.
+
+## 7. Decisions
+
+| ID | Question | Ruling |
+|---|---|---|
+| D1 | Extend `steps.schema.json` or add a file? | Add a file. Legacy messages stay byte for byte. The plan named the old file. |
+| D2 | May a read-only operation have no effects? | Yes in version 7: `effects: []`. Until now an author had to invent a fact such as "was looked up". |
+| D3 | How does a caller load a population for a trace model? | `load_trace_population(policy, path)`. The inner `Model` stays private, so nobody passes it to another tool. |
+| D4 | Which report does an unreadable model with a call log get? | Report 18, because the log says `steps_schema: 2`. |
+| D5 | Coverage gates for a partial history | They apply to calls that are replayed, so to none. The two `*-inputs-uncovered` gates always apply. |
+
+## 8. Tests
+
+Expected results are committed before the reader exists, in `tests/fixtures/trace-audit/`: `cases.json` (inputs) and `labels.json` (expected exit, rule IDs, locations).
+
+| ID | Case | Expected |
+|---|---|---|
+| T1 | The legacy walk corpus and the milestone 19 and 20 baselines | Existing tests pass; bytes equal at e7549599 |
+| T2 | One case per refusal in contract sections 1 and 2, and inputs with two defects | Exit 3, that rule ID first |
+| T3 | Missing, `false`, `null`, `[]` | Four different records, two of them refused for a field that does not allow them |
+| T4 | Two equal calls | Two entries in `calls` |
+| T5 | Shape, binding and result errors on one event | Same event number, same `call_id` |
+| T6 | Every prefix of every accepted log | Accepted; the shared part of `calls` is equal except for `status` and `state` |
+| T7 | Every consumer row and the API-only rows, with a rule and with only `results` | Exit 3 or the listed form; the rule ID and the cause are in the output |
+| T8 | A loaded `TraceModel` handed to every public function that takes a model | `TypeError`, or accepted by check, validate and transition |
+| T9 | Marker value in every argument and result, in accepted and refused logs | Absent from `trace`, `issues` and text output |
+| T10 | Failed, unsettled, overlapping, proposed and partial logs. A write that times out, a lookup, then settlement as `succeeded` and as `failed`, then a further write. A second write sent while the first is unsettled | State replay as in the contract. After settlement the next call is judged from the state with, or without, the first write. After two overlapping writes nothing is judged again |
+| T11 | Random JSON values as a log | Exit 3, never 70 |
+
+Commands: plan section 9.
 
 ## 9. Out of scope
 
-Live execution, arbitrary temporal formulas and causal inference from equality. Later work on evaluate history and completion stays in phase 2.
+Evaluating trace rules, `TraceSession`, G2 and the user documentation.
 
-## 10. Size
+## 10. Size and blockers
 
-One reviewable change covering C1 only. Use local fixtures, zero paid calls and no reserved evaluation split. Revisit scope before expanding into another consumer.
+dvt-estimate {"source":[500,1100],"tests":[400,900],"fixtures":[300,900],"generated":[0,200]}
+
+The export fix for G1 is merged into the integration branch at 524e35ca. Until milestone 20's follow-up arrives, four rows of its table that recorded the old behaviour fail.
+
+The panel never read these parts of contract r3, so the Codex brief names them: resuming the state checks, `start_state` and `state.complete`, `effects: []`, `load_trace_population`.
 
 ## 11. Approval instrument
 
-The owner must rule separately on this spec after plan review and approval. Before execution bind the exact revision, driver, focused gates and slow cadence, and verify private token recording. No approval or implementation is recorded here.
+Corpus first: `labels.json` is the answer key. It is committed before the reader.

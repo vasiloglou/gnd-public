@@ -1,6 +1,6 @@
 # Offline trace audit and completion obligations
 
-Draft r3 · December 23, 2026 · [Milestone 21](https://github.com/vasiloglou/gnd-public/milestone/21) · [Issue #476](https://github.com/vasiloglou/gnd-public/issues/476) · [Interface contract](trace-interface.md) · [Permissions](auto-intake.md). Draft r1 (December 13) is in history at e7549599. r2 (a05c08e1) had one record per call; its panel run was stopped before any result, because milestone 22's [needs](trace-interface.md#answers-to-milestone-22) changed the format. The owner delegated `auto=true` and selected the light panel.
+Draft r4 · December 23, 2026 · [Milestone 21](https://github.com/vasiloglou/gnd-public/milestone/21) · [Issue #476](https://github.com/vasiloglou/gnd-public/issues/476) · [Interface contract](trace-interface.md) · [Permissions](auto-intake.md). Draft r1 (December 13) is in history at e7549599. r2 (a05c08e1) had one record per call; its panel run was stopped before any result, because milestone 22's [needs](trace-interface.md#answers-to-milestone-22) changed the format. The panel reviewed r3; r4 repairs its [findings](reviews/plan-r1/FINDINGS.md). The owner delegated `auto=true` and selected the light panel.
 
 GND can check a session of tool calls today, but it cannot record what each call returned, and it has no rule that spans several calls. This milestone adds both: a call log format, three kinds of trace rule, and an offline check in `gnd check` and Python. Every other GND tool refuses a model with these features and says why.
 
@@ -20,7 +20,7 @@ The [interface contract](trace-interface.md) is the one home of formats, verdict
 |---|---|
 | One call's result cannot be marked unknown without making every such call undecided | Each call has its own outcome and result. An unsettled one clouds only what it could have changed. |
 | A session that follows the policy exits 4 when a rule uses a computed helper | A trace rule needs no helper relation, so a compliant session exits 0. Snapshot rules with helpers keep today's exit code. |
-| A helper treats the facts it reads as complete | A trace rule that reads a fact type outside `covers` is `unchecked`. A call log whose population does not cover a helper's inputs is refused. Plain snapshot checks are unchanged. |
+| A helper treats the facts it reads as complete | A trace rule that reads a fact type outside `covers` is `unchecked`. A call log whose population does not cover a helper's inputs is refused. The same holds for a precondition of a listed call. Plain snapshot checks and schema 1 walks are unchanged. |
 
 **Milestone 20** ([contract](../../trace-tool-integration/notes/tool-compatibility.md)) fixed first-release support: `gnd check`, `gnd validate` and the Python API. It also found 11 rows that would drop trace rules silently once the schema accepts them.
 
@@ -47,10 +47,10 @@ Trace rules are not snapshot constraints, so they do not join `gnd.constraint_fa
 
 | Gap | Decision | Reason |
 |---|---|---|
-| G1 `export pyrel` accepts invalid models | Not taken | Fixed on `claude/export-pyrel-validation-be4d8d`. Phase 1 must not close before that fix is merged into the integration branch and taken here, because its row is one of the refusals. |
+| G1 `export pyrel` accepts invalid models Not taken | Fixed outside this milestone and merged into the integration branch at 524e35ca. Phase 1 takes that merge first. |
 | G2 `coverage --transition` refuses the reports `gnd check` writes | Taken, phase 3 | Small, and assigned here. It accepts walk reports 7, 8 and 9. Report 18 is refused by name, since coverage refuses trace models. |
 | G4 `gnd diff` ignores operations ([#490](https://github.com/vasiloglou/gnd-public/issues/490)) | Not taken | `gnd diff` refuses trace models here, so no trace rule change can be missed. Reporting operations changes a public format for models without traces and needs its own compatibility decision. |
-| G6 two step numbering bases | Taken for call logs, phase 1 | Schema 2 counts from 1 everywhere and names the call. Schema 1 keeps both bases, because its output is pinned. |
+| G6 two step numbering bases | Taken for call logs, phase 1 | Schema 2 counts events from 1 and names the call. The inner report counts its own steps, and each call says which one it is. Schema 1 keeps both bases, because its output is pinned. |
 
 ## 3. Baseline, dependencies and artifact homes
 
@@ -58,9 +58,10 @@ Baseline e7549599, GND 0.7.8. Milestones 19 and 20 are closed. Milestone 22 plan
 
 | Artifact | Home |
 |---|---|
-| Format, loader and rule validation | `src/gnd/schema/orm-meta.schema.json`, `src/gnd/schema/steps.schema.json` and their synced copies; `src/gnd/trace_model.py` |
+| Format, loader and rule validation | `src/gnd/schema/orm-meta.schema.json`, `src/gnd/schema/call-log.schema.json` and their synced copies; `src/gnd/trace_model.py`. The schema 1 file stays as it is, so its messages do not change. |
 | Evaluator and session | `src/gnd/trace.py` |
-| Log reader and report assembly | `src/gnd/trace_service.py`, called from `gnd.api` and through it from `gnd.commands.checking` |
+| Log reader | `src/gnd/trace_log.py` |
+| Report assembly | `src/gnd/trace_service.py`, called from `gnd.api` and through it from `gnd.commands.checking` |
 | Expected verdicts | `tests/fixtures/trace-audit/cases.json`, `labels.json`; the shared vectors stay in `tests/fixtures/trace-compatibility/v1/` |
 | Tests | `tests/test_trace_audit.py` and siblings named `tests/test_trace_audit_*.py` |
 | Evidence | `evidence/phase-N/` in this milestone |
@@ -71,8 +72,8 @@ New modules enter `tools/gnd_layers.json` and `dev/components/`. A changed funct
 
 | Phase | Deliverable | Exit evidence |
 |---|---|---|
-| 1 · Call log and refusals | Version 7 with operation `results`; `load_trace_model`; the refusal in every other reader; schema 2 logs, `proposed`, digests, report 18, state checks over a log, numbering | **C1** · Legacy walks replay byte for byte. Each refusal in section 2 of the contract has a case. Missing, `false`, `null` and `[]` give different records. Two equal calls stay two. Every prefix of a log is accepted. **C2** · Every consumer on milestone 20's list refuses a version 7 model with exit 3 or its listed form, and names the cause. |
-| 2 · Rules over several calls | The three rule types, `TraceSession`, `check_trace`, verbalized rules in `gnd validate --trace` | **C3** · The nine shared vectors and the labelled cases match in the CLI, in `api.transition` and in `TraceSession`. They cover wrong object, stale evidence, repeated writes, interruption and repeated finish. **C4** · On generated small histories, with overlaps and unsettled calls, the evaluator equals a simple exhaustive one. A proposed call gets the same findings as in every longer log. And a long history with repeated keys stays inside its time bound. |
+| 1 · Call log and refusals | Version 7 with operation `results`; `load_trace_model`; the refusal in every other reader; schema 2 logs, `proposed`, digests, report 18, state checks over a log, numbering | **C1** · Legacy walks replay byte for byte. Each refusal in sections 1 and 2 of the contract has a case, including every way to write a rule wrongly. Missing, `false`, `null` and `[]` give different records. Two equal calls stay two. Every prefix of a log is accepted. State checks resume from the right state after a settled call, and never after two overlapping writes. **C2** · Every consumer on milestone 20's list, and every reader that parses a model itself, refuses a version 7 model with exit 3 or its listed form, and names the cause. |
+| 2 · Rules over several calls | The three rule types, `TraceSession`, `check_trace`, verbalized rules in `gnd validate --trace` | **C3** · The nine shared vectors and the labelled cases match in the CLI, in `api.transition` and in `TraceSession`. They cover wrong object, stale evidence, repeated writes, interruption, repeated finish, partial history, overlap on both sides of a trigger, release, and an outcome after the end. **C4** · On generated small histories, with overlaps and unsettled calls, the evaluator equals a simple exhaustive one. For `requires-earlier` and preconditions, a proposed call gets the same findings as in every longer log; the other two rules are pending for it. Event by event and whole-log evaluation agree. And a long history with repeated keys stays inside its time bound. |
 | 3 · Documentation and coverage input | Guide, reference pages, upgrade notes; gap G2 | **C5** · Every documented command ran and printed what the page shows. **C6** · `gnd coverage --transition` accepts the walk reports `gnd check` writes and keeps their rule IDs. |
 
 dvt-obligation {"id":"C1","producer":"phase-1","consumer":"phase-2"}
@@ -82,7 +83,7 @@ dvt-obligation {"id":"C4","producer":"phase-2","consumer":"phase-3"}
 dvt-obligation {"id":"C5","producer":"phase-3","consumer":"phase-3"}
 dvt-obligation {"id":"C6","producer":"phase-3","consumer":"phase-3"}
 
-The `exp run` refusal belongs to milestone 22 on milestone 20's list. The shared loader gives it here already, so phase 1 tests it and leaves its row for milestone 22 to extend.
+The `exp run` refusal belongs to milestone 22 on milestone 20's list. The shared loader gives it here already, so phase 1 tests it. Milestone 22 documents it.
 
 ## 5. Documentation and compatibility
 
@@ -91,6 +92,8 @@ The milestone cannot close without C5. Phase 3 delivers:
 - `docs/how-to/audit-tool-calls.md`: write a log, write a rule, read the report, use it in CI and in Python.
 - `docs/reference/formats.md`, `python-api.md`, `capabilities.md`, `trace-compatibility.md`, the exit code table, and `representation-format.md` in the packaged skill for the new format.
 - Upgrade notes: nothing to do for existing models and walks; how to move a model to version 7; which tools then refuse it; how to go back.
+- Three limits the guide and the exit code reference must state: a compliant session with a snapshot rule over a computed relation still exits 4, so read the verdict of each rule; `max_work` does not bound the snapshot checks; a log with uncovered inputs is refused.
+- A short Credits section and release note text for [Soteria](https://arxiv.org/abs/2611.17880): what the rule forms owe to it and what is GND's. Only claims checked against the paper.
 - One sentence in the affected packaged skills, where they would otherwise mislead.
 
 The coordinating session owns `PROJECT.md`, `docs/index.md`, the navigation in `zensical.toml` and the release notes. Phase records list the entries it needs.
@@ -139,8 +142,10 @@ All were made under the delegation on December 23, 2026, choosing the cautious a
 | Which mutations invalidate evidence? | Exactly those the rule lists under `invalidated_by`. The key is required, so an author must decide. State conditions under `current` catch a changed fact without a list. |
 | Which read discharges a repeated write? | A read after the write, of the same object, with the required result. Each write has its own obligation. A later write ends an earlier obligation only when `released_by` says so. |
 | What does an aborted or out-of-budget session mean for open obligations? | Undecided, exit 4. Neither compliant nor a violation. |
-| What does an open session with pending obligations return? | Exit 0 with `pending` listed, because nothing is wrong so far. |
+| What does a log without an end return when something is pending? | Exit 4. Offline, a crashed session looks the same as a running one, and undecided is not compliant. |
+| May a partial history pass? | Only when no missing call could change the answer. |
+| Is a session over after one timeout? | No. Checks resume when the call is settled. Two overlapping writes do end them. |
 | Is an attempted call judged when it failed? | Yes for `requires-earlier`: the rule is about making the call. |
-| Can a later event change a finding about an earlier call? | No, except for `requires-later`, which is pending until decided. |
+| Can a later event change a finding? | No. `requires-later` is pending until decided, and an outcome after the end changes nothing. |
 | Two calls overlap. Which came first? | Unknown, wherever the order matters. |
 | May other tools read a version 7 model that declares results but no rules? | No. One simple rule: version 7 is read only by check, validate and Python. |

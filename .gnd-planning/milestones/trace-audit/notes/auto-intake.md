@@ -22,3 +22,6 @@ Not authorized: merge, push, pull requests, GitHub posts, certification, release
 - December 23, 2026 · `install.py --phase-readiness` exited 0 and reported the plugin's own hook check as missing from the installed hook file. The repository's earlier hook is the one in use.
 - December 23, 2026 · `usage_capture.py check` for phase 1 exited 1: capture is not armed for this worktree and phase. No implementation starts before it exits 0.
 - December 23, 2026 · A light panel run over plan r2 was started and stopped by the agent within minutes, before any reviewer result was read. Milestone 22's interface request arrived and changed the format. The one plan round runs over r3.
+- December 23, 2026 · `usage_capture.py check` for phase 1 exited 0 after the coordinating session armed it.
+- December 23, 2026 · The plan panel finished with three valid reviews. Plan r4 and contract r3 repair its findings.
+- December 23, 2026 · Milestone 22 asked for state checks to resume after a settled timeout (N1). The coordinating session recommended it. Adopted in contract r3; the panel did not read it.

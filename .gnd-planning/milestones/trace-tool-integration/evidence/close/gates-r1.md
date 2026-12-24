@@ -50,3 +50,11 @@ exit=1
 21883 local links/assets/anchors checked
 exit=0
 ```
+
+## Rerun at 49022b41, after pinning the synth seed
+
+```text
+aff: 331 passed in 17.83s exit=0 
+foc: 298 passed in 21.85s exit=0 
+e2e: 44 passed in 21.10s exit=0 
+```

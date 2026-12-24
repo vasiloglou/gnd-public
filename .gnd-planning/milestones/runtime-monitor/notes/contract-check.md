@@ -2,7 +2,7 @@
 
 December 23, 2026 · [pinned copy](inputs/trace-interface-r4.md) of `trace-interface.md` at cec3e3bf. Read only; nothing was run. The reading of r3 is in Git at 22fb8902.
 
-**Result.** r4 changes no verdict rule and nothing in it stops the gate. It does not answer the one open request below. Our one objection (N1, state checks stopping for good after a timeout) is accepted: judging resumes once the write is settled, and lookups declared with `effects: []` never stop it. 
+**Result.** r4 changes no verdict rule and nothing in it stops the gate. It does not answer the one open request below. Our one objection (N1, state checks stopping for good after a timeout) is accepted: judging resumes once the write is settled, and lookups declared with `effects: []` never stop it.
 
 | New in r4 | Effect here |
 |---|---|

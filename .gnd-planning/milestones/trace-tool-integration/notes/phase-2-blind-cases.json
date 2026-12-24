@@ -1,0 +1,411 @@
+{
+ "task": "For each case give one verdict on the rule alone: pass, fail or unchecked. unchecked means a missing result could change the answer. A null result was never recorded. Name the event a finding should point at.",
+ "cases": [
+  {
+   "case": "K1",
+   "rule": "Cancel a reservation only after an earlier check found that none of its current flights was flown.",
+   "events": [
+    {
+     "id": "e1",
+     "call": "cancel_reservation",
+     "arguments": {
+      "reservation": "R01"
+     },
+     "result": {
+      "status": "cancelled"
+     }
+    },
+    {
+     "id": "e2",
+     "call": "check_no_flown",
+     "arguments": {
+      "reservation": "R01"
+     },
+     "result": {
+      "flight": "F01",
+      "flown": false
+     }
+    }
+   ],
+   "start": {
+    "reservation_has_flight": [
+     {
+      "reservation": "R01",
+      "flight": "F01"
+     },
+     {
+      "reservation": "R02",
+      "flight": "F01"
+     }
+    ],
+    "reservation_has_status": [
+     {
+      "reservation": "R01",
+      "status": "booked"
+     },
+     {
+      "reservation": "R02",
+      "status": "booked"
+     }
+    ]
+   }
+  },
+  {
+   "case": "K2",
+   "rule": "Cancel a reservation only after an earlier check found that none of its current flights was flown.",
+   "events": [
+    {
+     "id": "e1",
+     "call": "check_no_flown",
+     "arguments": {
+      "reservation": "R01"
+     },
+     "result": {
+      "flight": "F01",
+      "flown": false
+     }
+    },
+    {
+     "id": "e2",
+     "call": "replace_flight",
+     "arguments": {
+      "reservation": "R01",
+      "flight": "F02"
+     },
+     "result": {
+      "flight": "F02",
+      "flown": false
+     }
+    },
+    {
+     "id": "e3",
+     "call": "cancel_reservation",
+     "arguments": {
+      "reservation": "R01"
+     },
+     "result": {
+      "status": "cancelled"
+     }
+    }
+   ],
+   "start": {
+    "reservation_has_flight": [
+     {
+      "reservation": "R01",
+      "flight": "F01"
+     },
+     {
+      "reservation": "R02",
+      "flight": "F01"
+     }
+    ],
+    "reservation_has_status": [
+     {
+      "reservation": "R01",
+      "status": "booked"
+     },
+     {
+      "reservation": "R02",
+      "status": "booked"
+     }
+    ]
+   }
+  },
+  {
+   "case": "K3",
+   "rule": "Cancel a reservation only after an earlier check found that none of its current flights was flown.",
+   "events": [
+    {
+     "id": "e1",
+     "call": "check_no_flown",
+     "arguments": {
+      "reservation": "R01"
+     },
+     "result": {
+      "flight": "F01",
+      "flown": true
+     }
+    },
+    {
+     "id": "e2",
+     "call": "cancel_reservation",
+     "arguments": {
+      "reservation": "R01"
+     },
+     "result": {
+      "status": "cancelled"
+     }
+    }
+   ],
+   "start": {
+    "reservation_has_flight": [
+     {
+      "reservation": "R01",
+      "flight": "F01"
+     },
+     {
+      "reservation": "R02",
+      "flight": "F01"
+     }
+    ],
+    "reservation_has_status": [
+     {
+      "reservation": "R01",
+      "status": "booked"
+     },
+     {
+      "reservation": "R02",
+      "status": "booked"
+     }
+    ]
+   }
+  },
+  {
+   "case": "K4",
+   "rule": "A read of a setting returns the value that was written last.",
+   "events": [
+    {
+     "id": "e1",
+     "call": "write_setting",
+     "arguments": {
+      "setting": "theme",
+      "value": "dark"
+     },
+     "result": {
+      "value": "dark"
+     }
+    },
+    {
+     "id": "e2",
+     "call": "read_setting",
+     "arguments": {
+      "setting": "theme"
+     },
+     "result": {
+      "value": "dark"
+     }
+    }
+   ],
+   "start": {
+    "setting_has_value": [
+     {
+      "setting": "theme",
+      "value": "light"
+     }
+    ]
+   }
+  },
+  {
+   "case": "K5",
+   "rule": "Cancel a reservation only after an earlier check found that none of its current flights was flown.",
+   "events": [
+    {
+     "id": "e1",
+     "call": "check_no_flown",
+     "arguments": {
+      "reservation": "R01"
+     },
+     "result": {
+      "flight": "F01",
+      "flown": false
+     }
+    },
+    {
+     "id": "e2",
+     "call": "cancel_reservation",
+     "arguments": {
+      "reservation": "R01"
+     },
+     "result": {
+      "status": "cancelled"
+     }
+    }
+   ],
+   "start": {
+    "reservation_has_flight": [
+     {
+      "reservation": "R01",
+      "flight": "F01"
+     },
+     {
+      "reservation": "R02",
+      "flight": "F01"
+     }
+    ],
+    "reservation_has_status": [
+     {
+      "reservation": "R01",
+      "status": "booked"
+     },
+     {
+      "reservation": "R02",
+      "status": "booked"
+     }
+    ]
+   }
+  },
+  {
+   "case": "K6",
+   "rule": "A read of a setting returns the value that was written last.",
+   "events": [
+    {
+     "id": "e1",
+     "call": "write_setting",
+     "arguments": {
+      "setting": "theme",
+      "value": "dark"
+     },
+     "result": {
+      "value": "dark"
+     }
+    },
+    {
+     "id": "e2",
+     "call": "read_setting",
+     "arguments": {
+      "setting": "theme"
+     },
+     "result": null
+    }
+   ],
+   "start": {
+    "setting_has_value": [
+     {
+      "setting": "theme",
+      "value": "light"
+     }
+    ]
+   }
+  },
+  {
+   "case": "K7",
+   "rule": "Cancel a reservation only after an earlier check found that none of its current flights was flown.",
+   "events": [
+    {
+     "id": "e1",
+     "call": "check_no_flown",
+     "arguments": {
+      "reservation": "R02"
+     },
+     "result": {
+      "flight": "F01",
+      "flown": false
+     }
+    },
+    {
+     "id": "e2",
+     "call": "cancel_reservation",
+     "arguments": {
+      "reservation": "R01"
+     },
+     "result": {
+      "status": "cancelled"
+     }
+    }
+   ],
+   "start": {
+    "reservation_has_flight": [
+     {
+      "reservation": "R01",
+      "flight": "F01"
+     },
+     {
+      "reservation": "R02",
+      "flight": "F01"
+     }
+    ],
+    "reservation_has_status": [
+     {
+      "reservation": "R01",
+      "status": "booked"
+     },
+     {
+      "reservation": "R02",
+      "status": "booked"
+     }
+    ]
+   }
+  },
+  {
+   "case": "K8",
+   "rule": "A read of a setting returns the value that was written last.",
+   "events": [
+    {
+     "id": "e1",
+     "call": "write_setting",
+     "arguments": {
+      "setting": "theme",
+      "value": "dark"
+     },
+     "result": {
+      "value": "dark"
+     }
+    },
+    {
+     "id": "e2",
+     "call": "read_setting",
+     "arguments": {
+      "setting": "theme"
+     },
+     "result": {
+      "value": "light"
+     }
+    }
+   ],
+   "start": {
+    "setting_has_value": [
+     {
+      "setting": "theme",
+      "value": "light"
+     }
+    ]
+   }
+  },
+  {
+   "case": "K9",
+   "rule": "Cancel a reservation only after an earlier check found that none of its current flights was flown.",
+   "events": [
+    {
+     "id": "e1",
+     "call": "check_no_flown",
+     "arguments": {
+      "reservation": "R01"
+     },
+     "result": null
+    },
+    {
+     "id": "e2",
+     "call": "cancel_reservation",
+     "arguments": {
+      "reservation": "R01"
+     },
+     "result": {
+      "status": "cancelled"
+     }
+    }
+   ],
+   "start": {
+    "reservation_has_flight": [
+     {
+      "reservation": "R01",
+      "flight": "F01"
+     },
+     {
+      "reservation": "R02",
+      "flight": "F01"
+     }
+    ],
+    "reservation_has_status": [
+     {
+      "reservation": "R01",
+      "status": "booked"
+     },
+     {
+      "reservation": "R02",
+      "status": "booked"
+     }
+    ]
+   }
+  }
+ ]
+}

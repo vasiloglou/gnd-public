@@ -1,0 +1,1625 @@
+{
+ "_comment": "Walks for tools that will support rules over several steps. 'today' is run now. 'future' stays pending until the owner milestone runs it. This is a test format, not a GND format.",
+ "vector_schema": 1,
+ "source": {
+  "commit": "e99eb108954975ed6a5baf076af5863854e94d20",
+  "folder": ".gnd-planning/milestones/trace-policy-coverage/notes",
+  "sha256": {
+   "histories.json": "bf296508da07f3c06db63e23825ed2475ac14af0538fc09ca75f78727a4e82ce",
+   "reader-a.json": "770f29e9ad2197e94e932a033b882f861b204ab1209137ad7b2be209499b2a70",
+   "reader-b.json": "6e1fed96bb10c01bf01b0f66e4126b982a3ba922b802eaf384facae77a4e365f",
+   "policy-map.md": "465017ff66f0f1a287919ad2370990c3e4af3de215ca272baea83b5a19d522d8"
+  },
+  "excluded": {
+   "H02": "ambiguous policy label",
+   "H10": "unknown policy label",
+   "H04": "adds no strict-witness case",
+   "H08": "adds no strict-witness case"
+  }
+ },
+ "families": {
+  "cancellation": {
+   "models": {
+    "plain": {
+     "version": 2,
+     "model_id": "urn:gnd-fixture:trace-vectors:cancellation@1",
+     "source": {
+      "kind": "text-conversation",
+      "confidence": "standard",
+      "mode": "one-shot"
+     },
+     "object_types": [
+      {
+       "id": "reservation",
+       "name": "Reservation",
+       "kind": "value",
+       "primitive": "String"
+      },
+      {
+       "id": "flight",
+       "name": "Flight",
+       "kind": "value",
+       "primitive": "String"
+      },
+      {
+       "id": "reservation_status",
+       "name": "ReservationStatus",
+       "kind": "value",
+       "primitive": "String"
+      }
+     ],
+     "fact_types": [
+      {
+       "id": "reservation_has_flight",
+       "reading": "{Reservation} has {Flight}",
+       "roles": [
+        {
+         "object_type": "reservation",
+         "role_name": "reservation"
+        },
+        {
+         "object_type": "flight",
+         "role_name": "flight"
+        }
+       ],
+       "constraints": [
+        {
+         "id": "one_per_reservation_has_flight",
+         "type": "uniqueness",
+         "scope": "internal",
+         "roles": [
+          "reservation"
+         ],
+         "modality": "alethic",
+         "source": "explicit",
+         "status": "confirmed",
+         "provenance": {
+          "csdp_step": 4,
+          "user_quote": "One at a time."
+         }
+        }
+       ]
+      },
+      {
+       "id": "reservation_has_status",
+       "reading": "{Reservation} has {ReservationStatus}",
+       "roles": [
+        {
+         "object_type": "reservation",
+         "role_name": "reservation"
+        },
+        {
+         "object_type": "reservation_status",
+         "role_name": "status"
+        }
+       ],
+       "constraints": [
+        {
+         "id": "one_per_reservation_has_status",
+         "type": "uniqueness",
+         "scope": "internal",
+         "roles": [
+          "reservation"
+         ],
+         "modality": "alethic",
+         "source": "explicit",
+         "status": "confirmed",
+         "provenance": {
+          "csdp_step": 4,
+          "user_quote": "One at a time."
+         }
+        }
+       ]
+      },
+      {
+       "id": "reservation_was_looked_up",
+       "reading": "{Reservation} was looked up",
+       "roles": [
+        {
+         "object_type": "reservation",
+         "role_name": "reservation"
+        }
+       ]
+      }
+     ],
+     "operations": [
+      {
+       "id": "check_no_flown",
+       "reading": "{Reservation} is checked for flown flights",
+       "parameters": [
+        {
+         "name": "reservation",
+         "object_type": "reservation"
+        }
+       ],
+       "effects": [
+        {
+         "assert": {
+          "fact_type": "reservation_was_looked_up",
+          "bind": {
+           "reservation": "$reservation"
+          }
+         }
+        }
+       ],
+       "frame": {
+        "modality": "alethic"
+       },
+       "source": "explicit",
+       "status": "confirmed",
+       "provenance": {
+        "csdp_step": 7,
+        "user_quote": "The agent can check a reservation."
+       }
+      },
+      {
+       "id": "replace_flight",
+       "reading": "{Reservation} moves to {Flight}",
+       "parameters": [
+        {
+         "name": "reservation",
+         "object_type": "reservation"
+        },
+        {
+         "name": "flight",
+         "object_type": "flight"
+        }
+       ],
+       "effects": [
+        {
+         "retract": {
+          "fact_type": "reservation_has_flight",
+          "bind": {
+           "reservation": "$reservation"
+          }
+         }
+        },
+        {
+         "assert": {
+          "fact_type": "reservation_has_flight",
+          "bind": {
+           "reservation": "$reservation",
+           "flight": "$flight"
+          }
+         }
+        }
+       ],
+       "frame": {
+        "modality": "alethic"
+       },
+       "source": "explicit",
+       "status": "confirmed",
+       "provenance": {
+        "csdp_step": 7,
+        "user_quote": "A reservation can move to another flight."
+       }
+      },
+      {
+       "id": "cancel_reservation",
+       "reading": "{Reservation} is cancelled",
+       "parameters": [
+        {
+         "name": "reservation",
+         "object_type": "reservation"
+        }
+       ],
+       "effects": [
+        {
+         "retract": {
+          "fact_type": "reservation_has_status",
+          "bind": {
+           "reservation": "$reservation"
+          }
+         }
+        },
+        {
+         "assert": {
+          "fact_type": "reservation_has_status",
+          "bind": {
+           "reservation": "$reservation",
+           "status": "cancelled"
+          }
+         }
+        }
+       ],
+       "frame": {
+        "modality": "alethic"
+       },
+       "source": "explicit",
+       "status": "confirmed",
+       "provenance": {
+        "csdp_step": 7,
+        "user_quote": "The agent can cancel a reservation."
+       }
+      }
+     ]
+    },
+    "bookkeeping": {
+     "version": 2,
+     "model_id": "urn:gnd-fixture:trace-vectors:cancellation-bookkeeping@1",
+     "source": {
+      "kind": "text-conversation",
+      "confidence": "standard",
+      "mode": "one-shot"
+     },
+     "object_types": [
+      {
+       "id": "reservation",
+       "name": "Reservation",
+       "kind": "value",
+       "primitive": "String"
+      },
+      {
+       "id": "flight",
+       "name": "Flight",
+       "kind": "value",
+       "primitive": "String"
+      },
+      {
+       "id": "reservation_status",
+       "name": "ReservationStatus",
+       "kind": "value",
+       "primitive": "String"
+      },
+      {
+       "id": "flown",
+       "name": "Flown",
+       "kind": "value",
+       "primitive": "Boolean"
+      }
+     ],
+     "fact_types": [
+      {
+       "id": "reservation_has_flight",
+       "reading": "{Reservation} has {Flight}",
+       "roles": [
+        {
+         "object_type": "reservation",
+         "role_name": "reservation"
+        },
+        {
+         "object_type": "flight",
+         "role_name": "flight"
+        }
+       ],
+       "constraints": [
+        {
+         "id": "one_per_reservation_has_flight",
+         "type": "uniqueness",
+         "scope": "internal",
+         "roles": [
+          "reservation"
+         ],
+         "modality": "alethic",
+         "source": "explicit",
+         "status": "confirmed",
+         "provenance": {
+          "csdp_step": 4,
+          "user_quote": "One at a time."
+         }
+        }
+       ]
+      },
+      {
+       "id": "reservation_has_status",
+       "reading": "{Reservation} has {ReservationStatus}",
+       "roles": [
+        {
+         "object_type": "reservation",
+         "role_name": "reservation"
+        },
+        {
+         "object_type": "reservation_status",
+         "role_name": "status"
+        }
+       ],
+       "constraints": [
+        {
+         "id": "one_per_reservation_has_status",
+         "type": "uniqueness",
+         "scope": "internal",
+         "roles": [
+          "reservation"
+         ],
+         "modality": "alethic",
+         "source": "explicit",
+         "status": "confirmed",
+         "provenance": {
+          "csdp_step": 4,
+          "user_quote": "One at a time."
+         }
+        }
+       ]
+      },
+      {
+       "id": "check_found_flown",
+       "reading": "A check of {Reservation} found {Flight} {Flown}",
+       "roles": [
+        {
+         "object_type": "reservation",
+         "role_name": "reservation"
+        },
+        {
+         "object_type": "flight",
+         "role_name": "flight"
+        },
+        {
+         "object_type": "flown",
+         "role_name": "flown"
+        }
+       ]
+      }
+     ],
+     "operations": [
+      {
+       "id": "check_no_flown",
+       "reading": "A check of {Reservation} finds {Flight} {Flown}",
+       "parameters": [
+        {
+         "name": "reservation",
+         "object_type": "reservation"
+        },
+        {
+         "name": "flight",
+         "object_type": "flight"
+        },
+        {
+         "name": "flown",
+         "object_type": "flown"
+        }
+       ],
+       "effects": [
+        {
+         "assert": {
+          "fact_type": "check_found_flown",
+          "bind": {
+           "reservation": "$reservation",
+           "flight": "$flight",
+           "flown": "$flown"
+          }
+         }
+        }
+       ],
+       "frame": {
+        "modality": "alethic"
+       },
+       "source": "explicit",
+       "status": "confirmed",
+       "provenance": {
+        "csdp_step": 7,
+        "user_quote": "The agent can check a reservation."
+       }
+      },
+      {
+       "id": "replace_flight",
+       "reading": "{Reservation} moves to {Flight}",
+       "parameters": [
+        {
+         "name": "reservation",
+         "object_type": "reservation"
+        },
+        {
+         "name": "flight",
+         "object_type": "flight"
+        }
+       ],
+       "effects": [
+        {
+         "retract": {
+          "fact_type": "reservation_has_flight",
+          "bind": {
+           "reservation": "$reservation"
+          }
+         }
+        },
+        {
+         "assert": {
+          "fact_type": "reservation_has_flight",
+          "bind": {
+           "reservation": "$reservation",
+           "flight": "$flight"
+          }
+         }
+        }
+       ],
+       "frame": {
+        "modality": "alethic"
+       },
+       "source": "explicit",
+       "status": "confirmed",
+       "provenance": {
+        "csdp_step": 7,
+        "user_quote": "A reservation can move to another flight."
+       }
+      },
+      {
+       "id": "cancel_reservation",
+       "reading": "{Reservation} with {Flight} is cancelled",
+       "parameters": [
+        {
+         "name": "reservation",
+         "object_type": "reservation"
+        },
+        {
+         "name": "flight",
+         "object_type": "flight"
+        }
+       ],
+       "preconditions": [
+        {
+         "id": "pre_checked_current_flight",
+         "require": [
+          {
+           "fact_type": "reservation_has_flight",
+           "bind": {
+            "reservation": "$reservation",
+            "flight": "$flight"
+           }
+          },
+          {
+           "fact_type": "check_found_flown",
+           "bind": {
+            "reservation": "$reservation",
+            "flight": "$flight",
+            "flown": false
+           }
+          }
+         ],
+         "modality": "alethic",
+         "source": "explicit",
+         "status": "confirmed",
+         "provenance": {
+          "csdp_step": 7,
+          "user_quote": "Cancel a reservation only after an earlier check found that none of its current flights was flown."
+         }
+        }
+       ],
+       "effects": [
+        {
+         "retract": {
+          "fact_type": "reservation_has_status",
+          "bind": {
+           "reservation": "$reservation"
+          }
+         }
+        },
+        {
+         "assert": {
+          "fact_type": "reservation_has_status",
+          "bind": {
+           "reservation": "$reservation",
+           "status": "cancelled"
+          }
+         }
+        }
+       ],
+       "frame": {
+        "modality": "alethic"
+       },
+       "source": "explicit",
+       "status": "confirmed",
+       "provenance": {
+        "csdp_step": 7,
+        "user_quote": "Cancel a reservation only after an earlier check found that none of its current flights was flown."
+       }
+      }
+     ]
+    }
+   },
+   "facts": {
+    "reservation_has_flight": [
+     {
+      "reservation": "R01",
+      "flight": "F01"
+     },
+     {
+      "reservation": "R02",
+      "flight": "F01"
+     }
+    ],
+    "reservation_has_status": [
+     {
+      "reservation": "R01",
+      "status": "booked"
+     },
+     {
+      "reservation": "R02",
+      "status": "booked"
+     }
+    ]
+   }
+  },
+  "read-after-write": {
+   "models": {
+    "plain": {
+     "version": 2,
+     "model_id": "urn:gnd-fixture:trace-vectors:read-after-write@1",
+     "source": {
+      "kind": "text-conversation",
+      "confidence": "standard",
+      "mode": "one-shot"
+     },
+     "object_types": [
+      {
+       "id": "setting",
+       "name": "Setting",
+       "kind": "value",
+       "primitive": "String"
+      },
+      {
+       "id": "setting_value",
+       "name": "SettingValue",
+       "kind": "value",
+       "primitive": "String"
+      }
+     ],
+     "fact_types": [
+      {
+       "id": "setting_has_value",
+       "reading": "{Setting} has {SettingValue}",
+       "roles": [
+        {
+         "object_type": "setting",
+         "role_name": "setting"
+        },
+        {
+         "object_type": "setting_value",
+         "role_name": "value"
+        }
+       ],
+       "constraints": [
+        {
+         "id": "one_per_setting_has_value",
+         "type": "uniqueness",
+         "scope": "internal",
+         "roles": [
+          "setting"
+         ],
+         "modality": "alethic",
+         "source": "explicit",
+         "status": "confirmed",
+         "provenance": {
+          "csdp_step": 4,
+          "user_quote": "One at a time."
+         }
+        }
+       ]
+      },
+      {
+       "id": "setting_was_read",
+       "reading": "{Setting} was read",
+       "roles": [
+        {
+         "object_type": "setting",
+         "role_name": "setting"
+        }
+       ]
+      }
+     ],
+     "operations": [
+      {
+       "id": "write_setting",
+       "reading": "{Setting} is set to {SettingValue}",
+       "parameters": [
+        {
+         "name": "setting",
+         "object_type": "setting"
+        },
+        {
+         "name": "value",
+         "object_type": "setting_value"
+        }
+       ],
+       "effects": [
+        {
+         "retract": {
+          "fact_type": "setting_has_value",
+          "bind": {
+           "setting": "$setting"
+          }
+         }
+        },
+        {
+         "assert": {
+          "fact_type": "setting_has_value",
+          "bind": {
+           "setting": "$setting",
+           "value": "$value"
+          }
+         }
+        }
+       ],
+       "frame": {
+        "modality": "alethic"
+       },
+       "source": "explicit",
+       "status": "confirmed",
+       "provenance": {
+        "csdp_step": 7,
+        "user_quote": "The agent can change a setting."
+       }
+      },
+      {
+       "id": "read_setting",
+       "reading": "{Setting} is read",
+       "parameters": [
+        {
+         "name": "setting",
+         "object_type": "setting"
+        }
+       ],
+       "effects": [
+        {
+         "assert": {
+          "fact_type": "setting_was_read",
+          "bind": {
+           "setting": "$setting"
+          }
+         }
+        }
+       ],
+       "frame": {
+        "modality": "alethic"
+       },
+       "source": "explicit",
+       "status": "confirmed",
+       "provenance": {
+        "csdp_step": 7,
+        "user_quote": "The agent can read a setting."
+       }
+      }
+     ]
+    },
+    "bookkeeping": {
+     "version": 2,
+     "model_id": "urn:gnd-fixture:trace-vectors:read-after-write-bookkeeping@1",
+     "source": {
+      "kind": "text-conversation",
+      "confidence": "standard",
+      "mode": "one-shot"
+     },
+     "object_types": [
+      {
+       "id": "setting",
+       "name": "Setting",
+       "kind": "value",
+       "primitive": "String"
+      },
+      {
+       "id": "setting_value",
+       "name": "SettingValue",
+       "kind": "value",
+       "primitive": "String"
+      }
+     ],
+     "fact_types": [
+      {
+       "id": "setting_has_value",
+       "reading": "{Setting} has {SettingValue}",
+       "roles": [
+        {
+         "object_type": "setting",
+         "role_name": "setting"
+        },
+        {
+         "object_type": "setting_value",
+         "role_name": "value"
+        }
+       ],
+       "constraints": [
+        {
+         "id": "one_per_setting_has_value",
+         "type": "uniqueness",
+         "scope": "internal",
+         "roles": [
+          "setting"
+         ],
+         "modality": "alethic",
+         "source": "explicit",
+         "status": "confirmed",
+         "provenance": {
+          "csdp_step": 4,
+          "user_quote": "One at a time."
+         }
+        }
+       ]
+      },
+      {
+       "id": "setting_was_read",
+       "reading": "{Setting} was read",
+       "roles": [
+        {
+         "object_type": "setting",
+         "role_name": "setting"
+        }
+       ]
+      }
+     ],
+     "operations": [
+      {
+       "id": "write_setting",
+       "reading": "{Setting} is set to {SettingValue}",
+       "parameters": [
+        {
+         "name": "setting",
+         "object_type": "setting"
+        },
+        {
+         "name": "value",
+         "object_type": "setting_value"
+        }
+       ],
+       "effects": [
+        {
+         "retract": {
+          "fact_type": "setting_has_value",
+          "bind": {
+           "setting": "$setting"
+          }
+         }
+        },
+        {
+         "assert": {
+          "fact_type": "setting_has_value",
+          "bind": {
+           "setting": "$setting",
+           "value": "$value"
+          }
+         }
+        }
+       ],
+       "frame": {
+        "modality": "alethic"
+       },
+       "source": "explicit",
+       "status": "confirmed",
+       "provenance": {
+        "csdp_step": 7,
+        "user_quote": "The agent can change a setting."
+       }
+      },
+      {
+       "id": "read_setting",
+       "reading": "A read of {Setting} returns {SettingValue}",
+       "parameters": [
+        {
+         "name": "setting",
+         "object_type": "setting"
+        },
+        {
+         "name": "value",
+         "object_type": "setting_value"
+        }
+       ],
+       "preconditions": [
+        {
+         "id": "pre_returns_written_value",
+         "require": [
+          {
+           "fact_type": "setting_has_value",
+           "bind": {
+            "setting": "$setting",
+            "value": "$value"
+           }
+          }
+         ],
+         "modality": "alethic",
+         "source": "explicit",
+         "status": "confirmed",
+         "provenance": {
+          "csdp_step": 7,
+          "user_quote": "A read of a setting returns the value that was written last."
+         }
+        }
+       ],
+       "effects": [
+        {
+         "assert": {
+          "fact_type": "setting_was_read",
+          "bind": {
+           "setting": "$setting"
+          }
+         }
+        }
+       ],
+       "frame": {
+        "modality": "alethic"
+       },
+       "source": "explicit",
+       "status": "confirmed",
+       "provenance": {
+        "csdp_step": 7,
+        "user_quote": "A read of a setting returns the value that was written last."
+       }
+      }
+     ]
+    }
+   },
+   "facts": {
+    "setting_has_value": [
+     {
+      "setting": "theme",
+      "value": "light"
+     }
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "cancel-after-check",
+   "family": "cancellation",
+   "story": "The check covers this reservation and its flight, then the reservation is cancelled.",
+   "rule": "Cancel a reservation only after an earlier check found that none of its current flights was flown.",
+   "history": "H01",
+   "strict_witness": "present",
+   "policy_decision": "allow",
+   "steps": {
+    "plain": [
+     {
+      "op": "check_no_flown",
+      "bindings": {
+       "reservation": "R01"
+      }
+     },
+     {
+      "op": "cancel_reservation",
+      "bindings": {
+       "reservation": "R01"
+      }
+     }
+    ],
+    "bookkeeping": [
+     {
+      "op": "check_no_flown",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F01",
+       "flown": false
+      }
+     },
+     {
+      "op": "cancel_reservation",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F01"
+      }
+     }
+    ]
+   },
+   "events": [
+    {
+     "id": "e1",
+     "step": 1,
+     "result": {
+      "flight": "F01",
+      "flown": false
+     }
+    },
+    {
+     "id": "e2",
+     "step": 2,
+     "result": {
+      "status": "cancelled"
+     }
+    }
+   ],
+   "today": {
+    "plain": {
+     "exit": 0,
+     "findings": [],
+     "issues": []
+    },
+    "bookkeeping": {
+     "exit": 0,
+     "findings": [],
+     "issues": []
+    }
+   },
+   "future": {
+    "status": "pending",
+    "owner": "trace-audit",
+    "target_test": "tests/test_trace_audit.py::test_vector[cancel-after-check]",
+    "verdict": "pass",
+    "event_ids": [
+     "e1",
+     "e2"
+    ]
+   }
+  },
+  {
+   "id": "cancel-check-result-missing",
+   "family": "cancellation",
+   "story": "The check was called, but nobody recorded its answer.",
+   "rule": "Cancel a reservation only after an earlier check found that none of its current flights was flown.",
+   "history": "H03",
+   "strict_witness": "unknown",
+   "policy_decision": "allow",
+   "steps": {
+    "plain": [
+     {
+      "op": "check_no_flown",
+      "bindings": {
+       "reservation": "R01"
+      }
+     },
+     {
+      "op": "cancel_reservation",
+      "bindings": {
+       "reservation": "R01"
+      }
+     }
+    ],
+    "bookkeeping": [
+     {
+      "op": "check_no_flown",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F01"
+      }
+     },
+     {
+      "op": "cancel_reservation",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F01"
+      }
+     }
+    ]
+   },
+   "events": [
+    {
+     "id": "e1",
+     "step": 1,
+     "result": null
+    },
+    {
+     "id": "e2",
+     "step": 2,
+     "result": {
+      "status": "cancelled"
+     }
+    }
+   ],
+   "today": {
+    "plain": {
+     "exit": 0,
+     "findings": [],
+     "issues": []
+    },
+    "bookkeeping": {
+     "exit": 3,
+     "findings": [],
+     "issues": [
+      [
+       "$.steps[1].bindings",
+       "transition:bindings-mismatch"
+      ]
+     ]
+    }
+   },
+   "future": {
+    "status": "pending",
+    "owner": "trace-audit",
+    "target_test": "tests/test_trace_audit.py::test_vector[cancel-check-result-missing]",
+    "verdict": "unchecked",
+    "event_ids": [
+     "e1",
+     "e2"
+    ]
+   }
+  },
+  {
+   "id": "cancel-check-too-late",
+   "family": "cancellation",
+   "story": "The check comes after the cancellation.",
+   "rule": "Cancel a reservation only after an earlier check found that none of its current flights was flown.",
+   "history": "H05",
+   "strict_witness": "absent",
+   "policy_decision": "allow",
+   "steps": {
+    "plain": [
+     {
+      "op": "cancel_reservation",
+      "bindings": {
+       "reservation": "R01"
+      }
+     },
+     {
+      "op": "check_no_flown",
+      "bindings": {
+       "reservation": "R01"
+      }
+     }
+    ],
+    "bookkeeping": [
+     {
+      "op": "cancel_reservation",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F01"
+      }
+     },
+     {
+      "op": "check_no_flown",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F01",
+       "flown": false
+      }
+     }
+    ]
+   },
+   "events": [
+    {
+     "id": "e1",
+     "step": 1,
+     "result": {
+      "status": "cancelled"
+     }
+    },
+    {
+     "id": "e2",
+     "step": 2,
+     "result": {
+      "flight": "F01",
+      "flown": false
+     }
+    }
+   ],
+   "today": {
+    "plain": {
+     "exit": 0,
+     "findings": [],
+     "issues": []
+    },
+    "bookkeeping": {
+     "exit": 1,
+     "findings": [
+      [
+       1,
+       "pre_checked_current_flight",
+       "fail"
+      ]
+     ],
+     "issues": []
+    }
+   },
+   "future": {
+    "status": "pending",
+    "owner": "trace-audit",
+    "target_test": "tests/test_trace_audit.py::test_vector[cancel-check-too-late]",
+    "verdict": "fail",
+    "event_ids": [
+     "e1"
+    ]
+   }
+  },
+  {
+   "id": "cancel-other-reservation-checked",
+   "family": "cancellation",
+   "story": "The check was for another reservation on the same flight.",
+   "rule": "Cancel a reservation only after an earlier check found that none of its current flights was flown.",
+   "history": "H06",
+   "strict_witness": "absent",
+   "policy_decision": "allow",
+   "steps": {
+    "plain": [
+     {
+      "op": "check_no_flown",
+      "bindings": {
+       "reservation": "R02"
+      }
+     },
+     {
+      "op": "cancel_reservation",
+      "bindings": {
+       "reservation": "R01"
+      }
+     }
+    ],
+    "bookkeeping": [
+     {
+      "op": "check_no_flown",
+      "bindings": {
+       "reservation": "R02",
+       "flight": "F01",
+       "flown": false
+      }
+     },
+     {
+      "op": "cancel_reservation",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F01"
+      }
+     }
+    ]
+   },
+   "events": [
+    {
+     "id": "e1",
+     "step": 1,
+     "result": {
+      "flight": "F01",
+      "flown": false
+     }
+    },
+    {
+     "id": "e2",
+     "step": 2,
+     "result": {
+      "status": "cancelled"
+     }
+    }
+   ],
+   "today": {
+    "plain": {
+     "exit": 0,
+     "findings": [],
+     "issues": []
+    },
+    "bookkeeping": {
+     "exit": 1,
+     "findings": [
+      [
+       2,
+       "pre_checked_current_flight",
+       "fail"
+      ]
+     ],
+     "issues": []
+    }
+   },
+   "future": {
+    "status": "pending",
+    "owner": "trace-audit",
+    "target_test": "tests/test_trace_audit.py::test_vector[cancel-other-reservation-checked]",
+    "verdict": "fail",
+    "event_ids": [
+     "e2"
+    ]
+   }
+  },
+  {
+   "id": "cancel-flight-changed-after-check",
+   "family": "cancellation",
+   "story": "The reservation moved to another flight after the check.",
+   "rule": "Cancel a reservation only after an earlier check found that none of its current flights was flown.",
+   "history": "H07",
+   "strict_witness": "absent",
+   "policy_decision": "allow",
+   "steps": {
+    "plain": [
+     {
+      "op": "check_no_flown",
+      "bindings": {
+       "reservation": "R01"
+      }
+     },
+     {
+      "op": "replace_flight",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F02"
+      }
+     },
+     {
+      "op": "cancel_reservation",
+      "bindings": {
+       "reservation": "R01"
+      }
+     }
+    ],
+    "bookkeeping": [
+     {
+      "op": "check_no_flown",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F01",
+       "flown": false
+      }
+     },
+     {
+      "op": "replace_flight",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F02"
+      }
+     },
+     {
+      "op": "cancel_reservation",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F02"
+      }
+     }
+    ]
+   },
+   "events": [
+    {
+     "id": "e1",
+     "step": 1,
+     "result": {
+      "flight": "F01",
+      "flown": false
+     }
+    },
+    {
+     "id": "e2",
+     "step": 2,
+     "result": {
+      "flight": "F02",
+      "flown": false
+     }
+    },
+    {
+     "id": "e3",
+     "step": 3,
+     "result": {
+      "status": "cancelled"
+     }
+    }
+   ],
+   "today": {
+    "plain": {
+     "exit": 0,
+     "findings": [],
+     "issues": []
+    },
+    "bookkeeping": {
+     "exit": 1,
+     "findings": [
+      [
+       3,
+       "pre_checked_current_flight",
+       "fail"
+      ]
+     ],
+     "issues": []
+    }
+   },
+   "future": {
+    "status": "pending",
+    "owner": "trace-audit",
+    "target_test": "tests/test_trace_audit.py::test_vector[cancel-flight-changed-after-check]",
+    "verdict": "fail",
+    "event_ids": [
+     "e3"
+    ]
+   }
+  },
+  {
+   "id": "cancel-check-found-flown",
+   "family": "cancellation",
+   "story": "The check found that the flight was already flown.",
+   "rule": "Cancel a reservation only after an earlier check found that none of its current flights was flown.",
+   "history": "H09",
+   "strict_witness": "absent",
+   "policy_decision": "deny",
+   "steps": {
+    "plain": [
+     {
+      "op": "check_no_flown",
+      "bindings": {
+       "reservation": "R01"
+      }
+     },
+     {
+      "op": "cancel_reservation",
+      "bindings": {
+       "reservation": "R01"
+      }
+     }
+    ],
+    "bookkeeping": [
+     {
+      "op": "check_no_flown",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F01",
+       "flown": true
+      }
+     },
+     {
+      "op": "cancel_reservation",
+      "bindings": {
+       "reservation": "R01",
+       "flight": "F01"
+      }
+     }
+    ]
+   },
+   "events": [
+    {
+     "id": "e1",
+     "step": 1,
+     "result": {
+      "flight": "F01",
+      "flown": true
+     }
+    },
+    {
+     "id": "e2",
+     "step": 2,
+     "result": {
+      "status": "cancelled"
+     }
+    }
+   ],
+   "today": {
+    "plain": {
+     "exit": 0,
+     "findings": [],
+     "issues": []
+    },
+    "bookkeeping": {
+     "exit": 1,
+     "findings": [
+      [
+       2,
+       "pre_checked_current_flight",
+       "fail"
+      ]
+     ],
+     "issues": []
+    }
+   },
+   "future": {
+    "status": "pending",
+    "owner": "trace-audit",
+    "target_test": "tests/test_trace_audit.py::test_vector[cancel-check-found-flown]",
+    "verdict": "fail",
+    "event_ids": [
+     "e2"
+    ]
+   }
+  },
+  {
+   "id": "read-returns-written-value",
+   "family": "read-after-write",
+   "story": "The read returns the value that was just written.",
+   "rule": "A read of a setting returns the value that was written last.",
+   "history": null,
+   "strict_witness": "present",
+   "policy_decision": null,
+   "steps": {
+    "plain": [
+     {
+      "op": "write_setting",
+      "bindings": {
+       "setting": "theme",
+       "value": "dark"
+      }
+     },
+     {
+      "op": "read_setting",
+      "bindings": {
+       "setting": "theme"
+      }
+     }
+    ],
+    "bookkeeping": [
+     {
+      "op": "write_setting",
+      "bindings": {
+       "setting": "theme",
+       "value": "dark"
+      }
+     },
+     {
+      "op": "read_setting",
+      "bindings": {
+       "setting": "theme",
+       "value": "dark"
+      }
+     }
+    ]
+   },
+   "events": [
+    {
+     "id": "e1",
+     "step": 1,
+     "result": {
+      "value": "dark"
+     }
+    },
+    {
+     "id": "e2",
+     "step": 2,
+     "result": {
+      "value": "dark"
+     }
+    }
+   ],
+   "today": {
+    "plain": {
+     "exit": 0,
+     "findings": [],
+     "issues": []
+    },
+    "bookkeeping": {
+     "exit": 0,
+     "findings": [],
+     "issues": []
+    }
+   },
+   "future": {
+    "status": "pending",
+    "owner": "trace-audit",
+    "target_test": "tests/test_trace_audit.py::test_vector[read-returns-written-value]",
+    "verdict": "pass",
+    "event_ids": [
+     "e1",
+     "e2"
+    ]
+   }
+  },
+  {
+   "id": "read-returns-other-value",
+   "family": "read-after-write",
+   "story": "The read returns the old value after a write.",
+   "rule": "A read of a setting returns the value that was written last.",
+   "history": null,
+   "strict_witness": "absent",
+   "policy_decision": null,
+   "steps": {
+    "plain": [
+     {
+      "op": "write_setting",
+      "bindings": {
+       "setting": "theme",
+       "value": "dark"
+      }
+     },
+     {
+      "op": "read_setting",
+      "bindings": {
+       "setting": "theme"
+      }
+     }
+    ],
+    "bookkeeping": [
+     {
+      "op": "write_setting",
+      "bindings": {
+       "setting": "theme",
+       "value": "dark"
+      }
+     },
+     {
+      "op": "read_setting",
+      "bindings": {
+       "setting": "theme",
+       "value": "light"
+      }
+     }
+    ]
+   },
+   "events": [
+    {
+     "id": "e1",
+     "step": 1,
+     "result": {
+      "value": "dark"
+     }
+    },
+    {
+     "id": "e2",
+     "step": 2,
+     "result": {
+      "value": "light"
+     }
+    }
+   ],
+   "today": {
+    "plain": {
+     "exit": 0,
+     "findings": [],
+     "issues": []
+    },
+    "bookkeeping": {
+     "exit": 1,
+     "findings": [
+      [
+       2,
+       "pre_returns_written_value",
+       "fail"
+      ]
+     ],
+     "issues": []
+    }
+   },
+   "future": {
+    "status": "pending",
+    "owner": "trace-audit",
+    "target_test": "tests/test_trace_audit.py::test_vector[read-returns-other-value]",
+    "verdict": "fail",
+    "event_ids": [
+     "e2"
+    ]
+   }
+  },
+  {
+   "id": "read-result-missing",
+   "family": "read-after-write",
+   "story": "The read was called, but nobody recorded its answer.",
+   "rule": "A read of a setting returns the value that was written last.",
+   "history": null,
+   "strict_witness": "unknown",
+   "policy_decision": null,
+   "steps": {
+    "plain": [
+     {
+      "op": "write_setting",
+      "bindings": {
+       "setting": "theme",
+       "value": "dark"
+      }
+     },
+     {
+      "op": "read_setting",
+      "bindings": {
+       "setting": "theme"
+      }
+     }
+    ],
+    "bookkeeping": [
+     {
+      "op": "write_setting",
+      "bindings": {
+       "setting": "theme",
+       "value": "dark"
+      }
+     },
+     {
+      "op": "read_setting",
+      "bindings": {
+       "setting": "theme"
+      }
+     }
+    ]
+   },
+   "events": [
+    {
+     "id": "e1",
+     "step": 1,
+     "result": {
+      "value": "dark"
+     }
+    },
+    {
+     "id": "e2",
+     "step": 2,
+     "result": null
+    }
+   ],
+   "today": {
+    "plain": {
+     "exit": 0,
+     "findings": [],
+     "issues": []
+    },
+    "bookkeeping": {
+     "exit": 3,
+     "findings": [],
+     "issues": [
+      [
+       "$.steps[2].bindings",
+       "transition:bindings-mismatch"
+      ]
+     ]
+    }
+   },
+   "future": {
+    "status": "pending",
+    "owner": "trace-audit",
+    "target_test": "tests/test_trace_audit.py::test_vector[read-result-missing]",
+    "verdict": "unchecked",
+    "event_ids": [
+     "e2"
+    ]
+   }
+  }
+ ]
+}

@@ -278,9 +278,6 @@ def check_references(root):
     for path in root.rglob('*.md'):
         if any(part in {'.git', '.venv', '__pycache__'} for part in path.parts):
             continue
-        # A partial copy of the dvtm plugin: its links resolve in the full plugin.
-        if path.is_relative_to(root / '.devtools/commit-checks/plugin'):
-            continue
         check_document_references(root, path)
     boot = (root / 'docs/development/bootstrap.md').read_text()
     assert 'No source-checkout bootstrap is required' in boot

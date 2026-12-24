@@ -93,9 +93,56 @@ schema version and command family first, then its findings and bindings.
 Report version 15, written by `gnd check --rule-ids`, `--baseline` or
 `--allow-vacuous`, is described in the [rule-check report
 reference](rule-check-report.md).
+Report version 18, written for a call log, is described below.
 Reference-aware reports can wrap the mechanical report, while the base diff
 schema has its own shape. Use the [API examples](python-api.md) for concrete
 access patterns rather than reaching into private evaluator internals.
+
+### Call logs and trace rules
+
+A version 7 model may have `trace_rules`. They are judged over a call log, a
+steps file with `steps_schema: 2`. [Audit an agent's tool
+calls](../how-to/audit-tool-calls.md) shows how to write both; the
+[model schema](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/schema/orm-meta.schema.json)
+and the [call log schema](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/schema/call-log.schema.json)
+have every field.
+
+Report version 18 has two parts. `report` is the ordinary walk report, of version
+7, 8 or 9. `trace` has the trace rules:
+
+| Field under `trace` | Content |
+|---|---|
+| `findings` | One entry for each decided rule and call: `rule`, `about`, `verdict`, `reason_code`, `cause`, `evidence`, `missing`, `message` |
+| `pending` | Rules that still wait for a result or a later call |
+| `not_applicable` | Rules that say nothing about a call |
+
+`verdict` is `pass`, `fail`, `warning` (a failed deontic rule) or `unchecked`. A
+`fail` has a `cause`:
+
+| `cause` | Meaning |
+|---|---|
+| `absent` | There is no such call |
+| `other-object` | The call was about another object |
+| `result-differs` | It returned something else |
+| `stale` | A later call ended the evidence |
+| `not-current` | The facts do not agree |
+
+An `unchecked` has a `reason_code`, and `missing` says what to look up:
+
+| `reason_code` | Meaning |
+|---|---|
+| `trace:missing-result` | A result field was not recorded |
+| `trace:unsettled-call` | Nobody knows whether a call took effect |
+| `trace:overlapping-calls` | Two calls overlapped, and their order matters |
+| `trace:state-unknown` | A fact is not known |
+| `trace:partial-history` | Calls may be missing from the log |
+| `trace:session-aborted`, `trace:budget-exhausted` | The session stopped early |
+| `trace:work-limit` | The work limit ran out |
+
+The exit code is the first that applies: 3 refused, 1 a rule failed, 4 a rule is
+`unchecked` or `pending`, 2 a state rule had nothing to judge, 0. It covers both
+parts. A state rule over a computed relation therefore gives 4 even when every
+trace rule passes; read `findings` then.
 
 ### File-local constraint defaults
 

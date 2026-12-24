@@ -140,22 +140,22 @@
   [
    "`gnd check --pre --steps`",
    "Judges the walk",
-   "Refused"
+   "Judged"
   ],
   [
    "`gnd.api.transition`",
    "Same report as the command",
-   "Refused"
+   "Judged"
   ],
   [
    "`gnd validate`, `gnd validate --trace`",
    "Checks operations; `--trace` prints the digests a walk needs",
-   "Refused"
+   "Checked; `--trace` prints each as a sentence"
   ],
   [
    "`gnd check` on one population",
    "Ignores operations without saying so, unless you add `--compiled-operations`",
-   "Refused"
+   "Not judged; a warning says so"
   ],
   [
    "`gnd coverage`",

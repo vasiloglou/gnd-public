@@ -9,35 +9,38 @@
 # subagents of the phase workflow; this repository uses the milestone workflow.
 declined = ["agents"]
 
+# Both roots name the same skill_root on purpose: by default the sync writes each root's
+# own path into its copy, and this repository keeps the two copies byte-identical.
+
 [[sync]]
 source = "skills/milestone/process-milestone"
 dest = ".claude/skills/process-milestone"
-values = { planning_dir = ".gnd-planning" }
+values = { planning_dir = ".gnd-planning", skill_root = ".claude/skills" }
 
 [[sync]]
 source = "skills/milestone/process-milestone"
 dest = ".codex/skills/process-milestone"
-values = { planning_dir = ".gnd-planning" }
+values = { planning_dir = ".gnd-planning", skill_root = ".claude/skills" }
 
 [[sync]]
 source = "skills/milestone/process-phase"
 dest = ".claude/skills/process-phase"
-values = { planning_dir = ".gnd-planning" }
+values = { planning_dir = ".gnd-planning", skill_root = ".claude/skills" }
 
 [[sync]]
 source = "skills/milestone/process-phase"
 dest = ".codex/skills/process-phase"
-values = { planning_dir = ".gnd-planning" }
+values = { planning_dir = ".gnd-planning", skill_root = ".claude/skills" }
 
 [[sync]]
 source = "skills/milestone/start-milestone"
 dest = ".claude/skills/start-milestone"
-values = { planning_dir = ".gnd-planning" }
+values = { planning_dir = ".gnd-planning", skill_root = ".claude/skills" }
 
 [[sync]]
 source = "skills/milestone/start-milestone"
 dest = ".codex/skills/start-milestone"
-values = { planning_dir = ".gnd-planning" }
+values = { planning_dir = ".gnd-planning", skill_root = ".claude/skills" }
 
 # review-pr drives process-phase's review helper for a pull request, so it sits beside
 # process-phase in both roots. It has no values or settings of its own.
@@ -53,10 +56,12 @@ dest = ".codex/skills/review-pr"
 [[sync]]
 source = "skills/handle-issue"
 dest = ".claude/skills/handle-issue"
+values = { skill_root = ".claude/skills" }
 
 [[sync]]
 source = "skills/handle-issue"
 dest = ".codex/skills/handle-issue"
+values = { skill_root = ".claude/skills" }
 
 # dev-handoff writes a branch's hand-off note in .gnd-planning/handoffs/ when work moves
 # to another assistant, account or machine; dev-takeover is the receiving side and runs
@@ -64,6 +69,7 @@ dest = ".codex/skills/handle-issue"
 [[sync]]
 source = "skills/dev-handoff"
 dest = ".claude/skills/dev-handoff"
+values = { skill_root = ".claude/skills" }
 
 [sync.settings."scripts/handoff.settings.json"]
 planning_dir = ".gnd-planning"
@@ -82,6 +88,7 @@ dest = ".claude/skills/dev-takeover"
 [[sync]]
 source = "skills/dev-handoff"
 dest = ".codex/skills/dev-handoff"
+values = { skill_root = ".claude/skills" }
 
 [sync.settings."scripts/handoff.settings.json"]
 planning_dir = ".gnd-planning"
@@ -101,11 +108,13 @@ dest = ".codex/skills/dev-takeover"
 [[sync]]
 source = "skills/components"
 dest = ".claude/skills/components"
+values = { skill_root = ".claude/skills" }
 exclude = ["scripts/components_index.py"]
 
 [[sync]]
 source = "skills/components"
 dest = ".codex/skills/components"
+values = { skill_root = ".claude/skills" }
 exclude = ["scripts/components_index.py"]
 
 [[sync]]

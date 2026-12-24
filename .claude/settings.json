@@ -4,7 +4,7 @@
       "source": {
         "source": "github",
         "repo": "vasiloglou/dev-tools",
-        "ref": "plugins-v0.2.14"
+        "ref": "plugins-v0.3.5"
       }
     }
   },

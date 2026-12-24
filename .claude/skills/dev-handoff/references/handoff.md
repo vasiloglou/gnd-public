@@ -32,7 +32,7 @@ the script records it, marks the sections that level needs, and sets how strict
 .devtools/bin/dvt-python <tool> write --from claude --to codex --machine new      # level 3
 ```
 
-`--to` is `claude`, `codex`, `gemini`, `human` or `any`. `--from` names who is
+`--to` is `claude`, `codex`, `agy`, `human` or `any`. `--from` names who is
 leaving; without it the script knows only a Claude Code session. With no flags
 the note is level 3, the strictest. A later `write` keeps the recorded receiver
 unless a flag changes it.
@@ -141,6 +141,8 @@ ever added to git.
   git".
 
 ## A phase or a milestone in progress
+
+For supervised progress record the pending workflow boundary and any unresolved effect. Keep the private ledger and identifiers outside the note. Before calling the installed coders loop again, the receiving supervisor verifies the checkout, phase receipts, unchanged selection, current authority and remaining capacity. Reconcile any interrupted launch, review, commit or close before dispatch.
 
 The note adds to a workflow's own records; it replaces none of them.
 

@@ -4,15 +4,37 @@ description: The receiving side of a hand-off -- takes over work that another co
 argument-hint: "[branch] [--from-checkout path-or-host:path]"
 ---
 
+If the checkout or its protected target commits `.devtools/governed-completion.json`, treat the note as orientation only. Reconcile the current delivery, choices, hook and ownership disposition. Arm this checkout and run `governed.py enter` under a fresh launcher turn before editing. To check during takeover use `handoff.py takeover --base TARGET --enter-phase phase-N --milestone NAME --harness HARNESS --usage-stdin` with the private entry input from commit-checks. For a roadmap supply NN and omit the milestone. Check the separate ready result for unresolved hand-off work. Repeat after each interruption. Never reuse the departing driver's identity or journal entry.
+
 # Take over work started elsewhere
 
 The receiving side of a hand-off. The leaving side wrote a note for the branch
 with `dev-handoff`; this skill finds it, checks it against the code and this
 machine, and continues from its next step.
 
-The script is `.claude/skills/dev-handoff/scripts/handoff.py`, run with `python3`
-from the project root; below, `<tool>` is that script. It needs only Python and
-git, so it runs on a machine that is not set up yet. Levels, the kinds of ignored
+For a delegated milestone resolve workflow and provider first. The note cannot
+transfer permission. Ask the [trusted host](https://vasiloglou.github.io/dev-tools/milestone.html#intake)
+to verify the original delegation and call the selected `milestone_intake.py`
+with `handoff` from the verified root (Claude Code `${CLAUDE_PLUGIN_ROOT}`,
+Codex resolved absolute root). Recheck the worktree, ref, source and private
+restrictions. Never copy a grant store, proof or journal. Missing proof,
+including a lost one-time instruction, means local preparation only. Keep
+the affected gate pending and obtain fresh driver evidence before use.
+Keep omitted and denied actions closed. Standing expiry or revocation
+blocks that route. A separate one-time choice can continue only within
+its own current terms and limits after the host verifies the original
+owner instruction. Never use the receipt to launch or draw on standing
+balances for a one-time choice.
+
+Find [handoff.py](../dev-handoff/scripts/handoff.py) in the installed sibling
+`dev-handoff` skill. Below, `<tool>` is that script and `<launcher>` is the
+delivered Python launcher.
+Use `bin/dvt-python` under the installed plugin root for a plugin or under
+`.devtools` in a synced project. If the launcher is unavailable, use Python 3.11
+or newer.
+Use absolute paths to the installed launcher and script when running the tool
+from another checkout. It needs only Python and git, so it runs on a machine
+that is not set up yet. Levels, the kinds of ignored
 files, a phase or milestone in progress, a new machine and the project's settings
 are in the [hand-off reference](../dev-handoff/references/handoff.md).
 
@@ -27,12 +49,12 @@ Both can be said in plain words ("take over the cache work from the build machin
 
 ## Procedure
 
-1. **Get the code.** New machine: clone, then the project's setup command.
-   Otherwise `git fetch origin`.
+1. **Get the code.** Use an existing local checkout of the named branch when
+   available. Fetch from origin or clone only when needed and authorized.
 2. **Choose the branch.** If the user named one, use it. If not:
 
    ```bash
-   .devtools/bin/dvt-python <tool> list
+   <launcher> <tool> list
    ```
 
    Show the user every hand-off it prints (branch, date, from and to, goal, next
@@ -40,18 +62,22 @@ Both can be said in plain words ("take over the cache work from the build machin
    answer; do not pick one yourself, even when there is only one or the current
    branch has a note. With none listed, say so and ask whether to continue from
    the code alone.
-3. **Switch to the chosen branch**, only with a clean tree; never discard
-   changes. A second checkout on the same machine can be a git worktree, which
-   sees local branches without a push.
+3. **Locate the chosen branch.** If it is already checked out in a local
+   worktree, verify the branch there and use that worktree for the report.
+   When a switch is needed and authorized, require a clean tree. A second
+   checkout on the same machine can be a git worktree, which sees local branches
+   without a push.
 4. **Run the takeover report.**
 
    ```bash
-   .devtools/bin/dvt-python <tool> takeover
+   <launcher> <tool> takeover --repo PATH
    ```
 
-   In one pass it reports the note and its level, whether this checkout contains
-   the commit the note was written at, ignored paths the note lists that are
-   absent here, a paused phase, and what the machine lacks. With no note for the
+   Use this report in its own tool call and wait for the result. Pass the
+   verified worktree path as `PATH`. It reports the note and its level, whether
+   this checkout contains the commit the note was written at, ignored paths
+   the note lists that are absent here, a paused phase, and what the machine
+   lacks. With no note for the
    branch it lists the notes that exist: switch to the right branch, or tell the
    user that no hand-off was written and continue from the code and the
    project's own files.
@@ -67,8 +93,8 @@ Both can be said in plain words ("take over the cache work from the build machin
    - Ignored paths are missing and the next step needs them:
 
      ```bash
-     .devtools/bin/dvt-python <tool> pull --from-checkout <path or host:path>
-     .devtools/bin/dvt-python <tool> pull --from-checkout <path or host:path> --yes
+     <launcher> <tool> pull --from-checkout <path or host:path>
+     <launcher> <tool> pull --from-checkout <path or host:path> --yes
      ```
 
      The first prints the plan, the second copies. For another machine it needs
@@ -82,7 +108,7 @@ Both can be said in plain words ("take over the cache work from the build machin
 6. **Read the whole note.**
 
    ```bash
-   .devtools/bin/dvt-python <tool> show
+   <launcher> <tool> show
    ```
 
    Then read the project's instruction files it names, and the planning state
@@ -95,7 +121,9 @@ Both can be said in plain words ("take over the cache work from the build machin
    releases it mentions need the user's yes again. Check each item under
    "Outside git": is the job still running, does the path exist here.
 9. **Tell the user** in a few plain words what you found and what you will do
-   next, then continue from "Next step". A paused phase or a milestone in
+   next. Before continuing workflow work, resolve the delivery in this checkout
+   and follow the components Build or Update procedure for the original target.
+   Verify the current catalog even when the note reports a successful check. A paused phase or a milestone in
    progress continues through its own workflow skill, which reads its own
    records. Keep "Decisions made" and "Standing instructions" as given; raise a
    disagreement with the user instead of silently changing course.

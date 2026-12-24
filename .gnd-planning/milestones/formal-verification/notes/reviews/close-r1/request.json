@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/formal-verification/notes/phase-1-spec.md",
+    "sha256": "a63c8212524ceda7e142dde531bcc7c5724b19cf3b6555080c7fe30c60138096",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/formal-verification/notes/close-results.md",
+    "sha256": "6d045ff589448bc94b6d6f822f1717ca090a06eda400b6398381c777465ef29e",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/formal-verification/notes/close-delta.md",
+    "sha256": "79d10ea5721043f57c14c18086ac4dcb20ea52a359c534f73981fcfa48c085a0",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Close of the first Lean agreement proof, issue 452\n",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Read src/gnd/examples/release_governance/check_decision.py and decision-proof/*.lean beside the named documents if you can read files. Cite evidence in the named documents.",
+      "Report a blocking concern only with a concrete input that makes the command report proved, disagreement or a confirmed result wrongly, or a claim in the results that the evidence contradicts.",
+      "Check the last repair, faef6c7d, which no reviewer has read: read_sources refuses when the command file differs from the digest taken at load.",
+      "Scope is the first experiment in issue 452. Do not request a general verifier, exporter changes, a CI gate or later roadmap items."
+    ]
+  }
+}

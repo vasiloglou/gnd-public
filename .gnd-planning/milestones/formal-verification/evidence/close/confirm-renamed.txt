@@ -1,0 +1,6 @@
+$ uv run python src/gnd/examples/release_governance/check_decision.py confirm <scratch>/ren <scratch>/evidence-final-close/agreement.json
+{
+  "outcome": "refused",
+  "reason": "evidence-stale"
+}
+exit 3

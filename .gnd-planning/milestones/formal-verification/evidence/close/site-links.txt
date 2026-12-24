@@ -1,0 +1,12 @@
+$ uv run python tools/check_docs.py site
+Traceback (most recent call last):
+  File "<repo>/tools/check_docs.py", line 79, in <module>
+    main()
+    ~~~~^^
+  File "<repo>/tools/check_docs.py", line 74, in main
+    count = check_site(args.site)
+  File "<repo>/tools/check_docs.py", line 66, in check_site
+    raise AssertionError('\n'.join(errors))
+AssertionError: release-notes/index.html: missing ../../examples/prepared_derivations.py
+reference/python-api/index.html: missing ../../../.gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison/
+exit 1

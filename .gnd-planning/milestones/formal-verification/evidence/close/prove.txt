@@ -1,0 +1,14 @@
+$ uv run python src/gnd/examples/release_governance/check_decision.py prove <scratch>/base/b --out <scratch>/evidence-final-close/agreement.json
+{
+  "outcome": "proved",
+  "theorem": {
+    "name": "Decision.candidate_agrees",
+    "statement": "∀ (p : GND.Population), Eq (GND.wellTyped p) Bool.true → Eq (Decision.candidate p) (GND.holds (Decision.policy p))",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  }
+}
+exit 0

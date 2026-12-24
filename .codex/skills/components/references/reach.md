@@ -1,6 +1,6 @@
 # Python reachability
 
-Use Python 3.11+ for the command and an interpreter with the GND Python API for inference. The tested GND revision is 391db8dea8f0fd488d1e07fce7fae34d3579bb52. The worker parses checkout source without importing it. A catalog is optional.
+Use Python 3.11+ for the command and an interpreter with the GND Python API for inference. The tested GND revision is a3d23770ee9cff395b18614345e26040d0ffb7bf. The worker parses checkout source without importing it. A catalog is optional.
 
 ```sh
 .devtools/bin/dvt-python scripts/components_index.py --root . reach forward --entry package.worker:main --gnd-python /path/to/gnd-env/bin/python
@@ -15,6 +15,61 @@ A path describes a possible invocation or file dependency under the bounded sour
 Candidate reports include `"advisory": true`. Review the source and the reported gaps before removing a definition. The inventory covers module-level Python functions and indexed source files. Results distinguish selected paths, other profiles, observed execution, conditional retention, and qualified absence. An absent path alone gives insufficient evidence for deleting a definition. Exit 0 means GND completed the requested inference. Exit 2 returns an incomplete report for a missing input, unsupported evidence or incomplete inference.
 
 Supply --context FILE for project-specific declarations. The JSON object has version 1 and optional arrays. A profile has name and entries (module:function identifiers). An observation has definition and snapshot (the exact source digest from a report). Each declaration identifies a callable and site inside it in the report's source-span format. Register and read declarations have operation and registry, and register also names handler. A loader declaration has operation equal to loader, a zero-based integer path_parameter and a boolean executes_python.
+
+## Observe a console invocation
+
+From the project’s Git root, use its Python 3.11+ interpreter and the script from a trusted dev-tools installation. The trusted policy revision must commit `.devtools/reachability.json` with `runtime: true`, a configured root that matches the console entry, and the source directories and runtime inputs that the project authorizes.
+
+```sh
+/path/to/project-env/bin/python /path/to/reach_evidence.py --observe-console \
+  --trusted-base BASE --revision REV --scenario scenario.json
+```
+
+```json
+{
+  "version": 1,
+  "console": "paper",
+  "argv": ["render", "inputs/sample.txt"],
+  "targets": ["paper.render:run", "paper.scan:run"],
+  "expect_exit": 0,
+  "expect_stdout": "rendered one two\n"
+}
+```
+
+The command resolves the entry from `[project.scripts]` in both revisions. It runs once in a disposable copy of the selected revision, with the declared inputs and the invocation interpreter’s installed dependencies. The command name is `sys.argv[0]`. The remaining arguments preserve their order, including an empty vector. Targets identify synchronous module-level Python function bodies. The report records source and runtime snapshot digests, the resolved commits, scenario and policy digests, the interpreter, and the actual exit and stdout of a completed run. UTF-8 output is stored in `stdout`. Other output uses `stdout_base64` with `stdout` set to null.
+
+The report’s `trace_window` identifies project import, the command and its registered shutdown callbacks. `entered` records an exact body entry on the main thread in that window. `unseen` is scoped to that window. The process stdout can also contain output after the trace window closes, including interpreter teardown. Imports can run without entering a requested handler. An incomplete observation leaves the target verdicts `unknown`. Exit 0 means the measured exit and any specified stdout match. Exit 1 retains a complete observation with a different outcome. Exit 2 means the observation could not complete. GND is optional for runtime observation. Keep the policy revision, candidate and selected Python environment within the project’s trust boundary.
+
+## Select a console route with explicit arguments
+
+Static queries can use the console’s known argument vector while continuing to read source without executing the project. The first element of the modeled `sys.argv` is the command name. Omitting `--argv-json` leaves arguments unknown. Pass `[]` to model an invocation without command arguments.
+
+```sh
+python scripts/components_index.py reach forward --console paper --argv-json '["render", "inputs/sample.txt"]' --gnd-python /path/to/gnd-env/bin/python
+python scripts/components_index.py reach forward --revision REV --scenario scenario.json --gnd-python /path/to/gnd-env/bin/python
+```
+
+The revision-named form reads regular source files, package metadata and any relative context file from the named commit. A symlink is outside that regular-file view. Specify a committed source directory directly when comparing against a working tree that uses a source-directory symlink. Use the same ordered source directories as in the runtime report. The static scenario supplies the console, ordered arguments and target definition identities. Runtime outcome expectations do not change source analysis.
+
+A direct equality or inequality test on a known `sys.argv` index or integer slice can select a branch before the worker schedules its calls. A write or escape that makes the argument vector uncertain preserves alternative paths. The worker follows an unambiguous, bound `importlib.import_module` call with a literal absolute module name. A named call on that value cites the import and call spans. An import without a call establishes only initialization. Computed names and shadowed or ambiguous bindings preserve gaps.
+
+## Follow a source-visible forwarding wrapper
+
+The query recognizes a small synchronous decorator shape. A module-local factory accepts a function, defines a variadic wrapper and returns it. A supported wrapper forwards its positional and keyword arguments to the unchanged captured function. The witness identifies the decorator application, the call of the wrapper and the call of the captured function. If forwarding is guarded, the guard span stays in the witness. An ordinary argument mismatch remains unresolved.
+
+The standard-library `functools.wraps` pattern can preserve metadata on a supported wrapper. The call witness comes from the forwarding statement. A wrapper can return early without a handler witness. Rebinding, wildcard imports, unsupported effects and decorator stacks retain a dispatch gap. A selected console root with an unsupported wrapper retains its legacy body query and that gap. When the console entry itself is wrapped, the selected invocation supplies no Python call arguments.
+
+## Explain a limit and join runtime with static evidence
+
+Add `--explain-limits` to request structured details on a bounded query. The context limit reports the ceiling, the admitted context count, the ten highest contributors in deterministic order, and the next attempted owner and source site when available. The GND output limit reports the limited relation, the shared output bound and measured row counts the engine returned. Engine startup failures use `infrastructure`. Conflicting options, an unresolved revision, and malformed scenario or argument inputs rejected before analysis use `invalid_input`. An incomplete source query exits 2.
+
+Join the observation with an unfiltered forward analysis from the same pinned scenario:
+
+```sh
+python /path/to/reach_evidence.py --join-console --observed observed.json --analyzed analyzed.json
+```
+
+The join compares the resolved revision, source digest and directories, scenario digest, command, ordered arguments and each target’s source identity. Every row keeps its runtime and static verdicts. A source witness can make a call possible, while an observed entry can still have an unresolved source path. A matched incomplete source report retains the measured runtime targets and exits 2. An identity mismatch also exits 2. When a lane cannot establish its invocation identity, the join returns the lane diagnostics and any usable separate evidence. The runtime report supplies a boolean outcome verdict. A completed runtime outcome mismatch exits 1 after a successful join.
 
 ## Dispatch context suggestions
 

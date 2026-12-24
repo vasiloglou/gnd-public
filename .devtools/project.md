@@ -4,12 +4,12 @@ Read `.claude/skills/process-phase/references/project.md` for this repository’
 
 ## Install the milestone workflow
 
-Claude Code reads the pinned project marketplace and enabled plugin from `.claude/settings.json`. For Codex, add the release marketplace with `codex plugin marketplace add vasiloglou/dev-tools --ref plugins-v0.2.14`, install `codex plugin add dvtm@dvt`, then open a trusted session in this repository. Run `/dvtm:process-milestone` for a milestone and `/dvtm:process-phase` for a phase.
+Claude Code reads the pinned project marketplace and enabled plugin from `.claude/settings.json`. For Codex, add the release marketplace with `codex plugin marketplace add vasiloglou/dev-tools --ref plugins-v0.3.5`, install `codex plugin add dvtm@dvt`, then open a trusted session in this repository. Run `/dvtm:process-milestone` for a milestone and `/dvtm:process-phase` for a phase.
 
 
 ## Python for workflow tools
 
-Dev-tools 0.2.14 requires Python 3.11 or newer for phase reviews, hand-offs, and takeover. If your default `python3` is older, set `DVT_PYTHON` before launching Claude Code or Codex:
+Dev-tools 0.3.5 requires Python 3.11 or newer for phase reviews, hand-offs, and takeover. If your default `python3` is older, set `DVT_PYTHON` before launching Claude Code or Codex:
 
 ```sh
 export DVT_PYTHON="$PWD/.venv/bin/python"

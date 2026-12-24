@@ -1,8 +1,10 @@
 ---
 name: dev-handoff
-description: The leaving side of moving work on a branch to another coding assistant (Claude Code, Codex, Gemini), another account of the same assistant, another developer, another machine or a second checkout. Commits the work, writes and checks the branch's hand-off note in the planning folder (goal, verified progress, next step, decisions, standing instructions, jobs and data outside git), pushes when the work changes machine, and copies the files git ignores (run output, transcripts, local data) to the other checkout, over ssh for another machine. The effort follows three levels -- same assistant on the same machine, another assistant, another machine. Use when the user says to hand off, switch assistant, account or machine, continue elsewhere, pause for later, or move a phase or milestone in progress. The receiving side uses dev-takeover. Not for preparing or reviewing a pull request.
-argument-hint: "[branch] [--to claude|codex|gemini|human|any] [--machine same|new] [--dest path-or-host:path]"
+description: The leaving side of moving work on a branch to another coding assistant (Claude Code, Codex, Antigravity CLI), another account of the same assistant, another developer, another machine or a second checkout. Commits the work, writes and checks the branch's hand-off note in the planning folder (goal, verified progress, next step, decisions, standing instructions, jobs and data outside git), pushes when the work changes machine, and copies the files git ignores (run output, transcripts, local data) to the other checkout, over ssh for another machine. The effort follows three levels -- same assistant on the same machine, another assistant, another machine. Use when the user says to hand off, switch assistant, account or machine, continue elsewhere, pause for later, or move a phase or milestone in progress. The receiving side uses dev-takeover. Not for preparing or reviewing a pull request.
+argument-hint: "[branch] [--to claude|codex|agy|human|any] [--machine same|new] [--dest path-or-host:path]"
 ---
+
+For governed completion record the public phase base, approval and remaining checks. Omit private session and turn identifiers and journal locations. The receiving driver must run `governed.py enter` under a new binding before implementation.
 
 # Hand work to another assistant or machine
 
@@ -11,6 +13,22 @@ was verified, the next step, decisions settled with the user, jobs still running
 elsewhere, and anything held in one assistant's private memory. The hand-off note
 carries those. This skill is the leaving side; the receiving side follows
 `dev-takeover`.
+
+For a preparation-only request, read the repository policy after opening this
+skill. Identify the branch, hand-off level and actions still needing
+authorization. Gather read-only evidence and finish with that report. Respect
+any holds on changes, commits and transfers in execution requests as well.
+
+For delegated milestones resolve the workflow and provider before continuing.
+Have the [trusted host](https://vasiloglou.github.io/dev-tools/milestone.html#intake)
+recheck the current scope with `milestone_intake.py` in `resume` mode under
+the verified root (Claude Code `${CLAUDE_PLUGIN_ROOT}`, Codex resolved absolute
+root). Record only the public receipt and pending gates. Exclude private terms,
+balances, grants, proofs, journals, transcripts, session details and keys from
+every section and transfer, including Standing instructions and Outside git.
+The receiver needs an independently verified hand-off. A receipt cannot
+replace the original one-time instruction or reopen an omitted or denied
+action. Local commit scope never covers a push or file transfer.
 
 The script is `.claude/skills/dev-handoff/scripts/handoff.py`, run with `python3`
 from the project root; below, `<tool>` is that script. It needs only Python and
@@ -25,7 +43,7 @@ name what its runs leave outside git and where its other machines are.
 | Said | Values | Default | Meaning |
 |---|---|---|---|
 | a branch | a branch name | the current branch | the branch to hand over |
-| `--to` | `claude`, `codex`, `gemini`, `human`, `any` | `any` | who continues |
+| `--to` | `claude`, `codex`, `agy`, `human`, `any` | `any` | who continues |
 | `--machine` | `same`, `new` | `new` | where the work continues |
 | `--dest` | a path, or `host:path` | none | the receiving checkout; ignored files are sent there |
 
@@ -44,7 +62,7 @@ the level, ask in one line.
 | 2 | another assistant or a person on this machine | `--to <them> --machine same` | every section, standing alone |
 | 3 | any other machine, or a cloud session | `--machine new` | level 1 or 2, plus pushed and "Outside git" complete |
 
-Pass `--from` with your own name (`claude`, `codex`, `gemini`, `human`) on every
+Pass `--from` with your own name (`claude`, `codex`, `agy`, `human`) on every
 `write`: the script cannot always tell who is running it, and without it the
 level is 2 where 1 was meant.
 
@@ -55,6 +73,9 @@ skills and none of your memory: write paths and commands, not skill names, and
 copy the instructions in full.
 
 ## Procedure
+
+For workflow work, include the current phase target and any unresolved component
+index hold in the note. The receiving checkout rechecks its own files.
 
 Do the whole procedure; do not stop at the note.
 
@@ -94,7 +115,7 @@ Do the whole procedure; do not stop at the note.
    workflow in GND's `gnd-populate` skill on the finished “Outside git” prose.
    On GND 0.6.x, use the `gnd-extract` skill for this step. Verify the two
    extraction companions. For v2 extraction evidence, the receiver needs GND
-   0.6.7 or later. Use the pinned GND 0.7.1 on both machines when possible.
+   0.6.7 or later. Use the pinned GND 0.7.4 on both machines when possible.
    The hand-off reference gives the filenames, model directory and commands.
 
    ```bash

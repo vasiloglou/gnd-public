@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "run_sha256": "36f53871ecc49255b0ee08ec597c65978744e5cfa4deb628875c3ed9e6094a69",
+  "summary": "Three valid responses. One approves and two ask for revision. Two reviewers independently found that the refutation and the replayed witness are not bound to each other or audited like the proof. Four further concerns come from one reviewer.",
+  "agreed_concerns": [
+    {
+      "group_id": "G1",
+      "severity": "medium",
+      "title": "The refuted witness, its audit and the GND replay are not bound together",
+      "summary": "The plan audits only the agreement theorem and does not require the replayed population to be the one the refutation names.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "refutation-not-audited"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "witness-replay-binding"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "evidence-omits-release-ids"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "close-command-deselects-offline-cases"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "kernel-replay-module-coverage"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "version-check-through-elan-shim"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Audit the refutation and bind its witness",
+      "action": "Give the refutation a reviewer-owned statement over one named witness, apply the same audit, and decode that witness for GND.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "refutation-not-audited"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "witness-replay-binding"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "refutation-not-audited",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "witness-replay-binding",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Replay every project module through the kernel",
+      "action": "Derive the module list from the loaded import closure and plant the fault in an imported helper.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "kernel-replay-module-coverage"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "kernel-replay-module-coverage",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "Bind the bundle manifest",
+      "action": "Bind the manifest digest so changed release IDs make evidence stale.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "evidence-omits-release-ids"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "evidence-omits-release-ids",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "title": "Run offline and native cases at close",
+      "action": "Select both sets for C1 and fail when the tool is absent.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "close-command-deselects-offline-cases"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "close-command-deselects-offline-cases",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "F5",
+      "rank": 5,
+      "title": "Never execute a toolchain proxy",
+      "action": "Resolve the installed pinned toolchain directory first and call its binaries.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "version-check-through-elan-shim"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "version-check-through-elan-shim",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    }
+  ]
+}

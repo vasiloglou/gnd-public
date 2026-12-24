@@ -46,6 +46,26 @@ Sharad Malik and Aarti Gupta. The airline policy and the recorded sessions we
 measured on are from [τ²-bench](https://github.com/sierra-research/tau2-bench)
 by Sierra Research.
 
+## Unreleased: audit the order of an agent's tool calls
+
+`gnd check` can now judge a log of tool calls. A model with `version: 7` may
+have `trace_rules` of three types: a call needs an earlier one, a call needs a
+later one, or a call's answer must match the current facts. The guide
+[Audit an agent's tool calls](how-to/audit-tool-calls.md) shows a clean, a
+broken and an undecidable session with a packaged example, `tool_audit`. In
+Python, use `api.transition` or `gnd.trace`.
+
+If a state rule reads a computed relation, list that relation under `covers`
+with its rows at the start. Otherwise the log is refused, or the exit code is 4
+although the agent did nothing wrong. Most other commands refuse a model with
+trace rules:
+[Rules over several steps](reference/trace-compatibility.md) lists each one.
+
+The idea of rules over an agent's tool calls is from the
+[Soteria](https://arxiv.org/abs/2611.17880) paper by Mike He, Ankush Desai,
+Sharad Malik and Aarti Gupta. The airline policy behind the example is from
+[τ²-bench](https://github.com/sierra-research/tau2-bench) by Sierra Research.
+
 ## Unreleased: check an agent's tool calls against a policy
 
 A new guide shows how to check a recorded agent session against a written

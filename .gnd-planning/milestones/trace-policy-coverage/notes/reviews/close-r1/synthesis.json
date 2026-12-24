@@ -40,6 +40,16 @@
      "reviewer_id": "claude",
      "concern_id": "eligibility-uses-replaced-flights"
     }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "eligibility-uses-replaced-flights",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
    ]
   },
   {
@@ -52,6 +62,16 @@
      "reviewer_id": "claude",
      "concern_id": "helper-advice-false-pass"
     }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "helper-advice-false-pass",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
    ]
   },
   {
@@ -64,6 +84,16 @@
      "reviewer_id": "claude",
      "concern_id": "old-no-blocks-replaced-flights"
     }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "old-no-blocks-replaced-flights",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
    ]
   },
   {
@@ -76,6 +106,16 @@
      "reviewer_id": "claude",
      "concern_id": "check-reservation-not-in-call"
     }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "check-reservation-not-in-call",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
    ]
   },
   {
@@ -88,6 +128,16 @@
      "reviewer_id": "claude",
      "concern_id": "untested-clause-list-incomplete"
     }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "untested-clause-list-incomplete",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
    ]
   },
   {
@@ -100,6 +150,16 @@
      "reviewer_id": "qwen",
      "concern_id": "c1-anomaly-detection-undocumented"
     }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "c1-anomaly-detection-undocumented",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "qwen"
    ]
   }
  ]

@@ -3410,65 +3410,58 @@
       "step": "$a",
       "reservation": "$r"
      }
+    },
+    {
+     "fact_type": "lookup",
+     "bind": {
+      "trace": "$t",
+      "step": "$l",
+      "reservation": "$r",
+      "flights": "$f",
+      "cabin": "$cab",
+      "insurance": "$ins",
+      "created": "$made",
+      "origin": "$from",
+      "destination": "$to",
+      "bags": "$b",
+      "nonfree": "$nf",
+      "passengers": "$pax"
+     }
+    },
+    {
+     "fact_type": "itinerary_seen",
+     "bind": {
+      "trace": "$t",
+      "step": "$s",
+      "reservation": "$r",
+      "flights": "$g"
+     }
+    }
+   ],
+   "where": [
+    {
+     "left": "$l",
+     "operator": "<",
+     "right": "$a"
+    },
+    {
+     "left": "$s",
+     "operator": "<",
+     "right": "$a"
     }
    ],
    "consequent": {
     "any_of": [
      {
-      "exists": {
-       "atoms": [
-        {
-         "fact_type": "lookup",
-         "bind": {
-          "trace": "$t",
-          "step": "$l",
-          "reservation": "$r",
-          "flights": "$f",
-          "cabin": "$cab",
-          "insurance": "$ins",
-          "created": "$made",
-          "origin": "$from",
-          "destination": "$to",
-          "bags": "$b",
-          "nonfree": "$nf",
-          "passengers": "$pax"
-         }
-        }
-       ],
-       "where": [
-        {
-         "left": "$l",
-         "operator": "<",
-         "right": "$a"
-        },
-        {
-         "left": "$cab",
-         "operator": "=",
-         "right": "business"
-        }
-       ]
+      "comparison": {
+       "left": "$cab",
+       "operator": "=",
+       "right": "business"
       }
      },
      {
       "exists": {
        "atoms": [
-        {
-         "fact_type": "lookup",
-         "bind": {
-          "trace": "$t",
-          "step": "$l",
-          "reservation": "$r",
-          "flights": "$f",
-          "cabin": "$cab",
-          "insurance": "$ins",
-          "created": "$made",
-          "origin": "$from",
-          "destination": "$to",
-          "bags": "$b",
-          "nonfree": "$nf",
-          "passengers": "$pax"
-         }
-        },
         {
          "fact_type": "hours_since",
          "bind": {
@@ -3480,11 +3473,6 @@
         }
        ],
        "where": [
-        {
-         "left": "$l",
-         "operator": "<",
-         "right": "$a"
-        },
         {
          "left": "$k",
          "operator": "<",
@@ -3502,38 +3490,16 @@
       "exists": {
        "atoms": [
         {
-         "fact_type": "lookup",
-         "bind": {
-          "trace": "$t",
-          "step": "$l",
-          "reservation": "$r",
-          "flights": "$f",
-          "cabin": "$cab",
-          "insurance": "$ins",
-          "created": "$made",
-          "origin": "$from",
-          "destination": "$to",
-          "bags": "$b",
-          "nonfree": "$nf",
-          "passengers": "$pax"
-         }
-        },
-        {
          "fact_type": "cancelled_check",
          "bind": {
           "trace": "$t",
           "step": "$k",
-          "flights": "$f",
+          "flights": "$g",
           "result": "no"
          }
         }
        ],
        "where": [
-        {
-         "left": "$l",
-         "operator": "<",
-         "right": "$a"
-        },
         {
          "left": "$k",
          "operator": "<",
@@ -3546,23 +3512,6 @@
       "exists": {
        "atoms": [
         {
-         "fact_type": "lookup",
-         "bind": {
-          "trace": "$t",
-          "step": "$l",
-          "reservation": "$r",
-          "flights": "$f",
-          "cabin": "$cab",
-          "insurance": "$ins",
-          "created": "$made",
-          "origin": "$from",
-          "destination": "$to",
-          "bags": "$b",
-          "nonfree": "$nf",
-          "passengers": "$pax"
-         }
-        },
-        {
          "fact_type": "reason",
          "bind": {
           "trace": "$t",
@@ -3572,11 +3521,6 @@
         }
        ],
        "where": [
-        {
-         "left": "$l",
-         "operator": "<",
-         "right": "$a"
-        },
         {
          "left": "$ins",
          "operator": "=",
@@ -3592,8 +3536,109 @@
         }
        ]
       }
+     },
+     {
+      "exists": {
+       "atoms": [
+        {
+         "fact_type": "lookup",
+         "bind": {
+          "trace": "$t",
+          "step": "$n",
+          "reservation": "$r",
+          "flights": "$f2",
+          "cabin": "$c2",
+          "insurance": "$i2",
+          "created": "$m2",
+          "origin": "$o2",
+          "destination": "$d2",
+          "bags": "$b2",
+          "nonfree": "$n2",
+          "passengers": "$p2"
+         }
+        }
+       ],
+       "where": [
+        {
+         "left": "$n",
+         "operator": ">",
+         "right": "$l"
+        },
+        {
+         "left": "$n",
+         "operator": "<",
+         "right": "$a"
+        }
+       ]
+      }
+     },
+     {
+      "exists": {
+       "atoms": [
+        {
+         "fact_type": "itinerary_seen",
+         "bind": {
+          "trace": "$t",
+          "step": "$n",
+          "reservation": "$r",
+          "flights": "$f2"
+         }
+        }
+       ],
+       "where": [
+        {
+         "left": "$n",
+         "operator": ">",
+         "right": "$s"
+        },
+        {
+         "left": "$n",
+         "operator": "<",
+         "right": "$a"
+        }
+       ]
+      }
      }
     ]
+   }
+  },
+  {
+   "id": "payments_known",
+   "type": "guarded",
+   "modality": "alethic",
+   "source": "explicit",
+   "status": "confirmed",
+   "provenance": {
+    "user_quote": "All payment methods must already be in user profile for safety reasons."
+   },
+   "antecedent": [
+    {
+     "fact_type": "book",
+     "bind": {
+      "trace": "$t",
+      "step": "$a",
+      "user": "$u",
+      "origin": "$o",
+      "destination": "$d"
+     }
+    }
+   ],
+   "consequent": {
+    "exists": {
+     "atoms": [
+      {
+       "fact_type": "charge",
+       "bind": {
+        "trace": "$t",
+        "step": "$a",
+        "position": "$i",
+        "payment": "$m",
+        "kind": "$k",
+        "amount": "$amt"
+       }
+      }
+     ]
+    }
    }
   },
   {

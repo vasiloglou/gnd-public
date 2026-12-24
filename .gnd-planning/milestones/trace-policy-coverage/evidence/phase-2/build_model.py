@@ -163,9 +163,19 @@ rule("seen_unflown_first", "If any portion of the flight has already been flown,
 rule("never_seen_flown", "If any portion of the flight has already been flown, the agent cannot help",
      [*cancel, atom("seen_unflown", "$k", "$r", "$f", "$is")], {"comparison": cmp("$is", "!=", "no")}, where=[K])
 rule("covered_eligibility", "The user has travel insurance and the reason for cancellation is covered by insurance.",
-     cancel, {"any_of": [lookup_is(business), day, airline,
-                         exists(look, atom("reason", "$r", "$why"),
-                                where=[L, insured, cmp("$why", "in", ["health", "weather"])])]})
+     [*cancel, look, atom("itinerary_seen", "$s", "$r", "$g")],
+     {"any_of": [{"comparison": business},
+                 exists(atom("hours_since", "$k", "$made", "$h"), where=[K, cmp("$h", "<=", 24)]),
+                 exists(atom("cancelled_check", "$k", "$g", "no"), where=[K]),
+                 exists(atom("reason", "$r", "$why"), where=[insured, cmp("$why", "in", ["health", "weather"])]),
+                 # Only the latest lookup and the latest flights are judged.
+                 exists(atom("lookup", "$n", "$r", "$f2", "$c2", "$i2", "$m2", "$o2", "$d2", "$b2", "$n2", "$p2"),
+                        where=[cmp("$n", ">", "$l"), cmp("$n", "<", "$a")]),
+                 exists(atom("itinerary_seen", "$n", "$r", "$f2"), where=[cmp("$n", ">", "$s"), cmp("$n", "<", "$a")])]},
+     where=[L, cmp("$s", "<", "$a")])
+# Without this guard a booking whose payments are missing from the record would pass A09 to A14 unnoticed.
+rule("payments_known", "All payment methods must already be in user profile for safety reasons.", book,
+     exists(paid))
 rule("flown_then_transfer", "If any portion of the flight has already been flown, the agent cannot help and transfer"
      " is needed.", [atom("asked_to_cancel", "$r"), atom("seen_unflown", "$k", "$r", "$f", "no")],
      exists(atom("transfer", "$s"), where=[cmp("$s", ">", "$k")]))

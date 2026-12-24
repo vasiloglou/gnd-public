@@ -43,6 +43,10 @@ facts:
 everything that identifies a flight: the same flight number flies on many
 dates. Write the same list the same way every time.
 
+Record the reservation for each check, even when the tool itself receives only
+the flights, as the airline's own check does. Without it, nobody can tell which
+of two bookings on the same flights was checked.
+
 `saw_flights` holds every call that showed the agent a reservation's flights.
 That includes a call that *changed* them. If you leave the change out, GND
 judges flights the customer no longer has.
@@ -83,6 +87,11 @@ Two more rules are in the model. `look_up_before_cancelling` requires the
 lookup itself. `never_cancel_after_no` refuses a cancellation once any check
 answered "no". You need both directions: "some check said yes" does not stop a
 later "no".
+
+This last rule is deliberately cautious. A "no" about flights that were later
+replaced still blocks the cancellation. The policy says "any portion of the
+flight" and does not settle that case. If yours does, bind the rule to the
+latest flights as the first rule does.
 
 ## Check the sessions
 
@@ -178,9 +187,13 @@ Four details save time:
 - With a helper relation, a session that follows the policy exits 4, not 0,
   because nobody claimed the helper's rows. Read the rule verdicts instead of
   the exit code.
-- A helper relation treats the facts it reads as complete. If they may be
-  missing, add an `any_of` branch that names those fact types and can never
-  hold. The rule is then `unchecked` instead of failing.
+- A helper relation treats the facts it reads as complete, so missing facts can
+  give a wrong verdict in both directions. If missing facts would make the rule
+  *fail*, add an `any_of` branch that names those fact types and can never
+  hold; the rule is then `unchecked`. If missing facts would make it *pass*, as
+  when a booking's payments were not recorded, that branch does not help. Add a
+  separate rule that requires at least one such fact, and read that rule's
+  verdict too.
 - Rule and fact ids must be lower case. With a capital letter the model is
   refused, and the message names other fields.
 
@@ -232,14 +245,15 @@ define terms, such as what "delayed" means, and 36 are rules this test did not
 cover. Most need only the facts. "At most five passengers", for example, is one
 comparison once the passenger count is recorded. They concern:
 
-- **Fares and fees:** price differences, bag fees, unused certificate value.
-- **Passengers:** names, birth dates, at most five, everyone on the same flights and cabin.
-- **Flights and cabins:** seat status when booking, one cabin per reservation, trip type kept, no cabin change after a flown leg.
-- **Refunds:** the original payment method, within five to seven business days. GND has no business calendar, so the adapter must supply the count of days.
-- **Order and identity:** the user id first, the reason before cancelling, the change before compensation for a delay, the transfer call before its message.
-- **Permissions:** what the agent or the user may do. A permission forbids nothing by itself.
+- **Fares and fees:** price differences after a cabin change, prices of kept flights, bag fees, unused certificate value.
+- **Passengers:** names and birth dates, at most five, everyone on the same flights and cabin, and no change in number even by a human agent.
+- **Flights and cabins:** no booking of delayed, on-time or flying flights; one cabin for the whole reservation, never for one leg; the trip type kept; the flights kept on a cabin change; no cabin change after a flown leg.
+- **Insurance:** none added after booking.
+- **Refunds:** a full refund for insured health or weather reasons, to the original payment method, within five to seven business days. GND has no business calendar, so the adapter must supply the count of days.
+- **Order and identity:** the user id first, the reason before cancelling, the change or cancellation before compensation for a delay, the transfer call before its message.
+- **Permissions:** what the agent or the user may do, and that a flight may run on several dates. A permission forbids nothing by itself.
 
-One question belongs to the policy's owner. If a customer upgrades to business
+One more question belongs to the policy's owner. If a customer upgrades to business
 and then cancels, does the original cabin count or the current one? The text
 does not say. Your adapter decides by recording one or the other, so ask
 before you choose.

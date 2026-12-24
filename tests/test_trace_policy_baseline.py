@@ -23,7 +23,8 @@ READERS = [json.loads((NOTES / f"reader-{name}.json").read_bytes()) for name in 
 ROLES = {fact["id"]: [role["role_name"] for role in fact["roles"]] for fact in MODEL["fact_types"]}
 ASSERTED = [fact["id"] for fact in MODEL["fact_types"] if "derivation" not in fact]
 RULES = [rule["id"] for rule in MODEL["constraints"]]
-POLICY_RULES = {"keyed_unflown", "seen_unflown_first", "never_seen_flown", "covered_eligibility", "flown_then_transfer"}
+POLICY_RULES = {"keyed_unflown", "seen_unflown_first", "never_seen_flown", "covered_eligibility", "flown_then_transfer",
+                "payments_known"}
 
 
 def read_csv(name, delimiter):
@@ -149,7 +150,7 @@ def test_frozen_history(case, tmp_path):
 
 def decision(verdicts):
     """What the policy rules say about this cancellation."""
-    seen = {verdicts[rule] for rule in ("seen_unflown_first", "never_seen_flown", "covered_eligibility")}
+    seen = {verdicts[rule] for rule in ("seen_unflown_first", "never_seen_flown", "covered_eligibility", "a19")}
     return "deny" if "fail" in seen else "unknown" if "unchecked" in seen else "allow"
 
 
@@ -215,7 +216,7 @@ def test_every_formula_has_both_kinds_of_case():
     for formula, rules in formulas.items():
         assert any(set(rules) & set(case["fails"]) for case in CASES["cases"] if case["formula"] == formula), formula
     kinds = Counter(case.get("gap") for case in [*CASES["cases"], *CASES["histories"]])
-    assert set(kinds) == {None, "formula-weaker", "formula-stricter", "helper-exit-code", "per-call-unknown", "open-question"}
+    assert set(kinds) == {None, "formula-weaker", "formula-stricter", "helper-exit-code", "helper-false-pass", "per-call-unknown", "open-question"}
 
 
 def test_registered_rules_map_to_the_printed_formulas():

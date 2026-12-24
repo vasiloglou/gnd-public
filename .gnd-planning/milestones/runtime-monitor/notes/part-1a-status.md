@@ -42,4 +42,4 @@ In a scratch copy of milestone 21's branch, the gate's reader understood five re
 
 ## Next step
 
-The owner's answers on review and size. Then repairs. Part 1b starts when milestone 21's evaluator is on this branch.
+The owner's answers on review and size. Then repairs. Part 1b starts when milestone 21's evaluator is on this branch. Contract r7 answers both requests: [contract check](contract-check.md).

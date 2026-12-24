@@ -2,7 +2,7 @@
 
 December 23, 2026 · [pinned copy](inputs/trace-interface-r4.md) of `trace-interface.md` at cec3e3bf. Read only; nothing was run. The reading of r3 is in Git at 22fb8902.
 
-**Result.** r4 changes no verdict rule and nothing in it stops the gate. It does not answer the one open request below. Our one objection (N1, state checks stopping for good after a timeout) is accepted: judging resumes once the write is settled, and lookups declared with `effects: []` never stop it.
+**Result.** r4 changes no verdict rule and nothing in it stops the gate. It does not answer the requests below; r7 does. Our one objection (N1, state checks stopping for good after a timeout) is accepted: judging resumes once the write is settled, and lookups declared with `effects: []` never stop it.
 
 | New in r4 | Effect here |
 |---|---|
@@ -28,11 +28,21 @@ December 23, 2026 · [pinned copy](inputs/trace-interface-r4.md) of `trace-inter
 | Trace rules cannot count, or offer alternatives | Phase 1 runs the policy rows it can express and lists the others as unsupported |
 | The refusal in `gnd exp run` ships with milestone 21 | R1 is a test and documentation |
 
-## Seen in milestone 21's branch
+## Contract r7 answers both requests
 
-December 23, 2026, in a scratch copy, not a promise of its contract. The contract is now r6; r5 and r6 change reasons and no verdict. Part 1a stays on the pinned r4. `TraceModel.trace_rules` is a public property there and gives each rule's `id`, `type` and `modality`. That would answer request 2 and half of request 1. **Still missing: each operation's `id` and whether it declares effects or preconditions.**
+December 23, 2026 · Read at dad6e4f7 on `claude/trace-audit-393092` (`trace-interface.md`, SHA-256 `6c69d7e168f4fdbb621bbb75e97447a7410fbe0549fc97ea4b43a7ec3770680e`). Checked in that commit's code and report schema; nothing was run. Not merged here, and part 1a stays on the pinned r4.
 
-## Open requests
+| r7 | Effect on 1b |
+|---|---|
+| `TraceModel.trace_rules`: each rule's `id`, `type` and `modality` | Fills the gate's rule list. A pending duty never blocks |
+| `TraceModel.declared_operations`: `id`, `effects`, `preconditions` | Fills the gate's operation list |
+| `type` is required on `pending` entries | Can be compared with the rule list |
+| No verdict changed since r4. r5 and r6 fix the choice of reasons | 1b compares the gate's list of reasons with r7, and pins r7, before any code |
+| No list of snapshot rules and change rules | Not requested. The gate notices a snapshot rule that disappears between two states of one report. It cannot notice one that is missing from the whole report, or a missing change rule. This is a known limit, like a precondition that holds |
+
+Part 1b now waits only for the evaluator, milestone 21's phase 2, which has not started.
+
+## Requests, both answered in r7
 
 **1. A public list of rules and operations.** Found by the plan panel. The gate must know which trace rules exist to notice that a report misses one, and which operations declare effects to refuse a false `read_only` entry. Contract r4 keeps the model inside `TraceModel` private. Requested: read-only access to each trace rule's `id`, `type` and `modality`, and each operation's `id` and whether it declares effects or preconditions. Part 1b cannot start without it. It would also settle request 2.
 

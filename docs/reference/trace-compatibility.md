@@ -73,6 +73,8 @@ There are two limits.
   ID. Look that rule up in the model to find its quote. A finding about an
   effect, such as removing a fact that is not there, has a location but no rule ID.
 - **`gnd check` does not run or block your actions.** It judges what you give it.
+  To stop a call, your program must send it through
+  [the gate](../how-to/gate-tool-calls.md) first. No command below stops a call.
 - **A check receipt is evidence, not permission.** You can reuse it as often as
   you like. Do not treat it as approval for one action.
 

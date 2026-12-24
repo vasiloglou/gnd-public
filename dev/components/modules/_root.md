@@ -798,6 +798,45 @@ The gap report of an ontology run: what a model still leaves open before it is u
 | `report(run, base, *, run_sha256, read, inside, resolutions, population) -> dict[str, Any]` | function | 262 | The gap report (``gnd-gap-report-v1``) of the checked run record RUN, whose paths are relative to BASE. |
 | `uncleared_items(report_document) -> list[str]` | function | 378 | The uncleared items of a report, each as ``kind: item``. |
 
+## gnd.gate — `src/gnd/gate.py`
+Components: agent.tool_gate
+Ask GND before each tool call, and run the tool only on a clear yes.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `GateError` | class(Exception) | 36 | The host asked for something the gate refuses. ``cause`` is one word or a rule ID. |
+| `ToolRefused` | class(Exception) | 44 | Raise this in a tool to say: nothing happened, and nothing will happen later. |
+| `GateSettings` | class | 52 | What the host program states about its tools, and the limits of a check. |
+| `Permit` | class | 93 | Permission for one call, once. Only ``Gate.preview`` makes one that works. |
+| `Decision` | class(_NoTruthValue) | 112 | The answer to one proposed call. It names rules, calls and fields, never values. |
+| `Outcome` | class(_NoTruthValue) | 128 | What ``dispatch`` did. ``started`` says whether the tool ran. |
+| `Gate` | class | 493 | One session. Open it with ``Gate.open``; several objects and processes may share a folder. |
+| `Gate.open(cls, folder, policy, population, *, session, settings) -> Gate` | method | 505 | Start a session, or continue one with the same model, facts and settings. |
+| `Gate.preview(self, call) -> Decision` | method | 570 | Judge one call ``{call_id, op, bindings}``. Changes nothing in the history. |
+| `Gate.dispatch(self, permit, call, tool) -> Outcome` | method | 637 | Use the permit: write the call down, run ``tool(bindings)`` once, record the outcome. |
+| `Gate.recover(self, call_id, *, source) -> None` | method | 721 | Record ``unknown`` for a call that a crash left open. This does not settle it. |
+| `Gate.reconcile(self, call_id, outcome, result, *, source) -> None` | method | 729 | Settle an unknown outcome, once. ``source`` says how the host knows. |
+| `Gate.finish(self, status) -> dict[str, Any]` | method | 756 | End the session and report what was broken or left open. A rule about facts has no ``call_id``. |
+| `Gate.log(self) -> dict[str, Any]` | method | 796 | The history as a call log for ``gnd check``. |
+
+## gnd.gate_checker — `src/gnd/gate_checker.py`
+Components: agent.tool_gate
+The one connection between the runtime gate and the checker of trace rules.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Rule` | class | 31 | (no docstring) |
+| `Operation` | class | 37 | (no docstring) |
+| `Checker` | class | 42 | One policy with its starting facts, as the gate needs them. |
+| `Checker.header(self) -> dict[str, str]` | method | 50 | The fields of a call log that name the policy. |
+| `Checker.facts_digest(self) -> str` | method | 57 | Names the starting facts in the journal. A call log cannot carry it: its |
+| `Checker.roster(self) -> tuple[dict[str, Rule], dict[str, Operation]]` | method | 62 | Every trace rule and every operation of the model, by ID. |
+| `Checker.state_rules(self) -> dict[str, str]` | method | 68 | The ID of each rule about facts, by the place that a report names it with. |
+| `Checker.uncovered(self) -> list[str]` | method | 73 | Fact types that a check of the facts reads and the starting facts do not cover. |
+| `Checker.fact_count(self) -> int` | method | 96 | (no docstring) |
+| `Checker.log_digest(self, events) -> str` | method | 99 | (no docstring) |
+| `Checker.judge(self, log, proposed, max_work) -> dict[str, Any]` | method | 102 | Report 18 for this log and the proposed call. |
+
 ## gnd.graph_snapshot — `src/gnd/graph_snapshot.py`
 Components: api.graph_paths
 Project a validated asserted snapshot into the finite graph traversal.

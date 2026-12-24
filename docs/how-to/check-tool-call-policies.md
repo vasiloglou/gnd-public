@@ -7,10 +7,11 @@ checking that none of its flights has been flown.
 
 If you only need "this call needs that earlier call", a trace rule is shorter
 and reads the call log directly: see
-[Audit an agent's tool calls](audit-tool-calls.md).
+[Audit an agent's tool calls](audit-tool-calls.md). To stop such a call before
+it happens, see [the gate](gate-tool-calls.md).
 
-GND checks a record of what happened. It does not watch the agent or block a
-call. The verdict is only as good as the record you give it.
+This page checks a record of what happened. It does not watch the agent or block
+a call. The verdict is only as good as the record you give it.
 
 !!! info "Files on GitHub"
 

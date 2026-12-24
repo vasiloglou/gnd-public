@@ -21,7 +21,8 @@ Apache Ossie (incubating), commit ee89dbdc2844d8b7d293ed42c8613928bb99505f,
 Copyright The Apache Software Foundation, under the Apache License, Version 2.0.
 
 The airline tool-policy material in tests/fixtures/trace_policy/,
-gnd/examples/tool_policy/ and
+gnd/examples/tool_policy/, gnd/examples/tool_audit/,
+gnd/examples/gated_agent/ and
 .gnd-planning/milestones/trace-policy-coverage/notes/ draws on:
 
 - Mike He, Ankush Desai, Sharad Malik and Aarti Gupta, "Soteria: Formally

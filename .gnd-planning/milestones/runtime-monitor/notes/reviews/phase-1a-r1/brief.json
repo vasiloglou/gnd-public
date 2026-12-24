@@ -1,0 +1,81 @@
+{
+  "base": "884fe7ae",
+  "base_commit": "884fe7ae40c92d9e42e4b09deaf35dd07f8b26c3",
+  "claims": [
+    "Without the test double, Gate.open refuses every session and no tool runs",
+    "One permit starts its tool at most once, across threads, processes and crashes",
+    "A report that is incomplete or unknown never leads to allow"
+  ],
+  "created": "2026-12-24T04:02:06.985310+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/runtime-monitor/notes/reviews/phase-1a-r1/diff.patch",
+      "sha256": "9ca03e11aac75edd9d389226bb403b11cd1a167cce19acc15294b2dc9e6acda9"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "525d5132efd85407e06d742c822b33749b64baa2af2c2fbdb3a4831cc4e9a653"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "be1de3eeff07e652847b27c3e43dde1a5cf4dfd6fc5b74480af8f4eaf94a4add"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "e4b348c32e1127136ef02b3bc693ee0c076c3bc6bde6bc1f478076cefb1bd468"
+    },
+    {
+      "path": "src/gnd/gate.py",
+      "sha256": "1a4fa0c43f84787359f53b08110177e2832e43b9b5762dfbc5d4a1d7283a6ae3"
+    },
+    {
+      "path": "tests/fixtures/runtime_gate/dynamic-query-successor.json",
+      "sha256": "8991ed94824b7ce748a075298840c25f675e26208d40b0d258d50ac0d990d34b"
+    },
+    {
+      "path": "tests/gate_double.py",
+      "sha256": "704bafd72aa19a1c9e0142522a4524a881692c489cfed12b4620dda332e51641"
+    },
+    {
+      "path": "tests/gate_scenarios.py",
+      "sha256": "2bd17a42ff7dae004cfc8d23c086e0bb0f31208a4f8a58975968a67d82420fbe"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "9a55a760f4b22f0f69c49a46fe6da4e58eb2a9c0df5222588922e2a02d6ee235"
+    },
+    {
+      "path": "tests/test_gate_journal.py",
+      "sha256": "5538140c7bb56ad2b366c6f657660e650ae1e663af71f92dd306d5828d5e20d6"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "0d196928896ebbe01980f4a238135d6541310ceddb33e6591c814a5c60f84118"
+    },
+    {
+      "path": ".gnd-planning/milestones/runtime-monitor/notes/phase-1-spec.md",
+      "sha256": "26d4e03f6f130fdd856e0104cbb74b778f532d0cb1500b17fe37ed046ee7b604"
+    },
+    {
+      "path": ".gnd-planning/milestones/runtime-monitor/notes/runtime-monitor-plan.md",
+      "sha256": "d565ff5699a65fe3685108448e5bcedd07bcbcddd7492a70e6f6dbcf3fc27f01"
+    },
+    {
+      "path": ".gnd-planning/milestones/runtime-monitor/notes/inputs/trace-interface-r4.md",
+      "sha256": "70ebba83f1a35c24432803107abef6de7868903c7fbe97afb82759a8bc7fe1df"
+    },
+    {
+      "path": ".gnd-planning/milestones/runtime-monitor/notes/reviews/plan-r1/FINDINGS.md",
+      "sha256": "353bac0c9ff51273890b383024b22f1f5cf9b1ed29aca30533a7f074bc7081d9"
+    }
+  ],
+  "head": "e5b826b5d5fd40e5236a9f340c4bfcf77fdbda0d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can any call run without an allow that the plan's decision table supports, run twice, or go unrecorded? Part 1a has no real checker, so judge the mechanics and the reading of reports against contract r4. No reviewer has read plan r6 and spec r6: do their repairs answer the findings of the first plan review? Build one legal session that the scenario file lacks and run it.",
+  "subject": "phase",
+  "version": 1
+}

@@ -17,7 +17,7 @@ Three pages cover tool calls. Pick by what you need:
 |---|---|
 | Judge the order of calls in a log | this page |
 | Count, add up, or accept one of several reasons | [Check tool calls against a policy](check-tool-call-policies.md) |
-| Stop a call before it runs | [Stop a tool call that breaks a policy](https://vasiloglou.github.io/gnd-public/how-to/gate-tool-calls/) |
+| Stop a call before it runs | [Stop a tool call that breaks a policy](gate-tool-calls.md) |
 
 GND judges the log you give it. It does not watch the agent, and it cannot tell
 whether a tool's answer is true.
@@ -267,8 +267,8 @@ runs those too and gives the same report as the command.
 - **What the rules cannot say.** They cannot count, add amounts, measure time,
   accept one of several reasons, or say "never after". Use
   [recorded facts](check-tool-call-policies.md) for these.
-- **Other tools refuse the model.** Only `gnd validate`, `gnd check` and the
-  Python calls above read version 7. See
+- **Other tools refuse the model.** Only `gnd validate`, `gnd check`, the
+  Python calls above and [the gate](gate-tool-calls.md) read version 7. See
   [what each tool does](../reference/trace-compatibility.md#what-each-tool-does).
 
 ## Credits

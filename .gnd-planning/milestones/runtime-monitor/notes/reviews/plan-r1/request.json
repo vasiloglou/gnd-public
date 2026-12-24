@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/runtime-monitor/notes/runtime-monitor-plan.md",
+    "sha256": "1af0662d58bdedf973505d14501489872de9fed9306b0c0da8c50ec33b663797",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Runtime gate plan",
+    "criteria": [
+      "MVP first: distinguish blocking, hardening and completeness. Only report a blocking issue if it prevents the scoped observable outcome. No concerns is a valid answer.",
+      "Read .gnd-planning/milestones/runtime-monitor/notes/inputs/trace-interface-r4.md (the pinned contract of the checker) and .gnd-planning/milestones/runtime-monitor/notes/phase-1-spec.md together with the plan. Look for a request, a report, an ordering of events or a failure for which the decision table in section 2 gives no answer, two answers, or an `allow` that is not justified.",
+      "Look for a way that a tool runs twice, runs without a journal entry, or runs after its permit became stale: threads, processes, a crash at any point, a reopened session, a late result, reconcile and recover. Check the claims against src/gnd/safefs.py and src/gnd/artifacts.py on this revision.",
+      "Check the split of phase 1 into parts 1a and 1b. Name any place where a result obtained with the test double could be read as evidence that the gate works, or where part 1a needs something that does not exist on this revision.",
+      "Check that C1, C2a, C2, C3, G3, R1 and M1 can each be satisfied and can each fail, that tests/fixtures/runtime_gate/scenarios.json agrees with the decision table, and that the answers in section 10 are the cautious ones. Trace-rule semantics belong to milestone 21.",
+      "Return the required JSON Lines schema exactly; one head then concern objects. No prose outside JSON objects."
+    ]
+  }
+}

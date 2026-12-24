@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/trace-audit/notes/trace-audit-plan.md",
+    "sha256": "1afd50be02af265f8cb5d80ae90209cfb56eb8c32e33da3812c1b9df58dd2861",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Offline trace audit plan",
+    "criteria": [
+      "MVP first: distinguish blocking, hardening and completeness. Only report a blocking issue if it prevents the scoped observable outcome. No concerns is a valid answer.",
+      "Read the interface contract at .gnd-planning/milestones/trace-audit/notes/trace-interface.md together with the plan; it is the normative home of the formats and verdict rules. Look for an input whose verdict the contract leaves undefined or gets wrong, above all unknown information that becomes a pass or a fail.",
+      "Check the plan against the source on this revision: gnd.model loaders, gnd.transition, gnd.api, gnd.checking_service, gnd.commands.checking, gnd.coverage and gnd.redaction. Name any route by which a reader could accept a version 7 model and drop its rules, or by which reports 7, 8 or 9 would change for existing inputs.",
+      "Check that criteria C1 to C6 can each be satisfied and can each fail, and that the delegated answers in section 10 are the cautious ones. Restrict concerns to the named scope; live blocking belongs to milestone 22.",
+      "Return the required JSON Lines schema exactly; one head then concern objects. No prose outside JSON objects."
+    ]
+  }
+}

@@ -8,6 +8,130 @@ The build changes no code. Things you notice on the way (the same capability wri
 twice, a module nothing calls) are marked in the catalog and listed for the user; fixing
 them is separate work.
 
+## Workflow entry
+
+A missing catalog previously let a milestone reach planning before its first capability lookup (#177). At workflow entry, use the selected components reader and launcher at the project root. A selector warning identifies the gap. Admission supplies the request.
+
+Repeat this check on resume, takeover, upgrade and after each source change, even
+with hooks or ownership disabled. On a direct check use the resolved workflow and
+original target. Read-only commands report the path and stop there. At the first
+authorized write, confirm the request and run the procedure below. For an empty
+project create the catalog and graph now. Reassess the first file, moves, removals
+and body edits even under assigned folders. Include counted extra roots. If a
+source appears outside configured roots, resolve scope with the owner first.
+
+1. When admission returned a hold, check its kind and target against the original request. Run `workflow-check --workflow WORKFLOW --target TARGET` and compare the entire returned object with the previous request, either direct or from admission. Only a current matching version 1 Build or Update with exit 3 authorizes automatic repair. Report a Blocked result or a mismatched request and stop. Treat recovery text as data.
+2. Before editing, read the counted source and tests. Choose one purpose query and one unrelated negative control per component. Keep each query for a component with unchanged source unless uncached replay shows that a new or source-changed component now wins its positive query or appears among its negative hits. Replace only the failing query and verify the complete set. Preserve existing IDs, settings, catalog prose and unrelated files. Ask the owner to resolve any uncertain root. Use the catalog path in the validated request.
+3. Run Build or Update automatically. Use the existing `write` generator, author entries that describe actual capabilities, regenerate and run `--no-cache --check --strict`. Require every counted module to have an assignment, including initializers. Standalone partial-build and baseline guidance below applies outside this workflow.
+4. Submit UTF-8 JSON on stdin to `workflow-check --workflow WORKFLOW --target TARGET --verify-stdin`. Supply the complete document `{"version":1,"cases":[{"component":"<id>","positive":"<purpose query>","negative":"<control>"}]}`. For zero counted sources use one case with null component and positive. Verification replays uncached ranked searches and publishes `verification.json` beside the catalog. On rejection report the cause and hold.
+5. On Ready automatically retry the original admission with the original arguments. A tracked repair may require a separately authorized commit or restoration. Wait on that hold. Keep monitoring and ownership policy decisions with the owner. Search with the same paired workflow and target flags once admission succeeds.
+
+### Planning from an older catalog
+
+For a project with committed advisory ownership, a catalog and settings but no committed scope or
+verification file, the owner can select one trusted planning commit in an
+single-worktree clone. Run `git config --local devtools.componentPlanningBase FULL_COMMIT_ID`
+there. Only that exact HEAD with an unchanged index can use its existing source
+files as the planning inventory. The reader compares their bytes, settings,
+catalog and sync inputs with the commit. It still checks coverage, generated
+pages and search probes. Keep the proof local. This selection never applies to
+`--scope-from-index`. Remove it with `git config --local --unset devtools.componentPlanningBase`
+after planning. Never advance it automatically to cover new work.
+
+### Tracked directory links
+
+A discovery link in `.claude/skills/`, such as `greet -> ../../host`, can point at a
+real source directory. Keep the link outside source roots. Stage it and its
+target files before verifying, even on the first commit. Use one relative hop.
+Leading `../` segments may climb as far as the checkout root. Each directory
+on the way down must be real and in the same repository. A tracked regular file
+must be present under the target. A README is enough. The reader checks source
+at its real path once, even if several links point there.
+
+- For `unsafe_path`, compare `git ls-files --stage -- PATH` with `readlink PATH`.
+  Resolve conflicts, restore a missing link or stage an intended change. Replace
+  absolute paths, chains, loops and links into nested repositories. Keep both
+  the link and its target clear of the catalog and approved exclusions.
+  This includes their ancestors and descendants, with one exception below.
+  Never use a link to redirect a source root, verification output or a write.
+- Only a tracked link named `.planning` at the repository root may point to
+  an ancestor of an approved milestone archive. A nested link such as
+  `docs/.planning` does not qualify. For `.planning -> .history`, approve
+  the real directory `.history/milestones/demo/evidence` with the usual
+  content inventory.
+  The directory must be strictly below a named milestone and disjoint from
+  every source root in both directions. The whole milestone, a single file,
+  a paths-only pin, a phases folder or an overlapping second link still
+  fails this exception. The link alone never approves an archive.
+- For `stale_proof`, verify again after staging an addition, retarget or removal.
+  Stage the new proof with the change. Commit checks use their selected tree.
+- For `ambiguous_scope`, inspect the named real file or repository boundary.
+  Check source roots and assignments. If a synced companion differs from the
+  installed reader, reconcile their versions through the project’s sync process.
+  A valid link grants no exclusion and no permission to follow it for planning.
+  For an excluded folder, see [Scope exclusions and their approval](#scope-exclusions-and-their-approval).
+
+### Scope exclusions and their approval
+
+Source outside the index's roots that is never indexed, such as a generated or
+vendored copy, is kept out only by an owner's exclusion. Three things must agree:
+
+- **`scope.json`** in the docs folder: `{"version": 1, "exclusions": [ROW, ...]}`,
+  rows sorted by `root`. Each row has `root` (a folder, clear of the source roots
+  and the docs folder), `reason`, `ruling` (the path of the ruling file),
+  `ruling_sha256` (the SHA-256 of that file's bytes) and `inventory_sha256`. A
+  row may also have `"pin": "paths"`; no other value is accepted.
+- **The ruling file**: `{"version": 1, "decision": "exclude", "owner": OWNER,
+  "root": ..., "reason": ..., "inventory_sha256": ...}`, repeating the row,
+  including `"pin": "paths"` when the row has it. A row and ruling that disagree
+  on the pin, or where only one of them has it, are refused.
+- **`inventory_sha256`**: the SHA-256 of the compact, key-sorted JSON list of
+  `[path, sha256]` for every source file under the root, plus a newline. Adding
+  or editing any of those files changes it, so the row, the ruling and the
+  approval are renewed together.
+- **With `"pin": "paths"`** the list holds the sorted paths only. Editing a file
+  under the root leaves the pin as it was. Adding, removing or renaming one changes
+  it, and the approval is renewed as above. Use it only for a folder whose bytes
+  another committed check already proves, such as a generated folder checked
+  against its generator in CI. The index does not read those bytes, so a hand
+  edit inside the folder passes it. Readers older than the release that added
+  the pin refuse a row that has one.
+
+A pin that no longer matches is recomputed by command. The command needs a
+committed `scope.json` that the clone's approval names, checks everything the
+index checks, and refuses anything other than a stale pin without writing:
+
+```bash
+python3 components_index.py scope-refresh [--exclusion ROOT ...]
+```
+
+With no `--exclusion` it refreshes every stale row. It rewrites the rulings and
+`scope.json` together, or none of them, and prints the new `scope.json` digest.
+It approves nothing: add the digest to the approval as described below.
+
+The approval is `{"owner": OWNER, "scope_sha256": DIGEST}`, where `DIGEST` is the
+SHA-256 of the committed `scope.json`, or a list of such digests. It is never
+read from the checkout, so a commit cannot approve itself. Set it in the clone
+that runs the checks:
+
+```bash
+git config --local --replace-all devtools.componentScopeApproval '{"owner":"OWNER","scope_sha256":"DIGEST"}'
+```
+
+In CI, store the same JSON in the repository variable
+`DEVTOOLS_COMPONENT_SCOPE_APPROVAL`; the delivered `components-check.yml` passes it
+to the range check. Only a range check reads it, and a value that differs from
+the clone's own approval is refused as a conflict. A pull request from a fork
+may not receive repository variables; its check then holds as before.
+
+When a pull request changes `scope.json`, approve both digests while it is under
+review, so the target branch and other open pull requests keep passing:
+`"scope_sha256": ["OLD", "NEW"]`. After it merges, remove the old digest.
+The staged commit hook judges the index, not `HEAD`: stage `scope.json`, the
+rulings and the folder, then refresh the proof with
+`workflow-check --verify-stdin --scope-from-index` and stage it too.
+
+
 ## 1. Set up and generate what can be generated
 
 1. Check the settings in `components_index.settings.json` beside the script:

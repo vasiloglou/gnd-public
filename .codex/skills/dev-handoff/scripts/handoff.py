@@ -7,7 +7,7 @@ Git carries the code; it does not carry what the current session knows. ``write`
 head, commits, uncommitted files, stashes, ignored files, phase status) and sections the one who is
 leaving fills (goal, done, next step, decisions, standing instructions, what lives outside git).
 
-    handoff.py write [--to claude|codex|gemini|human|any] [--from WHO] [--machine same|new]
+    handoff.py write [--to claude|codex|agy|human|any] [--from WHO] [--machine same|new]
     handoff.py check                      what would be lost if this machine disappeared now
     handoff.py ignored [--all] [--include GLOB ...]   the files git ignores here, by kind
     handoff.py carry --dest PATH|HOST:PATH [--include GLOB ...] [--with-keys] [--all] [--yes]
@@ -162,7 +162,7 @@ _SECRET = re.compile(
     r"|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|rpa_[A-Za-z0-9]{30,}|AIza[\w-]{35}|AKIA[0-9A-Z]{16}"
     r"|-----BEGIN [A-Z ]*PRIVATE KEY"
 )
-ASSISTANTS = ("claude", "codex", "gemini")
+ASSISTANTS = ("claude", "codex", "agy")
 RECEIVERS = (*ASSISTANTS, "human", "any")
 # Sections that must be filled at each hand-off level (see ``level``).
 REQUIRED = {
@@ -1329,7 +1329,7 @@ def _handoff_rules(root: Path, entries: list[dict], prose: dict) -> tuple[list[s
         return [], _redact(str(exc))
 
 
-def takeover(root: Path, *, home: Path | None = None) -> dict:
+def takeover(root: Path, *, home: Path | None = None, base: str | None = None, enter=None) -> dict:
     """Everything the receiving side checks before continuing, in one report.
 
     Finds the branch's note, compares its snapshot with this checkout (head, ignored
@@ -1398,6 +1398,15 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
     report["blocking"] = [r["name"] for r in rows if not r["ok"] and (
         r["name"] in SETTINGS["tools"] or r["name"].startswith("environment: ")
         or (r["name"] == "git remote" and not same_machine))]
+    base = base or default_base(root)
+    target = next((tip for ref in ("origin/" + base, base)
+                   if (tip := _git(root, "rev-parse", "--verify", "--quiet", "--end-of-options",
+                                   ref + "^{commit}"))), "")
+    if any(ref and _git(root, "ls-tree", ref, "--", ".devtools/governed-completion.json")
+           for ref in ("HEAD", target)):
+        report["entered"] = bool(enter and target and report["head"] == "ok" and enter(target))
+        if not report["entered"]:
+            report["blocking"].append("run governed.py enter for a fresh implementation turn after takeover")
     report["ready"] = (
         not problem and report["head"] == "ok"
         and not report["missing_ignored"]
@@ -1555,6 +1564,11 @@ def main(argv: list[str] | None = None) -> int:
                                             "pull", "takeover", "list"))
     parser.add_argument("--base", default=None, help="base branch (default: the project's, see the settings)")
     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
+    parser.add_argument("--enter-phase", help="takeover: request fresh governed entry for this phase")
+    parser.add_argument("--milestone")
+    parser.add_argument("--harness", choices=("codex", "claude"))
+    parser.add_argument("--hook-decision")
+    parser.add_argument("--usage-stdin", action="store_true")
     parser.add_argument("--safety-target", help="takeover: original Python safety target")
     parser.add_argument("--safety-state", help="takeover: original Python safety phase anchor")
     parser.add_argument("--safety-checkpoint", help="takeover: previous Python safety report")
@@ -1579,6 +1593,10 @@ def main(argv: list[str] | None = None) -> int:
                         help="ignored, carry, pull: also files unchanged since the branch left the base")
     parser.add_argument("--yes", action="store_true", help="carry, pull: copy (default is a dry run)")
     args = parser.parse_args(argv)
+    if (args.enter_phase or args.usage_stdin or args.milestone or args.harness or args.hook_decision) and not (
+            args.command == "takeover" and args.enter_phase and args.harness and args.base):
+        parser.error("governed takeover needs --enter-phase, --harness and --base")
+    private = sys.stdin.buffer.read(65537) if args.usage_stdin else b""
     root = Path(args.repo).expanduser().resolve() if args.repo else checkout_root()
     if not _git(root, "rev-parse", "--git-dir"):
         parser.error(f"{root} is not a git checkout")
@@ -1595,7 +1613,24 @@ def main(argv: list[str] | None = None) -> int:
         notes = available(root)
         return out(notes, _render_available(notes))
     if args.command == "takeover":
-        report = takeover(root)
+        def fresh_entry(target):
+            release = PLUGIN or Path(os.environ.get("DVT_GOVERNANCE_RELEASE", ""))
+            script = release / "skills/commit-checks/scripts/governed.py"
+            command = [sys.executable, "-I", "-B", script, "enter", "--phase", args.enter_phase,
+                       "--harness", args.harness, "--target", target]
+            if args.milestone:
+                command.extend(["--milestone", args.milestone])
+            if args.hook_decision:
+                command.extend(["--exception", args.hook_decision])
+            if args.usage_stdin:
+                command.append("--usage-stdin")
+            return script.is_absolute() and script.is_file() and not subprocess.run(
+                command, input=private, cwd=root, capture_output=True).returncode
+
+        report = takeover(root, base=args.base, enter=fresh_entry if args.enter_phase else None)
+        if args.enter_phase and not report.get("entered"):
+            print("takeover: verify the note and enter a fresh governed turn", file=sys.stderr)
+            return 1
         if args.safety_state:
             report["python_safety"] = inspect_python_safety(
                 root, args.safety_target or args.base or "main", args.safety_state,

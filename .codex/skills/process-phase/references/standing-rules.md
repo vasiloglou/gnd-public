@@ -12,6 +12,24 @@ function, the specific layer, the specific document the rule constrains in this
 phase — or argues it inapplicable in one sentence. Silence on a rule is a
 review finding.
 
+### Material decisions in this diff
+
+At the spec gate the owner compares proposed paths and decision owners with
+the approved baseline. Select each new or materially changed decision and
+record why a touched path changes no decision when that is unclear. Apply
+GND-first, MVP-first, Structured inputs, General repairs, Reuse first and
+Executable evidence to those decisions throughout implementation. Use the six
+duties and worked repair packet in the installed components reference,
+`.claude/skills/components/references/rules.md`, under **Selected repairs**.
+
+Build the smallest public action first. Feed its typed inputs through the
+selected reader into the reused component and the single decision owner.
+Record the first result and the refusal and bypass controls. For a modeled
+repair vary the input and model separately. Reconcile actual changed paths
+with the selection before claiming completion. Resolve a missing proof,
+second decision owner or reproduced failure in the affected change. Older
+decisions outside the diff acquire no obligation from this selection.
+
 ## The format of a standing rule
 
 The project owns its rules; this file ships none of them. Each rule, wherever
@@ -102,6 +120,22 @@ rule's one home; the review brief and the other references cite it.
 - **The fix replaces the matcher** with the parser, the reader or the general
   rule. A wider pattern that also matches the reviewer's input is the same
   defect with one more example.
+
+When a diff changes a Python reader for structured text, the reviewer identifies
+the reader and its consuming function. The owner selects the pair at the spec
+gate. From the project root run the installed
+`phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME --format json`.
+Use a project-relative regular file and two distinct module-level functions in
+that file. The audit reads Python syntax, follows direct local calls from the
+reader, and checks for one direct reader call and a second parse in the consumer.
+A regex call in the reader or its inspected helpers is grounds for refusal.
+A whole-token check on a separate identifier remains valid. Prove retains its
+own stricter no-regex audit.
+
+Review dynamic dispatch, cross-module calls, runtime reachability and
+independent implementations of the same grammar with the owner. Record the
+scope of any unsupported inspection and test the reader on real inputs.
+
 
 ### The repair round is itself a hazard
 

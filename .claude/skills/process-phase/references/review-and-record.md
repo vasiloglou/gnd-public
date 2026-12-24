@@ -4,6 +4,10 @@ Steps 4, 5 and 6 of the protocol.
 
 When a project uses coders, a commit fixing a reproduced review finding carries the trailer from `stamp --repairs ROUND/FN` alongside its coder trailer. Repeat the option for each finding repaired in the commit.
 
+For the earlier plan gate, [retain each seat's findings](review-convergence.md#plan-rounds-and-approval)
+against the reviewed draft before editing. Keep plan actions and convergence
+separate from the phase diff and refactoring reviews below.
+
 ## Step 4 — Adversarial review of the diff
 
 ### Invocation
@@ -30,6 +34,22 @@ to its examples**, the failure class of that name in
 input the tests and fixtures lack. The review helper writes it into every
 `phase` and `pr` brief; a project's own instrument carries the same
 instruction.
+
+For a changed structured reader, compare the selected reader and consumer with
+the diff. Check a legal input that resembles a delimiter inside quoted output,
+then expose that delimiter and check the expected result. Record the audit's
+source digest, inspected names and exit alongside the behavioral evidence.
+Identify any indirect calls or other consumers that still need owner review.
+
+
+The phase or PR diff reviewer forms an independent opinion on all six duties in
+[standing rules](standing-rules.md). Compare changed paths and affected decisions
+with the approved baseline. Trace the first public result through its typed reader,
+reused component and sole decision owner. For a proposed repair, name the failed
+invariant and compare independent expectations with the observed original,
+changed input and changed model results. Inspect any scoped exception and its
+unavailable regression. Enter each reproduced failure separately in the existing
+ledger with its binding and evidence. Keep the original question and round budget.
 
 ### The rules that make a review evidence
 
@@ -121,6 +141,39 @@ directory, `NNN-<scope>.md`, claim in the gate's vocabulary, verbatim gate outpu
 mandatory boundary section, open questions, refuted premises, digests computed
 from bytes on disk with `shasum -a 256`.
 
+### Measured cost
+
+From the project root select the full commit IDs for the approved inputs
+before implementation and the tested descendant. For example,
+
+```sh
+".devtools/bin/dvt-python" ".claude/skills/process-phase/scripts/phase_tool.py" status --planning --milestone NAME --phase phase-1 --base BASE --candidate TIP --format json
+```
+
+Check `ok` then cite `data.estimate_actual` in the phase record. Give
+`base`, `candidate`, `original_sha256`, `estimate_sha256` and any revisions
+from `approvals`. For each category report `original`, applicable `estimate`,
+`added`, `ratio` and the paths or a citation. Preserve missing estimates,
+unknown paths and `reason`. A draft, stale ruling or missing category
+cannot supply a denominator. Never revise an estimate to fit a result.
+
+If a sync lacks the reader, check the approval and spec bytes at BASE
+manually. Count additions with `git diff --numstat -z --find-renames=50% BASE TIP --`.
+Use each destination once. Deletions and pure renames add zero. Separate
+the planning folder. Classify generated, build, dist and plugins folders
+and filenames containing `.generated.` first, then fixture or fixtures
+folders, then test or tests folders and `test_` files. Other paths count
+as source. Inspect the paths for project-specific exceptions. Keep
+non-text paths unknown and withhold ratios for incomplete categories.
+
+Copy each `questions` entry with its ID and consumer onto one line in
+`## Open questions`. For example, 9,500 fixture lines against 2,700
+raise `cost-fixtures`. Exactly 5,400 do not. Explain how the next planning
+decision can reduce the cost, for example by reusing one representative
+fixture. Carry unresolved questions to close. No numeric result changes
+a gate or a commitment. Keep measurements outside their inputs and never
+rewrite a numbered record.
+
 ### The phase extensions
 
 A phase of a milestone plan is repository development, **not** a run of one of
@@ -198,6 +251,24 @@ discharging record's path, and leave the boundary itself standing — a discharg
 obligation does not retroactively widen what the phase established.
 
 ### The commit
+
+For a separately authorized [private local commit](https://vasiloglou.github.io/dev-tools/milestone.html#actions),
+verify the attached topic ref, current parent, exact staged tree, literal paths,
+complete message, hooks and coder checks at use. Keep other writers stopped.
+Use only the supported local Git keys listed in the private action contract.
+Repeated keys (including multiple fetch refspecs), keys that collide after
+lowercasing and dotted remote names block the action. Git resolves the active
+hooks directory, including `core.hooksPath`. It must be the common hooks
+directory or inside the authorized worktree, with no symlink entries. Pin
+the mandatory executable `pre-commit` and any executable `prepare-commit-msg`,
+`commit-msg` or shared `dvt-python` launcher there. Except for `*.sample`,
+any other executable file blocks the action, even an unrelated `pre-push`.
+Keep the existing hooks and verify their dependencies independently.
+On refusal do not retry by running Git directly. An uncertain result can mean
+the branch already moved. Inspect its tip, parent, tree and message before
+requesting any new operation. This authority covers no staging, hook bypass,
+branch change, push or publication. The usual one-time commit instructions
+continue to apply independently.
 
 The record contract's grammar with the phase scope token that contract defines
 ([`milestone-record-format.md`](milestone-record-format.md), Scope tokens):

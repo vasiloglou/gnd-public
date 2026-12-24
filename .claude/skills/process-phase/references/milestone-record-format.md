@@ -10,6 +10,11 @@ Not every unit of work earns a record. The driving agent works in one of two lan
 
 **Fast lane — the default for routine, reversible work.** Direct edits, focused tests, a smoke run where one applies. No record, no record commit, no experiment, no review round. The evidence is the working tree and the validators' own exit codes. Ask the user for a decision only when a choice materially changes scope or is hard to reverse.
 
+Follow **GND-first** in `.claude/skills/components/references/rules.md`.
+Before coding, declare the affected decisions or explain why the edit is
+procedural. Inspect the final diff yourself and verify the declared decisions
+before reporting completion.
+
 **Evidence lane — entered when risk justifies it.** A full experiment for genuine uncertainty about behavior; a drift check when a generated or derived surface may have diverged from its source; the project's review instrument (`references/project.md`) for destructive, ambiguous, security-sensitive, or high-blast-radius decisions; and a durable milestone record for each such **material event** — a completed phase, a closed experiment, an accepted change of contract, a review run, a refusal that taught something.
 
 Two rules keep the lanes honest:
@@ -89,7 +94,14 @@ for an exit code -- write "exited 0", not "passed"; "exited 3", not "failed".
 - Mandatory, at least one clause. Copy the owning skill's own Limits
   language rather than inventing softer wording.
 
+- For measured phases give the base and candidate, original and applicable
+  approval digests, ranges and actual additions by category, ratios where
+  known, missing evidence and the planned narrowing for the next addition.
+
 ## Open questions
+
+- Carry each cost question with its ID and next planning decision or close
+  as consumer. Keep one complete question per line.
 
 - Frontier items this run surfaced. The section is required; an empty
   list is allowed and means "this run surfaced none".
@@ -101,12 +113,28 @@ for an exit code -- write "exited 0", not "passed"; "exited 3", not "failed".
 
 ## Refactoring review
 
-- Required for phase-scoped records (station: "phase-N"); optional
-  elsewhere. Exactly two honest answers: refactors EXECUTED, each named
+- The native reader requires this section for every scope except `plan`.
+  Exactly two honest answers: refactors EXECUTED, each named
   and behavior-preserving, or "none needed" argued from what the work
   actually touched. A deferred refactor is an open question with a named
   target, never silent debt.
 ```
+
+The native record check and question sweep use the same section reader.
+It accepts a leading UTF-8 BOM and CRLF at the record boundary. In the body,
+any physical line starting with `#` ends the preceding section. The required
+titles shown above can appear in any order. A title must start at column zero
+and match exactly, optionally followed by a literal space and a suffix, as
+in `## Boundary of this run`. Each required title must occur once. Content
+is trimmed at the section edges. Only `## Open questions` may be empty.
+
+A fence opens with three or more backticks or tildes after zero to three
+spaces. A closer allows the same indentation range and must use the same
+character at least as many times, followed only by optional spaces. Fence
+markers and blank captured lines are omitted. Each nonblank captured line
+keeps its indentation and gains four spaces, so a heading printed in gate
+output stays in that section. An unclosed fence, a missing or repeated
+required heading, or missing required content produces `BAD_RECORD`.
 
 Rules the shape carries:
 
@@ -182,6 +210,21 @@ binding the plan by path and SHA-256, and its body states the plan review: the
 instrument, the reviewed digest, the findings and their dispositions -- or,
 where no review ran, that it did not and why. A plan amended and gated again
 takes a new record with the next number.
+
+Native progress requires a completed independent plan review at the ruling
+revision unless the owner pinned the unchanged pre-upgrade pair. Follow
+[plan rounds and approval](review-convergence.md#plan-rounds-and-approval).
+Name the reviewed and ruled digests separately with `dvt-plan-delta` and the
+owner's reason whenever they differ. Keep the classification commit and all
+earlier rounds. Later evidence cannot fill an earlier ruling.
+
+For new plans review and rule on the first useful example before detailing
+the first spec. In the existing phase record retain the representative input,
+public action, expected and observed output, exact command, exit and evidence.
+Include time to first result if measured, remaining commitments and the next
+ready addition or the blocker and smallest recovery. Keep failed attempts.
+For native progress the final core record must prove the approved `dvt-mvp`
+requirement. A status summary alone cannot release an addition or establish close.
 
 ## The milestone-close record
 

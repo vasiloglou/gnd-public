@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/runtime-monitor/notes/phase-1b-amendment.md",
+    "sha256": "dd42bd9cb4947fd04f6ed0dfdcd802762a081fcfd07806e62e540351927b8269",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/runtime-monitor/notes/phase-1-record.md",
+    "sha256": "f6ffef91f2a647e6a493200f90c81216fd46e142d9fcab298aaa49f152975d09",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": "src/gnd/gate.py",
+    "sha256": "04bf5a2b5bffafa134a996a3c22ee78b5fa086ec274c91022cd22a4a0c690356",
+    "media_type": "text/x-python"
+  },
+  "rubric": {
+    "name": "Runtime gate, close of the milestone",
+    "criteria": [
+      "MVP first: distinguish blocking, hardening and completeness. A blocking issue makes a tool run without a clear allow, run twice, turns 'cannot decide' into an allow, or makes a stated result untrue. No concerns is a valid answer.",
+      "The delta is the whole gate, src/gnd/gate.py. Look for an ordering of preview, dispatch, recover, reconcile and finish, a crash, a race or a checker report for which the code does one of those things. Name the lines and the steps that reproduce it.",
+      "Pay attention to the code changed after the last review: _Journal.refresh, verify_names, exclusive and prepare, the refusal of uncovered facts in Gate.open, reconcile, and the naming of rules by ID.",
+      "The section 2 decision table in .gnd-planning/milestones/runtime-monitor/notes/runtime-monitor-plan.md is the contract, with the amendment on top. The connection to the checker is src/gnd/gate_checker.py. Read only these if you need more than the three artifacts.",
+      "Check that the record is honest: limits, missed calls, the wrong and disputed blocks, what was not measured or not reviewed, and that no sentence reads 13 chosen sessions as a rate.",
+      "Return the required JSON Lines schema exactly; one head then concern objects. No prose outside JSON objects."
+    ]
+  }
+}

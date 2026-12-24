@@ -381,7 +381,7 @@
   [
    "src/gnd/trace_rules.py",
    "_fits",
-   "atoms[1:]",
+   "atoms[done]",
    1
   ],
   [
@@ -411,7 +411,19 @@
   [
    "src/gnd/trace_rules.py",
    "_fits",
+   "list[tuple[int, dict[str, Any], Any, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
    "list[tuple[str, dict[str, Any], dict[str, str]]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
+   "tuple[int, dict[str, Any], Any, Any]",
    1
   ],
   [
@@ -1081,6 +1093,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10586,
- "result_occurrences": 13082
+ "result_distinct_rows": 10588,
+ "result_occurrences": 13084
 }

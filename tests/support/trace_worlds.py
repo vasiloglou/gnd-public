@@ -115,7 +115,8 @@ def answers(rule, finding, events, start, covered, operations, *, partial):
     here = trigger["bindings"]["reservation"]
     atoms = [atom for part in (rule, rule.get("earlier", {})) for atom in part.get("current", [])]
     places = (here,)
-    if all(atom["bind"].get("reservation") == "$reservation" for atom in atoms):
+    named = [part["match"].get("reservation") for key in ("invalidated_by", "released_by") for part in rule.get(key, [])]
+    if {*(atom["bind"].get("reservation") for atom in atoms), *named} <= {"$reservation"}:
         calls = [call for call in calls if call["bindings"]["reservation"] == here]
     else:
         places = ("R01", "R02")

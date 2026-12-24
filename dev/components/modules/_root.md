@@ -126,29 +126,29 @@ Stable in-process access to GND validation and checking reports.
 | `CheckReceipt` | class | 142 | Proof, held in this process only, that GND checked a population against a model. |
 | `ReceiptRefused` | class(ValueError) | 170 | A checked pre-state receipt cannot be reused for this transition. |
 | `check_with_receipt(model, population, *, unredacted) -> tuple[dict[str, Any], CheckReceipt]` | function | 178 | Return the check payload and an opaque, in-process CheckReceipt. |
-| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 702 | Validate a model path or reuse a loaded model, returning its report. |
-| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 716 | Check one population and return the same payload emitted by the CLI. |
-| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 794 | Count bounded directed paths in explicitly covered asserted graph relations. |
-| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 802 | Check supported constraints against an existing read-only local DuckDB snapshot. |
-| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 810 | Check a snapshot and select bounded derived rows from that execution. |
-| `prepare_derivations(model, population, *, max_input_bytes, backend, backend_runtime)` | function | 832 | Open one private model/population pair for repeated structured queries. |
-| `snapshot_verdict(report) -> dict[str, Any]` | function | 841 | Interpret an existing versioned check report without evaluating a population. |
-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 896 | Read two models and optionally one directory of population documents. |
-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1090 | Public population sentence view; applied redaction is the default. |
-| `compose(model, directory) -> dict[str, Any]` | function | 1118 | Compose a composition directory's sources into one population (CT2). |
-| `verbalize_model(model, *, for_growth) -> str` | function | 1181 | Render the complete model for review, or its canonical growth-prompt inventory. |
-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1203 | Render derived fact types' rules in GND's controlled language. |
-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt, proposed) -> dict[str, …` | function | 1248 | Audit a declared post, or compute it when ``post`` is omitted. |
-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1282 | Evaluate saved opinions without obtaining any external judgment. |
-| `EvaluationSession` | class | 1399 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1423 | (no docstring) |
-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1438 | (no docstring) |
-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1446 | (no docstring) |
-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1456 | Validate whole ordered relation replacements between evaluations. |
-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1465 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
-| `EvaluationSession.reset(self) -> None` | method | 1477 | (no docstring) |
-| `EvaluationSession.close(self) -> None` | method | 1480 | (no docstring) |
-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1483 | (no docstring) |
+| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 706 | Validate a model path or reuse a loaded model, returning its report. |
+| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 720 | Check one population and return the same payload emitted by the CLI. |
+| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 798 | Count bounded directed paths in explicitly covered asserted graph relations. |
+| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 806 | Check supported constraints against an existing read-only local DuckDB snapshot. |
+| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 814 | Check a snapshot and select bounded derived rows from that execution. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend, backend_runtime)` | function | 836 | Open one private model/population pair for repeated structured queries. |
+| `snapshot_verdict(report) -> dict[str, Any]` | function | 845 | Interpret an existing versioned check report without evaluating a population. |
+| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 900 | Read two models and optionally one directory of population documents. |
+| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1094 | Public population sentence view; applied redaction is the default. |
+| `compose(model, directory) -> dict[str, Any]` | function | 1122 | Compose a composition directory's sources into one population (CT2). |
+| `verbalize_model(model, *, for_growth) -> str` | function | 1185 | Render the complete model for review, or its canonical growth-prompt inventory. |
+| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1207 | Render derived fact types' rules in GND's controlled language. |
+| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt, proposed, max_work) -> …` | function | 1252 | Audit a declared post, or compute it when ``post`` is omitted. |
+| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1288 | Evaluate saved opinions without obtaining any external judgment. |
+| `EvaluationSession` | class | 1405 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1429 | (no docstring) |
+| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1444 | (no docstring) |
+| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1452 | (no docstring) |
+| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1462 | Validate whole ordered relation replacements between evaluations. |
+| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1471 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+| `EvaluationSession.reset(self) -> None` | method | 1483 | (no docstring) |
+| `EvaluationSession.close(self) -> None` | method | 1486 | (no docstring) |
+| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1489 | (no docstring) |
 
 ## gnd.applicability — `src/gnd/applicability.py`
 Components: check.applicability
@@ -1788,11 +1788,11 @@ The call log: a steps document with ``steps_schema: 2``.
 | `CallLog.apply(self, event) -> Call \| None` | method | 293 | Take one checked event and return the call it is about. |
 | `CallLog.propose(self, proposed) -> Call` | method | 324 | The call this would be if it were sent now. The log does not change. |
 | `CallLog.record(self, event) -> Call \| None` | method | 339 | Check and take one event. A refused event leaves the log unchanged. |
-| `CallLog.session(self) -> str` | method | 353 | (no docstring) |
-| `CallLog.state_summary(self) -> dict[str, Any]` | method | 356 | Whether every logged call was judged and every effect is known. |
-| `refuse_unsupported(model) -> None` | function | 373 | (no docstring) |
-| `read_log(document, model, rules, pre_path) -> CallLog` | function | 380 | A legal log, or ``TraceLogError`` with the first group of issues in full. |
-| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 421 | Inputs that the state checks would read as absent although nobody claimed so. |
+| `CallLog.session(self) -> str` | method | 354 | (no docstring) |
+| `CallLog.state_summary(self) -> dict[str, Any]` | method | 357 | Whether every logged call was judged and every effect is known. |
+| `refuse_unsupported(model) -> None` | function | 374 | (no docstring) |
+| `read_log(document, model, rules, pre_path) -> CallLog` | function | 381 | A legal log, or ``TraceLogError`` with the first group of issues in full. |
+| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 422 | Inputs that the state checks would read as absent although nobody claimed so. |
 
 ## gnd.trace_rules — `src/gnd/trace_rules.py`
 Components: semantics.trace
@@ -1800,10 +1800,11 @@ Judge trace rules, one event at a time.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `TraceSession` | class | 215 | The trace rules of one session. It gives answers, not permissions, and it is not thread-safe. |
-| `TraceSession.pending(self) -> list[Entry]` | method | 258 | What is outstanding now. |
-| `TraceSession.preview(self, proposed) -> dict[str, list[Entry]]` | method | 262 | The answers about a call that has not been sent. Nothing is recorded. |
-| `TraceSession.record(self, event) -> dict[str, list[Entry]]` | method | 270 | Take one event and return what it decided. A refused event changes nothing. |
+| `check_max_work(value) -> None` | function | 215 | (no docstring) |
+| `TraceSession` | class | 220 | The trace rules of one session. It gives answers, not permissions, and it is not thread-safe. |
+| `TraceSession.pending(self) -> list[Entry]` | method | 262 | What is outstanding now. |
+| `TraceSession.preview(self, proposed) -> dict[str, list[Entry]]` | method | 266 | The answers about a call that has not been sent. Nothing is recorded. |
+| `TraceSession.record(self, event) -> dict[str, list[Entry]]` | method | 274 | Take one event and return what it decided. A refused event changes nothing. |
 
 ## gnd.trace_service — `src/gnd/trace_service.py`
 Components: semantics.trace
@@ -1815,9 +1816,9 @@ Check a call log: read it, replay the state checks and build report 18.
 | `load_trace_population(policy, path) -> Population` | function | 66 | Load a population for a trace model. |
 | `is_call_log(document) -> bool` | function | 71 | (no docstring) |
 | `accepting(run, model_input, *, judges) -> _RunResult` | function | 75 | ``run(model)`` for a command that supports trace models. |
-| `run_call_log(model_input, pre_input, steps_input, post_input, *, proposed, unredacted, pre_receipt)…` | function | 188 | Check one call log. ``steps_input`` is a path or a parsed document. |
-| `check_trace(policy, pre, log, *, proposed, max_work) -> dict[str, Any]` | function | 309 | Judge the trace rules of one call log and nothing else: no precondition, no snapshot rule, and so no |
-| `trace_lines(trace) -> list[str]` | function | 328 | The text form of the ``trace`` block. |
+| `run_call_log(model_input, pre_input, steps_input, post_input, *, proposed, unredacted, pre_receipt,…` | function | 188 | Check one call log. ``steps_input`` is a path or a parsed document. |
+| `check_trace(policy, pre, log, *, proposed, max_work) -> dict[str, Any]` | function | 311 | Judge the trace rules of one call log and nothing else: no precondition, no snapshot rule, and so no |
+| `trace_lines(trace) -> list[str]` | function | 330 | The text form of the ``trace`` block. |
 
 ## gnd.transition — `src/gnd/transition.py`
 Components: semantics.transitions

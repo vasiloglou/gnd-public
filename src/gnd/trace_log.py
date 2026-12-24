@@ -338,7 +338,8 @@ class CallLog:
 
     def record(self, event: Mapping[str, Any]) -> Call | None:
         """Check and take one event. A refused event leaves the log unchanged."""
-        event, path = json_copy(event, "$.event"), f"$.events[{self.events + 1}]"
+        path = f"$.events[{self.events + 1}]"
+        event = json_copy(event, path)
         issues = _shape(_validators()[1], event, path, _call_id(event))
         for check in (self.check_order, self.check_arguments, self.check_result):
             if not issues:

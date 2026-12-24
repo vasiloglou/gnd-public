@@ -1,6 +1,6 @@
 # Trace interface contract
 
-Milestone 21 · December 23, 2026 · contract r8. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
+Milestone 21 · December 23, 2026 · contract r9. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
 
 This page is the one home of the call log format, the rule format, the verdict rules and the Python interface. The plan and the specs cite it.
 
@@ -355,6 +355,7 @@ Request: `interface-from-trace-audit.md` at a6bdc2c9 on `claude/trace-runtime-ga
 
 ## Changes
 
+- r9, December 23, 2026, after the second phase 2 review. `api.transition` accepts `max_work`, for milestone 22; it raises `ValueError` for a walk that is not a call log. The order of the facts under `current` no longer matters: one order gave `unchecked` where the other gave `fail`. When the work runs out, every open obligation is closed, not only those that the last call could end. A finding about a missing field also names the unsettled write that could supply the fact.
 - r8, December 23, 2026, after the phase 2 review. Two groups of verdicts changed. Decimal and rational values are compared as numbers: `"+01.00"` equals `"1"`, where r7 as built gave a false `fail`. A missing result field gives `fail`, not `unchecked`, when no value of it could satisfy the rule. An obligation is `unchecked` with `trace:work-limit` as soon as the work runs out; it no longer stays pending until the end. Made exact: `check_trace` and `TraceSession` have no coverage gates, and each fact is judged alone.
 - r7, December 23, 2026, for milestone 22. Callers see two additions: `TraceModel.declared_operations`, and `type` on every `pending` entry in the report and in `TraceSession`. New statement: these lists do not cover snapshot rules and change rules. No verdict changed.
 - r6, December 23, 2026, after the second phase 1 review. No verdict changed. Two reason choices made exact: an unsettled call comes before an overlapping one, and an outcome `unknown` counts as unsettled at the end. The coverage gates leave out the effects of failed and unsettled calls. The inner report keeps the messages of walks.

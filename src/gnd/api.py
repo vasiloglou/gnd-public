@@ -671,6 +671,7 @@ def _run_transition(
     references: BoundReferenceContext | None = None,
     pre_receipt: CheckReceipt | None = None,
     proposed: Mapping[str, Any] | None = None,
+    max_work: int | None = None,
 ) -> _RunResult:
     if pre_receipt is not None:
         _validate_pre_receipt(pre_receipt, model_input, pre_input, references)
@@ -678,7 +679,8 @@ def _run_transition(
     def call_log(steps: Any) -> _RunResult:
         return trace_service.run_call_log(
             model_input, pre_input, steps, post_input, proposed=proposed,
-            unredacted=unredacted, pre_receipt=pre_receipt)
+            unredacted=unredacted, pre_receipt=pre_receipt,
+            max_work=trace_service.DEFAULT_MAX_WORK if max_work is None else max_work)
 
     document = steps_input
     if not isinstance(document, Mapping):
@@ -691,6 +693,8 @@ def _run_transition(
         return call_log(steps_input if document is None else document)
     if proposed is not None:
         raise ValueError("proposed applies to a call log, a steps document with steps_schema 2")
+    if max_work is not None:
+        raise ValueError("max_work applies to a call log, a steps document with steps_schema 2")
     raw = _run_transition_raw(
         model_input, pre_input, steps_input, post_input, references=references, pre_receipt=pre_receipt)
     if isinstance(raw.error, TraceModelUnsupportedError):
@@ -1255,11 +1259,13 @@ def transition(
     references: BoundReferenceContext | None = None,
     pre_receipt: CheckReceipt | None = None,
     proposed: Mapping[str, Any] | None = None,
+    max_work: int | None = None,
 ) -> dict[str, Any]:
     """Audit a declared post, or compute it when ``post`` is omitted.
 
     A steps document with ``steps_schema: 2`` is a call log and gives report 18.
     ``proposed`` is one more call, judged against that log and not recorded.
+    ``max_work`` bounds the trace rules of a call log, as in ``gnd.trace.check_trace``.
     """
     unredacted = _values_allowed(unredacted, "unredacted=True")
     _check_model_input(model, traced=True)
@@ -1269,7 +1275,7 @@ def transition(
         _check_population_input(post, name="post")
     return _run_transition(
         model, pre, steps, post, unredacted=unredacted, references=references,
-        pre_receipt=pre_receipt, proposed=proposed
+        pre_receipt=pre_receipt, proposed=proposed, max_work=max_work
     ).payload
 
 

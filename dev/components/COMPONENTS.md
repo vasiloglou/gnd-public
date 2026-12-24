@@ -2297,8 +2297,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py, tests/test_assurance_check_measurement.py, tests/test_prepared_derivations.py
 - checked: partial
 - notes: Direct and session checks request report-only results through _check_unresolved. Receipts, extensions and transitions retain execution binding. api.py also orchestrates validation and delegates lane exports.
-- reread: 2026-12-23, trace-audit phase 1: validate, check and transition accept trace models through semantics.trace; transition takes a proposed call.
-
+- reread: 2026-12-23, trace-audit phase 2: transition takes max_work and passes it to semantics.trace.
 
 ### api.graph_paths
 

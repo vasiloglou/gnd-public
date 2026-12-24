@@ -212,6 +212,11 @@ class _Obligation:
     trigger: Call
 
 
+def check_max_work(value: Any) -> None:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError("max_work must be a whole number, 0 or more")
+
+
 class TraceSession:
     """The trace rules of one session. It gives answers, not permissions, and it is not thread-safe."""
 
@@ -225,8 +230,7 @@ class TraceSession:
             raise ValueError("session_id must be a text that is not empty")
         if history not in HISTORIES:
             raise ValueError("history must be 'complete' or 'partial'")
-        if isinstance(max_work, bool) or not isinstance(max_work, int) or max_work < 0:
-            raise ValueError("max_work must be a whole number, 0 or more")
+        check_max_work(max_work)
         model = policy._model
         refuse_unsupported(model)
         _resolve_population(pre, model=model, name="pre")
@@ -234,7 +238,7 @@ class TraceSession:
         self._facts = _Facts(model, pre, self._spend)
         self._rules = [_one_spelling(rule, self._log, self._facts) for rule in policy._rules]
         self._rank = {str(rule["id"]): number for number, rule in enumerate(self._rules)}
-        self._left = max_work
+        self._left, self._out_of_work = max_work, False
         self._findings: list[Entry] = []
         self._not_applicable: list[tuple[str, str]] = []
         self._open: dict[tuple[str, str], _Obligation] = {}
@@ -261,11 +265,11 @@ class TraceSession:
 
     def preview(self, proposed: Mapping[str, Any]) -> dict[str, list[Entry]]:
         """The answers about a call that has not been sent. Nothing is recorded."""
-        call, left = self._log.propose(proposed), self._left
+        call, left = self._log.propose(proposed), (self._left, self._out_of_work)
         try:
             return self._preview(call)
         finally:
-            self._left = left
+            self._left, self._out_of_work = left
 
     def record(self, event: Mapping[str, Any]) -> dict[str, list[Entry]]:
         """Take one event and return what it decided. A refused event changes nothing."""
@@ -293,6 +297,8 @@ class TraceSession:
             self._sent(call)
         elif call.settled and self._log.end is None:
             self._settled(call)
+        if self._out_of_work:
+            self._give_up()
 
     def _sent(self, call: Call) -> None:
         for rule in self._rules:
@@ -333,6 +339,13 @@ class TraceSession:
             self._findings.append(self._decide(obligation.rule, obligation.trigger, at="end"))
         self._open.clear()
 
+    def _give_up(self) -> None:
+        """No work is left: every duty that waits for a later call stays undecided."""
+        for rule, trigger in [(o.rule, o.trigger) for o in self._open.values()]:
+            if rule["type"] == "requires-later" and trigger.status == "succeeded":
+                self._close(rule, trigger)
+                self._findings.append(_finding(rule, trigger, "outcome", _unknown(_Why(["trace:work-limit"]))))
+
     def _preview(self, call: Call) -> dict[str, list[Entry]]:
         findings, pending, skipped = [], [], []
         for rule in self._rules:
@@ -348,6 +361,7 @@ class TraceSession:
 
     def _spend(self) -> None:
         if self._left <= 0:
+            self._out_of_work = True
             raise _OutOfWorkError
         self._left -= 1
 
@@ -506,7 +520,7 @@ class TraceSession:
                 return False, []
             answer = None if held is None else answer
             writers.extend(calls)
-        if unfinished and not self._fits(unfinished, {}, before, trigger, unknown):
+        if unfinished and not self._fits(unfinished, before, trigger, unknown):
             return False, []
         if missing:
             why.add("trace:missing-result", missing=missing)
@@ -515,25 +529,42 @@ class TraceSession:
         why.missing.extend(unknown.missing)
         return answer, writers
 
-    def _fits(self, atoms: list[tuple[str, dict[str, Any], dict[str, str]]], chosen: dict[str, Any], before: int,
-              trigger: Call, unknown: _Why) -> bool:
-        """Whether some value for each missing field could make all these atoms hold."""
-        if not atoms:
-            return True
-        (fact_type, roles, fields), rest = atoms[0], atoms[1:]
-        bound = {**roles, **{role: chosen[name] for role, name in fields.items() if name in chosen}}
-        fits = False
-        for fact, _, _ in self._facts.matching(fact_type, bound, before, trigger):
-            values = dict(chosen)
-            if fact is None:
-                unknown.missing.append({"fact_type": fact_type})
-            elif any(identity_key(values.setdefault(name, fact[role])) != identity_key(fact[role])
-                     for role, name in fields.items()):
-                continue
-            fits = self._fits(rest, values, before, trigger, unknown) or fits
-            if fits and fact_type in self._facts.covered:
+    def _fits(self, atoms: list[tuple[str, dict[str, Any], dict[str, str]]], before: int, trigger: Call,
+              unknown: _Why) -> bool:
+        """Whether some value for each missing field could make all these atoms hold.
+
+        ``unknown`` gets what the first such choice of facts rests on. An atom that only an unlisted fact can
+        satisfy is looked at again at the end, when later atoms have chosen the values. Lists are ``(rest, last)``."""
+        paths: list[tuple[int, dict[str, Any], Any, Any]] = [(0, {}, None, None)]
+        while paths:
+            done, chosen, again, doubts = paths.pop()
+            self._spend()
+            if done < len(atoms):
+                atom, first = atoms[done], True
+            elif again is not None:
+                (again, atom), first = again, False
+            else:
+                while doubts is not None:
+                    doubts, (fact_type, calls) = doubts
+                    unknown.add("trace:state-unknown", calls, [{"call_id": c.call_id} for c in calls if not c.settled])
+                    if fact_type not in self._facts.covered:
+                        unknown.missing.append({"fact_type": fact_type})
                 return True
-        return fits
+            fact_type, roles, fields = atom
+            bound = {**roles, **{role: chosen[name] for role, name in fields.items() if name in chosen}}
+            if not first and len(bound) < len(roles) + len(fields):
+                paths.append((done, chosen, again, doubts))  # still free, so some unlisted fact fits
+                continue
+            found = sorted(self._facts.matching(fact_type, bound, before, trigger), key=lambda row: row[1] is None)
+            for fact, held, calls in reversed(found):  # the last path is taken first: a fact that surely held
+                values = dict(chosen)
+                if fact is not None and any(
+                        identity_key(values.setdefault(name, fact[role])) != identity_key(fact[role])
+                        for role, name in fields.items()):
+                    continue
+                paths.append((done + first, values, (again, atom) if fact is None and first else again,
+                              doubts if held else (doubts, (fact_type, calls))))
+        return False
 
     # requires-later
 
@@ -548,9 +579,7 @@ class TraceSession:
                 try:
                     self._spend()
                 except _OutOfWorkError:
-                    self._close(rule, trigger)
-                    self._findings.append(_finding(rule, trigger, "outcome", _unknown(_Why(["trace:work-limit"]))))
-                    continue
+                    return  # _give_up closes it
                 if (trigger is not call and trigger.status == "succeeded" and _after(call, trigger)
                         and _result(part, call, trigger) == []):
                     self._close(rule, trigger)

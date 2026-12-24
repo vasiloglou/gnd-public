@@ -43,7 +43,7 @@ from gnd.trace_log import (
     read_log,
     refuse_unsupported,
 )
-from gnd.trace_rules import DEFAULT_MAX_WORK, TraceSession
+from gnd.trace_rules import DEFAULT_MAX_WORK, TraceSession, check_max_work
 
 REPORT_SCHEMA = 18
 
@@ -194,8 +194,10 @@ def run_call_log(
     proposed: Mapping[str, Any] | None = None,
     unredacted: bool = False,
     pre_receipt: Any = None,
+    max_work: int = DEFAULT_MAX_WORK,
 ) -> _RunResult:
     """Check one call log. ``steps_input`` is a path or a parsed document."""
+    check_max_work(max_work)
     loaded = isinstance(model_input, (Model, TraceModel))
     run = _Run(None if loaded else _path(model_input, name="model"), post_input is None, unredacted)
     try:
@@ -242,7 +244,7 @@ def run_call_log(
                     model, pre, populations["post"][0], steps, pre_receipt=pre_receipt, without_effects=skipped)
                 band = transition_module.band(evaluated)
             inner = run.inner(band, evaluated=evaluated)
-        trace = _trace_block(log, planned, judged, document, TraceModel(model, rules), pre)
+        trace = _trace_block(log, planned, judged, document, TraceModel(model, rules), pre, max_work)
         return _envelope(inner, _exit_code(inner.exit_code, trace), trace=trace)
     except Exception as error:  # noqa: BLE001 -- an internal defect still gets a report
         return run.refused(error=error, exit_code=EXIT_INTERNAL)

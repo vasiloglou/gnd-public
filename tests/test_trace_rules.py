@@ -503,11 +503,14 @@ def session_over(tmp_path, primitive, facts, rules, *, covers=("has",), results=
 
 
 def played(session, *calls, end="completed"):
-    """Record calls that settle at once; a result of None is not recorded. Returns every finding."""
+    """Record calls that settle at once; a result of None is not recorded, and "open" leaves the call
+    without an outcome. Returns every finding."""
     rows = []
     for number, (op, bindings, result) in enumerate(calls, start=1):
         done = {"event": "outcome", "call_id": f"c{number}", "status": "succeeded"}
         rows += session.record({"event": "call", "call_id": f"c{number}", "op": op, "bindings": bindings})["findings"]
+        if result == "open":
+            continue
         rows += session.record(done if result is None else {**done, "result": result})["findings"]
     return rows + (session.record({"event": "end", "session": end})["findings"] if end else [])
 
@@ -560,16 +563,6 @@ def test_a_failure_names_the_call_that_came_closest(tmp_path):
     assert [(row["cause"], row["evidence"]) for row in rows] == [("stale", ["c1", "c3"])]
 
 
-def test_a_duty_is_undecided_as_soon_as_the_work_runs_out(wide):
-    """It does not stay pending, and later calls do not scan it again."""
-    events = [event for event in busy(6, 1) if event["event"] == "outcome" or event["op"] != "cancel"][:4]
-    population = wide.populations["booked"][0]
-    report = check_trace(wide.policy, population, digests(wide.policy, events), max_work=0)["trace"]
-    row = next(row for row in report["findings"] if row["rule"] == "read_back" and row["about"] == "c0")
-    assert (row["verdict"], row["reason_code"], row["judged_at"]) == ("unchecked", "trace:work-limit", "outcome")
-    assert not any(row["rule"] == "read_back" for row in report["pending"])
-
-
 def test_check_trace_refuses_an_unsupported_model_like_the_other_calls():
     root = audit.REPO_ROOT / "tests/fixtures/reference-corpus/dispatch"
     policy = load_trace_model(root / "model.orm.yaml")
@@ -580,3 +573,96 @@ def test_check_trace_refuses_an_unsupported_model_like_the_other_calls():
     assert (alone["exit_code"], alone["issues"][0]["rule_id"]) == (3, "trace:unsupported-section")
     assert (whole["exit_code"], whole["issues"][0]["rule_id"], whole["error"]["type"]) == (
         3, "trace:unsupported-section", "TransitionLoadError")
+
+
+# --- repairs of the second review ---------------------------------------------------------- #
+
+
+def two_relations(tmp_path, atoms, *, first, second, covers, calls, **options):
+    """One read of ``x`` without its value, judged against ``has`` and ``allowed``."""
+    said = {key: KEY["rules"]["clean_check"][key] for key in ("source", "status", "provenance")}
+    base = {"frame": {"modality": "alethic"}, **said}
+    key, value = {"name": "k", "object_type": "k"}, {"name": "v", "object_type": "v"}
+    roles = [{"role_name": "k", "object_type": "k"}, {"role_name": "v", "object_type": "v"}]
+    atom = {"fact_type": "has", "bind": {"k": "$k", "v": "$v"}}
+    document = {
+        "version": 7, "model_id": "urn:gnd-fixture:two@1", "source": audit.CASES["model"]["source"],
+        "object_types": [{"id": n, "name": n.upper(), "kind": "value", "primitive": "String"} for n in ("k", "v")],
+        "fact_types": [{"id": n, "reading": f"{{K}} {n} {{V}}", "roles": roles} for n in ("has", "allowed")],
+        "operations": [
+            {"id": "give", "reading": "give", "parameters": [key, value], "effects": [{"assert": atom}], **base},
+            {"id": "take", "reading": "take", "parameters": [key, value], "effects": [{"retract": atom}], **base},
+            {"id": "get", "reading": "get", "parameters": [key], "results": [value], "effects": [], **base}],
+        "trace_rules": [{"id": "agrees", "type": "result-matches-state", "when": {"op": "get"}, "modality": "alethic",
+                         "current": [{"fact_type": n, "bind": {"k": "$k", "v": "$result.v"}} for n in atoms], **said},
+                        {"id": "still", "type": "requires-earlier", "when": {"op": "give"}, "modality": "alethic",
+                         "earlier": {"op": "get", "match": {"k": "$k"},
+                                     "current": [{"fact_type": n, "bind": {"k": "$k", "v": "$result.v"}} for n in atoms]},
+                         "invalidated_by": [], **said}]}
+    policy = load_trace_model(write(tmp_path / "two.orm.json", document))
+    facts = {n: [{"k": "x", "v": v} for v in row] for n, row in (("has", first), ("allowed", second)) if row}
+    population = load_trace_population(policy, write(tmp_path / "two.pop.json", {
+        "population": {"model": "two", "model_id": document["model_id"], "source": "fixture", "covers": covers},
+        "facts": facts}))
+    return played(TraceSession(policy, population, session_id="s", **options), *calls)
+
+
+@pytest.mark.parametrize("atoms", [["has", "allowed"], ["allowed", "has"]])
+@pytest.mark.parametrize("covers", [["allowed"], []])
+def test_the_order_of_the_facts_does_not_matter(tmp_path, atoms, covers):
+    """The only value that ``allowed`` could take was removed from ``has``."""
+    calls = [("take", {"k": "x", "v": "a"}, None), ("get", {"k": "x"}, None)]
+    [row] = two_relations(tmp_path, atoms, first=[], second=["a"], covers=covers, calls=calls)
+    assert row["verdict"] == ("fail" if covers else "unchecked")  # uncovered: allowed(x, b) may hold as well
+
+
+def test_a_long_rule_ends_in_a_verdict(tmp_path):
+    for limit, reason in ((1, "trace:work-limit"), (DEFAULT_MAX_WORK, "trace:missing-result")):
+        [row] = two_relations(tmp_path, ["has"] * 1200, first=[], second=[], covers=[],
+                              calls=[("get", {"k": "x"}, None)], max_work=limit)
+        assert (row["verdict"], row["reason_code"]) == ("unchecked", reason)
+
+
+def test_an_unsettled_write_that_could_supply_the_fact_is_named(tmp_path):
+    calls = [("get", {"k": "x"}, None), ("give", {"k": "x", "v": "a"}, "open"), ("give", {"k": "x", "v": "b"}, None)]
+    rows = two_relations(tmp_path, ["has"], first=[], second=[], covers=["has"], calls=calls)
+    [row] = [row for row in rows if row["about"] == "c3"]
+    assert (row["reason_code"], row["evidence"]) == ("trace:missing-result", ["c1", "c2"])
+    assert row["missing"] == [{"call_id": "c1", "field": "v"}, {"call_id": "c2"}]
+
+
+def test_work_that_ran_out_elsewhere_ends_every_duty(tmp_path):
+    back = {"id": "back", "type": "requires-later", "when": {"op": "put"}, "released_by": [],
+            "later": {"op": "get", "match": {"k": "$k"}}}
+    seen = {"id": "seen", "type": "requires-earlier", "when": {"op": "fix"}, "invalidated_by": [],
+            "earlier": {"op": "get", "match": {"k": "$k"}}}
+    _, policy, population = session_over(tmp_path, "String", [], [back, seen], literal="b")
+    session = TraceSession(policy, population, session_id="s", max_work=0)
+    rows = played(session, ("put", {"k": "x", "v": "a"}, None), ("fix", {"k": "z"}, None), end=None)
+    assert [(row["rule"], row["reason_code"]) for row in rows] == [
+        ("back", "trace:work-limit"), ("seen", "trace:work-limit")]
+    assert session.pending == []
+
+
+def test_a_broken_text_is_refused_at_the_same_place(wide):
+    policy, population = wide.policy, wide.populations["booked"][0]
+    sent = {"event": "call", "call_id": "c1", "op": "look_up", "bindings": {"reservation": "R01"}}
+    broken = {"event": "outcome", "call_id": "c1", "status": "succeeded", "result": {"flight": "\ud800"}}
+    session = TraceSession(policy, population, session_id="s")
+    session.record(sent)
+    with pytest.raises(TraceLogError) as caught:
+        session.record(broken)
+    issue = caught.value.issues[0]
+    assert (issue.rule_id, issue.path) == ("transition:steps-shape", "$.events[2].result.flight")
+
+
+def test_transition_takes_a_work_limit(wide):
+    policy, population = wide.policy, wide.populations["booked"][0]
+    log = digests(policy, busy(4, 1))
+    alone = check_trace(policy, population, log, max_work=3)["trace"]
+    assert api.transition(policy, population, log, max_work=3)["trace"]["findings"] == alone["findings"]
+    assert any(row["reason_code"] == "trace:work-limit" for row in alone["findings"])
+    with pytest.raises(ValueError, match="max_work"):
+        api.transition(policy, population, log, max_work=-1)
+    with pytest.raises(ValueError, match="call log"):
+        api.transition(policy._model, population, {"steps_schema": 1}, max_work=1)

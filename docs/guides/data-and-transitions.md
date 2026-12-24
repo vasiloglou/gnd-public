@@ -61,7 +61,9 @@ Supply the dates that your application intends to check.
 Temporal checking is supported in validation, snapshot checking and the
 documented transition/report surfaces. Support does not extend to every
 consumer: temporal models are currently refused by `codegen`, conformance,
-`extract`, `doccheck`, `synth`, `measure`, and `diff`. Use the
+`extract`, `doccheck`, `synth`, `measure`, and `diff`. Rules over the history of
+several steps are not supported by any tool; see
+[what works today](../reference/trace-compatibility.md). Use the
 [capability matrix](../reference/capabilities.md) before combining workflows.
 
 ## Audit a transition
@@ -88,6 +90,11 @@ the declared post-state. It also compares declared and computed changes for
 fact types touched by the walk. An unrelated fact type outside that touched
 set is outside the frame check; its constraints may still catch an invalid
 change. Missing coverage for a touched relation is an input refusal.
+
+Each step is judged against the state it starts from. To require that one action
+happened before another, record the first as a fact and require it in the second.
+[Rules over several steps](../reference/trace-compatibility.md) explains this and
+its limits.
 
 ## Check a plan and its side effects
 

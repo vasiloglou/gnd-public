@@ -617,3 +617,28 @@ def test_a_finding_about_an_effect_has_no_rule_id() -> None:
     findings = report["transition"]["steps"][0]["verdicts"]
     assert [(row["kind"], row["locator"], row["obligation"]) for row in findings] == [
         ("retract-target", "$.steps[1].effects[0].retract", None)]
+
+
+PUBLIC_NAMES = {
+    "coverage": "gnd coverage", "verbalize-model": "gnd verbalize model", "extract": "gnd extract",
+    "compose": "gnd compose", "validate": "gnd validate", "validate-trace": "gnd validate --trace",
+    "check-snapshot": "gnd check", "check-audit": "gnd check --pre --steps", "check-plan": "gnd check --pre --steps",
+    "verify": "gnd verify", "verbalize-population": "gnd verbalize population", "why-not": "gnd why-not",
+    "diff": "gnd diff", "export-pyrel": "gnd export pyrel", "export-pyrel-rules-duckdb": "gnd export pyrel --rules duckdb",
+    "export-pyrel-rules-lqp": "gnd export pyrel --rules lqp", "export-souffle": "gnd export souffle",
+    "export-lean": "gnd export lean", "export-lean-operation-free": "gnd export lean", "export-ossie": "gnd export ossie",
+    "export-ilp": "gnd export ilp", "codegen": "gnd codegen", "conformance": "gnd conformance", "synth": "gnd synth"}
+
+
+def test_public_table_agrees_with_the_observed_rows() -> None:
+    """docs/reference/trace-compatibility.md names every row and says what an unknown rule does there."""
+    page = (REPO_ROOT / "docs/reference/trace-compatibility.md").read_text(encoding="utf-8")
+    section = page.split("## What each tool does")[1].split("###")[0]
+    cells = [[cell.strip() for cell in line.strip("|").split("|")] for line in section.splitlines()
+             if line.startswith("| ") and not line.startswith("| Tool")]
+    published = {name: cell[2] for cell in cells for name in re.findall(r"`([^`]+)`", cell[0])}
+    assert sorted(PUBLIC_NAMES) == sorted(row["id"] for row in CONSUMERS)
+    for row in CONSUMERS:
+        exits = {row[variant][0] for variant in ("A", "B") if row[variant] is not None}
+        assert published[PUBLIC_NAMES[row["id"]]] == {3: "Refused", 0: "**Accepted, exit 0**"}[exits.pop()]
+        assert not exits

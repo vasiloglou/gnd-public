@@ -526,6 +526,9 @@ and returns `(payload, receipt)`. The payload is the same as `check` produces.
 Pass the receipt as `transition(..., pre_receipt=receipt)` to skip the pre-state
 check. Intermediate and post checks still run.
 
+A receipt says that a state was checked. It can be used any number of times, so do
+not treat it as permission for one action.
+
 The `CheckReceipt` docstring defines the receipt contract. GND alone mints these
 opaque values. Reuse binds the same model object and unchanged model content,
 a validated population with the same content, the stored report and branch ids,
@@ -752,7 +755,7 @@ For Soufflé select `backend="souffle"` and optionally specify the trusted
 executable path. The exception from `evaluate` is the signal to stop an
 unsupported translation and obtain a provably equivalent rule.
 
-The [prepared derivations comparison](../../.gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md)
+The [prepared derivations comparison](https://github.com/vasiloglou/gnd-public/blob/main/.gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md)
 reports the fixed synthetic workload and paired timing arms. Each repetition
 compares 20 individually loaded single-head models, one full combined model,
 one prepared snapshot queried one head at a time, and one prepared snapshot

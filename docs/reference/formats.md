@@ -56,6 +56,10 @@ a guide illustrates one construct and is not a complete loadable model.
 | Why-not answers | [Why-not reference](why-not.md), [why-not schema](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/why-not.schema.json) (`gnd-why-not/2`) |
 | Which outputs carry values in each mode | [Disclosure](disclosure.md) |
 
+Step numbers in errors start at two different values. A step with the wrong shape is
+reported from 0, as in `$.steps[0]`. A wrong binding, an unknown operation or a failed
+rule is reported from 1, as in `$.steps[1]`.
+
 These links point into the repository's maintained specification and schema
 sources. For a released integration, consult the same paths at the tag/commit
 matching your installed package rather than assuming `main` is that version.

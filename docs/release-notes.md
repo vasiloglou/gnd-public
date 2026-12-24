@@ -93,7 +93,7 @@ supported derivations. The [approvals example](guides/data-and-transitions.md#ch
 shows how to check a specific constraint or an operation precondition
 at the step where it runs.
 
-A [batch example](../examples/prepared_derivations.py) shows how to query up to
+A [batch example](https://github.com/vasiloglou/gnd-public/blob/main/examples/prepared_derivations.py) shows how to query up to
 64 derived heads per call from one prepared model and population. The
 [Python API reference](reference/python-api.md#reusing-one-validated-pair-for-derivations)
 links the reproducible synthetic comparison at 6,200 and 620,000 asserted

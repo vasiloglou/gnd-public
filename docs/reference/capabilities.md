@@ -79,7 +79,12 @@ temporal arithmetic; `Duration` and temporal terms do.
 Native proof/export profiles have separate restrictions. The witness lane
 does not admit negation or aggregates; Souffle exports exclude constraints
 and operations; Lean uses a selected finite acyclic fragment. Unsupported
-input is not silently converted to a successful partial export.
+input is not silently converted to a successful partial export. Operations are
+an exception to that: some tools leave them out without a notice.
+
+GND has no rule type for the history of several steps.
+[Rules over several steps](trace-compatibility.md) shows how to write an order
+rule today and lists what every tool does with operations and unknown rules.
 
 ## What an application still provides
 

@@ -19,3 +19,7 @@ and migration instructions in release notes. Do not overwrite released files;
 corrections receive new version/artifact identities. Base dependencies remain
 separate from optional synth/provider/native requirements. Python >=3.11 metadata
 does not assert every interpreter/platform has been tested.
+
+[Rules over several steps](reference/trace-compatibility.md) says how each tool
+treats operations and rules it does not know, and how to upgrade and roll back
+when that support arrives.

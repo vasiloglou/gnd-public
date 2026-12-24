@@ -210,6 +210,7 @@ def groups(root: Path) -> dict[str, list[Path]]:
         'induced': [root / 'docs/how-to/learn-rules-commands.md'],
         'learners': [root / 'docs/how-to/compare-ilp-learners.md'],
         'why-not': [root / 'docs/how-to/repair-a-missing-claim.md'],
+        'trace-compatibility': [root / 'docs/reference/trace-compatibility.md'],
         'disclosure': [root / 'docs/how-to/disclosure-mode.md', root / 'docs/reference/disclosure.md'],
         'growth': [root / 'docs/how-to/grow-a-model.md'],
         'ossie': [root / 'docs/how-to/share-an-ossie-ontology.md',

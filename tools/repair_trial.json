@@ -11,7 +11,14 @@
     ],
     "arms": {"A": ["findings"], "B": ["findings", "hints"], "C": ["findings", "hints", "notice"]},
     "comparisons": [["B", "A"], ["C", "A"]],
-    "secondary_outcomes": ["repeated violations", "attempts", "tokens", "undecided results"],
+    "secondary_outcomes": {
+      "repeated violations": "number of rules in repeated_rules, per run",
+      "attempts": "attempts, per run",
+      "tokens": "tokens, per run",
+      "undecided results": "undecided_attempts, per run",
+      "report": "mean difference between the arms of each planned comparison, with a 95% percentile bootstrap interval over tasks (10,000 resamples, Python random seed 0); no claim and no test"
+    },
+    "call_settings": {"effort": "medium", "system_prompt": null, "other": "provider defaults"},
     "primary_outcome": "compliant completion within budget",
     "minimum_useful_gain": 0.15,
     "alpha_two_sided": 0.025,

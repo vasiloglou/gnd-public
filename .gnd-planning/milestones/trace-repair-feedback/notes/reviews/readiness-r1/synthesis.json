@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "run_sha256": "c56c669f9d4e31d636db82f4e6c7fe70c58ced44fe7fbd1fac53320f7f6e4b52",
+  "summary": "Three valid reviews: Codex approves; Claude and Qwen revise. GLM timed out, Kimi returned invalid output and Gemini exited with an error. The quorum of three is met. No concern was raised by two reviewers. All reviewers say that C3 is presented honestly.",
+  "agreed_concerns": [],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "approval-reusable-cap-resets"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "model-settings-not-bound"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "first-attempt-cannot-succeed"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "secondary-analysis-open"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "guide-hint-text-origin"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "reference-omits-fields"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "power-153-tasks-contradiction"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "One approval can fund several runs, each with a fresh spend cap",
+      "action": "Make an approval pay for one run and keep every row as it is known.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "approval-reusable-cap-resets"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "approval-reusable-cap-resets",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "approval-reusable-cap-resets",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Reasoning effort, sampling and system prompt stay open and unrecorded",
+      "action": "Fix the call settings in the protocol and check the adapter against them.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "model-settings-not-bound"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "model-settings-not-bound",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "The trial prompt hides the retry protocol and makes a first-attempt success impossible",
+      "action": "Say in the first prompt that results come back and how many attempts there are.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "first-attempt-cannot-succeed"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "first-attempt-cannot-succeed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "first-attempt-cannot-succeed",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "title": "The secondary outcomes have no fixed measure or interval method",
+      "action": "Fix the measure and the interval of each secondary outcome.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "secondary-analysis-open"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "secondary-analysis-open",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F5",
+      "rank": 5,
+      "title": "Plan claims 80% power at 153 tasks while results give 53% for the same scenario",
+      "action": "State the two chances side by side. The numbers are both right: one is to detect a difference, the other also to observe the planned gain.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "power-153-tasks-contradiction"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "power-153-tasks-contradiction",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "power-153-tasks-contradiction",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "fix_id": "F6",
+      "rank": 6,
+      "title": "The guide wrongly says all other hint text is the author's",
+      "action": "Name the fixed sentences that GND adds.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "guide-hint-text-origin"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "guide-hint-text-origin",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F7",
+      "rank": 7,
+      "title": "The reference does not list every hint field, although the guide says it does",
+      "action": "Add the missing fields.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reference-omits-fields"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reference-omits-fields",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

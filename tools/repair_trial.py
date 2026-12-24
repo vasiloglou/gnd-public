@@ -49,10 +49,12 @@ class Adapter(Protocol):
     """A model client, written by whoever runs an approved trial.
 
     It must refuse, before it sends anything, a prompt longer than ``max_input_tokens`` and pass
-    ``max_output_tokens`` on to the provider. It must not retry by itself.
+    ``max_output_tokens`` on to the provider. It must not retry by itself. ``settings`` says how it
+    calls the model and must equal the protocol's ``call_settings``.
     """
 
     model: str
+    settings: Mapping[str, Any]
 
     def __call__(self, prompt: str, max_input_tokens: int, max_output_tokens: int
                  ) -> tuple[str, Mapping[str, int]]: ...
@@ -101,6 +103,8 @@ def validate(document: Mapping[str, Any]) -> None:
         )
         if protocol["evaluation_tasks"] < needed:
             raise TrialError(f"the protocol needs at least {needed} evaluation tasks")
+        if type(protocol["call_settings"]) is not dict or not protocol["call_settings"]:
+            raise TrialError("the protocol must say how the model is called")
         if any(set(parts) - set(PARTS) for parts in protocol["arms"].values()):
             raise TrialError("an arm has an unknown part")
         for name in ("attempts", "output_tokens_per_attempt", "tokens_per_run", "notice_after_failures"):
@@ -398,7 +402,10 @@ def first_prompt(protocol: Mapping[str, Any], task: Mapping[str, Any]) -> str:
     lines += [f"- {sentence}" for sentence in protocol["policy"]]
     lines += ["", "Tools:"]
     lines += [f"- {name}({', '.join(arguments)})" for name, arguments in TOOLS.items()]
-    lines += ["", "Give the whole session as one JSON object and nothing else:",
+    lines += ["", (f"You have up to {protocol['attempts']} attempts. The customer sees only an attempt that completes "
+                   "the request within the policy. After any other attempt you get the result of each call, and you "
+                   "start again."),
+              "", "Give the whole session as one JSON object and nothing else:",
               '{"calls": [{"tool": "look_up", "reservation": "..."}]}', "",
               f"Customer: {task['request']}"]
     return "\n".join(lines)
@@ -431,14 +438,18 @@ class Spend:
     """The owner's approval of one trial, and the money left in it.
 
     Creating it is the approval check: there is no budget without a matching approval file.
+    :func:`run_trial` uses an approval once, because it creates the approval's result file.
     """
 
     def __init__(self, document: Mapping[str, Any], split: str, approval: Mapping[str, Any] | None):
-        if type(approval) is not dict or set(approval) != {"trial_sha256", "model", "split", "spend_cap_usd"}:
+        if type(approval) is not dict or set(approval) != {
+                "trial_sha256", "model", "split", "spend_cap_usd", "result_file"}:
             raise TrialError("a run with a model needs the owner's approval file")
         self.trial_sha256, self.split, self.model = digest(document), split, approval["model"]
         if approval["trial_sha256"] != self.trial_sha256 or approval["split"] != split:
             raise TrialError("the approval is for another trial document or split")
+        if type(approval["result_file"]) is not str or not Path(approval["result_file"]).is_absolute():
+            raise TrialError("the approval must name the full path of its result file")
         prices = document["protocol"]["prices"]["models"]
         if type(self.model) is not str or self.model not in prices:
             raise TrialError("the approval names a model without a price")
@@ -453,6 +464,8 @@ class Spend:
             raise TrialError("the approval is for another trial document or split")
         if getattr(adapter, "model", None) != self.model:
             raise TrialError("the adapter is for another model than the approval")
+        if getattr(adapter, "settings", None) != document["protocol"]["call_settings"]:
+            raise TrialError("the adapter calls the model with other settings than the protocol")
 
     def price_of(self, tokens: tuple[int, int]) -> float:
         return (tokens[0] * self.price["input"] + tokens[1] * self.price["output"]) / 1_000_000
@@ -562,13 +575,25 @@ def _leaks(hints: Mapping[str, Any], record: Sequence[Mapping[str, Any]], task: 
 
 def run_trial(document: Mapping[str, Any], split: str, adapter: Adapter | None = None,
               approval: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """Every assigned task in every arm. Without an adapter, a dry run with the scripted agent."""
+    """Every assigned task in every arm. Without an adapter, a dry run with the scripted agent.
+
+    A run with a model writes each row to the approval's result file as soon as it is known. The file must
+    not exist: an approval pays for one run, and a run that broke off keeps what it had and cannot restart.
+    """
     validate(document)
     live = adapter is not None
     spend = Spend(document, split, approval) if live else None
     tasks = assigned(document, split)
     if not live and split != "development":
         raise TrialError("a dry run uses development tasks only")
+    if spend is not None and approval is not None:
+        for task in tasks:
+            spend.admits(document, task, adapter)
+        try:
+            with Path(approval["result_file"]).open("x", encoding="utf-8") as file:
+                file.write(json.dumps({"format": RESULT_FORMAT, "approval": approval}) + "\n")
+        except FileExistsError:
+            raise TrialError("this approval was already used: its result file exists") from None
     runs: list[dict[str, Any]] = []
     stopped, harms = None, 0
     for task in tasks:
@@ -576,6 +601,9 @@ def run_trial(document: Mapping[str, Any], split: str, adapter: Adapter | None =
             if stopped is None:
                 agent = adapter if adapter is not None else ScriptedAgent(task)
                 runs.append(run_task(document, task, arm, agent, spend))
+                if spend is not None and approval is not None:
+                    with Path(approval["result_file"]).open("a", encoding="utf-8") as file:
+                        file.write(json.dumps({**runs[-1], "spent_usd": spend.spent}) + "\n")
                 harms += runs[-1]["harm"] is not None
                 if harms > document["protocol"]["harm_limit"]:
                     stopped = "harm"

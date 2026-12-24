@@ -1,6 +1,6 @@
 # Phase 2 · Trial protocol and dry run
 
-r5 · December 23, 2026 · ruled in [phase-2-gate.md](phase-2-gate.md).
+r6 · December 23, 2026 · ruled in [phase-2-gate.md](phase-2-gate.md).
 
 ## 1. Goal
 
@@ -29,7 +29,7 @@ Plan r3 sections 4 to 6. The world is the shipped example `src/gnd/examples/tool
 
 **Pools.** Six development tasks ship. The evaluation pool is empty on purpose: 153 independent tasks are needed and none exist. The runner refuses the evaluation split until the pool meets the protocol's number, and refuses a family that appears in both splits. It also refuses exact copies and a pool larger than planned. Whether different tasks are independent, reworded and renamed ones included, is a person's decision.
 
-**Model calls.** The runner takes an adapter: `(prompt, max_input_tokens, max_output_tokens) -> (text, usage)`, with the name of its model. It must refuse a longer prompt before sending it. Only the scripted adapter ships. A live run also needs an approval file that names the trial digest, model, split and spend cap. The digest covers the protocol, the tasks, the policy model, the runner and all of GND's code. A budget can be created only from a matching approval, and each task checks the digest, the split and the adapter's model again. The money for a call is reserved before the call. The protocol's approved spend is 0, so no approval file exists and the refusal is tested. No network code is included.
+**Model calls.** The runner takes an adapter: `(prompt, max_input_tokens, max_output_tokens) -> (text, usage)`, with the name of its model. It must refuse a longer prompt before sending it. Only the scripted adapter ships. A live run also needs an approval file that names the trial digest, model, split, spend cap and result file. An approval pays for one run: the runner creates the result file, refuses an existing one, and writes each row as soon as it is known. The protocol fixes the call settings, and the adapter must declare the same. The digest covers the protocol, the tasks, the policy model, the runner and all of GND's code. A budget can be created only from a matching approval, and each task checks the digest, the split and the adapter's model again. The money for a call is reserved before the call. The protocol's approved spend is 0, so no approval file exists and the refusal is tested. No network code is included.
 
 **Budgets.** The reservation before each call is the output cap plus an upper bound for the prompt: its UTF-8 byte count, since a token holds at least one byte. A run stops at 4 attempts or 40,000 tokens. A call that could pass the run or spend limit is not made, and the run counts as a failure. If a provider reports more tokens than were reserved, the limits did not hold and the whole trial stops.
 

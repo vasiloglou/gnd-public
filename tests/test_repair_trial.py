@@ -45,6 +45,7 @@ class Agent:
     """Plays back replies and records every prompt."""
 
     model = "claude-haiku-5-5"
+    settings = DOCUMENT["protocol"]["call_settings"]
 
     def __init__(self, *replies, usage=None):
         self.replies, self.usage, self.prompts = itertools.cycle(replies), usage, []
@@ -59,7 +60,7 @@ class Agent:
 
 def approval(document, **changes):
     return {"trial_sha256": trial.digest(document), "model": Agent.model, "split": "development",
-            "spend_cap_usd": 1.0, **changes}
+            "spend_cap_usd": 1.0, "result_file": "/nonexistent/result.jsonl", **changes}
 
 
 def play(agent, task="dev-1", arm="A", document=FUNDED, spend=None):
@@ -152,7 +153,7 @@ def test_the_chance_of_seeing_the_planned_gain_is_not_the_power():
 
 @pytest.mark.parametrize("protocol", [
     {"evaluation_tasks": 152}, {"minimum_useful_gain": 0.1}, {"minimum_useful_gain": 0.5}, {"alpha_two_sided": 0},
-    {"attempts": 0}, {"attempts": True}, {"tokens_per_run": "many"}, {"arms": {"A": ["findings", "answer"]}},
+    {"attempts": 0}, {"attempts": True}, {"tokens_per_run": "many"}, {"arms": {"A": ["findings", "answer"]}}, {"call_settings": {}},
 ])
 def test_a_protocol_that_cannot_hold_its_plan_is_refused(protocol):
     with pytest.raises(trial.TrialError):
@@ -423,13 +424,14 @@ def test_a_call_without_a_usable_count_is_charged_at_its_ceiling(usage, monkeypa
     assert row["completed"] and row["tokens"] == len(agent.prompts[0].encode()) + 64 + 4096
 
 
-def test_usage_above_the_limit_fails_the_run():
+def test_usage_above_the_limit_fails_the_run(tmp_path):
     for usage in ({"input": 10**6, "output": 1}, {"input": 1, "output": 4097}):
         assert play(Agent(HASTY, usage=usage))["reason"] == "usage above the reserved limit"
         document = changed(approved_spend_usd=1)
         agent = Agent(HASTY, usage=usage)
         # The limits did not hold, so nothing after the first call can be trusted to stay under the cap.
-        result = trial.run_trial(document, "development", agent, approval(document))
+        file = tmp_path / f"{usage['input']}.jsonl"
+        result = trial.run_trial(document, "development", agent, approval(document, result_file=str(file)))
         assert (result["stopped"], len(agent.prompts)) == ("usage above the reserved limit", 1)
 
 
@@ -458,7 +460,8 @@ def test_provider_errors_are_retried_then_fail_and_are_charged():
 
 @pytest.mark.parametrize("change", [
     None, {}, {"spend_cap_usd": 0}, {"spend_cap_usd": True}, {"spend_cap_usd": float("nan")}, {"spend_cap_usd": 2.0},
-    {"trial_sha256": "sha256:0"}, {"split": "evaluation"}, {"model": "other"}, {"note": "yes"},
+    {"trial_sha256": "sha256:0"}, {"split": "evaluation"}, {"model": "other"}, {"note": "yes"}, {"result_file": "result.jsonl"},
+    {"result_file": None},
 ])
 def test_no_call_is_made_without_a_matching_approval(change):
     # The shipped protocol approves nothing; a document that approves $1 still needs the exact file.
@@ -507,11 +510,43 @@ def test_two_runs_at_once_cannot_share_the_same_money():
     assert sorted(row["reason"] for row in rows) == ["completed", "spend cap"]
 
 
-def test_the_spend_cap_is_never_crossed_and_stops_the_trial():
+def test_an_approval_pays_for_one_run_even_if_it_broke_off(tmp_path):
+    class Broken(Agent):
+        def __call__(self, prompt, input_limit, limit):
+            if len(self.prompts) == 5:
+                raise OSError("the connection closed")
+            return super().__call__(prompt, input_limit, limit)
+
+    file, agent = tmp_path / "result.jsonl", Broken(HASTY)
+    once = approval(FUNDED, result_file=str(file))
+    with pytest.raises(OSError, match="closed"):
+        trial.run_trial(FUNDED, "development", agent, once)
+    head, row = map(json.loads, file.read_text(encoding="utf-8").splitlines())
+    assert head["approval"] == once and row["arm"] == "A" and row["spent_usd"] > 0
+    agent = Agent(HASTY)
+    with pytest.raises(trial.TrialError, match="already used"):
+        trial.run_trial(FUNDED, "development", agent, once)
+    assert agent.prompts == []
+
+
+def test_an_adapter_with_other_settings_makes_no_call_and_uses_up_nothing(tmp_path):
+    agent, file = Agent(HASTY), tmp_path / "result.jsonl"
+    agent.settings = {**Agent.settings, "effort": "max"}
+    with pytest.raises(trial.TrialError, match="other settings"):
+        trial.run_trial(FUNDED, "development", agent, approval(FUNDED, result_file=str(file)))
+    assert agent.prompts == [] and not file.exists()
+
+
+def test_the_first_prompt_says_that_results_come_back():
+    prompt = trial.first_prompt(DOCUMENT["protocol"], TASKS["dev-1"])
+    assert "up to 4 attempts" in prompt and "the result of each call" in prompt
+
+
+def test_the_spend_cap_is_never_crossed_and_stops_the_trial(tmp_path):
     document = changed(approved_spend_usd=1)
     cap = 0.005
     agent = Agent(HASTY, usage={"input": 500, "output": 4096})
-    result = trial.run_trial(document, "development", agent, approval(document, spend_cap_usd=cap))
+    result = trial.run_trial(document, "development", agent, approval(document, spend_cap_usd=cap, result_file=str(tmp_path / "r")))
     assert result["stopped"] == "spend cap" and 0 < result["spent_usd"] <= cap
     assert len(result["runs"]) == 18 and not any(row["completed"] for row in result["runs"])
     assert result["runs"][-1]["reason"] == "not started" and result["kind"] == "trial"

@@ -53,8 +53,9 @@ print(render_hints(hints))
 
 The words come from the rule: its `remedy` and its `provenance.user_quote`. If
 the author recorded neither, the hint has only the rule's name, source and
-status. For missing evidence GND adds one fixed sentence that asks for it.
-Everything else is the author's text.
+status, and says that no remedy is written. GND adds only fixed sentences: for
+the state of the rule, a missing remedy, missing evidence, an order you
+declared, and a computed result that nobody claimed.
 
 A hint for the agent holds no value from the session: no reservation, no
 flight, no step number. The report has those, and whether the agent may see
@@ -204,7 +205,7 @@ refuses a session whose evidence changed. It reads contract versions 7 and 8.
 Its hints are for the operator: do not send them to the agent.
 
 [Repair hints in the Python reference](../reference/python-api.md#repair-hints-for-a-failed-check)
-lists every field.
+lists the fields.
 
 ## What a trial would need
 
@@ -217,9 +218,9 @@ result could not change them:
 | Outcome | the task is done, every rule holds, and the run stays within its budget |
 | Smallest gain worth having | 15 more tasks completed in every 100 |
 | Tasks | 153, all independent of each other. The runner refuses exact copies. A person must judge independence |
-| Budget for each run | 4 attempts and 40,000 tokens |
+| Budget for each run | 4 attempts and 40,000 tokens. The first attempt mostly finds out the flights, so about three are left for repair |
 | A run that stops, fails or is never decided | counts as a failure |
-| Approved spend | $0, so the runner refuses to call a model |
+| Approved spend | $0, so the runner refuses to call a model. An approval would pay for one run |
 
 With 153 tasks, one comparison has an 80% chance to detect a true gain of 15 in
 every 100, if 35 in every 100 tasks change outcome between the two arms. That

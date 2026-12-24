@@ -679,35 +679,35 @@ The repair-hint trial: its fixed protocol, its cost and a dry run without a mode
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `Adapter` | class(Protocol) | 48 | A model client, written by whoever runs an approved trial. |
-| `TrialError` | class(ValueError) | 61 | The trial cannot start, or cannot be read. |
-| `ProviderError` | class(RuntimeError) | 65 | An adapter's own failure. It is retried, then counts as a failed run. |
-| `load_trial(path) -> dict[str, Any]` | function | 72 | (no docstring) |
-| `digest(document) -> str` | function | 87 | Protocol, tasks and judge together: a change to any of them is another trial. |
-| `validate(document) -> None` | function | 93 | (no docstring) |
-| `assigned(document, split) -> list[dict[str, Any]]` | function | 145 | The tasks of a split, refusing an evaluation pool of another size than planned or with exact copies. |
-| `mcnemar(gained, lost) -> float` | function | 168 | Exact two-sided p-value for tasks only one of two arms completed. |
-| `test_power(tasks, discordance, gain, alpha, least) -> float` | function | 175 | Chance that the exact test finds ``gain`` when ``discordance`` of the tasks differ. |
-| `sample_size(discordance, gain, *, alpha, power) -> int` | function | 193 | (no docstring) |
-| `compare(result, document, arm, base) -> dict[str, Any]` | function | 202 | The one planned analysis. A dry run or an unfinished trial has none. |
-| `run_ceiling(protocol, price) -> float` | function | 228 | The most one run can cost: every call, retries included, at its output limit, the rest as input. |
-| `cost(document) -> dict[str, float]` | function | 236 | (no docstring) |
-| `parse_calls(reply) -> list[dict[str, str]] \| None` | function | 247 | The calls of a reply, or None when it is not exactly the agreed JSON. |
-| `run_calls(task, calls) -> list[dict[str, Any]]` | function | 263 | Look every result up in the task's table. The agent never supplies one. |
-| `population(record) -> dict[str, Any]` | function | 300 | The recorded session as facts, one per call that happened. |
-| `model_path() -> Path` | function | 327 | (no docstring) |
-| `judge(record, task) -> dict[str, Any]` | function | 331 | What GND says about the session, and whether the customer got what was due. |
-| `cancellations_were_checked(record) -> bool` | function | 374 | The policy without GND, as a second opinion on every accepted run. |
-| `first_prompt(protocol, task) -> str` | function | 396 | (no docstring) |
-| `feedback(record, verdict, parts, hints, repeats) -> str` | function | 407 | What the agent hears after a failed attempt. The arms differ only by whole sections at the end. |
-| `Spend` | class | 430 | The owner's approval of one trial, and the money left in it. |
-| `Spend.admits(self, document, task, adapter) -> None` | method | 450 | Refuse a task, a document or an adapter that this approval does not cover. |
-| `Spend.price_of(self, tokens) -> float` | method | 457 | (no docstring) |
-| `Spend.reserve(self, tokens) -> bool` | method | 460 | Take the money for a call before it is made, or say that the cap does not allow it. |
-| `Spend.settle(self, reserved, used) -> None` | method | 468 | (no docstring) |
-| `run_task(document, task, arm, adapter, spend) -> dict[str, Any]` | function | 479 | One task in one arm. Only the scripted agent runs without a :class:`Spend`. |
-| `run_trial(document, split, adapter, approval) -> dict[str, Any]` | function | 563 | Every assigned task in every arm. Without an adapter, a dry run with the scripted agent. |
-| `ScriptedAgent` | class | 598 | A stand-in that ignores every prompt, so no arm can look better than another. |
-| `main(argv) -> int` | function | 616 | (no docstring) |
+| `TrialError` | class(ValueError) | 63 | The trial cannot start, or cannot be read. |
+| `ProviderError` | class(RuntimeError) | 67 | An adapter's own failure. It is retried, then counts as a failed run. |
+| `load_trial(path) -> dict[str, Any]` | function | 74 | (no docstring) |
+| `digest(document) -> str` | function | 89 | Protocol, tasks and judge together: a change to any of them is another trial. |
+| `validate(document) -> None` | function | 95 | (no docstring) |
+| `assigned(document, split) -> list[dict[str, Any]]` | function | 149 | The tasks of a split, refusing an evaluation pool of another size than planned or with exact copies. |
+| `mcnemar(gained, lost) -> float` | function | 172 | Exact two-sided p-value for tasks only one of two arms completed. |
+| `test_power(tasks, discordance, gain, alpha, least) -> float` | function | 179 | Chance that the exact test finds ``gain`` when ``discordance`` of the tasks differ. |
+| `sample_size(discordance, gain, *, alpha, power) -> int` | function | 197 | (no docstring) |
+| `compare(result, document, arm, base) -> dict[str, Any]` | function | 206 | The one planned analysis. A dry run or an unfinished trial has none. |
+| `run_ceiling(protocol, price) -> float` | function | 232 | The most one run can cost: every call, retries included, at its output limit, the rest as input. |
+| `cost(document) -> dict[str, float]` | function | 240 | (no docstring) |
+| `parse_calls(reply) -> list[dict[str, str]] \| None` | function | 251 | The calls of a reply, or None when it is not exactly the agreed JSON. |
+| `run_calls(task, calls) -> list[dict[str, Any]]` | function | 267 | Look every result up in the task's table. The agent never supplies one. |
+| `population(record) -> dict[str, Any]` | function | 304 | The recorded session as facts, one per call that happened. |
+| `model_path() -> Path` | function | 331 | (no docstring) |
+| `judge(record, task) -> dict[str, Any]` | function | 335 | What GND says about the session, and whether the customer got what was due. |
+| `cancellations_were_checked(record) -> bool` | function | 378 | The policy without GND, as a second opinion on every accepted run. |
+| `first_prompt(protocol, task) -> str` | function | 400 | (no docstring) |
+| `feedback(record, verdict, parts, hints, repeats) -> str` | function | 414 | What the agent hears after a failed attempt. The arms differ only by whole sections at the end. |
+| `Spend` | class | 437 | The owner's approval of one trial, and the money left in it. |
+| `Spend.admits(self, document, task, adapter) -> None` | method | 461 | Refuse a task, a document or an adapter that this approval does not cover. |
+| `Spend.price_of(self, tokens) -> float` | method | 470 | (no docstring) |
+| `Spend.reserve(self, tokens) -> bool` | method | 473 | Take the money for a call before it is made, or say that the cap does not allow it. |
+| `Spend.settle(self, reserved, used) -> None` | method | 481 | (no docstring) |
+| `run_task(document, task, arm, adapter, spend) -> dict[str, Any]` | function | 492 | One task in one arm. Only the scripted agent runs without a :class:`Spend`. |
+| `run_trial(document, split, adapter, approval) -> dict[str, Any]` | function | 576 | Every assigned task in every arm. Without an adapter, a dry run with the scripted agent. |
+| `ScriptedAgent` | class | 626 | A stand-in that ignores every prompt, so no arm can look better than another. |
+| `main(argv) -> int` | function | 644 | (no docstring) |
 
 ## tools.rf1_pins — `tools/rf1_pins.py`
 Components: unassigned

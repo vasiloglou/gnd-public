@@ -501,6 +501,8 @@ validation, and a report whose findings are missing or do not match its totals.
 | Field | Meaning |
 |---|---|
 | `exit_code` | The check's own code. An empty `hints` list with code 1 is still a failure |
+| `audience`, `model_digest`, `report_sha256` | Who the document is for, and the model and report it was made from |
+| `kind`, `modality` | The kind of finding, and whether the rule is a strict or a soft one |
 | `key` | What failed, without the step number, so it stays the same when a plan changes |
 | `state` | `violated` for a `fail` or `warning`. `undecided` for `unchecked`: evidence is missing, and nothing is known to be wrong |
 | `where` | The part of the report, with step and operation for a walk, and the reason for an undecided result |

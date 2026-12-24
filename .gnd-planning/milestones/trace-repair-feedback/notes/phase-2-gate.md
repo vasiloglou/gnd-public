@@ -34,3 +34,9 @@ The entry check for phase 2 exited 0 before the implementation and before these 
 r5 tightens the same points where [the second review](reviews/phase-2-r2/FINDINGS.md) broke them. Goal, arms, sizes, budgets and the approved spend of 0 are unchanged. Delegated (auto=true) approved these bytes. No third review is authorized, so no reviewer has read these repairs.
 
     56ed02232ed5824dac4320cda4733accfbd91ba2ddb15e50a7b135cae3f51c32  phase-2-spec.md
+
+## Amendment after the readiness panel, December 23, 2026
+
+r6 fixes decisions that [the panel](reviews/readiness-r1/FINDINGS.md) found open: one run per approval, the call settings (effort medium, no system prompt), a first prompt that states the attempts, and the measures of the secondary outcomes. Goal, arms, sizes, budgets and the approved spend of 0 are unchanged. Delegated (auto=true) approved these bytes. No reviewer has read these repairs.
+
+    22b061440c03a2f1a40210b5db95423f428511e3e502f26e496673960f2f15c1  phase-2-spec.md

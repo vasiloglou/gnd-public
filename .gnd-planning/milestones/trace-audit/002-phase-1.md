@@ -122,7 +122,7 @@ Trace rules are not evaluated yet. A log for a model with trace rules is refused
 
 - The dynamic coverage gate of walks reads a `fact_type` inside provenance as a use and refuses the walk. Main does the same. Who fixes it?
 - The report schema does not know redacted facts in `computed_post`. Schema 1 walks have the same gap. Who fixes it?
-- X4: a compliant session with a snapshot rule over a computed relation still exits 4. The owner should confirm the deferral; phase 3 documents it.
+- X4: a compliant session with a snapshot rule over a computed relation still exits 4. The owner should confirm the deferral; phase 3 documents it. *Corrected December 24, 2026:* such a session exits 0 if `covers` lists the computed relation and its inputs, with their rows at the start. See 004-phase-3.md.
 - Size: 1,330 added lines of Python against an estimate of 500 to 1,100, and 4,376 fixture lines against 300 to 900. The fixture files are pretty-printed. Phase 2 writes one case per line.
 
 ## Refuted premises

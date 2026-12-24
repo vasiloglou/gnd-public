@@ -44,7 +44,7 @@ evidence:
   - path: .gnd-planning/milestones/trace-audit/001-plan-gate.md
     sha256: e5096887bb6d985a113719a0457fc413e0b160df2798aaaecc5557f5a9d9c73f
   - path: .gnd-planning/milestones/trace-audit/002-phase-1.md
-    sha256: eb774535437a2097e96ee80f3180ea19df43aa1662cb7aa89347bb8940409502
+    sha256: ef2a71c1e7407cceae1018efc2498e4ece7689d2a20ff30c38cf540b0b4a57c9
   - path: .gnd-planning/milestones/trace-audit/003-phase-2.md
     sha256: e4585993153faffc640e8526c1d696949bbc35e55ae86a3dcbf5b543c9c4defa
   - path: .gnd-planning/milestones/trace-audit/004-phase-3.md

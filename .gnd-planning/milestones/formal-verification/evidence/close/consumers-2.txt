@@ -1,0 +1,4 @@
+$ uv run pytest -q tests/test_documentation_tutorials.py -k bookrec or expense or walkthrough or release --tb=short
+.....                                                                    [100%]
+5 passed, 105 deselected in 116.63s (0:01:56)
+exit 0

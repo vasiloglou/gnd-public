@@ -1,0 +1,6 @@
+$ uv run python tools/run_tutorials.py --group runtime-lean --lane lean
+scenario.md: selected executable blocks passed
+lean.md: selected executable blocks passed
+Native lanes executed: lean
+22 tutorial blocks passed
+exit 0

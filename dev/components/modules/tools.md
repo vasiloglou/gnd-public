@@ -672,6 +672,41 @@ Render a recorded session as an animated SVG replay, in the hero figure's visual
 | `transcript(lines) -> str` | function | 215 | (no docstring) |
 | `main() -> int` | function | 219 | (no docstring) |
 
+## tools.repair_trial — `tools/repair_trial.py`
+Components: unassigned
+The repair-hint trial: its fixed protocol, its cost and a dry run without a model.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `TrialError` | class(ValueError) | 50 | The trial cannot start, or cannot be read. |
+| `ProviderError` | class(RuntimeError) | 54 | An adapter's own failure. It is retried, then counts as a failed run. |
+| `load_trial(path) -> dict[str, Any]` | function | 61 | (no docstring) |
+| `digest(document) -> str` | function | 67 | Protocol and tasks together: a changed task is another trial. |
+| `validate(document) -> None` | function | 73 | (no docstring) |
+| `assigned(document, split) -> list[dict[str, Any]]` | function | 113 | The tasks of a split, refusing an evaluation pool that is too small. |
+| `mcnemar(gained, lost) -> float` | function | 133 | Exact two-sided p-value for tasks only one of two arms completed. |
+| `test_power(tasks, discordance, gain, alpha) -> float` | function | 140 | Chance that the exact test finds ``gain`` when ``discordance`` of the tasks differ. |
+| `sample_size(discordance, gain, *, alpha, power) -> int` | function | 154 | (no docstring) |
+| `compare(result, document, arm, base) -> dict[str, Any]` | function | 163 | The one planned analysis. A dry run or an unfinished trial has none. |
+| `run_ceiling(protocol, price) -> float` | function | 185 | The most one run can cost: every output token used, the rest of the run as input. |
+| `cost(document) -> dict[str, float]` | function | 192 | (no docstring) |
+| `parse_calls(reply) -> list[dict[str, str]] \| None` | function | 202 | The calls of a reply, or None when it is not exactly the agreed JSON. |
+| `run_calls(task, calls) -> list[dict[str, Any]]` | function | 218 | Look every result up in the task's table. The agent never supplies one. |
+| `population(record) -> dict[str, Any]` | function | 249 | The recorded session as facts, one per call that happened. |
+| `model_path() -> Path` | function | 276 | (no docstring) |
+| `judge(record, task) -> dict[str, Any]` | function | 280 | What GND says about the session, and whether the customer got what was due. |
+| `cancellations_were_checked(record) -> bool` | function | 302 | The policy without GND, as a second opinion on every accepted run. |
+| `first_prompt(protocol, task) -> str` | function | 324 | (no docstring) |
+| `feedback(record, verdict, parts, hints, repeats) -> str` | function | 335 | What the agent hears after a failed attempt. The arms differ only by whole sections at the end. |
+| `Spend` | class | 358 | Money left. A call is reserved at its ceiling before it is made. |
+| `Spend.price_of(self, tokens_in, tokens_out) -> float` | method | 364 | (no docstring) |
+| `Spend.allows(self, tokens_in, tokens_out) -> bool` | method | 369 | (no docstring) |
+| `run_task(document, task, arm, adapter, spend) -> dict[str, Any]` | function | 379 | (no docstring) |
+| `authorize(document, split, approval) -> Spend` | function | 442 | Refuse a run with a real model unless the owner approved exactly this one. |
+| `run_trial(document, split, adapter, approval) -> dict[str, Any]` | function | 457 | Every assigned task in every arm. Without an adapter, a dry run with the scripted agent. |
+| `ScriptedAgent` | class | 491 | A stand-in that ignores every prompt, so no arm can look better than another. |
+| `main(argv) -> int` | function | 507 | (no docstring) |
+
 ## tools.rf1_pins — `tools/rf1_pins.py`
 Components: unassigned
 RF1 characterization-pin tool (code-refactoring milestone, phase RF1).
@@ -746,5 +781,5 @@ Execute explicitly marked, trusted repository tutorial blocks as written.
 | `require_runtime(lane, python, env) -> dict` | function | 83 | (no docstring) |
 | `run_pages(pages, cwd, python, lane, *, receipts, group) -> int` | function | 122 | (no docstring) |
 | `groups(root) -> dict[str, list[Path]]` | function | 200 | (no docstring) |
-| `selected(name, group, extras_scope) -> bool` | function | 243 | Whether group NAME runs under --group GROUP and --extras-scope EXTRAS_SCOPE. |
-| `main()` | function | 250 | (no docstring) |
+| `selected(name, group, extras_scope) -> bool` | function | 244 | Whether group NAME runs under --group GROUP and --extras-scope EXTRAS_SCOPE. |
+| `main()` | function | 251 | (no docstring) |

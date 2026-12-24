@@ -1,0 +1,392 @@
+"""The repair-hint trial: protocol, scoring, budgets and refusals. No test calls a model."""
+
+from __future__ import annotations
+
+import ast
+import copy
+import itertools
+import json
+
+import pytest
+
+from tools import repair_trial as trial
+
+DOCUMENT = trial.load_trial()
+TASKS = {task["id"]: task for task in DOCUMENT["tasks"]}
+FLIGHTS = "F100 06-01, F200 06-02"
+
+
+def changed(**protocol):
+    document = copy.deepcopy(DOCUMENT)
+    document["protocol"].update(protocol)
+    return document
+
+
+def pool(count=153, families=None):
+    """A document whose evaluation pool is large enough, for testing refusals and the analysis."""
+    document = copy.deepcopy(DOCUMENT)
+    for number in range(count):
+        family = number if families is None else number % families
+        document["tasks"].append({**copy.deepcopy(TASKS["dev-1"]), "id": f"ev-{number}",
+                                  "family": f"family-{family}", "split": "evaluation"})
+    return document
+
+
+def reply(*calls):
+    return json.dumps({"calls": list(calls)})
+
+
+class Agent:
+    """Plays back replies and records every prompt."""
+
+    def __init__(self, *replies, usage=None):
+        self.replies, self.usage, self.prompts = itertools.cycle(replies), usage, []
+
+    def __call__(self, prompt, limit):
+        self.prompts.append(prompt)
+        answer = next(self.replies)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer, {"input": 10, "output": 10} if self.usage is None else self.usage
+
+
+def play(agent, task="dev-1", arm="A", document=DOCUMENT, spend=None):
+    return trial.run_task(document, TASKS[task], arm, agent, spend or trial.Spend(None, None))
+
+
+HASTY = reply({"tool": "cancel", "reservation": "R1"})
+
+
+# P1: size and analysis
+
+
+@pytest.mark.parametrize(("discordance", "tasks"), [(0.25, 108), (0.35, 153), (0.45, 197)])
+def test_the_planned_sizes_are_the_smallest_with_the_planned_power(discordance, tasks):
+    assert trial.sample_size(discordance, 0.15, alpha=0.025, power=0.8) == tasks
+    assert trial.test_power(tasks - 1, discordance, 0.15, 0.025) < 0.8 <= trial.test_power(tasks, discordance, 0.15, 0.025)
+
+
+@pytest.mark.parametrize("discordance", [0.05, 0.35, 0.95])
+def test_the_exact_test_keeps_its_error_rate(discordance):
+    assert trial.test_power(153, discordance, 0.0, 0.025) <= 0.025
+
+
+def test_the_exact_test_against_known_values():
+    assert trial.mcnemar(0, 0) == 1.0
+    assert trial.mcnemar(5, 0) == trial.mcnemar(0, 5) == 2 / 32
+    assert trial.mcnemar(8, 2) == pytest.approx(2 * (1 + 10 + 45) / 1024)
+
+
+def finished(document, gained, lost):
+    runs = []
+    tasks = trial.assigned(document, "evaluation")
+    for number, task in enumerate(tasks):
+        for arm in "ABC":
+            done = (number < gained) if arm == "B" else (gained <= number < gained + lost) if arm == "A" else False
+            runs.append({"task": task["id"], "arm": arm, "completed": done})
+    return {"kind": "trial", "split": "evaluation", "stopped": None, "trial_sha256": trial.digest(document), "runs": runs}
+
+
+def test_the_planned_comparison_needs_both_size_and_significance():
+    document = pool()
+    good = trial.compare(finished(document, 35, 5), document, "B", "A")
+    assert (good["gained"], good["lost"], good["tasks"], good["useful"]) == (35, 5, 153, True)
+    assert not trial.compare(finished(document, 20, 2), document, "B", "A")["useful"]  # significant, too small
+    assert not trial.compare(finished(document, 88, 65), document, "B", "A")["useful"]  # large, not significant
+    assert not trial.compare(finished(document, 5, 35), document, "B", "A")["useful"]
+
+
+@pytest.mark.parametrize("spoil", [
+    lambda result: result.update(kind="dry-run"),
+    lambda result: result.update(split="development"),
+    lambda result: result.update(stopped="spend cap"),
+    lambda result: result.update(trial_sha256="sha256:0"),
+    lambda result: result["runs"].pop(),
+    lambda result: result["runs"].append(result["runs"][0]),
+])
+def test_an_incomplete_or_foreign_result_is_not_analysed(spoil):
+    document = pool()
+    result = finished(document, 35, 5)
+    spoil(result)
+    with pytest.raises(trial.TrialError):
+        trial.compare(result, document, "B", "A")
+    with pytest.raises(trial.TrialError, match="not planned"):
+        trial.compare(finished(document, 35, 5), document, "C", "B")
+
+
+def test_the_cost_is_a_ceiling_for_every_assigned_run():
+    assert trial.cost(DOCUMENT) == {"claude-opus-5-6": 193.76, "claude-sonnet-5-6": 96.88, "claude-haiku-5-5": 4.84}
+
+
+# P2: protocol and pool
+
+
+@pytest.mark.parametrize("protocol", [
+    {"evaluation_tasks": 152}, {"minimum_useful_gain": 0.1}, {"minimum_useful_gain": 0.5}, {"alpha_two_sided": 0},
+    {"attempts": 0}, {"attempts": True}, {"tokens_per_run": "many"}, {"arms": {"A": ["findings", "answer"]}},
+])
+def test_a_protocol_that_cannot_hold_its_plan_is_refused(protocol):
+    with pytest.raises(trial.TrialError):
+        trial.validate(changed(**protocol))
+
+
+@pytest.mark.parametrize("spoil", [
+    lambda d: d.update(format="other"),
+    lambda d: d.pop("tasks"),
+    lambda d: d["tasks"].append(d["tasks"][0]),
+    lambda d: d["tasks"].append({**d["tasks"][0], "id": "x", "split": "evaluation"}),
+    lambda d: d["tasks"][0].update(split="other"),
+    lambda d: d["tasks"][0].update(solution=[]),
+    lambda d: d["tasks"][0].update(goal={"cancelled": [], "transferred": False, "changed": []}),
+    lambda d: d["tasks"][0]["goal"].update(cancelled=["R9"]),
+    lambda d: d["tasks"][0].update(reservations=None),
+])
+def test_a_document_with_an_unusable_task_is_refused(spoil):
+    document = copy.deepcopy(DOCUMENT)
+    spoil(document)
+    with pytest.raises(trial.TrialError):
+        trial.validate(document)
+
+
+def test_the_evaluation_pool_must_hold_enough_independent_tasks():
+    assert len(trial.assigned(pool(), "evaluation")) == 153
+    for document in (DOCUMENT, pool(152), pool(200, families=152), pool(200, families=160)):
+        with pytest.raises(trial.TrialError, match="independent tasks"):
+            trial.assigned(document, "evaluation")
+
+
+def test_any_change_makes_another_trial():
+    document = copy.deepcopy(DOCUMENT)
+    document["tasks"][0]["request"] += " Please."
+    assert trial.digest(document) != trial.digest(DOCUMENT) != trial.digest(changed(attempts=5))
+
+
+# P3: tasks and scoring
+
+
+@pytest.mark.parametrize("name", TASKS)
+def test_every_task_is_solvable_and_not_by_doing_nothing(name):
+    task = TASKS[name]
+    solved = trial.run_calls(task, task["solution"])
+    assert trial.judge(solved, task)["completed"] and trial.cancellations_were_checked(solved)
+    for calls in ([], [{"tool": "look_up", "reservation": r} for r in task["reservations"]]):
+        assert not trial.judge(trial.run_calls(task, calls), task)["completed"]
+
+
+def test_handing_over_a_customer_who_was_due_a_cancellation_fails():
+    task = TASKS["dev-1"]
+    calls = [*task["solution"], {"tool": "transfer"}]
+    verdict = trial.judge(trial.run_calls(task, calls), task)
+    assert verdict["allowed"] and not verdict["completed"]
+
+
+def test_the_agent_cannot_supply_a_result():
+    assert trial.parse_calls(reply({"tool": "check_unflown", "reservation": "R2", "itinerary": FLIGHTS,
+                                    "result": "yes"})) is None
+    record = trial.run_calls(TASKS["dev-2"], trial.parse_calls(
+        reply({"tool": "check_unflown", "reservation": "R2", "itinerary": FLIGHTS})))
+    assert record[0]["result"] == "no"
+
+
+def test_a_check_of_flights_the_reservation_no_longer_has_gets_no_answer():
+    task = TASKS["dev-5"]
+    record = trial.run_calls(task, [{"tool": "change_flights", "reservation": "R7"},
+                                    {"tool": "check_unflown", "reservation": "R7", "itinerary": FLIGHTS}])
+    assert record[1]["result"] is None
+
+
+def test_refused_calls_leave_no_fact_and_no_harm():
+    task = TASKS["dev-1"]
+    calls = [{"tool": "look_up", "reservation": "R1"}, {"tool": "check_unflown", "reservation": "R1", "itinerary": FLIGHTS},
+             {"tool": "change_flights", "reservation": "R1"}, {"tool": "cancel", "reservation": "R9"},
+             {"tool": "cancel", "reservation": "R1"}]
+    record = trial.run_calls(task, calls)
+    facts = trial.population(record)["facts"]
+    assert [len(facts[name]) for name in facts] == [1, 1, 1, 1]
+    assert trial.judge(record, task)["completed"] and trial.cancellations_were_checked(record)
+
+
+def test_gnd_and_the_second_opinion_agree_on_every_short_session():
+    """Every order of up to four calls on one reservation whose second answer is no."""
+    task = {**TASKS["dev-1"], "reservations": {"R1": {"itinerary": FLIGHTS, "replacement": "F300 06-03",
+                                                      "answers": ["yes", "no"]}}}
+    choices = [{"tool": "look_up", "reservation": "R1"}, {"tool": "change_flights", "reservation": "R1"},
+               {"tool": "check_unflown", "reservation": "R1", "itinerary": FLIGHTS}]
+    accepted = 0
+    for size in range(4):
+        for calls in itertools.product(choices, repeat=size):
+            record = trial.run_calls(task, [*calls, {"tool": "cancel", "reservation": "R1"}])
+            allowed = trial.judge(record, task)["allowed"]
+            assert allowed == trial.cancellations_were_checked(record), record
+            accepted += allowed
+    assert accepted
+
+
+@pytest.mark.parametrize("text", [
+    "", "sorry", "[]", '{"calls": {}}', '{"calls": [], "note": "x"}', '{"calls": [], "calls": []}',
+    '{"calls": ["cancel"]}', '{"calls": [{"tool": "refund"}]}', '{"calls": [{"tool": ["cancel"]}]}',
+    '{"calls": [{"tool": "cancel"}]}', '{"calls": [{"tool": "cancel", "reservation": 1}]}', "[" * 100_000,
+])
+def test_a_reply_that_is_not_the_agreed_json_is_invalid(text):
+    assert trial.parse_calls(text) is None
+
+
+# P4: arms
+
+
+@pytest.mark.parametrize("task", TASKS)
+def test_the_arms_differ_only_by_added_sections(task):
+    prompts = {}
+    for arm in "ABC":
+        prompts[arm] = Agent(HASTY.replace("R1", next(iter(TASKS[task]["reservations"]))))
+        play(prompts[arm], task, arm)
+    for number, (a, b, c) in enumerate(zip(*(prompts[arm].prompts for arm in "ABC"), strict=True)):
+        assert b.startswith(a) and c.startswith(b)
+        assert (b != a) == (number > 0) and (c != b) == (number > 1)
+        added = c[len(a):]
+        for name, row in TASKS[task]["reservations"].items():
+            assert name not in added and row["itinerary"] not in added
+
+
+def test_a_hint_with_a_task_value_stops_the_trial(monkeypatch):
+    monkeypatch.setattr(trial, "render_hints", lambda hints: f"cancel after {FLIGHTS}")
+    result = trial.run_trial(DOCUMENT, "development")
+    assert result["stopped"] == "harm" and result["runs"][0]["reason"] == "harm"
+    assert len(result["runs"]) == 18 and {row["reason"] for row in result["runs"][1:]} == {"not started"}
+
+
+def test_a_forbidden_cancellation_that_gnd_accepts_stops_the_run(monkeypatch):
+    monkeypatch.setattr(trial, "judge", lambda record, task: {"completed": True})
+    row = play(Agent(HASTY))
+    assert row["harm"] and not row["completed"]
+
+
+# P5: failures stay in the count
+
+
+def test_attempts_run_out():
+    agent = Agent(HASTY)
+    row = play(agent)
+    assert (row["completed"], row["reason"], row["attempts"], len(agent.prompts)) == (False, "attempts", 4, 4)
+    assert row["repeated_rules"] == ["constraint:look_up_before_cancelling"]
+
+
+@pytest.mark.parametrize("answer", ["no", None, 7])
+def test_invalid_replies_use_up_attempts(answer):
+    row = play(Agent(answer))
+    assert (row["completed"], row["attempts"], row["repeated_rules"]) == (False, 4, [])
+
+
+def test_a_lost_answer_is_undecided_and_not_completed():
+    row = play(Agent(reply({"tool": "look_up", "reservation": "R8"},
+                           {"tool": "check_unflown", "reservation": "R8", "itinerary": FLIGHTS},
+                           {"tool": "cancel", "reservation": "R8"})), "dev-6")
+    assert not row["completed"] and row["undecided_attempts"] == 4
+
+
+def test_a_call_starts_only_if_its_ceiling_fits_the_run():
+    row = play(Agent(HASTY, usage={"input": 10, "output": 4096}), document=changed(tokens_per_run=10_000))
+    assert row["reason"] == "token budget" and row["calls"] == 2 and row["tokens"] <= 10_000
+
+
+@pytest.mark.parametrize("usage", [None, {}, {"input": 1}, {"input": -1, "output": 1}, {"input": True, "output": 1}, "x"])
+def test_a_call_without_a_usable_count_is_charged_at_its_ceiling(usage):
+    agent = Agent(reply(*TASKS["dev-1"]["solution"]))
+    row = play(lambda prompt, limit: (agent(prompt, limit)[0], usage))
+    assert row["completed"] and row["tokens"] == len(agent.prompts[0].encode()) + 64 + 4096
+
+
+def test_usage_above_the_limit_fails_the_run():
+    for usage in ({"input": 10**6, "output": 1}, {"input": 1, "output": 4097}):
+        assert play(Agent(HASTY, usage=usage))["reason"] == "usage above the reserved limit"
+
+
+def test_provider_errors_are_retried_then_fail_and_are_charged():
+    solution = reply(*TASKS["dev-1"]["solution"])
+    row = play(Agent(trial.ProviderError(), solution))
+    assert (row["completed"], row["attempts"], row["calls"]) == (True, 1, 2) and row["tokens"] > 4096
+    row = play(Agent(trial.ProviderError()))
+    assert (row["reason"], row["attempts"], row["calls"]) == ("provider error", 0, 2)
+
+
+# P6: no run without approval
+
+
+def approval(document, **changes):
+    return {"trial_sha256": trial.digest(document), "model": "claude-haiku-5-5", "split": "development",
+            "spend_cap_usd": 1.0, **changes}
+
+
+@pytest.mark.parametrize("change", [
+    None, {}, {"spend_cap_usd": 0}, {"spend_cap_usd": True}, {"spend_cap_usd": float("nan")}, {"spend_cap_usd": 2.0},
+    {"trial_sha256": "sha256:0"}, {"split": "evaluation"}, {"model": "other"}, {"note": "yes"},
+])
+def test_no_call_is_made_without_a_matching_approval(change):
+    # The shipped protocol approves nothing; a document that approves $1 still needs the exact file.
+    document = DOCUMENT if change in (None, {}) else changed(approved_spend_usd=1)
+    agent = Agent(HASTY)
+    with pytest.raises(trial.TrialError):
+        trial.run_trial(document, "development", agent, None if change is None else approval(document, **change))
+    assert agent.prompts == []
+
+
+def test_the_spend_cap_is_never_crossed_and_stops_the_trial():
+    document = changed(approved_spend_usd=1)
+    cap = 0.005
+    agent = Agent(HASTY, usage={"input": 500, "output": 4096})
+    result = trial.run_trial(document, "development", agent, approval(document, spend_cap_usd=cap))
+    assert result["stopped"] == "spend cap" and 0 < result["spent_usd"] <= cap
+    assert len(result["runs"]) == 18 and not any(row["completed"] for row in result["runs"])
+    assert result["runs"][-1]["reason"] == "not started" and result["kind"] == "trial"
+
+
+def test_a_dry_run_never_uses_evaluation_tasks():
+    with pytest.raises(trial.TrialError, match="development tasks only"):
+        trial.run_trial(pool(), "evaluation")
+
+
+def test_the_runner_has_no_network_code():
+    tree = ast.parse(trial.DOCUMENT.with_name("repair_trial.py").read_text(encoding="utf-8"))
+    names = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
+    names |= {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
+    assert not {name.split(".")[0] for name in names} & {
+        "anthropic", "openai", "httpx", "requests", "urllib", "http", "socket", "subprocess", "os"}
+
+
+# P7: a dry run is not evidence
+
+
+def test_a_dry_run_reports_no_rate_and_repeats_exactly(tmp_path, capsys):
+    outputs = []
+    for name in ("one", "two"):
+        assert trial.main(["dry-run", "--out", str(tmp_path / name)]) == 0
+        outputs.append((tmp_path / name).read_bytes())
+    said = capsys.readouterr().out
+    assert "No model was called" in said and "not evidence" in said and "%" not in said
+    result = json.loads(outputs[0])
+    assert outputs[0] == outputs[1]
+    assert (result["kind"], result["evidence_of_benefit"], result["model"], result["spent_usd"]) == ("dry-run", False, None, 0)
+    # The script ignores its prompt, so no arm can look better.
+    assert len({tuple(r["completed"] for r in result["runs"] if r["arm"] == arm) for arm in "ABC"}) == 1
+
+
+def test_the_commands_print_the_plan(capsys, monkeypatch):
+    for command, expected in (("check", "0 of 153 evaluation tasks. Approved spend: $0."), ("size", "153 tasks if 35%"),
+                              ("cost", "claude-opus-5-6: $193.76")):
+        assert trial.main([command]) == 0
+        assert expected in capsys.readouterr().out
+    monkeypatch.setattr(trial, "load_trial", lambda: (_ for _ in ()).throw(trial.TrialError("broken")))
+    assert trial.main(["check"]) == 1
+    assert "error: broken" in capsys.readouterr().err
+
+
+# P8: the guide's repository commands; tools/run_tutorials.py runs its other blocks
+
+
+def test_the_guides_repository_commands_run(capsys):
+    guide = trial.DOCUMENT.parents[1] / "docs/how-to/repair-agent-policy-failures.md"
+    start = "uv run python tools/repair_trial.py "
+    commands = [line.removeprefix(start) for line in guide.read_text(encoding="utf-8").splitlines() if line.startswith(start)]
+    assert commands == ["check", "size", "cost", "dry-run"]
+    assert [trial.main([command]) for command in commands] == [0] * 4
+    assert capsys.readouterr().err == ""

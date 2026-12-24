@@ -471,7 +471,8 @@ them. Under `customer` the function returns the redacted view. The
     feedback do not use them.
 
 A hint says which rule failed and quotes the policy sentence that the rule's
-author recorded:
+author recorded. The guide [Tell an agent which policy rule it broke](../how-to/repair-agent-policy-failures.md)
+shows the whole path:
 
 <!-- gnd-run expect=0 -->
 ```python

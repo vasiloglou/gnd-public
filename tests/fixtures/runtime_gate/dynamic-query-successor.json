@@ -1,8 +1,8 @@
 {
  "schema_version": 1,
  "reason": "The runtime gate reads the fields of a checker report, a journal entry and its own settings. None of these is a model document.",
- "predecessor": "tests/fixtures/ontology-from-questions/successors/consolidation-history-dynamic-query-successor.json",
- "predecessor_sha256": "0c5deeb63b9a8070ebe0878a01aefe211e4c7b4040028c8a34d147f72d1fc6af",
+ "predecessor": ".gnd-planning/milestones/trace-audit/evidence/phase-2/dynamic-query-successor.json",
+ "predecessor_sha256": "4e8e4a67c61ae26076463f4d80e1e8ffd18daff15d7706938f6a404523a05d6c",
  "removed": [],
  "added": [
   [
@@ -498,6 +498,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10415,
- "result_occurrences": 12903
+ "result_distinct_rows": 10636,
+ "result_occurrences": 13142
 }

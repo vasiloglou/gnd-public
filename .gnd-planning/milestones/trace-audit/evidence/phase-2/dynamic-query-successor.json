@@ -1,0 +1,894 @@
+{
+ "schema_version": 1,
+ "reason": "trace-audit phase-2: call logs, trace rules and the refusal of trace models",
+ "predecessor": ".gnd-planning/milestones/trace-audit/evidence/phase-1/dynamic-query-successor.json",
+ "predecessor_sha256": "c111a119b0ac1a2699906cf09672a026d3131e6b0a08cbfaa224d48ac90f1bb2",
+ "removed": [
+  [
+   "src/gnd/trace_service.py",
+   "_trace_block",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_trace_block",
+   "list[dict[str, Any]]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/trace_log.py",
+   "CallLog",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "<module>",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_Obligation",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_Why",
+   "list[Call]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_Why",
+   "list[Entry]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_Why",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "Callable[[], None]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "Callable[[dict[str, Any], Call], Entry]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "dict[Any, dict[str, _Obligation]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "dict[Any, list[Call]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "dict[str, Callable[[dict[str, Any], Call], Entry]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "dict[str, _Obligation]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "dict[str, set[Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "dict[str, set[tuple[str, ...]]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "dict[tuple[str, str, Any], list[Call]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "dict[tuple[str, str, Any], list[dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "dict[tuple[str, str], _Obligation]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "list[Call]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "list[Entry]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "list[tuple[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "self._compared[part['op']]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "self.listed[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "self.start[fact_type, role, identity_key(value)]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "set[Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "set[tuple[str, ...]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "tuple[str, str, Any]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "__init__",
+   "tuple[str, str]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_applies",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_applies",
+   "call.bindings[name]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_by_call",
+   "dict[str, list[str]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_by_call",
+   "list[Entry]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_by_call",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_by_call",
+   "list[tuple[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_by_call",
+   "tuple[str, str]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_changes",
+   "Iterator[tuple[str, str, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_changes",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_changes",
+   "effect[kind]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_changes",
+   "tuple[str, str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_close",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_close",
+   "self._waiting[key]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_current",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_current",
+   "list[Call]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_current",
+   "list[Entry]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_current",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_current",
+   "tuple[bool | None, list[Call]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_decide",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_decide",
+   "self._judges[rule['type']]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_finding",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_finding",
+   "calls[call_id]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_index",
+   "call.bindings[name]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_index",
+   "tuple[Any, ...]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_index",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_invalidated",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_judge_earlier",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_judge_earlier",
+   "list[Call]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_judge_earlier",
+   "tuple[int, str, list[Call]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_judge_later_at_end",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_judge_later_at_end",
+   "tuple[Call, _Why]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_judge_state",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_key",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_key",
+   "tuple[Any, ...]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_leaves",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_matching",
+   "Iterator[Call]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_matching",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_matching",
+   "self._calls.get((part['op'], names, _wanted(part, trigger)), [])",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_message",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_message",
+   "_CAUSES[found['cause']]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_message",
+   "_REASONS[found['reason_code']]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_of",
+   "Iterator[Call]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_of",
+   "self._calls.get((operation, (), ()), [])",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_one",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_one",
+   "list[Call]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_one",
+   "list[tuple[Call, bool]]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_one",
+   "tuple[Call, bool]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_one",
+   "tuple[bool | None, list[Call]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_ordered",
+   "list[Entry]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_parts",
+   "Iterator[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_parts",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_parts",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_parts",
+   "rule.get(key)",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_parts",
+   "rule[key]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_pending",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_preview",
+   "dict[str, list[Entry]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_preview",
+   "list[Entry]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_report",
+   "dict[str, list[Entry]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_report",
+   "list[Entry]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_report",
+   "place[row[0]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_report",
+   "self._rank[row[1]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_resolve",
+   "call.bindings[name]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_resolve",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_resolve",
+   "self._waiting.get((str(rule['id']), number, named), {})",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_result",
+   "(call.result or {}).get(name, _ABSENT)",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_result",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_result",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_sent",
+   "self._calls[_index(call, names)]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_sent",
+   "self._compared.get(str(call.operation['id']), ())",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_sent",
+   "self._waiting[key]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_starting",
+   "Iterator[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_starting",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_starting",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_starting",
+   "self.start.get((fact_type, role, identity_key(value)), [])",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_take",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_tests",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_tests",
+   "list[Call]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_tests",
+   "tuple[int, str, list[Call]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_touching",
+   "Iterator[Call]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_touching",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_value",
+   "((source.result if source is not None else None) or {}).get(name, _ABSENT)",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_value",
+   "trigger.bindings[name]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_waits",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_waits",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_wanted",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_wanted",
+   "part['match'][name]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_wanted",
+   "tuple[Any, ...]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "add",
+   "Iterable[Call]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "add",
+   "Iterable[Entry]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "holds",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "holds",
+   "list[Call]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "holds",
+   "self.listed[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "holds",
+   "self.roles[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "holds",
+   "tuple[bool | None, list[Call]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "named",
+   "list[Call]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "named",
+   "list[list[Call]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "named",
+   "roles[role]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "named",
+   "self.writes.get((fact_type, role, key), [])",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "pending",
+   "list[Entry]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "place",
+   "self._log.calls.get(entry['about'])",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "place",
+   "self._rank[entry['rule']]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "place",
+   "tuple[float, int]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "preview",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "preview",
+   "dict[str, list[Entry]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "preview",
+   "list[Entry]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "record",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "record",
+   "dict[str, list[Entry]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "record",
+   "list[Entry]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "record",
+   "self._findings[found:]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "record",
+   "self._not_applicable[skipped:]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "wrote",
+   "roles[role]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "wrote",
+   "self.roles[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "wrote",
+   "self.writes[key]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "check_trace",
+   "Mapping[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "check_trace",
+   "dict[str, Any]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10554,
+ "result_occurrences": 13038
+}

@@ -67,8 +67,8 @@ Reusable orchestration for one live conformance run.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ConformanceServiceResult` | class | 41 | The raw conformance claim and its command-wide process exit code. |
-| `run_conformance(model_path, project_root) -> ConformanceServiceResult` | function | 66 | Run all four conformance assertions without rendering. |
+| `ConformanceServiceResult` | class | 42 | The raw conformance claim and its command-wide process exit code. |
+| `run_conformance(model_path, project_root) -> ConformanceServiceResult` | function | 67 | Run all four conformance assertions without rendering. |
 
 ## gnd.conformance.structural — `src/gnd/conformance/structural.py`
 Components: conformance.structural

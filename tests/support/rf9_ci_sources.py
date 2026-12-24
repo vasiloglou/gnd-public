@@ -32,6 +32,8 @@ PHASE_SUCCESSORS = (
     EVIDENCE.parents[4] / '.gnd-planning/maintenance/2026-12-14-issue-440/source-successors.json',
     EVIDENCE.parents[4] / '.gnd-planning/milestones/ci-performance/evidence/source-successors.json',
     EVIDENCE.parents[4] / '.gnd-planning/maintenance/2026-12-23-process-exit-race/source-successors.json',
+    # trace-audit phase 1 (2026-12-23): validate, check and walks accept models with trace rules.
+    EVIDENCE.parents[4] / '.gnd-planning/milestones/trace-audit/evidence/phase-1/source-successors.json',
 )
 
 

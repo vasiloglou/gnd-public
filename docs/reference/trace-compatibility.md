@@ -137,7 +137,8 @@ gnd validate unknown.orm.json
 ```
 
 ```text
-ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]
+...
+ERROR at $.version: 2 is not one of [7] [jsonschema:enum]
 ```
 
 ### Programs exported by GND 0.7.8 or earlier

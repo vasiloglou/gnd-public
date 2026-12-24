@@ -9,7 +9,12 @@ from pathlib import Path
 
 from gnd import checker, disclosure
 from gnd.datafile import load_model_file, parse_failures
-from gnd.errors import ModelLoadError, ModelValidationError, PopulationLoadError
+from gnd.errors import (
+    ModelLoadError,
+    ModelValidationError,
+    PopulationLoadError,
+    TraceModelUnsupportedError,
+)
 from gnd.exits import EXIT_ILL_FORMED, EXIT_IO, EXIT_NO_INPUT
 from gnd.extension_selection import extension_request, selected_extensions
 from gnd.model import (
@@ -417,6 +422,8 @@ def run(model, rules, population, cases):
         return EXIT_IO, None, "could not read an input file"
     except RulesError as error:
         return EXIT_ILL_FORMED, None, f"rules or cases refused: {error}"
+    except TraceModelUnsupportedError as error:
+        return EXIT_ILL_FORMED, None, str(error)
     except (ModelLoadError, ModelValidationError, PopulationLoadError, *parse_failures()):
         return EXIT_ILL_FORMED, None, "invalid model, declarations, references or population"
     return code, report, None

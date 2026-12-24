@@ -1,0 +1,252 @@
+{
+  "base": "556b13c3",
+  "base_commit": "556b13c38ca7ef1859552be356d565815880d990",
+  "claims": [
+    "No reader other than validate, check and gnd.trace accepts a version 7 model, and none drops a rule or a result field silently",
+    "Schema 1 walks over models of version 1 to 6 give the same bytes as at commit 556b13c3",
+    "Any JSON value given as a log ends in exit 3 or a judged report, never in exit 70 or a traceback",
+    "No argument or result value of a log appears in a trace message, in issues or in the trace block",
+    "Every prefix of an accepted log is accepted, and start_state and step of a call do not change when the log grows",
+    "The answer key in tests/fixtures/trace-audit was committed before the reader (8740e552); one label was corrected later and the correction is right"
+  ],
+  "created": "2026-12-24T02:58:46.437322+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/trace-audit/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "8f8b1e09907dcbefb3c32bf972ab3d09886d2f951678d545a1538da05a3c906e"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-audit/evidence/phase-1/dynamic-query-successor.json",
+      "sha256": "e966ade92ed712b78d661d429fb4e926626262633657374eee7e76c8361e0ec1"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-audit/evidence/phase-1/raw-view-successors.json",
+      "sha256": "40695023ec4b893e50064aa29942480f442aa655302810d70386ed12257510e5"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-audit/evidence/phase-1/source-successors.json",
+      "sha256": "f5412b395753da37d71d9e2dfde649104d3dc2aebe8196e903f19bef514a36a4"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-audit/notes/phase-1-gate.md",
+      "sha256": "6922fa6a767be626caf32b57dc40d958f2ebef8da63322d9fec6667c2aee9946"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-audit/notes/phase-2-spec.md",
+      "sha256": "0f48dfc1f853a466d99d0470cf1027e3bf881a4af0d87a43b33dc176a154a0f7"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-audit/notes/trace-interface.md",
+      "sha256": "45d6174d75cf29e1a929097b55436b80194441c945aa71f4d66809c6704007ba"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "bada5285cfb7718b063ae43c824ad295f993a728a4d78960e4f15ea17992da0f"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "30bae937bf37e157446d0af8e12c959af6bc5b2a43deed9e58caa6d051568ccc"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "329af81ee03d8d46fed473d52c12721e492cb7cecb8a325c2db9534761a51711"
+    },
+    {
+      "path": "dev/components/modules/commands.md",
+      "sha256": "8b4e1fd32e58ce3f13c4b21e441aa46578c96a0716a84de53ef2987abaf1ba85"
+    },
+    {
+      "path": "dev/components/modules/conformance.md",
+      "sha256": "24e34dcce41d633de3ce7b1d2bb0da2ba0e68d09d0ad58c99ff7cd899ec48795"
+    },
+    {
+      "path": "dev/components/modules/export.md",
+      "sha256": "b68309907ebb15dce94a40a6f1e65f188c1e5edf68be1d565cb47d1532729fab"
+    },
+    {
+      "path": "dev/components/modules/model.md",
+      "sha256": "33e471673330169cd5d1c85052c3ab03ca534feb230e767426495ef7034dbf2f"
+    },
+    {
+      "path": "dev/components/modules/witness.md",
+      "sha256": "56d849d58516ffed572f5e4c6eedb5c7e0682f461202e9beaf48f95af2e08996"
+    },
+    {
+      "path": "src/gnd/acceptance.py",
+      "sha256": "6a4ba59ce14c062d77146ae173a21800aa2b5f5219e2919aaa75194f87001bf9"
+    },
+    {
+      "path": "src/gnd/api.py",
+      "sha256": "6d8c8f50d2f4c1857929196b70f50c1671f73b4d1a665feb66838ed55a84a58a"
+    },
+    {
+      "path": "src/gnd/checking_service.py",
+      "sha256": "b9eee4251ab47883ef126a2cf54aaacc0790cbf7a5d2bd8808d6ed3dcb847a55"
+    },
+    {
+      "path": "src/gnd/commands/checking.py",
+      "sha256": "7e7b90e65f2d1665ed955198fe91555cf617b490c1e47c0012806850f1cbbaab"
+    },
+    {
+      "path": "src/gnd/conformance/service.py",
+      "sha256": "3ffa601014bbc0232c9887564a1d5391aed07d8df80d78a58857a47b5023babe"
+    },
+    {
+      "path": "src/gnd/disclosure.py",
+      "sha256": "2b1a5db07ed2a309a014d62c4b4628a54a588ffcab51ef1d3b4e304be45a069c"
+    },
+    {
+      "path": "src/gnd/errors.py",
+      "sha256": "557e1359c622ff6e90f9cd946aae6416a97313d7a0606868a1b2ecc484264388"
+    },
+    {
+      "path": "src/gnd/export/include_roots.py",
+      "sha256": "3154c0cbec1cb8e510c6a6f009e1f3a19f528de1680887b883762c7ea706a1ab"
+    },
+    {
+      "path": "src/gnd/model/__init__.py",
+      "sha256": "023e3c903b2e0923a644406f6a1c567c8f43e7dbad4c8c105ccf4497fd7174cf"
+    },
+    {
+      "path": "src/gnd/model/_includes.py",
+      "sha256": "724a69256005da0f877b1d726ca0a278b21867582a8bb2a55e2dcee10ae4f44a"
+    },
+    {
+      "path": "src/gnd/model/_trace.py",
+      "sha256": "d9c7288f7deaa9b175f3c38a65451a52a2358953e3518b958a4837f5b150fedf"
+    },
+    {
+      "path": "src/gnd/output.py",
+      "sha256": "c9521a7d649f139aa93589e6c570f61774645a3a52f2bd193269a261e25bdb3f"
+    },
+    {
+      "path": "src/gnd/questionrules.py",
+      "sha256": "993d9a806cf9f04d161590f787447ea7da5e5a54bca904182479623600ea528f"
+    },
+    {
+      "path": "src/gnd/report.schema.json",
+      "sha256": "b583afdb91071670a8917b88b9498affd08de7b512c92c6c5b24d685ec113e4c"
+    },
+    {
+      "path": "src/gnd/schema/call-log.schema.json",
+      "sha256": "e073db15c8e8b6061ca1bbb6b42c2c6f3ad945826cd44ce14a758bbe7645ef1d"
+    },
+    {
+      "path": "src/gnd/schema/orm-meta.schema.json",
+      "sha256": "35150d361340f4be01494c4970adb497a5fd4ccd7e59ab6d07246bca1fb453e7"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-from-text/scripts/validate_model.py",
+      "sha256": "fa7430fa21441d4241902625694820e5a0271687c39b16aa0f4caf31fc635fcf"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/references/call-log.schema.json",
+      "sha256": "e073db15c8e8b6061ca1bbb6b42c2c6f3ad945826cd44ce14a758bbe7645ef1d"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json",
+      "sha256": "35150d361340f4be01494c4970adb497a5fd4ccd7e59ab6d07246bca1fb453e7"
+    },
+    {
+      "path": "src/gnd/trace.py",
+      "sha256": "c94eead896614799c51d18fdffe28b8c64ccf636ea75875fb34120446da29f18"
+    },
+    {
+      "path": "src/gnd/trace_log.py",
+      "sha256": "386725c02b2590beac88c38f5aba6dec7571bd98103e7a9fdfa562524e32a795"
+    },
+    {
+      "path": "src/gnd/trace_service.py",
+      "sha256": "5a521776a7cf237915c8aa856704b043d686af45ddd89f31bd72e7489a821f5f"
+    },
+    {
+      "path": "src/gnd/transition.py",
+      "sha256": "b2ed8cb1374c5f4537b75aa6d3b024a57cba61944951a3d9d0bb18d75b410560"
+    },
+    {
+      "path": "src/gnd/witness/service.py",
+      "sha256": "2ad929e8efb2b7adcdd7e3cf0c0cfc1e7859e39df19582751a61f2c024ea24e2"
+    },
+    {
+      "path": "tests/fixtures/trace-audit/cases.json",
+      "sha256": "650db91894ff055dd3752823b77bb252675a1d156fe1f4a373183eca9374f5bd"
+    },
+    {
+      "path": "tests/fixtures/trace-audit/labels.json",
+      "sha256": "7c293169a029e536e69a7805c4d24709771de7d7c4b0205fd4667352c681ce04"
+    },
+    {
+      "path": "tests/fixtures/trace-audit/rule-cases.json",
+      "sha256": "5470a747552b902f0fde73cfa7cf30684749f794d6f5482f8add5fc01fb4a371"
+    },
+    {
+      "path": "tests/fixtures/trace-audit/rule-labels.json",
+      "sha256": "1c1cdf031e15fd7273f4787400d6d4baf4b497446bdbce6a6f50c925c12265a1"
+    },
+    {
+      "path": "tests/fixtures/trace-compatibility/consumers.json",
+      "sha256": "177beedd412ba21bc116ab6f977c034be227c63e72ee67d294630dfeead08cf4"
+    },
+    {
+      "path": "tests/fixtures/trace-compatibility/v1/pending.json",
+      "sha256": "9cab57038d0d598e16f5c62a73569ab4f2e9232318d1063fdcd40fbc9b95c521"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "9f6aea888347cfde460ed04a7faf153b4dd9f146d475edc052358e3aa7784746"
+    },
+    {
+      "path": "tests/support/rf9_ci_sources.py",
+      "sha256": "7fd2fa3bdf715ef447d34169885c31d7b677d50ee7ccdaf7bb730906a2af3bdd"
+    },
+    {
+      "path": "tests/test_disclosure_mode.py",
+      "sha256": "4b10644ca4cd8244b6eb55280f7e16eebe55322441ddaae81605ded1fe059033"
+    },
+    {
+      "path": "tests/test_model_v2.py",
+      "sha256": "128dadaa5d6842c11a47063cd1345b2a66da521d806d5999cdfea047ad0268f6"
+    },
+    {
+      "path": "tests/test_packaged_skills.py",
+      "sha256": "f3a47d6dc31b58d2af978260f316d949f2024104e7b438f3a94df059e1ea6168"
+    },
+    {
+      "path": "tests/test_rf6_packages.py",
+      "sha256": "abd1ecc5c9aef450effc866546a588698fb54d7f6a3af3795d6e12ca14f1d1ae"
+    },
+    {
+      "path": "tests/test_rof4_accept_identities.py",
+      "sha256": "8423865b8ec93c6805216becd8a8d010742429ccf4aaee9e6a0d8fdda62d63e2"
+    },
+    {
+      "path": "tests/test_schema_sync.py",
+      "sha256": "6eaa9814d9bd7b826eb24cf4d996836c5fa9e85f07288848e1b20af34847c5da"
+    },
+    {
+      "path": "tests/test_trace_audit.py",
+      "sha256": "d2a43d72060b186cd4f1c52f60e343fc84a4031bd6a7e70532def43834752b7e"
+    },
+    {
+      "path": "tests/test_trace_tool_compatibility.py",
+      "sha256": "4157101ee779ebc17072b7bda63754da2d55df4a30a7fa683c135647ee8d5111"
+    },
+    {
+      "path": "tools/gnd_entrypoints.json",
+      "sha256": "bdaea55a24858e485b7c4bbd908feb31bedf2825136fe8f96cfe8f9d077f3e20"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "f468cba7458364decd2a522b41043aaa7a1cd381e6c00d4f67d68c291d929cae"
+    }
+  ],
+  "head": "8477e9f716e635199c7b9bceab7457d7fd042016",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Read notes/trace-interface.md (the contract; sections 1, 2 and 4 and the State checks part of section 3 are implemented here, trace rules themselves are not) and review the implementation. No reviewer has read these contract parts, so judge the design as well as the code: (1) state checks stop while a write is unsettled and resume when it is settled, also when it settles as failed; (2) start_state per call against state.complete for the whole log, and the choice of state.about; (3) read-only operations with effects: []; (4) load_trace_population and the private Model inside TraceModel; (5) the lines marked r4 under Changes. For each of the first three, write your own legal log over your own small model, not one from tests/fixtures/trace-audit, state the expected report from the contract before you run it, then run gnd check --pre --steps and compare. Try to make a version 7 model or a call log give exit 0 where the contract says 1, 3 or 4. The phase 2 files (notes/phase-2-spec.md, rule-cases.json, rule-labels.json) are an answer key for later work and out of scope.",
+  "subject": "phase",
+  "version": 1
+}

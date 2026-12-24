@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from gnd.documents import TRACE_LOADER
 from gnd.model._documents import ModelValueError as ModelValueError
 from gnd.model._documents import json_document as json_document
 from gnd.model._includes import include_attribution as include_attribution
@@ -39,6 +40,9 @@ from gnd.model._operations import _has_literal as _has_literal
 from gnd.model._operations import _roles_by_variable as _roles_by_variable
 from gnd.model._operations import _variables_in as _variables_in
 from gnd.model._operations import compile_operation as compile_operation
+from gnd.model._trace import TraceModel as TraceModel
+from gnd.model._trace import refuse_trace_document as refuse_trace_document
+from gnd.model._trace import refuse_traced, trace_issues, untraced_fields
 from gnd.model._unattended import UNATTENDED_MODE as UNATTENDED_MODE
 from gnd.model._unattended import SpanCoverage as SpanCoverage
 from gnd.model._unattended import unattended_span_coverage as unattended_span_coverage
@@ -317,7 +321,7 @@ def _model_warnings(doc, origins, *, flat_root=False):
     token = _INCLUDED.set(included_rows(doc, origins))
     flat_token = _FLAT_ROOT.set(flat_root)
     try:
-        issues = remap_issues(explain_defaults(semantic_validate(dict(doc)), doc), origins)
+        issues = remap_issues(explain_defaults([*semantic_validate(dict(doc)), *trace_issues(doc)], doc), origins)
     finally:
         _FLAT_ROOT.reset(flat_token)
         _INCLUDED.reset(token)
@@ -334,7 +338,7 @@ def _model_warnings(doc, origins, *, flat_root=False):
 
 def _finish_model(doc, origins=(), included=(), *, _warnings=None, _references_validated=False) -> Model:
     warnings = _model_warnings(doc, origins) if _warnings is None else _warnings
-    model = Model.model_validate({**dict(doc), "warnings": warnings})
+    model = Model.model_validate({**untraced_fields(doc), "warnings": warnings}, context=TRACE_LOADER)
 
     from gnd.model._authoring import default_origins
     model._constraint_defaults = default_origins(doc)
@@ -343,9 +347,7 @@ def _finish_model(doc, origins=(), included=(), *, _warnings=None, _references_v
     if not _references_validated:
         validate_declarations(model)
     _attach_compiled_obligations(model)
-    return model
-
-
+    return refuse_traced(doc, model)
 
 def _load_model_at(data, *, source, descriptor, historical=None, analysis=False, root_path=None, root_inode=None):
     from gnd.model._includes import CompositionView, _refuse, compose, declares_includes
@@ -848,21 +850,6 @@ is_bound_population.__module__ = 'gnd.references'
 load_model_bytes.__module__ = 'gnd.model'
 _load_model_no_follow.__module__ = 'gnd.model'
 load_model.__module__ = 'gnd.model'
-ReferenceInputError.__module__ = 'gnd.references'
-ReferenceOrigin.__module__ = 'gnd.references'
-OccurrenceOrigin.__module__ = 'gnd.references'
-BoundReferenceContext.__module__ = 'gnd.references'
-BoundPopulationView.__module__ = 'gnd.references'
-validate_reference_structure.__module__ = 'gnd.references'
-_relative.__module__ = 'gnd.references'
-retained_root.__module__ = 'gnd.references'
-validate_declarations.__module__ = 'gnd.references'
-_bind_at.__module__ = 'gnd.references'
-bind_references.__module__ = 'gnd.references'
-resolve_context.__module__ = 'gnd.references'
-bind_population.__module__ = 'gnd.references'
-candidate_fact_count.__module__ = 'gnd.references'
-is_bound_population.__module__ = 'gnd.references'
 ReferenceInputError.__dict__['__init__'].__module__ = 'gnd.model'
 ReferenceOrigin.__dict__['__hash__'].__module__ = 'gnd.model'
 ReferenceOrigin.__dict__['__init__'].__module__ = 'gnd.model'

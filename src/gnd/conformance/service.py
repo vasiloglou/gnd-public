@@ -26,6 +26,7 @@ from gnd.conformance.currency import check_currency, model_file_sha256
 from gnd.conformance.integrity import bind_project_root, check_integrity, open_project_root
 from gnd.conformance.report import build_conformance_payload
 from gnd.conformance.structural import check_structural
+from gnd.errors import TraceModelUnsupportedError
 from gnd.exits import EXIT_ILL_FORMED, EXIT_IO, EXIT_MODEL_CODE_DRIFT, EXIT_NO_INPUT
 from gnd.model import ModelLoadError, ModelValidationError, load_model
 
@@ -222,11 +223,12 @@ def run_conformance(model_path: str | Path, project_root: str | Path) -> Conform
                         model_path=model_path,
                         root_fd=root_fd,
                     )
-                except (ModelLoadError, ModelValidationError):
+                except (ModelLoadError, ModelValidationError) as error:
                     unreadable_records.append(model_coordinate)
+                    cause = str(error) if isinstance(error, TraceModelUnsupportedError) else "invalid-model"
                     record_error(
                         _EXIT_ILL_FORMED,
-                        f"{model_coordinate} did not load (cause: invalid-model), "
+                        f"{model_coordinate} did not load (cause: {cause}), "
                         f"so the structural assertion could not run — this is NOT "
                         f"a conformance finding, and nothing was established about "
                         f"the {project_coordinate} in either direction",

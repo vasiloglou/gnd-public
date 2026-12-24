@@ -168,7 +168,7 @@ Export an include root through its flat model (include-root-routes IR3).
 | `FlatExport` | class | 21 | An include root's flat model, as ``gnd flatten`` would write it. |
 | `flatten_for_export(model_path, raw)` | function | 30 | The flat model to export for an include root, or None for any other model. |
 | `model_validation_message(error) -> str` | function | 68 | (no docstring) |
-| `flattening_constants(flat) -> str` | function | 76 | The two program lines that record an exported flattening; empty for None. |
+| `flattening_constants(flat) -> str` | function | 80 | The two program lines that record an exported flattening; empty for None. |
 
 ## gnd.export.lean — `src/gnd/export/lean.py`
 Components: export.lean_lowering

@@ -39,7 +39,7 @@ COMPOSITION = REPO_ROOT / "src/gnd/examples/composition"
 SESSION = FIXTURES / "public-walk-floor/session"
 TABLE = json.loads((FIXTURES / "trace-compatibility/consumers.json").read_text(encoding="utf-8"))
 CONSUMERS = TABLE["consumers"]
-UNKNOWN = {"trace_rules": [{"id": "read_before_cancel"}]}
+UNKNOWN = {"session_rules": [{"id": "read_before_cancel"}]}
 
 
 def _read(path: Path) -> Any:
@@ -287,7 +287,7 @@ def test_an_older_or_edited_pyrel_program_still_admits_an_unknown_rule(
     monkeypatch.setitem(sys.modules, "older_program", program)
     spec.loader.exec_module(program)
     embedded = program._parse_document(program.MODEL_TEXT)
-    assert ("trace_rules" in json.dumps(embedded)) is (variant != "control")
+    assert ("session_rules" in json.dumps(embedded)) is (variant != "control")
     assert program.admit_model(embedded) is not None
 
 
@@ -350,7 +350,7 @@ def test_packaged_plan_apps_load_through_the_shared_loader(variant: str, tmp_pat
     if variant == "control":
         assert set(example.digests()) == {"model_digest", "operations_digest"}
         return
-    with pytest.raises(ModelValidationError, match="trace_rules"):
+    with pytest.raises(ModelValidationError, match="session_rules"):
         example.digests()
 
 
@@ -550,9 +550,9 @@ def test_python_entry_points_refuse_an_unknown_rule_in_the_loader(variant: str, 
     walked = api.transition(str(model), str(population), {"steps_schema": 1})
     assert (walked["exit_code"], [issue["rule_id"] for issue in walked["issues"]]) == (3, [rule])
     # Receipts, sessions and prepared checks need a loaded model, so the loader is their only protection.
-    with pytest.raises(ModelValidationError, match="trace_rules"):
+    with pytest.raises(ModelValidationError, match="session_rules"):
         load_model(model)
-    with pytest.raises(ModelValidationError, match="trace_rules"):
+    with pytest.raises(ModelValidationError, match="session_rules"):
         api.prepare_derivations(model, population)
 
 
@@ -663,7 +663,7 @@ def test_session_keeps_a_denied_walk_and_replays_the_accepted_retry(tmp_path: Pa
     _write(model, _probe(YAML(typ="safe").load(original), "A"))
     with pytest.raises(SessionContractError, match="integrity") as refused:
         reconstruct(SessionStore(run, run_id=run.name), contract, allow_terminal=True)
-    assert "trace_rules" not in str(refused.value)
+    assert "session_rules" not in str(refused.value)
     model.write_bytes(original)
 
     denied = run / "attempts/0001/candidate/steps.json"
@@ -758,10 +758,15 @@ def test_every_excluded_consumer_and_gap_has_a_pending_expectation() -> None:
     assert all(name in contract for name in ("gnd coverage --transition", "gnd evolve", "gnd exp run", "check_operations_result"))
     assert [row["gap"] for row in pending["gaps"]] == ["G2", "G3", "G4", "G5", "G6"]
     for row in pending["refusals"] + pending["gaps"]:
-        assert row["status"] == "pending"
+        assert row["status"] in ("pending", "done")
+        if row["status"] == "done":
+            path, name = row["target_test"].split("[")[0].split("::")
+            assert f"def {name}(" in (REPO_ROOT / path).read_text(encoding="utf-8")
         assert row["owner"] in ("trace-audit", "runtime-monitor", "trace-repair-feedback")
         assert re.fullmatch(r"tests/test_\w+\.py::test_\w+(\[[\w-]+\])?", row["target_test"])
-    assert all(row["names_the_rule"] is True for row in pending["refusals"])
+    # Four refusals are a single reason code, so they name the cause and not the rule.
+    assert {row["consumer"] for row in pending["refusals"] if not row["names_the_rule"]} == {
+        "why-not", "export-souffle", "export-lean", "export-lean-operation-free"}
 
 
 def test_pyrel_export_of_an_include_root_does_refuse(request: pytest.FixtureRequest, tmp_path: Path) -> None:
@@ -771,7 +776,7 @@ def test_pyrel_export_of_an_include_root_does_refuse(request: pytest.FixtureRequ
     _write(root, _probe(_read(root), "A"))
     refused = run_main(["export", "pyrel", str(root), "--out", str(tmp_path / "unknown.py")])
     assert refused.returncode == 3
-    assert b"trace_rules" in refused.stdout + refused.stderr
+    assert b"session_rules" in refused.stdout + refused.stderr
 
 
 def test_pyrel_export_of_an_unattended_model_does_refuse(tmp_path: Path) -> None:
@@ -781,7 +786,7 @@ def test_pyrel_export_of_an_unattended_model_does_refuse(tmp_path: Path) -> None
     refused = run_main(["export", "pyrel", str(_write(tmp_path / "model.orm.json", _probe(document, "A"))),
                         "--out", str(tmp_path / "out.py")])
     assert refused.returncode == 3
-    assert b"trace_rules" in refused.stdout + refused.stderr
+    assert b"session_rules" in refused.stdout + refused.stderr
 
 
 @pytest.mark.parametrize("variant", ["A", "B"])
@@ -789,7 +794,7 @@ def test_exp_run_refuses_an_unknown_rule_before_any_agent_starts(variant: str, t
     root, policy, _, agent = _walk_session(tmp_path, variant)
     ran = run_main(["exp", "run", str(root), "--adapter-policy", str(policy)])
     assert ran.returncode == 3
-    assert b"trace_rules" in ran.stdout + ran.stderr
+    assert b"session_rules" in ran.stdout + ran.stderr
     assert not (agent / "attempts").exists()
 
 
@@ -816,7 +821,7 @@ def test_evolve_preview_on_an_unknown_rule(variant: str, tmp_path: Path) -> None
     printed = (result.stdout + result.stderr).decode()
     assert (result.returncode == 0) is (variant == "control"), printed
     assert (tmp_path / "preview.json").exists() is (variant == "control")
-    assert ("trace_rules" in printed) is (variant != "control"), printed
+    assert ("session_rules" in printed) is (variant != "control"), printed
 
 
 @pytest.mark.parametrize("variant", ["control", "A", "B"])
@@ -827,7 +832,7 @@ def test_coverage_with_an_accepted_walk_report_on_an_unknown_rule(variant: str, 
     model = _write(tmp_path / "model.orm.json", _probe(document, variant))
     result = run_main(["coverage", str(model), "--transition", str(folder / "evidence/transition-refused.json")])
     assert result.returncode == (0 if variant == "control" else 3), result.stdout
-    assert (b"trace_rules" in result.stdout) is (variant != "control")
+    assert (b"session_rules" in result.stdout) is (variant != "control")
 
 
 def test_receipts_and_sessions_take_only_a_loaded_model() -> None:

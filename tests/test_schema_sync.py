@@ -36,6 +36,7 @@ SCHEMA_PAIRS = [
     # caller authors and hands us, exactly like a model or a population -- so it
     # is paired, unlike the deliberately vendored-only report.schema.json above.
     "steps.schema.json",
+    "call-log.schema.json",
 ]
 
 @pytest.mark.parametrize("filename", SCHEMA_PAIRS)

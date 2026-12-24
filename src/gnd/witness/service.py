@@ -7,6 +7,7 @@ from gnd import input_policy as _rf7_input
 from gnd import model as model_module
 from gnd.disclosure import resolve
 from gnd.errors import ModelValidationError, PopulationLoadError, ReferenceHashMismatch
+from gnd.model._includes import include_reason
 from gnd.model._parsing import parse_scoped
 from gnd.witness.flattening import (
     StaleWitnessBinding,
@@ -197,7 +198,7 @@ def rooted_witness_result(model_path, population_path, targets_path, *, referenc
     except StaleWitnessBinding:
         return WitnessResult(3, reason="binding-stale").model_dump(mode="json")
     except ModelValidationError as error:
-        reason = next((issue.rule_id for issue in error.issues if issue.rule_id.startswith("include:")), "input-invalid")
+        reason = include_reason(error) or "input-invalid"
         return WitnessResult(3, reason=reason).model_dump(mode="json")
     except (*_input_errors(), RuntimeError, YAMLError):
         return WitnessResult(3, reason="input-invalid").model_dump(mode="json")
@@ -220,7 +221,7 @@ def witness_result(model_path, population_path, targets_path, *, reference_root=
             mode="json"
         )
     except ModelValidationError as error:
-        reason = next((i.rule_id for i in error.issues if i.rule_id.startswith("include:")), "input-invalid")
+        reason = include_reason(error) or "input-invalid"
         return WitnessResult(3, reason=reason).model_dump(mode="json")
     except (
         ValueError,
@@ -248,7 +249,7 @@ def replay_result(model_path, population_path, certificate_path, *, reference_ro
         refs = tuple((o.id, raw) for o, _, raw in context._snapshots) if context else ()
         return replay_witness(md, pd, certificate, reference_inputs=refs).model_dump(mode="json")
     except ModelValidationError as error:
-        reason = next((i.rule_id for i in error.issues if i.rule_id.startswith("include:")), "input-invalid")
+        reason = include_reason(error) or "input-invalid"
         return WitnessResult(3, reason=reason).model_dump(mode="json")
     except (
         ValueError,
@@ -286,7 +287,7 @@ def rooted_replay_result(model_path, population_path, certificate_path, *, refer
     except StaleWitnessBinding:
         return WitnessResult(3, reason="binding-stale").model_dump(mode="json")
     except ModelValidationError as error:
-        reason = next((i.rule_id for i in error.issues if i.rule_id.startswith("include:")), "input-invalid")
+        reason = include_reason(error) or "input-invalid"
         return WitnessResult(3, reason=reason).model_dump(mode="json")
     except (*_input_errors(), RuntimeError, YAMLError):
         return WitnessResult(3, reason="input-invalid").model_dump(mode="json")
@@ -332,7 +333,7 @@ def composed_witness_result(model_path, population_path, targets_path, *, compos
         return WitnessResult(3, reason="binding-stale").model_dump(mode="json")
     except ModelValidationError as error:
         from gnd.witness.types import WitnessResult
-        reason = next((i.rule_id for i in error.issues if i.rule_id.startswith("include:")), "input-invalid")
+        reason = include_reason(error) or "input-invalid"
         return WitnessResult(3, reason=reason).model_dump(mode="json")
     except (*_input_errors(), RuntimeError, YAMLError):
         return WitnessResult(3, reason="input-invalid").model_dump(mode="json")
@@ -373,7 +374,7 @@ def composed_replay_result(model_path, population_path, certificate_path, *, com
         return WitnessResult(3, reason="binding-stale").model_dump(mode="json")
     except ModelValidationError as error:
         from gnd.witness.types import WitnessResult
-        reason = next((i.rule_id for i in error.issues if i.rule_id.startswith("include:")), "input-invalid")
+        reason = include_reason(error) or "input-invalid"
         return WitnessResult(3, reason=reason).model_dump(mode="json")
     except (*_input_errors(), RuntimeError, YAMLError):
         return WitnessResult(3, reason="input-invalid").model_dump(mode="json")
@@ -487,7 +488,7 @@ def why_not_result(model_path, population_path, fact_type, *, row_path=None, ref
                 "exit_code": max(result["exit_code"] for result in results), "setup_work": setup,
                 "results": [{"request_index": i, **result} for i, result in enumerate(results)]}
     except ModelValidationError as error:
-        reason = next((i.rule_id for i in error.issues if i.rule_id.startswith("include:")), "input-invalid")
+        reason = include_reason(error) or "input-invalid"
         return _why_not_envelope(3, "refused", reason)
     except WhyNotWorkError as error:
         return _why_not_envelope(4, "refused", "work-limit", work=error.work)

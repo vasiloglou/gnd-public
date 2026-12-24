@@ -764,7 +764,11 @@ def test_review_r2_raw_bodies_keep_the_rf4_base_algorithm():
         successor = next(row for row in successors if row['name'] == name)
         assert successor['reason']
         assert hashlib.sha256(rf4._algorithm(before).encode()).hexdigest() == successor['before'], name
-        assert hashlib.sha256(rf4._algorithm(after).encode()).hexdigest() == successor['after'], name
+        # trace-audit phase 1: the reason lookup is include_reason, which also names a trace model.
+        later = next(row for row in json.loads((ROOT / '.gnd-planning/milestones/trace-audit/evidence/phase-1/raw-view-successors.json').read_text())
+                     if row['name'] == name)
+        assert later['reason'] and later['before'] == successor['after'], name
+        assert hashlib.sha256(rf4._algorithm(after).encode()).hexdigest() == later['after'], name
 
 
 def test_review_r3_only_named_values_are_unmasked(tmp_path, monkeypatch):

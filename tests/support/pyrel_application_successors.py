@@ -262,6 +262,8 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/ontology-from-questions/successors/restructure-rows-dynamic-query-successor.json',
     ROOT / 'tests/fixtures/ontology-from-questions/successors/appended-rows-dynamic-query-successor.json',
     ROOT / 'tests/fixtures/ontology-from-questions/successors/consolidation-history-dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/trace-audit/evidence/phase-1/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/trace-audit/evidence/phase-2/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/runtime_gate/dynamic-query-successor.json',
 ]
 

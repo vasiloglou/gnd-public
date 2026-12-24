@@ -66,6 +66,10 @@ def flatten_for_export(model_path: Path, raw: bytes):
 
 
 def model_validation_message(error) -> str:
+    from gnd.errors import TraceModelUnsupportedError
+
+    if isinstance(error, TraceModelUnsupportedError):
+        return str(error)
     ids = dict.fromkeys(i.rule_id for i in error.issues)
     code = next((i.rule_id for i in error.issues if i.rule_id.startswith("include:")), None)
     if code is not None and "flattening:re-entry" not in ids:

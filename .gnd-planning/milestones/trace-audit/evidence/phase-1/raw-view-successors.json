@@ -1,0 +1,14 @@
+[
+ {
+  "name": "witness",
+  "before": "67b48aaabddcf00a197559354332035a9be1755ea9bac4b1b0c0177fc2486e0b",
+  "after": "755c85a3c196897b922053e6b53a220913cbba5d74b53bf5abb4d70a0d480582",
+  "reason": "One helper picks the reason code, and it also names a model with trace rules."
+ },
+ {
+  "name": "replay",
+  "before": "5f362de07b2061884ada05a43b25087d6d326966c6c4d0a68c3a3cee94b4ef46",
+  "after": "34e98286e0791d7a0baa17752b56d79eb31cf80fe748c9f3721b385da8625a06",
+  "reason": "One helper picks the reason code, and it also names a model with trace rules."
+ }
+]

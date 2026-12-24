@@ -170,7 +170,7 @@ SURFACES: Mapping[str, Surface] = {
     **_rows("value-free", [f"api:{name}" for name in (
         "Any", "AssuranceBlockV1", "BoundReferenceContext", "Callable", "CheckReport", "Mapping",
         "Model", "ModelIndex", "ModelValidationError", "Path", "Population", "PopulationLoadError",
-        "PopulationValidationError", "ValidationIssue", "calculation_scope", "capture_branches",
+        "PopulationValidationError", "TraceModel", "TraceModelUnsupportedError", "ValidationIssue", "calculation_scope", "capture_branches",
         "certify_result", "dataclass", "derive_assurance_scope", "field", "index_scope",
         "load_assurance_evidence", "load_model", "load_population", "record_branch", "replace",
         "semantic_decision_for_band", "structured_derivation_ids", "uses_temporal")],

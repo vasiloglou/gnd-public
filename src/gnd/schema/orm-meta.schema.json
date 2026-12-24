@@ -16,7 +16,8 @@
         3,
         4,
         5,
-        6
+        6,
+        7
       ]
     },
     "model_id": {
@@ -48,6 +49,14 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/operation"
+      }
+    },
+    "trace_rules": {
+      "description": "Rules over several calls of one session, version 7 only. Read by gnd validate, gnd check on a call log and gnd.trace; every other reader refuses the model.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/trace_rule"
       }
     },
     "rejected_proposals": {
@@ -174,6 +183,79 @@
     {
       "if": {
         "required": [
+          "trace_rules"
+        ]
+      },
+      "then": {
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "enum": [
+              7
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "operations"
+        ],
+        "properties": {
+          "operations": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "required": [
+                "results"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "version": {
+            "enum": [
+              7
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "required": [
+            "version"
+          ],
+          "properties": {
+            "version": {
+              "const": 7
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "operations": {
+            "items": {
+              "properties": {
+                "effects": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
           "operations"
         ]
       },
@@ -188,7 +270,8 @@
               3,
               4,
               5,
-              6
+              6,
+              7
             ]
           }
         }
@@ -2856,6 +2939,348 @@
         }
       }
     },
+    "operation_result": {
+      "description": "One result field. nullable lets a log record null; many makes it a list.",
+      "type": "object",
+      "required": [
+        "name",
+        "object_type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "object_type": {
+          "$ref": "#/$defs/identifier"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "many": {
+          "type": "boolean"
+        }
+      },
+      "not": {
+        "required": [
+          "nullable",
+          "many"
+        ],
+        "properties": {
+          "nullable": {
+            "const": true
+          },
+          "many": {
+            "const": true
+          }
+        }
+      }
+    },
+    "trace_call": {
+      "description": "A call that ends evidence or an obligation. match values are literals or $name, a parameter of the trigger.",
+      "type": "object",
+      "required": [
+        "op",
+        "match"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "$ref": "#/$defs/identifier"
+        },
+        "match": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/scalar"
+          }
+        }
+      }
+    },
+    "trace_rule": {
+      "description": "One rule over several calls. representation-format.md gives the meaning of each type.",
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "when",
+        "source",
+        "status",
+        "modality"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "type": {
+          "enum": [
+            "requires-earlier",
+            "result-matches-state",
+            "requires-later"
+          ]
+        },
+        "when": {
+          "description": "The trigger: the calls this rule is about. match takes literals only.",
+          "type": "object",
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "$ref": "#/$defs/identifier"
+            },
+            "match": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "#/$defs/identifier"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/scalar"
+              }
+            }
+          }
+        },
+        "earlier": {
+          "description": "The call that must have come before the trigger.",
+          "type": "object",
+          "required": [
+            "op",
+            "match"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "$ref": "#/$defs/identifier"
+            },
+            "match": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "#/$defs/identifier"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/scalar"
+              }
+            },
+            "result": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "#/$defs/identifier"
+              },
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/scalar"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "empty"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "empty": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "current": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/atom"
+              }
+            }
+          }
+        },
+        "invalidated_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trace_call"
+          }
+        },
+        "current": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/atom"
+          }
+        },
+        "later": {
+          "description": "The call that must follow the trigger.",
+          "type": "object",
+          "required": [
+            "op",
+            "match"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "$ref": "#/$defs/identifier"
+            },
+            "match": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "#/$defs/identifier"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/scalar"
+              }
+            },
+            "result": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "#/$defs/identifier"
+              },
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/scalar"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "empty"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "empty": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "released_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trace_call"
+          }
+        },
+        "source": {
+          "$ref": "#/$defs/source_kind"
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "confirmed"
+          ]
+        },
+        "modality": {
+          "enum": [
+            "alethic",
+            "deontic"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/provenance_policy"
+        },
+        {
+          "not": {
+            "properties": {
+              "source": {
+                "const": "induced"
+              }
+            },
+            "required": [
+              "source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "requires-earlier"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "earlier",
+              "invalidated_by"
+            ],
+            "properties": {
+              "current": false,
+              "later": false,
+              "released_by": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "result-matches-state"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "current"
+            ],
+            "properties": {
+              "earlier": false,
+              "invalidated_by": false,
+              "later": false,
+              "released_by": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "requires-later"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "later",
+              "released_by"
+            ],
+            "properties": {
+              "earlier": false,
+              "invalidated_by": false,
+              "current": false
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
     "operation": {
       "description": "One named state transition. The operation itself carries source/status/provenance but NO modality: modality lives on each obligation (precondition, dynamic rule, frame), which is where a verdict can attach.",
       "type": "object",
@@ -2903,10 +3328,18 @@
           }
         },
         "effects": {
+          "description": "Version 7 allows an empty list: the operation only reads. Earlier versions require one effect.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "results": {
+          "description": "The fields a call of this operation returns, version 7 only.",
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/effect"
+            "$ref": "#/$defs/operation_result"
           }
         },
         "dynamic_rules": {

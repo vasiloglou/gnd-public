@@ -243,9 +243,9 @@ def audit(lean, claim, chosen, compiled):
     own = list(claim["arguments"].values())[-1]
     fields = [chosen["extent"], *(chosen["relations"][name]["symbol"] for name in (SUBSET, SUPERSET))]
     allowed = {"Decision.Release", "Decision.extent", "Decision.approved", "Decision.requested",
-               "GND." + chosen["carrier"], "GND.Population", "GND.Population.mk",
+               "GND." + chosen["carrier"], "GND.Population",
                *("GND.Population." + field for field in fields)}
-    project = [(module, name) for module, name in found["reached"] if module in compiled]
+    project = [(module, name) for module, name in found["mentioned"] if module in compiled]
     outside = sorted(name for module, name in project if module != own and name not in allowed)
     if outside:
         raise Inconclusive("candidate-dependent", ", ".join(outside))
@@ -281,7 +281,8 @@ def replay(lean, model, witness):
     (lean.root / "witness.pop.json").write_bytes(canonical_json_bytes(witness))
     try:
         code, out, _ = command(
-            [sys.executable, "-m", "gnd", "check", "model.orm.json", "witness.pop.json",
+            # -P keeps this folder, which proof files could write to, off the import path.
+            [sys.executable, "-P", "-m", "gnd", "check", "model.orm.json", "witness.pop.json",
              "--rule-ids", "--format", "json"],
             lean.root, lean.deadline, DEFAULT_LIMITS.native_output_bytes, cwd=lean.root,
             env=dict(os.environ))

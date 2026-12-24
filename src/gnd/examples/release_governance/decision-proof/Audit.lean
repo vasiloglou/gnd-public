@@ -39,6 +39,20 @@ def readsRawField (env : Environment) (n : Name) : Bool :=
     | some info => raw info.type || ((info.value? (allowOpaque := true)).map raw).getD false
     | none => false
 
+/--
+What the candidate's own terms mention. The walk above also adds every constructor of a type
+it meets, so it cannot tell a constructor that is used from one that merely exists. Terms of
+the generated definitions are skipped: naming one is judged, not what it is made of.
+-/
+def mentioned (env : Environment) (reached : List Name) : NameSet :=
+  reached.foldl (init := {}) fun seen n =>
+    if moduleOf env n == `Definitions then seen else
+    match env.find? n with
+    | some info =>
+      let value := ((info.value? (allowOpaque := true)).map (·.getUsedConstants)).getD #[]
+      (info.type.getUsedConstants ++ value).foldl (·.insert ·) seen
+    | none => seen
+
 def names (xs : List Name) : Json := toJson ((xs.map toString).toArray.qsort (· < ·))
 
 unsafe def main (args : List String) : IO UInt32 := do
@@ -64,7 +78,8 @@ unsafe def main (args : List String) : IO UInt32 := do
     ("axioms", names (used.filter fun n => (env.find? n) matches some (.axiomInfo _))),
     ("unresolved", names ((used ++ reached).filter fun n => (env.find? n).isNone)),
     ("modules", names env.header.moduleNames.toList),
-    ("reached", toJson (reached.map fun n => (toString (moduleOf env n), toString n))),
+    ("mentioned", toJson ((candidate :: (mentioned env reached).toList).map fun n =>
+      (toString (moduleOf env n), toString n))),
     ("raw_fields", names (reached.filter (readsRawField env))),
     ("simplified", names (env.header.moduleNames.toList.zipIdx.filterMap fun (name, i) =>
       if (Compiler.CSimp.ext.ext.getModuleEntries env i).isEmpty then none else some name)),

@@ -3866,7 +3866,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - uses: export.lean_bundle, export.lean_lowering, export.souffle_lowering, export.souffle_runtime, infra.artifacts
 - used_by: (none)
 - tests: tests/test_decision_proof.py, tests/test_documentation_tutorials.py
-- reread: 2026-12-23, beside the diff of its module after the phase review repairs; still accurate.
+- reread: 2026-12-23, beside the diff of its module after the close panel repairs; still accurate.
 - notes: The command and every source are compared again at the end of a run. The statement and audit are always read from the command's own folder; an author's folder supplies the decision and proof only. One worked example, not a general verifier. The proof covers the Lean definition only. Native tests carry the proof marker.
 
 

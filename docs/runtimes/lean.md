@@ -232,8 +232,9 @@ A clean compile is not enough to report `proved`. The command also checks that:
 - the statement and the audit come from the command's own folder, even when you
   supply another proof with `--proofs`;
 - the theorem's type is the reviewer's statement, not one with an extra premise;
-- the decision reaches only the population, the release list and its two relations,
-  so it cannot call the rule it is compared with;
+- the decision and its helpers mention only the population type, the release list and
+  the two relations. They cannot call the rule, and they cannot take a population
+  apart or rebuild one, which would reveal the reviewed relation;
 - everything the theorem depends on uses Lean's three standard axioms at most,
   which rules out `sorry` at any depth;
 - Lean's own `leanchecker` accepts every module of the proof again, and no other
@@ -372,6 +373,12 @@ nothing about:
   compiled build of this one.
 - **Reasons.** Two decisions can both reject a population and explain it
   differently. Only the yes or no is compared.
+
+The audit has limits too. It does not require a decision to be executable: Lean can
+define one with classical logic that nothing could run. It does not notice
+`attribute [local csimp]`, which changes compiled code inside one file and leaves no
+record. Proof files can run code while they compile, so only check files you would be
+willing to run.
 
 The result also rests on Lean's kernel and standard axioms. The GND obligations in
 `lean-approval` stay marked unproved, because this evidence belongs to the

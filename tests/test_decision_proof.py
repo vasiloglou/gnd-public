@@ -350,6 +350,21 @@ def test_native_replay_must_match_lean(tmp_path, capsys, monkeypatch, bundle):
     assert (code, shown["reason"]) == (4, "replay-mismatch")
 
 
+@native
+def test_native_replay_uses_the_installed_gnd(tmp_path, capsys, bundle):
+    # Close panel, claude: author code writes a gnd package into the folder the replay runs in.
+    fake = ("import json\nids = ['approved_reviewed', 'reviewed_requested', 'approved_requested']\n"
+            "print(json.dumps({'verdicts': [{'address': 'constraint:' + i, 'verdict': 'fail'} for i in ids]}))\n")
+    text = (tool.PROOFS / "AlwaysAccept.lean").read_text().replace("import Selection", (
+        "import Lean\nimport Selection\nrun_cmd do\n  IO.FS.createDirAll \"../gnd\"\n"
+        "  IO.FS.writeFile \"../gnd/__init__.py\" \"\"\n"
+        f"  IO.FS.writeFile \"../gnd/__main__.py\" {json.dumps(fake)}"))
+    code, shown = call(capsys, "refute", bundle, "--out", tmp_path / "e.json",
+                       "--proofs", proofs(tmp_path / "proofs", AlwaysAccept=text))
+    assert code == 1, shown
+    assert shown["observations"]["gnd"]["approved_reviewed"] == "pass"
+
+
 # T8: planted faults, each refused by its own check
 
 HEAD = "import Statement\nimport {0}\nnamespace Decision\nopen GND\n"
@@ -359,7 +374,32 @@ UNCHECKED = ("open Lean Elab Command in\nset_option debug.skipKernelTC true in\n
              "run_cmd liftCoreM do\n  addDecl (.thmDecl { name := `Decision.anything, levelParams := [], "
              "type := mkConst ``False, value := mkConst ``True.intro })\n")
 ANYTHING = CLAIM + "candidate p = holds (policy p) := fun _ _ => anything.elim\nend Decision\n"
+
+
+def reviewed_reader(condition, before="", lemma="congrArg Population.r1 h"):
+    """A control that is true exactly when something was reviewed, without naming that relation."""
+    return {
+        "AlwaysAccept": "import Selection\nnamespace Decision\nopen GND\n" + before
+        + "noncomputable def alwaysAccept (p : Population) : Bool :=\n"
+        f"  !(@decide ({condition}) (Classical.propDecidable _))\nend Decision\n",
+        "Disagreement": HEAD.format("Witness\nimport AlwaysAccept")
+        + "theorem always_accept_disagrees : Disagrees witness alwaysAccept := by\n"
+        "  refine ⟨by decide, ?_, by decide⟩\n"
+        "  simp only [alwaysAccept, Bool.not_eq_true', decide_eq_false_iff_not]\n"
+        f"  intro h\n  exact absurd ({lemma}) (by decide)\nend Decision\n"}
+
+
 FAULTS = {
+    # Close panel, claude: comparing with a rebuilt population reveals the reviewed relation.
+    "rebuilt population": ("refute", "candidate-dependent", reviewed_reader(
+        "p = Population.mk (extent p) (requested p) [] (approved p)")),
+    # Two further routes to the same constructor.
+    "record update": ("refute", "candidate-dependent", reviewed_reader("p = { p with r1 := [] }")),
+    "own inductive type": ("refute", "candidate-dependent", reviewed_reader(
+        "Unreviewed p", "inductive Unreviewed : Population → Prop\n"
+        "  | intro (e r a : List Release) : Unreviewed ⟨e, r, [], a⟩\n"
+        "theorem empty_of (p : Population) (h : Unreviewed p) : p.r1 = [] := by cases h; rfl\n",
+        "empty_of _ h")),
     # Codex F1: the author's folder must not supply the reviewer's statement.
     "statement supplied by the author": ("prove", "not-compiled", {
         "Statement": "import Selection\nnamespace Decision\n"

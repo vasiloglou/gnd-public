@@ -1,0 +1,37 @@
+{
+  "argv": [
+    "codex",
+    "exec",
+    "--json",
+    "-c",
+    "model_reasoning_effort=\"high\"",
+    "--sandbox",
+    "read-only",
+    "--color",
+    "never",
+    "--skip-git-repo-check",
+    "--add-dir",
+    "{dir}",
+    "-o",
+    "{dir}/review.md",
+    "Read {dir}/BRIEF.md and follow it."
+  ],
+  "brief_sha256": "3d245aad225fa758e2db788bc6e0b470ea8072c98cc18df0e6e6479d515a263c",
+  "codex_session": "start",
+  "effort": "high",
+  "exit": 0,
+  "finished": "2026-12-24T03:20:31+00:00",
+  "model": "codex default",
+  "pid": 82830,
+  "review_sha256": "6c154b0d5291c40f61fc775ccbc9130f16f57edcb50e06a8c6d15b9c4920c738",
+  "reviewer": "codex",
+  "started": "2026-12-24T03:16:09+00:00",
+  "state": "done",
+  "stdout": "review.log",
+  "timeout_minutes": 60,
+  "turn_usage": {
+    "cached_input_tokens": 2007244,
+    "input_tokens": 2105344,
+    "output_tokens": 14530
+  }
+}

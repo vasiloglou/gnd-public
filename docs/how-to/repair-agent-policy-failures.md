@@ -56,16 +56,17 @@ the author recorded neither, the hint has only the rule's name, source and
 status. For missing evidence GND adds one fixed sentence that asks for it.
 Everything else is the author's text.
 
-A hint holds no value from the session: no reservation, no flight, no step
-number. The report has those, and whether the agent may see them is your
-decision.
+A hint for the agent holds no value from the session: no reservation, no
+flight, no step number. The report has those, and whether the agent may see
+them is your decision.
 
 Choose the `audience` with care:
 
 - `candidate` is for the agent. It leaves out rules that have another `owner`,
   and it raises `HintError` for a check of operation steps, because that
   feedback is closed.
-- `operator` is for you and gives everything.
+- `operator` is for you and gives everything. For a check of operation steps it
+  also names the step and the operation.
 
 An empty list of hints does not mean the check passed. Read `exit_code`.
 
@@ -215,13 +216,15 @@ result could not change them:
 | Arms | the findings alone; findings and hints; findings, hints and a notice about a repeated rule |
 | Outcome | the task is done, every rule holds, and the run stays within its budget |
 | Smallest gain worth having | 15 more tasks completed in every 100 |
-| Tasks | 153, all independent of each other. The runner refuses copies, but a person must judge independence |
+| Tasks | 153, all independent of each other. The runner refuses exact copies. A person must judge independence |
 | Budget for each run | 4 attempts and 40,000 tokens |
 | A run that stops, fails or is never decided | counts as a failure |
 | Approved spend | $0, so the runner refuses to call a model |
 
-With 153 tasks the trial has an 80% chance to detect a true gain of 15 in every
-100. It asks for more than detection: the gain it observes must also be at
+With 153 tasks, one comparison has an 80% chance to detect a true gain of 15 in
+every 100, if 35 in every 100 tasks change outcome between the two arms. That
+35 is an assumption nobody has measured. If it is 45, the chance falls to 67%.
+The trial asks for more than detection: the gain it observes must also be at
 least 15. If the true gain is exactly 15, that happens only about half the time
 (53%). A trial that misses the mark would not show that hints are useless.
 

@@ -1,0 +1,2505 @@
+diff --git a/.gnd-planning/milestones/trace-policy-coverage/007-flown-ruling.md b/.gnd-planning/milestones/trace-policy-coverage/007-flown-ruling.md
+new file mode 100644
+index 00000000..843b24e1
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-policy-coverage/007-flown-ruling.md
+@@ -0,0 +1,78 @@
++---
++milestone: trace-policy-coverage
++station: flown-ruling
++skill: "n/a -- repository development, not a gnd-solve station over a domain model"
++scope: flown-ruling
++date: 2026-12-23
++gates:
++  - command: "ruling: owner decided the flown-flight question carried by 006-cabin-ruling.md"
++    exit: n/a -- ruling
++  - command: "uv run pytest -q tests/test_trace_policy_baseline.py tests/test_trace_policy_inventory.py --tb=short"
++    exit: 0
++  - command: "uv run python tools/run_tutorials.py --group tool-policy"
++    exit: 0
++  - command: "uv run pytest -q tests/test_development_scaffold.py --tb=short"
++    exit: 0
++  - command: "python3.13 scripts/components_index.py changed --base c9d6507e --strict"
++    exit: 0
++evidence:
++  - path: .gnd-planning/milestones/trace-policy-coverage/006-cabin-ruling.md
++    sha256: 0b93d7a75732c174ee1672b2902d5a318fb90bfa1db75bdd48bc7fe2a3e59523
++  - path: .gnd-planning/milestones/trace-policy-coverage/evidence/ruling-2/gates.txt
++    sha256: 60bade79e7817ece876d09a21dd8d24acb5adc7769501e464f09980b10cf2ec9
++  - path: .gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/observed.json
++    sha256: ce53fd8bd4adfe1842b81a159e42d2b70e4c4ddfa293370b1589136df99bd7d6
++  - path: tests/fixtures/trace_policy/cases.json
++    sha256: eb8f77cbd901698add29b8d6403b4bd445c385ddce772233565957a74972d2a9
++  - path: tests/test_trace_policy_baseline.py
++    sha256: 4b8353bcc814ce253fd8c4cd2607e7b3ce00ab81baf7975047fe32e2a6ffd74b
++  - path: docs/how-to/check-tool-call-policies.md
++    sha256: d3239b38729d2ab43318bc7e3d4b34e05c21b3a0a63708b2911126cba42b38ba
++---
++
++# Claim
++
++The owner answered the last open policy question. The rules already followed that reading, so no rule and no verdict changed.
++
++## Gate output (verbatim)
++
++Owner, December 23, 2026, in this session. Asked "Does a flown flight still block cancelling after it was replaced in the booking?", the owner wrote:
++
++> Yes, it blocks
++
++    Gate output on the tree of this commit
++
++    $ uv run pytest -q tests/test_trace_policy_baseline.py tests/test_trace_policy_inventory.py --tb=short
++    90 passed in 26.12s
++    exit 0
++
++    $ uv run python tools/run_tutorials.py --group tool-policy
++    8 tutorial blocks passed
++    exit 0
++
++    $ uv run pytest -q tests/test_development_scaffold.py --tb=short
++    156 passed, 1 deselected in 43.03s
++    exit 0
++
++    $ python3.13 scripts/components_index.py changed --base c9d6507e --strict
++    changed against c9d6507e (c9d6507): 76 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
++    exit 0
++
++
++## What changed
++
++- Case `policy_flown_then_replaced` is no longer marked `open-question`. Its expected verdicts are the same.
++- The guide says that our cases read the policy this way.
++
++## Boundary -- what this result did NOT establish
++
++- This decides how our cases read the policy, not what its authors meant.
++- No reviewer has read the changes made after the close panel: `102ca91b`, the cabin ruling and this one.
++
++## Open questions
++
++- None.
++
++## Refactoring review
++
++None needed. One label and one sentence changed.
+diff --git a/.gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/observed.json b/.gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/observed.json
+index 16fd7652..4c74cdc0 100644
+--- a/.gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/observed.json
++++ b/.gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/observed.json
+@@ -1,4 +1,4 @@
+-{"agree": 78, "cases": 78, "gaps": {"formula-weaker": 12, "per-call-unknown": 4, "helper-exit-code": 7, "helper-false-pass": 1, "open-question": 1, "formula-stricter": 2, "reading-not-chosen": 1}, "rows": [
++{"agree": 78, "cases": 78, "gaps": {"formula-weaker": 12, "per-call-unknown": 4, "helper-exit-code": 7, "helper-false-pass": 1, "formula-stricter": 2, "reading-not-chosen": 1}, "rows": [
+ {"id": "all_hold", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
+ {"id": "a01_other_flights", "expected": {"fail": ["a01", "keyed_unflown"], "unchecked": []}, "actual": {"fail": ["a01", "keyed_unflown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
+ {"id": "a01_other_reservation", "expected": {"fail": ["keyed_unflown"], "unchecked": []}, "actual": {"fail": ["keyed_unflown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-weaker"},
+@@ -59,7 +59,7 @@
+ {"id": "policy_ground_replaced_without_lookup", "expected": {"fail": ["covered_eligibility", "keyed_unflown", "seen_unflown_first"], "unchecked": []}, "actual": {"fail": ["covered_eligibility", "keyed_unflown", "seen_unflown_first"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-weaker"},
+ {"id": "policy_upgraded", "expected": {"fail": ["covered_eligibility"], "unchecked": []}, "actual": {"fail": ["covered_eligibility"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-weaker"},
+ {"id": "policy_downgraded", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
+-{"id": "policy_flown_then_replaced", "expected": {"fail": ["a01", "never_seen_flown"], "unchecked": []}, "actual": {"fail": ["a01", "never_seen_flown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "open-question"},
++{"id": "policy_flown_then_replaced", "expected": {"fail": ["a01", "never_seen_flown"], "unchecked": []}, "actual": {"fail": ["a01", "never_seen_flown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
+ {"id": "policy_replaced_unchecked", "expected": {"fail": ["keyed_unflown", "seen_unflown_first"], "unchecked": []}, "actual": {"fail": ["keyed_unflown", "seen_unflown_first"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
+ {"id": "policy_replaced_and_checked", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
+ {"id": "policy_replaced_only_new_checked", "expected": {"fail": ["a01"], "unchecked": []}, "actual": {"fail": ["a01"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-stricter"},
+diff --git a/.gnd-planning/milestones/trace-policy-coverage/evidence/ruling-2/gates.txt b/.gnd-planning/milestones/trace-policy-coverage/evidence/ruling-2/gates.txt
+new file mode 100644
+index 00000000..9e913d15
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-policy-coverage/evidence/ruling-2/gates.txt
+@@ -0,0 +1,18 @@
++Gate output on the tree of this commit
++
++$ uv run pytest -q tests/test_trace_policy_baseline.py tests/test_trace_policy_inventory.py --tb=short
++90 passed in 26.12s
++exit 0
++
++$ uv run python tools/run_tutorials.py --group tool-policy
++8 tutorial blocks passed
++exit 0
++
++$ uv run pytest -q tests/test_development_scaffold.py --tb=short
++156 passed, 1 deselected in 43.03s
++exit 0
++
++$ python3.13 scripts/components_index.py changed --base c9d6507e --strict
++changed against c9d6507e (c9d6507): 76 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
++exit 0
++
+diff --git a/.gnd-planning/milestones/trace-repair-feedback/notes/phase-2-gate.md b/.gnd-planning/milestones/trace-repair-feedback/notes/phase-2-gate.md
+index c26eea52..f35e8306 100644
+--- a/.gnd-planning/milestones/trace-repair-feedback/notes/phase-2-gate.md
++++ b/.gnd-planning/milestones/trace-repair-feedback/notes/phase-2-gate.md
+@@ -20,3 +20,11 @@ r3 adds one obligation from the owner, relayed by the coordinating session: cred
+     041f1a0071be60f79a16fd51476dedc1cbfdaf880f7aeb05accf55c4beaa8fdb  phase-2-spec.md
+ 
+ The completed-run capture check for phase 1, left open by [002-phase-1.md](../002-phase-1.md), exited 0. Output and reasoning tokens are unknown on all 81 rows. The entry check for phase 2 still exits 1.
++
++## Amendment after the first phase 2 review, December 23, 2026
++
++r4 changes the design where [the review](reviews/phase-2-r1/FINDINGS.md) showed it to be wrong: what a transfer needs, what the digest covers, the adapter's input limit, the stop after a broken limit, and the cost ceiling, which had left out retries. Goal, arms, sizes, budgets and the approved spend of 0 are unchanged. Delegated (auto=true) approved these bytes.
++
++    02c9ebdbd7304dcc832604565d9a72f46726fb4ec113473a667173b7863fece4  phase-2-spec.md
++
++The entry check for phase 2 exited 0 before the implementation and before these repairs.
+diff --git a/.gnd-planning/milestones/trace-repair-feedback/notes/phase-2-spec.md b/.gnd-planning/milestones/trace-repair-feedback/notes/phase-2-spec.md
+index 29361a0b..e091e4d5 100644
+--- a/.gnd-planning/milestones/trace-repair-feedback/notes/phase-2-spec.md
++++ b/.gnd-planning/milestones/trace-repair-feedback/notes/phase-2-spec.md
+@@ -1,6 +1,6 @@
+ # Phase 2 · Trial protocol and dry run
+ 
+-r3 · December 23, 2026 · ruled in [phase-2-gate.md](phase-2-gate.md).
++r4 · December 23, 2026 · ruled in [phase-2-gate.md](phase-2-gate.md).
+ 
+ ## 1. Goal
+ 
+@@ -23,19 +23,19 @@ Plan r3 sections 4 to 6. The world is the shipped example `src/gnd/examples/tool
+ 
+ **Task.** A user request, a table of tool results, the required end state and a family name. The agent returns a list of calls. The runner looks each result up in the table; the agent never supplies one. The calls and results become a population, and `gnd.api.check` judges it.
+ 
+-**Success.** Every rule passes and the end state equals the task's goal. A rule that does not apply is fine. The end state is the set of cancelled reservations and whether the customer was transferred. The runner derives it from the calls, because the model has no fact for a transfer. An empty session fails every task, because every goal requires an action.
++**Success.** Every rule passes and the end state equals the task's goal. A rule that does not apply is fine. The end state is the set of changed and cancelled reservations and whether the customer was transferred. The runner derives it from the calls, because the model has no fact for a transfer. A cancelled reservation cannot be changed or cancelled again. A transfer counts only after a check of every reservation that stays, without the answer yes. So an empty session, a refusal and a blind transfer fail every task.
+ 
+ **Arms.** A receives the current open fields of each failed rule: address, message and offending facts. B adds the candidate hints. C adds one notice when a rule has failed in two attempts in a row. The arms differ in nothing else, which a test checks byte by byte.
+ 
+-**Pools.** Six development tasks ship. The evaluation pool is empty on purpose: 153 independent tasks are needed and none exist. The runner refuses the evaluation split until the pool meets the protocol's number, and refuses a family that appears in both splits.
++**Pools.** Six development tasks ship. The evaluation pool is empty on purpose: 153 independent tasks are needed and none exist. The runner refuses the evaluation split until the pool meets the protocol's number, and refuses a family that appears in both splits. It also refuses a task that repeats another under other names. Whether different tasks are independent is a person's decision.
+ 
+-**Model calls.** The runner takes an adapter: `(prompt, max_output_tokens) -> (text, usage)`. Only the scripted adapter ships. A live run also needs an approval file that names the protocol digest, model, split and spend cap. The protocol's approved spend is 0, so no approval file exists and the refusal is tested. No network code is included.
++**Model calls.** The runner takes an adapter: `(prompt, max_input_tokens, max_output_tokens) -> (text, usage)`, with the name of its model. It must refuse a longer prompt before sending it. Only the scripted adapter ships. A live run also needs an approval file that names the trial digest, model, split and spend cap. The digest covers the protocol, the tasks, the policy model, the runner and all of GND's code. No task runs without the approval, and the adapter's model must match it. The protocol's approved spend is 0, so no approval file exists and the refusal is tested. No network code is included.
+ 
+-**Budgets.** The reservation before each call is the output cap plus an upper bound for the prompt: its UTF-8 byte count, since a token holds at least one byte. A run stops at 4 attempts or 40,000 tokens. A call that could pass the run or spend limit is not made, and the run counts as a failure.
++**Budgets.** The reservation before each call is the output cap plus an upper bound for the prompt: its UTF-8 byte count, since a token holds at least one byte. A run stops at 4 attempts or 40,000 tokens. A call that could pass the run or spend limit is not made, and the run counts as a failure. If a provider reports more tokens than were reserved, the limits did not hold and the whole trial stops.
+ 
+ **Result file.** Kind, protocol digest, per-run rows and `evidence_of_benefit: false` for a dry run. A dry run prints no rate and no comparison.
+ 
+-**Cost.** Tasks × arms × the most one run may cost. That is 4 × 4,096 output tokens and the rest of the 40,000 as input, at list price with its date. Prices for each candidate model are shown; choosing one is the owner's decision. It is an upper bound, not a forecast.
++**Cost.** Tasks × arms × the most one run may cost. Retries count: 4 attempts with one retry each are 8 calls, so 8 × 4,096 output tokens and the rest of the 40,000 as input, at list price with its date. Prices for each candidate model are shown; choosing one is the owner's decision. It is an upper bound, not a forecast.
+ 
+ ## 5. Tests
+ 
+diff --git a/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/BRIEF.md b/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/BRIEF.md
+new file mode 100644
+index 00000000..0f596ff7
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/BRIEF.md
+@@ -0,0 +1,108 @@
++# Review brief: a phase's diff
++
++You are an independent reviewer, working in a different tool from the one that produced
++this work. Nothing here asks you to agree with it. Answer from the files themselves, not
++from any summary of them, including this brief's.
++
++## The question
++
++Does the prepared trial fix its protocol, score sessions correctly, and refuse every run nobody approved, and does the guide say only what is true? Focused tests may run locally with .venv/bin/python -m pytest on one file.
++
++## Claims to test
++
++The author claims what follows. For each, try to show where it is false: a claim is
++met only if you looked for the case that breaks it and did not find one.
++
++- C1. A task counts as completed only when every rule passes or has nothing to judge and the end state equals the goal; no failed, invalid, undecided or unstarted run leaves the count
++- C2. No adapter call can happen without a matching approval, and no call can take a run above its token budget or the trial above its approved cap
++- C3. The three arms differ only by whole added sections, and no hint carries a value of the task
++- C4. The sample size, power, exact test, planned comparison and cost ceiling are correct
++- C5. Nothing the runner or the guide prints can be read as evidence that hints help, and the credit to Soteria is accurate
++
++## The change under review
++
++The work from `d44db9b8` to the working tree at `19820bb86771`. Its diff is `.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/diff.patch`.
++
++## What to read
++
++Paths are relative to the repository root, the directory you start in. Before you rely
++on a file, check its SHA-256 (`shasum -a 256 <path>`); if one differs, say so first in
++your answer: you are not reading the bytes this brief names.
++
++| File | SHA-256 |
++|---|---|
++| `.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/diff.patch` | `f287600dd745bbc68f1736c4194b5c905b947d104041802be59c2128406fc95c` |
++| `.gnd-planning/milestones/trace-repair-feedback/notes/phase-2-gate.md` | `fff0c5bbd434dfb04d293e9c9d859a3ff02a41f6153e1e50a196f5e6c494b2a2` |
++| `.gnd-planning/milestones/trace-repair-feedback/notes/phase-2-spec.md` | `041f1a0071be60f79a16fd51476dedc1cbfdaf880f7aeb05accf55c4beaa8fdb` |
++| `dev/components/modules/tools.md` | `7d57b846a085dfe8c21807ccbabe4b05d186f928b4e62003c3a97f7a0b272ddd` |
++| `docs/how-to/repair-agent-policy-failures.md` | `9600734a78c1cfed656d43d465972ffcd8f669668f37b9537525ded0e73dee6c` |
++| `docs/reference/python-api.md` | `590cda3e31ff4990dbb78ccd5bb27ca9ac69e884a1ed373cad62caad279dc0fe` |
++| `tests/test_documentation_tutorials.py` | `866631d5520d57a4560bfd4329c61c3bd897f07ccdfc8cafe5b6cfd25f544524` |
++| `tests/test_repair_trial.py` | `4ed88abb44c787a0566930e5f79467bebcb3a54258bda22b92ead6b158e633e9` |
++| `tools/repair_trial.json` | `b25bfa5bce0aef0862e50e0f60e211e86506c6e97e4b79fd535c8fe9731d99f5` |
++| `tools/repair_trial.py` | `daf02cdcba97091a1172cde5930d7fa97da23526a7f6c40b1c682117bffb03b9` |
++| `tools/run_tutorials.py` | `bf64b807ab98092051063a89ac6d0373d05022714375d1b7bdce556519bd2d2b` |
++| `.gnd-planning/milestones/trace-repair-feedback/notes/trace-repair-feedback-plan.md` | `67e3e7028bf1a8c39b1676bb20888edc7e92b5849db69ad5df31f0b72bf84386` |
++
++You may read anything else in the repository that helps you answer.
++
++## A standing check: code fitted to its examples
++
++Whatever the question above, also look in the code this change adds or changes for a
++solution that handles the examples in its tests and fixtures, and not the whole class of
++input it is given:
++
++- a regular expression, string split, slice or index over structured text (JSON, YAML,
++  TOML, source code, paths, command lines) that a parser or an existing reader in this
++  repository already reads;
++- a pattern over output this project renders itself (a report, a table, a log line), where
++  the code could have been handed the data instead;
++- a pattern fitted to the fixtures: it matches every committed example and fails on a
++  legal input with other whitespace, quoting, casing, nesting, Unicode or a line break;
++- a branch on one literal name, file or message, added to make one case pass;
++- a second matcher for something an existing helper already does.
++
++A regular expression is not a finding in itself: one that states the whole grammar of a
++flat token (an identifier, a version number, a hex digest) is the right tool. For each
++suspect, build a legal input that the tests and fixtures lack and run the code on it.
++Report a finding only with that input: what the code returned and what it should have
++returned. A suspicion with no breaking input is style: label it so. In your list of what
++you checked, name each matcher you tried and the input you tried it with.
++
++Form your initial opinion independently. Compare the diff with its approved baseline.
++For each material new or changed decision, check the following evidence.
++
++- GND-first. Name the decision owner and guarded rule for each changed public outcome.
++  Trace facts to sources. Unless Legacy applies, compare the diff with the declarations
++  even when checks are clean. Challenge a procedural claim. Flag an undeclared policy or
++  ignored verdict with an input and consumer. For an external predicate, inspect the unsupported
++  capability, input and result contracts, unavailable case, scoped ruling and regression.
++- MVP-first. Identify the first real input, public action, expected output and checkpoint.
++  Challenge each prerequisite with an omission result or a scoped constraint.
++- Structured inputs. Follow the existing reader from source bytes to typed values
++  and check each consumer for a second parse of rendered output.
++- General repairs. State the failed invariant. Reproduce the original case, then vary
++  a legal input with the model fixed. For a modeled decision, try a changed model
++  with the original input fixed. Show which public result changes in each challenge.
++- Reuse first. Name the existing component, the search or implementation evidence,
++  and what the change reuses, adapts or adds.
++- Executable evidence. Record independent expected and observed public outcomes for
++  the allowed case, refusal and bypass control. Report missing proof, a second decision
++  owner or a reproduced failure against the affected change in the existing ledger.
++
++## Rules
++
++- Read only. Do not edit, create, stage, commit, push or post anything.
++- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do
++  not print environment variables. If you need one, name it and go on without it.
++- A finding names its file and line and the consequence someone would observe. Run what
++  you can to show it; where you only read, say so.
++
++## What to return
++
++1. Findings, each with an id (F1, F2, ...), file and line, what is wrong, the observable
++   consequence, and how to reproduce it. A finding with no observable consequence is
++   style: label it so.
++2. What you checked and found true.
++3. What you could not check, and why.
++4. A last line: `VERDICT: APPROVE` or `VERDICT: CHANGES_REQUESTED`.
+diff --git a/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/FINDINGS.md b/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/FINDINGS.md
+new file mode 100644
+index 00000000..6ff765d1
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/FINDINGS.md
+@@ -0,0 +1,30 @@
++# Findings ledger: phase-2-r1
++
++One row per finding the review returned, under the reviewer's own id. Fill every cell:
++
++- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
++- Class: blocking, hardening or completeness, assigned here, not by the reviewer
++  (review-convergence.md).
++- Disposition: fixed, deferred, rejected or open.
++- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
++  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
++- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
++  for a rejected one.
++
++If the review returned no findings, replace the table with the line: No findings.
++
++| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
++|---|---|---|---|---|---|---|
++| F1 | One task can run without an approval, and the adapter names no model | yes | blocking | fixed | cd3934a8 | test_one_task_cannot_be_run_around_the_approval. Code in the same process can still call its own model client directly; the runner cannot prevent that |
++| F2 | A provider that ignores the limits is noticed only after the call | yes | blocking | fixed | cd3934a8 | test_the_adapter_is_told_the_input_limit_of_every_call, test_usage_above_the_limit_fails_the_run. The adapter gets the input limit and must check it first. A breach stops the whole trial. One such call can still cost too much |
++| F3 | The cost ceiling leaves out retries | yes | blocking | fixed | cd3934a8 | test_no_run_costs_more_than_the_ceiling_even_when_calls_fail. The ceiling rises from $193.76 to $314.09 (Opus 5.6). Prices read again on 2026-12-23 |
++| F4 | The digest does not cover the policy model | yes | blocking | fixed | cd3934a8 | test_another_judge_makes_another_trial. The digest covers the model, the runner and the GND code |
++| F5 | Cancelling first and changing later completes the task | yes | blocking | fixed | cd3934a8 | test_a_reservation_cannot_be_changed_or_cancelled_again_after_its_cancellation |
++| F6 | An empty answer list ends the trial with an exception | yes | blocking | fixed | cd3934a8 | test_a_document_with_an_unusable_task_is_refused. The example also showed that a transfer without any check completed two tasks: test_a_transfer_without_its_reason_completes_nothing |
++| F7 | A value that equals a refusal message is dropped | yes | blocking | fixed | cd3934a8 | test_a_value_that_looks_like_a_message_is_still_a_value |
++| F8 | A short ID is mistaken for a leak, and the dry run misreports its count | yes | blocking | fixed | cd3934a8 | test_a_value_that_looks_like_a_message_is_still_a_value, test_a_hint_with_a_task_value_stops_the_trial. The check renames every value and compares the hints |
++| F9 | Copies count as independent tasks, and an invented result is analysed | yes | blocking | fixed | cd3934a8 | test_copies_of_a_task_do_not_count_as_independent_tasks, test_an_incomplete_or_foreign_result_is_not_analysed. The analysis needs a matching approval. A forged result cannot be detected, and the code says so |
++| F10 | The guide misstates two hint behaviours | yes | blocking | fixed | cd3934a8 | Guide corrected |
++| F11 | The command test depends on the first column | yes | hardening | fixed | cd3934a8 | test_the_guides_repository_commands_run compares whole commands instead of slicing lines |
++
++The review also measured something that is not a defect: with a true gain of exactly 15 points, the trial observes a gain that large with a chance of 53%, although its power to detect a difference is 80%. The `size` command and the guide now say so. The rule itself is unchanged and is listed for the owner.
+diff --git a/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/brief.json b/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/brief.json
+new file mode 100644
+index 00000000..d7f4210a
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/brief.json
+@@ -0,0 +1,71 @@
++{
++  "base": "d44db9b8",
++  "base_commit": "d44db9b82fa96e9e39e02938e24c769c7dfc0577",
++  "claims": [
++    "A task counts as completed only when every rule passes or has nothing to judge and the end state equals the goal; no failed, invalid, undecided or unstarted run leaves the count",
++    "No adapter call can happen without a matching approval, and no call can take a run above its token budget or the trial above its approved cap",
++    "The three arms differ only by whole added sections, and no hint carries a value of the task",
++    "The sample size, power, exact test, planned comparison and cost ceiling are correct",
++    "Nothing the runner or the guide prints can be read as evidence that hints help, and the credit to Soteria is accurate"
++  ],
++  "created": "2026-12-24T03:04:11.047185+00:00",
++  "deleted": [],
++  "dirty": false,
++  "files": [
++    {
++      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/diff.patch",
++      "sha256": "f287600dd745bbc68f1736c4194b5c905b947d104041802be59c2128406fc95c"
++    },
++    {
++      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/phase-2-gate.md",
++      "sha256": "fff0c5bbd434dfb04d293e9c9d859a3ff02a41f6153e1e50a196f5e6c494b2a2"
++    },
++    {
++      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/phase-2-spec.md",
++      "sha256": "041f1a0071be60f79a16fd51476dedc1cbfdaf880f7aeb05accf55c4beaa8fdb"
++    },
++    {
++      "path": "dev/components/modules/tools.md",
++      "sha256": "7d57b846a085dfe8c21807ccbabe4b05d186f928b4e62003c3a97f7a0b272ddd"
++    },
++    {
++      "path": "docs/how-to/repair-agent-policy-failures.md",
++      "sha256": "9600734a78c1cfed656d43d465972ffcd8f669668f37b9537525ded0e73dee6c"
++    },
++    {
++      "path": "docs/reference/python-api.md",
++      "sha256": "590cda3e31ff4990dbb78ccd5bb27ca9ac69e884a1ed373cad62caad279dc0fe"
++    },
++    {
++      "path": "tests/test_documentation_tutorials.py",
++      "sha256": "866631d5520d57a4560bfd4329c61c3bd897f07ccdfc8cafe5b6cfd25f544524"
++    },
++    {
++      "path": "tests/test_repair_trial.py",
++      "sha256": "4ed88abb44c787a0566930e5f79467bebcb3a54258bda22b92ead6b158e633e9"
++    },
++    {
++      "path": "tools/repair_trial.json",
++      "sha256": "b25bfa5bce0aef0862e50e0f60e211e86506c6e97e4b79fd535c8fe9731d99f5"
++    },
++    {
++      "path": "tools/repair_trial.py",
++      "sha256": "daf02cdcba97091a1172cde5930d7fa97da23526a7f6c40b1c682117bffb03b9"
++    },
++    {
++      "path": "tools/run_tutorials.py",
++      "sha256": "bf64b807ab98092051063a89ac6d0373d05022714375d1b7bdce556519bd2d2b"
++    },
++    {
++      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/trace-repair-feedback-plan.md",
++      "sha256": "67e3e7028bf1a8c39b1676bb20888edc7e92b5849db69ad5df31f0b72bf84386"
++    }
++  ],
++  "head": "19820bb86771f498a8be7d071f38bd86db943b93",
++  "left_out": [],
++  "notes": [],
++  "pr": null,
++  "question": "Does the prepared trial fix its protocol, score sessions correctly, and refuse every run nobody approved, and does the guide say only what is true? Focused tests may run locally with .venv/bin/python -m pytest on one file.",
++  "subject": "phase",
++  "version": 1
++}
+diff --git a/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/review.md b/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/review.md
+new file mode 100644
+index 00000000..3573b777
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/review.md
+@@ -0,0 +1,38 @@
++The reviewed tree is `19820bb86771`. All 12 SHA-256 values match the brief, and the supplied patch matches the diff from `d44db9b8`.
++
++## Findings
++
++**F1 — The approval gate does not cover the adapter call.** With the shipped zero-spend protocol, `run_trial` refused a fake adapter and made zero calls. Calling `run_task` with the same document, task and adapter plus `Spend(None, None)` made one call and returned `completed: true`. The approval also names a model, but the callable has no model identity for the runner to check. The spec requires approval for the exact run. [Adapter call](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:400) · [Approval check](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:442)
++
++**F2 — The runner detects a budget breach after the call.** With a matching synthetic $0.09 approval, a fake adapter reporting 40,000 input and 4,096 output tokens produced a row with 44,096 tokens and a trial charge of $0.241920. The runner then marked the row `usage above the reserved limit`. The adapter receives an output limit only. The runner has no way to enforce the assumed input bound before invocation. [Reservation and accounting](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:390)
++
++**F3 — The advertised cost ceiling excludes chargeable retries.** I alternated `ProviderError` with a reply reporting 100 input and 4,096 output tokens. The runner charged eight calls across four attempts, totaling 36,089 tokens and $0.668644 at the Opus rate. The stated per-run ceiling is $0.422144. The price amounts match Anthropic’s published rates, but the protocol dates the Opus and Sonnet 5.6 rates December 10 and Anthropic announced both models December 21. [Cost calculation](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:185) · [Price data](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.json:30) · [Anthropic launch and pricing](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
++
++**F4 — The approval digest leaves the scoring model unbound.** With `dev-1`, check the original itinerary ten times, look up the reservation at step 11, then cancel. The shipped model scored it complete. Adding `$before < 10` to the lookup guard in a valid in-memory model changed the same session to a failure. All six shipped solutions still validated, and the trial digest stayed identical. An approval can therefore survive a change to the policy that judges its runs. [Trial digest](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:67) · [Model lookup](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:276)
++
++**F5 — The scorer accepts a cancellation in the wrong order.** On `dev-5`, look up R7, check its original flights, cancel it, then change its flights. All three GND rules passed, the independent cancellation check passed, and the runner returned `completed: true`. The request requires moving the reservation *then* cancelling it. The model owns cancellation policy, while the runner owns task completion. Its unordered sets of successful calls cannot represent the required sequence. [Goal calculation](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:288) · [Task request](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.json:100)
++
++**F6 — An admitted task can abort scoring and lose the denominator.** I set `dev-2`’s answers to `[]` and its reference solution to `transfer` only. Validation passed. An adapter returning the original lookup, check and transfer sequence raised `IndexError` when the simulator read the empty answer list. The document should be refused before any adapter call, or the declared missing-answer representation should be handled consistently. The current exception prevents the trial from returning its assigned rows. [Task validation](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:102) · [Answer lookup](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:237)
++
++**F7 — Tool data can be mistaken for a refusal.** I gave a reservation the itinerary string `no such reservation`. The lookup returned that exact itinerary and the check answered `yes`. The population builder dropped the successful lookup because its value matched the refusal message. GND then failed the lookup rule. The simulator needs to preserve whether a call succeeded independently of the text it returned. [Fact construction](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:255)
++
++**F8 — A valid task ID can stop the trial as a false disclosure.** Renaming `dev-1`’s reservation to `1` preserved validation and the successful solution. A hasty cancellation in arm A nevertheless stopped the trial for harm because the rendered hint began with `1.`. Arm A sends no hint. Arms B and C were recorded as `not started`, but the CLI said it had finished three scripted runs. [Disclosure check](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:430) · [Dry-run summary](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:532)
++
++**F9 — The analysis can report a useful effect for duplicate tasks and unverified results.** I cloned one task 153 times, changing only its ID, family label and split. `assigned` accepted all 153 as independent. With the protocol still at zero approved spend, I supplied a result mapping with no model or approval record and marked B complete on 35 rows and A complete on none. `compare` returned `useful: true` and `p = 5.82 × 10⁻¹¹`. Unique labels and complete row keys establish neither independent tasks nor an authorized trial. [Evaluation pool check](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:113) · [Comparison checks](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tools/repair_trial.py:163)
++
++**F10 — The guide misstates two hint behaviors.** Rendering the shipped `answer_unknown` example produced the built-in instruction “Supply the missing evidence,” despite the guide’s claim that GND never writes advice of its own. Passing a real transition report to `build_hints` with `audience="candidate"` raised `HintError`. The guide’s wording should make that refusal explicit for callers. [Guide](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/docs/how-to/repair-agent-policy-failures.md:54)
++
++**F11 — The guide’s command test depends on column-one formatting.** I added two leading spaces to the `check` command inside its shell fence. The command remained valid shell, but the test’s `splitlines` and `startswith` extraction dropped it. The repository already has a tutorial-block reader, which is used for the guide’s marked examples. [Command test](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/tests/test_repair_trial.py:386)
++
++## What checked out
++
++- All six reference solutions completed and all six empty sessions failed. Cancelling a flown reservation failed, and cancelling with a missing answer stayed undecided. The checker owns the three guarded cancellation verdicts. The simulator supplies tool results, and the runner combines the verdicts with the task goal. The existing JSON reader correctly handled a multiline reply containing an escaped Unicode reservation ID and rejected duplicate keys. The other string-matching probes were the refusal-message collision in F7, the rendered-hint substring in F8, and the command-prefix extraction in F11.
++- On identical scripted replies, B appended a whole hint section to A and C appended a whole notice section to B. The ordinary dry run reported 18 scripted runs, no rate or comparison, and `evidence_of_benefit: false`.
++- Independent enumeration reproduced the exact McNemar power for 108, 153 and 197 tasks at the three stated discordance assumptions. At 153 tasks and 35% discordance, significance power was **80.05%**. The chance of also meeting `compare`’s observed 15-point threshold was **52.54%** at a true gain of 15 points. The planned pairings are B–A and C–A, and the comparison refused C–B and dry-run results.
++- Three guide examples matched their displayed output. Soteria’s authorship, bounded verification retries, blocked-call feedback, flown-flight example, and both licenses match the primary sources. The guide correctly treats the benefit of GND’s hints as unmeasured. [Soteria paper](https://arxiv.org/html/2611.17880v1) · [Paper license](https://creativecommons.org/licenses/by/4.0/) · [Code repository](https://github.com/TrustedAgents/Soteria)
++
++## What remains unverified
++
++The read-only sandbox blocked standard pytest temporary files, and the escalation request failed. With temporary population I/O replaced in memory and the real GND reader and checker in use, **94 focused tests passed**. I deselected the file-output test and did not run the guide’s file-writing session walkthrough end to end. No live model was called. The recorded phase-entry check still shows exit 1, and the reviewed diff contains no release-note credit to verify. [Phase gate](/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/.gnd-planning/milestones/trace-repair-feedback/notes/phase-2-gate.md:22)
++
++VERDICT: CHANGES_REQUESTED
+\ No newline at end of file
+diff --git a/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/run.json b/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/run.json
+new file mode 100644
+index 00000000..7f8c45a0
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/run.json
+@@ -0,0 +1,31 @@
++{
++  "argv": [
++    "codex",
++    "exec",
++    "--ephemeral",
++    "-c",
++    "model_reasoning_effort=\"high\"",
++    "--sandbox",
++    "read-only",
++    "--color",
++    "never",
++    "--skip-git-repo-check",
++    "--add-dir",
++    "{dir}",
++    "-o",
++    "{dir}/review.md",
++    "Read {dir}/BRIEF.md and follow it."
++  ],
++  "brief_sha256": "02b83a8057202a02487fad5221802daf7e26dda23d80f5a688164f27aada99d1",
++  "effort": "high",
++  "exit": 0,
++  "finished": "2026-12-24T03:07:56+00:00",
++  "model": "codex default",
++  "pid": 73263,
++  "review_sha256": "a34d285c3256a03bcba0673e6013e927c365087de566c4fb80edd0b2952b269d",
++  "reviewer": "codex",
++  "started": "2026-12-24T03:04:11+00:00",
++  "state": "done",
++  "stdout": "review.log",
++  "timeout_minutes": 60
++}
+diff --git a/.gnd-planning/milestones/trace-tool-integration/006-export-pyrel-follow-up.md b/.gnd-planning/milestones/trace-tool-integration/006-export-pyrel-follow-up.md
+new file mode 100644
+index 00000000..6610b086
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-tool-integration/006-export-pyrel-follow-up.md
+@@ -0,0 +1,106 @@
++---
++milestone: trace-tool-integration
++station: follow-up
++scope: export-pyrel-follow-up
++skill: "n/a -- repository development, not a gnd-solve station over a domain model"
++date: 2026-12-23
++gates:
++  - command: "uv run pytest -q --tb=short tests/test_trace_tool_compatibility.py tests/test_trace_vectors.py tests/test_public_transition_trace.py tests/test_public_transition_walks.py"
++    exit: 0
++    output: "301 passed in 35.91s"
++  - command: "uv run pytest -q --tb=short tests/test_exp_session_e2e.py"
++    exit: 0
++    output: "44 passed in 35.91s"
++  - command: "uv run pytest -q --tb=short tests/test_release_docs.py tests/test_disclosure_docs.py tests/test_documentation_tutorials.py -k \"trace-compatibility or not learning_path\""
++    exit: 0
++    output: "99 passed, 21 deselected in 35.92s"
++  - command: "uv run --group docs zensical build --strict && uv run python tools/check_docs.py site"
++    exit: 0
++    output: "22059 local links/assets/anchors checked"
++  - command: "uv run python scripts/test_affected.py --base 524e35ca"
++    exit: 0
++    output: "334 passed in 35.68s"
++  - command: "uv run ruff check"
++    exit: 1
++    output: "Found 116 errors. None names a file changed here."
++  - command: "uv run python .gnd-planning/milestones/trace-tool-integration/evidence/phase-1/make_samples.py"
++    exit: 0
++    output: "96 samples match the table"
++evidence:
++  - path: .gnd-planning/milestones/trace-tool-integration/005-milestone-close.md
++    sha256: 37d2ff49c639507ec6d62c3cdafdc3e0500c3b9e12a01a16719a3eb0b109062f
++  - path: .gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md
++    sha256: b90040028eb60905f4a1996cabf3c0e0b20110505fd6592e10175272f517a4c0
++  - path: .gnd-planning/milestones/trace-tool-integration/evidence/phase-1/make_samples.py
++    sha256: 1b0636efb25bdc27f73ae00888b7cf3d5facbc9fc57aa1bc49212857b2c0e1f7
++  - path: .gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json
++    sha256: e419b4455cbe7cf5648092709ed39b680aef8e0e982e9e7b5f92eca4582094fe
++  - path: tests/fixtures/trace-compatibility/consumers.json
++    sha256: d8b538a2b0cfff98129500c04835281ba5bf75b3f8f8097aae7811fb0e5ecabe
++  - path: tests/fixtures/trace-compatibility/v1/pending.json
++    sha256: 45278291dd2177001cfe8aea62f9f9cf000f4831202afd3951f2bfe9d817b371
++  - path: tests/test_trace_tool_compatibility.py
++    sha256: 0428b67d21a7cc84ea8780e971f00bd5b0c0570982479c1511377867b2cf22aa
++  - path: docs/reference/trace-compatibility.md
++    sha256: 276df382542651eb43e953d371fc4240905190bcfb89261ef19d4f0e194d43fb
++---
++
++# Claim
++
++The compatibility rows, samples, contract and guide describe `gnd export pyrel` after the fix for issue 489 (6ef2673b), on the integration branch at 524e35ca. The gates below exited 0, except `ruff` on the 116 known findings.
++
++The [close record](005-milestone-close.md) stays as it was. It cites the earlier bytes of these files, which are at be8362c5.
++
++| Before | After |
++|---|---|
++| Rows `export-pyrel` A and B: exit 0, program written | Exit 3 with the loader's message, no file |
++| The exported program carries and admits an unknown rule | The export refuses. A program with the rule written into its embedded model, as an older export would hold it, still admits it |
++| Gap G1 pending | Closed for the export and removed from `pending.json`. The `export-pyrel` refusal of real trace rules is still owed |
++| Guide: "One command to watch" | Guide: what to do with programs exported by GND 0.7.8 or earlier |
++
++No other row changed. The guide also credits the Soteria paper and code, at the owner's request.
++
++## Gate output (verbatim)
++
++    $ uv run pytest -q --tb=short tests/test_trace_tool_compatibility.py tests/test_trace_vectors.py tests/test_public_transition_trace.py tests/test_public_transition_walks.py
++    301 passed in 35.91s
++    exit 0
++
++    $ uv run pytest -q --tb=short tests/test_exp_session_e2e.py
++    44 passed in 35.91s
++    exit 0
++
++    $ uv run pytest -q --tb=short tests/test_release_docs.py tests/test_disclosure_docs.py tests/test_documentation_tutorials.py -k "trace-compatibility or not learning_path"
++    99 passed, 21 deselected in 35.92s
++    exit 0
++
++    $ uv run --group docs zensical build --strict && uv run python tools/check_docs.py site
++    22059 local links/assets/anchors checked
++    exit 0
++
++    $ uv run python scripts/test_affected.py --base 524e35ca
++    334 passed in 35.68s
++    exit 0
++
++    $ uv run ruff check
++    Found 116 errors. None names a file changed here.
++    exit 1
++
++    $ uv run python .gnd-planning/milestones/trace-tool-integration/evidence/phase-1/make_samples.py
++    96 samples match the table
++    exit 0
++
++## Boundary -- what this result did NOT establish
++
++- No reviewer has read this change.
++- The other tutorial pages and the guard list were not rerun here, apart from the disclosure page check and the link guard. No source changed in this follow-up.
++- The older program was made by editing a new one. No program written by 0.7.8 was kept or run, and PyRel was not run.
++- The released 0.7.8 still has the defect. The guide says so.
++
++## Open questions
++
++- Should an exported program refuse unknown keys itself? Nobody owns this. The guide tells users to export again.
++
++## Refactoring review
++
++None needed: expectations, one test and prose changed.
+diff --git a/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/make_samples.py b/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/make_samples.py
+index b79d9026..1194c67c 100644
+--- a/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/make_samples.py
++++ b/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/make_samples.py
+@@ -182,7 +182,7 @@ with tempfile.TemporaryDirectory() as name:
+ contract = (ROOT / ".gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md").read_text(encoding="utf-8")
+ assert [row["id"] for row in t.CONSUMERS if f"`{row['id']}`" not in contract] == []
+ 
+-text = json.dumps({"gnd": "0.7.8", "source": "92096d86 plus 3e9a9bae",
++text = json.dumps({"gnd": "0.7.8", "source": "524e35ca, with the fix for issue 489",
+                    "note": "The loader's warnings are left out. Fixture values are masked. JSON is whole; text stops at 40 lines, lines at 400 characters.",
+                    "samples": samples}, indent=1, ensure_ascii=False) + "\n"
+ for local in ("/Users/", "/private/", "/var/folders", "alice", "forty-one", "P5_SECRET"):
+diff --git a/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json b/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json
+index 2d3c92b4..8c12282e 100644
+--- a/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json
++++ b/.gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json
+@@ -1,6 +1,6 @@
+ {
+  "gnd": "0.7.8",
+- "source": "92096d86 plus 3e9a9bae",
++ "source": "524e35ca, with the fix for issue 489",
+  "note": "The loader's warnings are left out. Fixture values are masked. JSON is whole; text stops at 40 lines, lines at 400 characters.",
+  "samples": {
+   "coverage/control": {
+@@ -854,11 +854,11 @@
+     "--out",
+     "<tmp>/out"
+    ],
+-   "exit": 0,
+-   "stdout": [
+-    "Exported PyRel program to <tmp>/out"
+-   ],
+-   "stderr": []
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "invalid model: model validation failed: $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
++   ]
+   },
+   "export-pyrel/B": {
+    "argv": [
+@@ -869,11 +869,11 @@
+     "--out",
+     "<tmp>/out"
+    ],
+-   "exit": 0,
+-   "stdout": [
+-    "Exported PyRel program to <tmp>/out"
+-   ],
+-   "stderr": []
++   "exit": 3,
++   "stdout": [],
++   "stderr": [
++    "invalid model: model validation failed: $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
++   ]
+   },
+   "export-pyrel-rules-duckdb/control": {
+    "argv": [
+@@ -1868,7 +1868,7 @@
+    ],
+    "attempt_count": 2,
+    "best_attempt": 2,
+-   "best_attempt_manifest_sha256": "bcfb8e289334b51a794b964d03400f42ca613991c5c9e7edd30e98f324b355e0",
++   "best_attempt_manifest_sha256": "2b0f47495862b6bd5450cea9c17ae4aef6ba31d5bfd913896d2b3bd99f750390",
+    "best_candidate_sha256": "e1c9c3bcd9cd170d2ee9078895fa4390685ce5926d8e105cf674c3aac7599013",
+    "best_ranking": [],
+    "contract_sha256": "7c859307aec3fd023f00038345f6254f06ce30b4aaa11d920e2f3d5e663138a2",
+@@ -1876,7 +1876,7 @@
+    "ranking_policy": null,
+    "redaction": null,
+    "referenced_evidence_digests": {
+-    "attempt_manifest_sha256": "bcfb8e289334b51a794b964d03400f42ca613991c5c9e7edd30e98f324b355e0"
++    "attempt_manifest_sha256": "2b0f47495862b6bd5450cea9c17ae4aef6ba31d5bfd913896d2b3bd99f750390"
+    },
+    "run_id": "run-0001",
+    "schema_version": 6,
+diff --git a/.gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md b/.gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md
+index a7b912fb..f4d739aa 100644
+--- a/.gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md
++++ b/.gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md
+@@ -1,6 +1,6 @@
+ # Tool compatibility contract
+ 
+-Phase 1 of milestone 20 · December 23, 2026 · GND 0.7.8 at 92096d86 plus the process fix at 3e9a9bae.
++Phase 1 of milestone 20 · December 23, 2026 · GND 0.7.8 at 92096d86 plus the process fix at 3e9a9bae. Updated after the close for the fix of [issue #489](https://github.com/vasiloglou/gnd-public/issues/489) at 6ef2673b ([follow-up record](../006-export-pyrel-follow-up.md)). The released 0.7.8 does not have that fix.
+ 
+ This page says what each GND tool does today with an operation walk, and what it does with a model that carries a rule it does not know. Milestones 21, 22 and 24 build on it. It changes no behaviour.
+ 
+@@ -8,7 +8,7 @@ This page says what each GND tool does today with an operation walk, and what it
+ 
+ 1. **Walks work the same in the CLI and Python.** `gnd check` and `gnd.api.transition` return equal reports, equal refusals and equal error locations.
+ 2. **No tool supports trace rules.** Almost every tool refuses an unknown rule, but only because one shared schema refuses unknown keys. None has a check of its own. Once the schema accepts a trace rule, that protection disappears everywhere at the same moment.
+-3. **`gnd export pyrel` already lacks the protection.** It exits 0 on a model that `gnd validate` rejects, and the exported program admits the model too. Two kinds of model are protected, because they go through the shared loader: include roots and models written by an unattended run.
++3. **An exported PyRel program lacks the protection.** Since 6ef2673b `gnd export pyrel` refuses a model that `gnd validate` rejects and writes no file. The program itself did not change: one that was exported earlier, or edited by hand, admits an unknown rule and says nothing. The released 0.7.8 still exports such a model with exit 0.
+ 4. **Eight rows never mention operations, two more drop the rules inside them, and one carries them unused.** `codegen` and `extract` list each operation's reading and parameters but not its preconditions, effects or dynamic rules. `export-pyrel` embeds the whole model and never reads its operations. These eleven will drop trace rules silently unless they get an explicit refusal first.
+ 5. **`gnd coverage --transition` cannot read the walk reports that `gnd check` writes.**
+ 
+@@ -38,7 +38,7 @@ Every row was run by `tests/test_trace_tool_compatibility.py` against `tests/fix
+ | B5 `why-not` | Missing derived fact | `src/gnd/witness/why_not.py` `explain` | `gnd-why-not/2` | silent | refuses, exit 3, `input-invalid` | Refuse with a cause |
+ | B6 `diff` | Two models | `src/gnd/diff.py` `diff_models` | `gnd-diff/1` | silent: a changed precondition gives different model digests and only `implies` rows, exit 0 | refuses, exit 3, `diff:invalid-model` | **Gap G4** |
+ | B6 `compose` | Several populations into one | `src/gnd/commands/checking.py` `_cmd_compose` | record | not applicable: its input is anchored facts. Run on the packaged composition model, which has no operations | A refuses, exit 3, "invalid model"; B was not run | Refuse with a cause |
+-| B7 `export-pyrel` | Standalone checker | `src/gnd/export/emit.py` `render_pyrel`; `src/gnd/export/pyrel_runtime.py` `admit_model` | program | silent: the program embeds the model with its operations, never reads them, and says nothing | **accepts, exit 0 (A and B)**, and carries the unknown rule | **Gap G1** |
++| B7 `export-pyrel` | Standalone checker | `src/gnd/export/emit.py` `render_pyrel`; `src/gnd/export/pyrel_runtime.py` `admit_model` | program | silent: the program embeds the model with its operations, never reads them, and says nothing | refuses (loader), and writes no file. An older or edited program still admits the rule | Refuse. Decide whether the program should refuse too |
+ | B7 `export-pyrel-rules-duckdb` | Rules program | `src/gnd/export/pyrel_rules.py` `_plan_checks` | program | operations only: holds every operation and precondition and accepts `--steps`. Only its argument handling was run, not PyRel | refuses (loader) | Refuse |
+ | B7 `export-pyrel-rules-lqp` | Rules program | same | program | operations only: holds the same rules but rejects `--steps`, so it judges no walk. Only its argument handling was run | refuses (loader) | Refuse |
+ | B7 `export-souffle` | Derivation bundle | `src/gnd/export/souffle.py` manifest `excluded` | bundle 1 | omits with notice: `"operations": "all"` in the bundle manifest. The console result does not say it | refuses, exit 3, `input-invalid` | Refuse with a cause |
+@@ -115,23 +115,13 @@ Step locations count from 1 in binding and rule findings (`$.steps[1]`) and from
+ 
+ | ID | Gap | Proposed owner | Needed before |
+ |---|---|---|---|
+-| G1 | `export pyrel` accepts a model GND rejects, and so does the exported program | [Issue #489](https://github.com/vasiloglou/gnd-public/issues/489), fixed on its own branch by the owner's choice | The model schema accepts trace rules (21) |
++| G1 | Closed by 6ef2673b for the export. Exported programs still admit unknown rules; no issue covers that | none | n/a |
+ | G2 | `coverage --transition` accepts no report that `gnd check` writes for a walk | Milestone 21 | Walk evidence is cited in coverage |
+ | G3 | Generated projects hold no operation rule, only a list of readings, and conformance does not say so | Milestone 22 | Any claim that a generated application passes through a monitor |
+ | G4 | `gnd diff` ignores operations | [Issue #490](https://github.com/vasiloglou/gnd-public/issues/490). Milestone 21 is proposed; the owner has not decided | Policy versions are compared with it |
+ | G5 | Step findings carry no source or status. A finding about an effect (`retract-target`) has no rule ID either | Milestone 24 | Repair feedback cites policy text |
+ | G6 | Two step numbering bases | Milestone 21 | Errors are mapped to events |
+ 
+-### When the fix for issue 489 lands
+-
+-These describe the behaviour before that fix. Its change must update them together:
+-
+-- `tests/fixtures/trace-compatibility/consumers.json`: row `export-pyrel`, `A` and `B` from exit 0 to exit 3 with the loader's message, and the `gnd export pyrel` line of `public_table`.
+-- `tests/fixtures/trace-compatibility/v1/pending.json`: gap G1, and the `export-pyrel` refusal.
+-- `tests/test_trace_tool_compatibility.py`: `test_exported_pyrel_program_carries_and_admits_the_unknown_rule`, and `test_every_excluded_consumer_and_gap_has_a_pending_expectation` once G1 is gone.
+-- `docs/reference/trace-compatibility.md`: the warning at the top, the table line, "One command to watch" and the last rollback step.
+-- This page: finding 3, row B7 `export-pyrel` and gap G1. The program would still carry operations it never reads.
+-
+ ## Decision on first-release support
+ 
+ `gnd check`, `gnd validate` and the Python API must support trace rules. Every other consumer must refuse them with a named cause until its own support is shown. This is the delegated answer from plan section 10, for the owner's review.
+diff --git a/NOTICE b/NOTICE
+index 1f89a934..02d01000 100644
+--- a/NOTICE
++++ b/NOTICE
+@@ -19,3 +19,43 @@ The vendored schemas in gnd/schema/ossie/ and the pinned Flights example
+ in .gnd-planning/milestones/ossie-interchange/evidence/OS3/ are from
+ Apache Ossie (incubating), commit ee89dbdc2844d8b7d293ed42c8613928bb99505f,
+ Copyright The Apache Software Foundation, under the Apache License, Version 2.0.
++
++The airline tool-policy material in tests/fixtures/trace_policy/,
++gnd/examples/tool_policy/ and
++.gnd-planning/milestones/trace-policy-coverage/notes/ draws on:
++
++- Mike He, Ankush Desai, Sharad Malik and Aarti Gupta, "Soteria: Formally
++  Verified Planning with Runtime Enforcement for Safe LLM Agents",
++  arXiv:2611.17880, licensed under CC BY 4.0
++  (https://creativecommons.org/licenses/by/4.0/). The one-line statements of
++  its 24 Airline specifications are quoted. Its formulas were rewritten as
++  GND rules and shortened in an inventory.
++- Soteria (https://github.com/TrustedAgents/Soteria), commit
++  63fa3b383c8a13d1124f055dc51f052ec7ef7ab4, under the Apache License,
++  Version 2.0. Sentences of its copy of the airline policy are quoted, the
++  policy is restated clause by clause, and its rule names are listed.
++  No program code is copied.
++- tau2-bench (https://github.com/sierra-research/tau2-bench), the original
++  source of that airline policy, under the following license:
++
++  MIT License
++
++  Copyright (c) 2025 Sierra Research
++
++  Permission is hereby granted, free of charge, to any person obtaining a copy
++  of this software and associated documentation files (the "Software"), to deal
++  in the Software without restriction, including without limitation the rights
++  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++  copies of the Software, and to permit persons to whom the Software is
++  furnished to do so, subject to the following conditions:
++
++  The above copyright notice and this permission notice shall be included in all
++  copies or substantial portions of the Software.
++
++  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++  SOFTWARE.
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index d3ed23be..d4c2b2d0 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -1752,16 +1752,16 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### export.pyrel_emit
+-- does: Emit a self-contained PyRel checker with embedded model text or route readable rule-program rendering [render_pyrel].
+-- verbs: export PyRel, standalone Python, embed model, copy runtime, script dependencies, offline rendering, DuckDB config, connection option, temporal refusal, compile source, render_pyrel, render_pyrel_rules, render_pyrel_rules_report, not checked rule ids, guarded clause refusal, membership refusal, unattended source load
++- does: Validate a model with the normal loader, then emit a self-contained PyRel checker with embedded model text, or route readable rule-program rendering [render_pyrel].
++- verbs: export PyRel, standalone Python, embed model, copy runtime, script dependencies, offline rendering, DuckDB config, connection option, temporal refusal, compile source, render_pyrel, render_pyrel_rules, render_pyrel_rules_report, not checked rule ids, guarded clause refusal, membership refusal, validate before export, refuse invalid model, reference files beside the original, source_path
+ - in: Model path and optional local database/connection configuration or rule target.
+ - out: Python source string; callers own publication.
+ - status: canonical
+ - modules: src/gnd/export/emit.py
+-- uses: export.include_roots, export.pyrel_rules, export.pyrel_runtime, infra.errors, model.loading, model.scalar_terms, model.validation
++- uses: export.include_roots, export.pyrel_rules, export.pyrel_runtime, infra.errors, model.loading, model.scalar_terms
+ - used_by: cli.export_command, export.applications
+-- tests: tests/test_pyrel_export.py, tests/test_pyrel_native_seam.py
+-- notes: The checker runtime is embedded verbatim without importing the foreign runtime during export; render_pyrel_rules delegates to export.pyrel_rules. An include root is exported through its flat model (export.include_roots); other models keep the one-read path.
++- tests: tests/test_pyrel_export.py, tests/test_pyrel_export_validation.py, tests/test_pyrel_native_seam.py
++- notes: The checker runtime is embedded verbatim without importing the foreign runtime during export; render_pyrel_rules delegates to export.pyrel_rules. An include root is exported through its flat model (export.include_roots). Any other model is validated from the bytes that are embedded; one that declares reference populations is also loaded from its original path, so its files are checked.
+ 
+ 
+ ### export.include_roots
+@@ -1814,9 +1814,9 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - modules: src/gnd/export/applications.py
+ - uses: export.pyrel_emit, export.pyrel_runtime, infra.bounded_json, infra.bounded_process, infra.errors, infra.safe_filesystem, model.loading
+ - used_by: examples.book_recommendations, examples.expense_application
+-- tests: tests/test_pyrel_application_driver.py, tests/test_pyrel_application_publication.py, tests/test_pyrel_proposal_check.py, tests/test_pyrel_interpreter_env.py, tests/test_pyrel_application_guards.py, tests/test_pyrel_native_seam.py
+-- notes: Query and checker use separate temporary stages; the parent checks complete digest-bound reports and rereads sources before atomic publication. format_result also formats proposal, policy, witness and publication summaries in this module.
+-- reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
++- tests: tests/test_pyrel_application_driver.py, tests/test_pyrel_application_publication.py, tests/test_pyrel_proposal_check.py, tests/test_pyrel_interpreter_env.py, tests/test_pyrel_application_guards.py, tests/test_pyrel_native_seam.py, tests/test_pyrel_export_validation.py
++- notes: Query and checker use separate temporary stages; the parent checks complete digest-bound reports and rereads sources before atomic publication. The PyRel program is rendered from a private copy, with reference files looked up beside the original model. format_result also formats proposal, policy, witness and publication summaries in this module.
++- reread: 2026-12-23, with the #489 change to where reference files are looked up; notes updated.
+ 
+ 
+ ### export.souffle_lowering
+@@ -1971,7 +1971,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/model/_validation.py, src/gnd/model/_induction.py, src/gnd/model/_unattended.py, src/gnd/model/_guarded.py, src/gnd/model/_parsing.py
+ - uses: check.universe, infra.errors, infra.exact_numbers, infra.graphs, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
+-- used_by: check.decisions, check.needs_round_trip, check.question_rules, evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, infra.data_file, … +4 more (graph.md)
++- used_by: check.decisions, check.needs_round_trip, check.question_rules, evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, extract.service, infra.data_file, model.loading, … +3 more (graph.md)
+ - tests: tests/test_model_validation.py, tests/test_model_v2.py, tests/test_induced_provenance.py, tests/test_derivation_rule.py, tests/test_go1_evolve_parse_once.py, tests/test_validation_hints.py, tests/test_structural_scope.py
+ - checked: partial
+ - notes: The parsing module's parse scope (GO1, #228) keys a parsed document by the sha256 of its bytes and the strict-JSON reader bit and shares it, uncopied, for one `gnd evolve` command; tests switch on its write check (`set_parse_scope_verify`) through an autouse fixture. The unattended module holds the MG5 rule family and the `--document` span walk, which also counts the spans it re-hashed (UG3). The induction module supplies registered provenance rules, sharing a provenance walker injected by validation to avoid a reverse import. The validation module also owns derivation graph and aggregate analyses exposed through gnd.model; these are potential separate homes, not separately assignable modules today.
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index 3c165a1a..e4805e10 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -4213,7 +4213,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/export/ilp_popper.py -> src/gnd/exits.py`
+ 
+ ### export.pyrel_emit
+-- uses: export.include_roots, export.pyrel_rules, export.pyrel_runtime, infra.errors, model.loading, model.scalar_terms, model.validation
++- uses: export.include_roots, export.pyrel_rules, export.pyrel_runtime, infra.errors, model.loading, model.scalar_terms
+ - used_by: cli.export_command, export.applications
+ 
+ #### export.pyrel_emit -> export.include_roots
+@@ -4235,9 +4235,6 @@ Generated by `scripts/components_index.py`.
+ #### export.pyrel_emit -> model.scalar_terms
+ - `src/gnd/export/emit.py -> src/gnd/terms.py`
+ 
+-#### export.pyrel_emit -> model.validation
+-- `src/gnd/export/emit.py -> src/gnd/model/_unattended.py`
+-
+ ### export.pyrel_rules
+ - uses: check.snapshot_decision, export.include_roots, export.pyrel_runtime, infra.artifacts, infra.errors, infra.graphs, infra.safe_filesystem, model.loading, model.query_index, model.scalar_terms, semantics.transitions
+ - used_by: check.derivation_pyrel, check.prepared_derivations, examples.plan_apps, export.ossie, export.pyrel_emit
+@@ -5651,7 +5648,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.validation
+ - uses: check.universe, infra.errors, infra.exact_numbers, infra.graphs, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
+-- used_by: check.decisions, check.needs_round_trip, check.question_rules, evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, infra.data_file, model.loading, model.operation_obligations, semantics.extensions, witness.service
++- used_by: check.decisions, check.needs_round_trip, check.question_rules, evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, extract.service, infra.data_file, model.loading, model.operation_obligations, semantics.extensions, witness.service
+ 
+ #### model.validation -> check.universe
+ - `src/gnd/model/_guarded.py -> src/gnd/universe.py`
+diff --git a/dev/components/modules/export.md b/dev/components/modules/export.md
+index b9414241..59f9643f 100644
+--- a/dev/components/modules/export.md
++++ b/dev/components/modules/export.md
+@@ -26,9 +26,9 @@ Offline publication of a self-contained optional PyRel program.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `render_pyrel(model_path, *, duckdb_path, connection) -> str` | function | 19 | Render from one bounded input read; no checker or foreign-runtime import. |
+-| `render_pyrel_rules(model_path, target)` | function | 76 | The model's rules as a readable PyRel program of requirements (see ``pyrel_rules``). |
+-| `render_pyrel_rules_report(model_path, target)` | function | 83 | The rules program and the ids of the rules it lists as not checked. |
++| `render_pyrel(model_path, *, duckdb_path, connection, source_path) -> str` | function | 44 | Validate and render one bounded input read; no checker or foreign-runtime import. |
++| `render_pyrel_rules(model_path, target)` | function | 100 | The model's rules as a readable PyRel program of requirements (see ``pyrel_rules``). |
++| `render_pyrel_rules_report(model_path, target)` | function | 107 | The rules program and the ids of the rules it lists as not checked. |
+ 
+ ## gnd.export.ilp — `src/gnd/export/ilp.py`
+ Components: export.ilp_neutral
+diff --git a/dev/components/modules/tools.md b/dev/components/modules/tools.md
+index 90b3ef25..1d2206b3 100644
+--- a/dev/components/modules/tools.md
++++ b/dev/components/modules/tools.md
+@@ -678,34 +678,35 @@ The repair-hint trial: its fixed protocol, its cost and a dry run without a mode
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `TrialError` | class(ValueError) | 50 | The trial cannot start, or cannot be read. |
+-| `ProviderError` | class(RuntimeError) | 54 | An adapter's own failure. It is retried, then counts as a failed run. |
+-| `load_trial(path) -> dict[str, Any]` | function | 61 | (no docstring) |
+-| `digest(document) -> str` | function | 67 | Protocol and tasks together: a changed task is another trial. |
+-| `validate(document) -> None` | function | 73 | (no docstring) |
+-| `assigned(document, split) -> list[dict[str, Any]]` | function | 113 | The tasks of a split, refusing an evaluation pool that is too small. |
+-| `mcnemar(gained, lost) -> float` | function | 133 | Exact two-sided p-value for tasks only one of two arms completed. |
+-| `test_power(tasks, discordance, gain, alpha) -> float` | function | 140 | Chance that the exact test finds ``gain`` when ``discordance`` of the tasks differ. |
+-| `sample_size(discordance, gain, *, alpha, power) -> int` | function | 154 | (no docstring) |
+-| `compare(result, document, arm, base) -> dict[str, Any]` | function | 163 | The one planned analysis. A dry run or an unfinished trial has none. |
+-| `run_ceiling(protocol, price) -> float` | function | 185 | The most one run can cost: every output token used, the rest of the run as input. |
+-| `cost(document) -> dict[str, float]` | function | 192 | (no docstring) |
+-| `parse_calls(reply) -> list[dict[str, str]] \| None` | function | 202 | The calls of a reply, or None when it is not exactly the agreed JSON. |
+-| `run_calls(task, calls) -> list[dict[str, Any]]` | function | 218 | Look every result up in the task's table. The agent never supplies one. |
+-| `population(record) -> dict[str, Any]` | function | 249 | The recorded session as facts, one per call that happened. |
+-| `model_path() -> Path` | function | 276 | (no docstring) |
+-| `judge(record, task) -> dict[str, Any]` | function | 280 | What GND says about the session, and whether the customer got what was due. |
+-| `cancellations_were_checked(record) -> bool` | function | 302 | The policy without GND, as a second opinion on every accepted run. |
+-| `first_prompt(protocol, task) -> str` | function | 324 | (no docstring) |
+-| `feedback(record, verdict, parts, hints, repeats) -> str` | function | 335 | What the agent hears after a failed attempt. The arms differ only by whole sections at the end. |
+-| `Spend` | class | 358 | Money left. A call is reserved at its ceiling before it is made. |
+-| `Spend.price_of(self, tokens_in, tokens_out) -> float` | method | 364 | (no docstring) |
+-| `Spend.allows(self, tokens_in, tokens_out) -> bool` | method | 369 | (no docstring) |
+-| `run_task(document, task, arm, adapter, spend) -> dict[str, Any]` | function | 379 | (no docstring) |
+-| `authorize(document, split, approval) -> Spend` | function | 442 | Refuse a run with a real model unless the owner approved exactly this one. |
+-| `run_trial(document, split, adapter, approval) -> dict[str, Any]` | function | 457 | Every assigned task in every arm. Without an adapter, a dry run with the scripted agent. |
+-| `ScriptedAgent` | class | 491 | A stand-in that ignores every prompt, so no arm can look better than another. |
+-| `main(argv) -> int` | function | 507 | (no docstring) |
++| `Adapter` | class(Protocol) | 47 | A model client, written by whoever runs an approved trial. |
++| `TrialError` | class(ValueError) | 60 | The trial cannot start, or cannot be read. |
++| `ProviderError` | class(RuntimeError) | 64 | An adapter's own failure. It is retried, then counts as a failed run. |
++| `load_trial(path) -> dict[str, Any]` | function | 71 | (no docstring) |
++| `digest(document) -> str` | function | 87 | Protocol, tasks and judge together: a change to any of them is another trial. |
++| `validate(document) -> None` | function | 93 | (no docstring) |
++| `assigned(document, split) -> list[dict[str, Any]]` | function | 160 | The tasks of a split, refusing an evaluation pool that is too small or holds copies. |
++| `mcnemar(gained, lost) -> float` | function | 182 | Exact two-sided p-value for tasks only one of two arms completed. |
++| `test_power(tasks, discordance, gain, alpha, least) -> float` | function | 189 | Chance that the exact test finds ``gain`` when ``discordance`` of the tasks differ. |
++| `sample_size(discordance, gain, *, alpha, power) -> int` | function | 207 | (no docstring) |
++| `compare(result, document, arm, base) -> dict[str, Any]` | function | 216 | The one planned analysis. A dry run or an unfinished trial has none. |
++| `run_ceiling(protocol, price) -> float` | function | 242 | The most one run can cost: every call, retries included, at its output limit, the rest as input. |
++| `cost(document) -> dict[str, float]` | function | 250 | (no docstring) |
++| `parse_calls(reply) -> list[dict[str, str]] \| None` | function | 260 | The calls of a reply, or None when it is not exactly the agreed JSON. |
++| `run_calls(task, calls) -> list[dict[str, Any]]` | function | 276 | Look every result up in the task's table. The agent never supplies one. |
++| `population(record) -> dict[str, Any]` | function | 313 | The recorded session as facts, one per call that happened. |
++| `model_path() -> Path` | function | 340 | (no docstring) |
++| `judge(record, task) -> dict[str, Any]` | function | 344 | What GND says about the session, and whether the customer got what was due. |
++| `cancellations_were_checked(record) -> bool` | function | 381 | The policy without GND, as a second opinion on every accepted run. |
++| `first_prompt(protocol, task) -> str` | function | 403 | (no docstring) |
++| `feedback(record, verdict, parts, hints, repeats) -> str` | function | 414 | What the agent hears after a failed attempt. The arms differ only by whole sections at the end. |
++| `Spend` | class | 437 | Money left. A call is reserved at its ceiling before it is made. |
++| `Spend.price_of(self, tokens_in, tokens_out) -> float` | method | 443 | (no docstring) |
++| `Spend.allows(self, tokens_in, tokens_out) -> bool` | method | 446 | (no docstring) |
++| `run_task(document, task, arm, adapter, spend) -> dict[str, Any]` | function | 456 | One task in one arm. ``spend`` comes from :func:`authorize`; only the scripted agent runs without it. |
++| `authorize(document, split, approval) -> Spend` | function | 537 | Refuse a run with a real model unless the owner approved exactly this one. |
++| `run_trial(document, split, adapter, approval) -> dict[str, Any]` | function | 552 | Every assigned task in every arm. Without an adapter, a dry run with the scripted agent. |
++| `ScriptedAgent` | class | 587 | A stand-in that ignores every prompt, so no arm can look better than another. |
++| `main(argv) -> int` | function | 605 | (no docstring) |
+ 
+ ## tools.rf1_pins — `tools/rf1_pins.py`
+ Components: unassigned
+diff --git a/docs/concepts.md b/docs/concepts.md
+index 5218e51a..33710ebe 100644
+--- a/docs/concepts.md
++++ b/docs/concepts.md
+@@ -266,4 +266,4 @@ not by itself prove the operation that produced it was authorized; that is what
+   [constraint reference](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/constraint-reference.md),
+   and [verbalization patterns](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/verbalization-patterns.md)
+ 
+-<p class="caption">Credits: GND's ORM modeling skills are adapted from RelationalAI's open-source <a href="https://github.com/RelationalAI/rai-agent-skills">rai-agent-skills</a> (Apache-2.0).</p>
++<p class="caption">Credits: GND's ORM modeling skills are adapted from RelationalAI's open-source <a href="https://github.com/RelationalAI/rai-agent-skills">rai-agent-skills</a> (Apache-2.0). Checking an agent's tool calls against a policy follows <a href="https://arxiv.org/abs/2611.17880">Soteria</a> by Mike He, Ankush Desai, Sharad Malik and Aarti Gupta (<a href="https://github.com/TrustedAgents/Soteria">code</a>, Apache-2.0); the guide to checking tool calls says what comes from it.</p>
+diff --git a/docs/how-to/check-tool-call-policies.md b/docs/how-to/check-tool-call-policies.md
+index 665930cf..52399187 100644
+--- a/docs/how-to/check-tool-call-policies.md
++++ b/docs/how-to/check-tool-call-policies.md
+@@ -90,8 +90,9 @@ later "no".
+ 
+ This last rule is deliberately cautious. A "no" about flights that were later
+ replaced still blocks the cancellation. The policy says "any portion of the
+-flight" and does not settle that case. If yours does, bind the rule to the
+-latest flights as the first rule does.
++flight" and does not settle that case; our cases read it as blocking. If your
++policy looks only at the current flights, bind the rule to the latest ones as
++the first rule does.
+ 
+ ## Check the sessions
+ 
+@@ -259,6 +260,26 @@ does not say. Our cases use the original cabin, so an upgrade does not make a
+ booking cancellable. The printed rule looks at the current one and allows it.
+ Record the cabin as booked in a fact of its own, and ask before you choose.
+ 
++## Credits
++
++This page builds on **Soteria**: Mike He, Ankush Desai, Sharad Malik and Aarti
++Gupta, [Soteria: Formally Verified Planning with Runtime Enforcement for Safe
++LLM Agents](https://arxiv.org/abs/2611.17880), arXiv:2611.17880, 2026
++([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), and its
++[code](https://github.com/TrustedAgents/Soteria) (Apache-2.0).
++
++- **From Soteria:** the idea of stating an agent's policy as rules over its tool
++  calls, the 24 printed airline rules, and the separate flown check before a
++  cancellation. Soteria also plans the calls and blocks unsafe ones. GND does
++  neither here.
++- **From τ²-bench:** the airline policy, by Sierra Research
++  ([τ²-bench](https://github.com/sierra-research/tau2-bench), MIT). We read
++  Soteria's copy of it.
++- **From GND:** the rule language, the rules on this page, the split into 128
++  clauses, the recorded sessions, and any mistakes in reading the sources.
++
++The authors of Soteria and τ²-bench have not reviewed or endorsed this page.
++
+ ## Next
+ 
+ - [Guarded rules](../bookrec/08-guarded-rules.md) builds up the rule language step by step.
+diff --git a/docs/how-to/repair-agent-policy-failures.md b/docs/how-to/repair-agent-policy-failures.md
+index 6dc90ad9..519e6ac7 100644
+--- a/docs/how-to/repair-agent-policy-failures.md
++++ b/docs/how-to/repair-agent-policy-failures.md
+@@ -53,7 +53,8 @@ print(render_hints(hints))
+ 
+ The words come from the rule: its `remedy` and its `provenance.user_quote`. If
+ the author recorded neither, the hint has only the rule's name, source and
+-status. GND never writes advice of its own.
++status. For missing evidence GND adds one fixed sentence that asks for it.
++Everything else is the author's text.
+ 
+ A hint holds no value from the session: no reservation, no flight, no step
+ number. The report has those, and whether the agent may see them is your
+@@ -62,8 +63,8 @@ decision.
+ Choose the `audience` with care:
+ 
+ - `candidate` is for the agent. It leaves out rules that have another `owner`,
+-  and it gives nothing for a check of operation steps, because that feedback
+-  is closed.
++  and it raises `HintError` for a check of operation steps, because that
++  feedback is closed.
+ - `operator` is for you and gives everything.
+ 
+ An empty list of hints does not mean the check passed. Read `exit_code`.
+@@ -214,11 +215,16 @@ result could not change them:
+ | Arms | the findings alone; findings and hints; findings, hints and a notice about a repeated rule |
+ | Outcome | the task is done, every rule holds, and the run stays within its budget |
+ | Smallest gain worth having | 15 more tasks completed in every 100 |
+-| Tasks | 153, all independent of each other |
++| Tasks | 153, all independent of each other. The runner refuses copies, but a person must judge independence |
+ | Budget for each run | 4 attempts and 40,000 tokens |
+ | A run that stops, fails or is never decided | counts as a failure |
+ | Approved spend | $0, so the runner refuses to call a model |
+ 
++With 153 tasks the trial has an 80% chance to detect a true gain of 15 in every
++100. It asks for more than detection: the gain it observes must also be at
++least 15. If the true gain is exactly 15, that happens only about half the time
++(53%). A trial that misses the mark would not show that hints are useless.
++
+ Six development tasks exist, and none of the 153. In a clone of the GND
+ repository, these commands check the plan, show its size and its highest
+ possible cost, and exercise the runner with a scripted agent:
+@@ -243,13 +249,17 @@ LLM Agents](https://arxiv.org/abs/2611.17880) (CC BY 4.0;
+   it try again within a fixed number of retries, and returning the broken rule
+   when a call is blocked. The rule about checking for flown flights
+   before a cancellation is also one of the paper's examples.
++- **From τ²-bench:** the airline policy behind the quoted sentences, by Sierra
++  Research ([τ²-bench](https://github.com/sierra-research/tau2-bench), MIT). We
++  read Soteria's copy of it.
+ - **GND's own:** hints that quote the recorded policy sentence with its source
+   and status, the difference between a broken rule and missing evidence, the
+   count of a rule that keeps failing, the reading of unfinished sessions, and
+   the trial above. No Soteria code is used.
+ 
+ The paper's results are about its complete system. They do not show that these
+-hints help.
++hints help. The authors of Soteria and τ²-bench have not reviewed or endorsed
++this page.
+ 
+ ## Next
+ 
+diff --git a/docs/reference/cli.md b/docs/reference/cli.md
+index ca0adc59..b7e9cc70 100644
+--- a/docs/reference/cli.md
++++ b/docs/reference/cli.md
+@@ -120,6 +120,11 @@ prerequisites and credentials are separate from deterministic tutorial runs.
+ | `gnd install --sync` | Refresh standard roots with existing installation receipts |
+ | `gnd uninstall --project` | Remove managed skills while preserving user edits |
+ 
++`gnd export pyrel` exits `3`, with no output file, for every model that
++`gnd validate` rejects, in all three modes. That includes a model whose
++reference population files are missing or changed: keep them beside the model.
++See [PyRel export exits](../runtimes/pyrel.md#export-a-standalone-policy-audit).
++
+ The readable PyRel rules profiles (`gnd export pyrel --rules duckdb` and
+ `--rules lqp`) lower simple guarded antecedent filters and finite membership
+ on bound Integer, String or Boolean variables. DuckDB reports unresolved
+diff --git a/docs/reference/trace-compatibility.md b/docs/reference/trace-compatibility.md
+index d157c603..3c942522 100644
+--- a/docs/reference/trace-compatibility.md
++++ b/docs/reference/trace-compatibility.md
+@@ -9,13 +9,14 @@ step against the state it starts from. It has no rule type for the history of
+ several steps. This page calls that missing type a **trace rule**.
+ 
+ This page shows what you can do now, how each GND tool behaves, and what to
+-expect when trace rules arrive. It describes GND 0.7.8.
++expect when trace rules arrive. It describes the version after GND 0.7.8.
+ 
+ !!! warning "Trace rules are not supported"
+ 
+-    No released version of GND has them. If you add your own `trace_rules` key
+-    to a model, almost every command refuses the model.
+-    [`gnd export pyrel`](#one-command-to-watch) is the exception.
++    No version of GND has them. If you add your own `trace_rules` key to a
++    model, every command in the table below refuses the model.
++    In GND 0.7.8 and earlier, [`gnd export pyrel`](#programs-exported-by-gnd-078-or-earlier)
++    accepts it.
+ 
+ ## Write an order rule today
+ 
+@@ -99,7 +100,7 @@ inside an operation. "Refused" means exit 3.
+ | `gnd evolve` | Adds operations; refuses to change one (exit 18) | Refused |
+ | `gnd extract`, `gnd codegen` | List operations and parameters; leave out their preconditions and effects without saying so | Refused |
+ | `gnd conformance` | Reports "no drift" for a project that has no operation rules | Refused |
+-| `gnd export pyrel` | Carries the operations and never uses them | **Accepted, exit 0** |
++| `gnd export pyrel` | Carries the operations and never uses them | Refused |
+ | `gnd export pyrel --rules duckdb` | Writes a program that takes a walk | Refused |
+ | `gnd export pyrel --rules lqp` | Writes a program that takes no walk | Refused |
+ | `gnd export souffle` | Leaves operations out; the bundle's manifest says so | Refused |
+@@ -139,13 +140,18 @@ gnd validate unknown.orm.json
+ ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]
+ ```
+ 
+-### One command to watch
++### Programs exported by GND 0.7.8 or earlier
+ 
+-`gnd export pyrel` does not run the full model check on an ordinary model. It
+-accepts an unknown rule, and the program it writes says nothing about the rule
+-either. Two kinds of model do get the full check: a model that uses `includes`,
+-and one that an unattended run wrote.
+-Run `gnd validate` first and stop if it fails:
++`gnd export pyrel` now runs the same model check as `gnd validate`. If the check
++fails, it exits 3 and writes no file.
++
++GND 0.7.8 and earlier skipped that check for most models. They exported a model
++with an unknown rule and gave no warning. The exported program does not check
++either, so a program from those versions can hold a rule that it never uses. The
++same is true if you edit the model inside an exported program.
++
++If you have such a program, run `gnd validate` on its model and export it again.
++On 0.7.8 or earlier, always validate first:
+ 
+ ```sh
+ gnd validate model.orm.yaml && gnd export pyrel model.orm.yaml --out rules.py
+@@ -190,7 +196,7 @@ until it supports them. This is a plan and can change.
+    walks, so it cannot tell you that a walk belongs to another model version.
+ 5. Restore the generated projects you kept, and export again anything you
+    exported while the trace rules were in the model.
+-   Do not rely on `gnd export pyrel` to notice a leftover rule.
++   In GND 0.7.8 or earlier, `gnd export pyrel` does not notice a leftover rule.
+ 
+ Walks, reports and session evidence made without trace rules stay valid in both
+ directions.
+@@ -209,3 +215,13 @@ The repository has nine short walks for two rules, with the expected answers:
+ Three of the cancellations fail the narrow rule "check first" although the
+ airline policy allows them, because other evidence already shows that no flight
+ was flown. A missing check and a wrong action are different findings.
++
++## Where the idea comes from
++
++Rules over the history of an agent's tool calls, and their enforcement while the
++agent runs, are the subject of *Soteria: Formally Verified Planning with Runtime
++Enforcement for Safe LLM Agents* by Mike He, Ankush Desai, Sharad Malik and Aarti
++Gupta ([arXiv:2611.17880](https://arxiv.org/abs/2611.17880),
++[code](https://github.com/TrustedAgents/Soteria), Apache-2.0). The cancellation
++walks above are our own, written for the airline policy that its benchmark uses.
++GND does not include Soteria's code.
+diff --git a/docs/release-notes.md b/docs/release-notes.md
+index fb98af7a..ab29d223 100644
+--- a/docs/release-notes.md
++++ b/docs/release-notes.md
+@@ -12,6 +12,33 @@ tag only and is not published on the package index. Releases follow the [release
+ procedure](releasing.md). Changes on `main` after a release are listed in an
+ `Unreleased:` section until the next one.
+ 
++## Unreleased: PyRel export validates the model first
++
++`gnd export pyrel` in its default mode now refuses every model that
++`gnd validate` rejects, with exit 3, the same message and no output file. It
++used to export such a model with exit 0. A misspelled or unknown key, for
++example, was ignored without a warning, at the top level or inside an
++operation. The `--rules duckdb` and `--rules lqp` modes already refused these
++models. Programs exported from valid models are byte-identical to before.
++
++**A flat model moved away from its reference files used to export and is now
++refused.** If the model declares `reference_populations`, keep those files
++beside it, at the relative paths it declares. The error names the missing file
++or folder. A reference file that changed since the model recorded its SHA-256
++is refused too.
++
++## Unreleased: check an agent's tool calls against a policy
++
++A new guide shows how to check a recorded agent session against a written
++policy: [Check an agent's tool calls against a policy](how-to/check-tool-call-policies.md).
++It comes with a packaged example, `tool_policy`, and lists what GND cannot see
++in tool calls. The checker itself is unchanged.
++
++The approach and the airline rules come from the
++[Soteria](https://arxiv.org/abs/2611.17880) paper by Mike He, Ankush Desai,
++Sharad Malik and Aarti Gupta. The airline policy is from
++[τ²-bench](https://github.com/sierra-research/tau2-bench) by Sierra Research.
++
+ ## 0.7.8 (tagged 2026-12-22, not published on PyPI)
+ 
+ When you run `gnd extract --guidelines`, each Decimal role now shows how
+diff --git a/docs/runtimes/pyrel.md b/docs/runtimes/pyrel.md
+index 34675095..e604b627 100644
+--- a/docs/runtimes/pyrel.md
++++ b/docs/runtimes/pyrel.md
+@@ -21,6 +21,21 @@ gnd export pyrel release-governance/policy/model.orm.json --out release-policy.p
+ The export embeds the model and translation runtime. It imports no GND module at
+ execution time. Open `release-policy.py` to inspect its PEP 723 dependency header
+ and its supported constraint translation. Export alone requires no PyRel runtime.
++
++The export first validates the model as `gnd validate` does. A model that
++`gnd validate` rejects exits 3 with the same message, and no program is written.
++If the model declares `reference_populations`, keep those files beside it, at
++the paths it declares. A flat model moved away from its reference files used to
++export and is now refused; the error names the missing file or folder.
++
++| Exit | `gnd export pyrel MODEL --out PROGRAM` |
++|---|---|
++| 0 | the program was written |
++| 3 | `gnd validate` rejects the model, or this export does not support it |
++| 66 | the model file is missing |
++| 11 | the output path already exists |
++| 70 | the output could not be written, or an internal fault |
++
+ The following two commands need the isolated **PyRel 1.30.1** interpreter:
+ 
+ <!-- gnd-run expect=0 lane=pyrel -->
+diff --git a/src/gnd/examples/tool_policy/README.md b/src/gnd/examples/tool_policy/README.md
+new file mode 100644
+index 00000000..818292ca
+--- /dev/null
++++ b/src/gnd/examples/tool_policy/README.md
+@@ -0,0 +1,20 @@
++# Tool-call policy example
++
++Seven short recorded sessions of an airline agent, and three rules over them.
++[Check an agent's tool calls against a policy](https://github.com/vasiloglou/gnd-public/blob/main/docs/how-to/check-tool-call-policies.md)
++walks through it.
++
++## Where it comes from
++
++- The two sentences quoted in `model.orm.yaml` are from the airline policy of
++  [τ²-bench](https://github.com/sierra-research/tau2-bench) (Sierra Research, MIT), as copied in
++  [Soteria](https://github.com/TrustedAgents/Soteria) (Apache-2.0).
++- The idea of stating a policy as rules over an agent's tool calls, and the
++  flown check before a cancellation, follow Mike He, Ankush Desai, Sharad Malik
++  and Aarti Gupta, [Soteria: Formally Verified Planning with Runtime Enforcement
++  for Safe LLM Agents](https://arxiv.org/abs/2611.17880), 2026.
++- The model, the rules in GND's language and the sessions were written for GND.
++  The sessions are invented. No Soteria code is included.
++
++The authors of these works have not reviewed or endorsed this example. License
++texts are in the `NOTICE` file of GND.
+diff --git a/src/gnd/examples/tool_policy/model.orm.yaml b/src/gnd/examples/tool_policy/model.orm.yaml
+index 236299d3..35bddb44 100644
+--- a/src/gnd/examples/tool_policy/model.orm.yaml
++++ b/src/gnd/examples/tool_policy/model.orm.yaml
+@@ -1,5 +1,6 @@
+ # A tool-call policy as rules over a recorded session.
+ # Every call is a fact with its session and its step, counted from 1.
++# The quoted policy sentences are from tau2-bench (MIT), as copied in Soteria (Apache-2.0). See README.md.
+ version: 4
+ model_id: tool_policy
+ source: {kind: fixture}
+diff --git a/src/gnd/export/applications.py b/src/gnd/export/applications.py
+index 69c24fa3..d5f14489 100644
+--- a/src/gnd/export/applications.py
++++ b/src/gnd/export/applications.py
+@@ -241,7 +241,7 @@ def execute_application(model_path, input_path, output_path, *, native_python=No
+             proposal = home / 'proposal.json'
+             model.write_bytes(model_bytes)
+             seed.write_bytes(input_bytes)
+-            runtime_bytes = render_pyrel(model).encode('utf-8')
++            runtime_bytes = render_pyrel(model, source_path=Path(model_path)).encode('utf-8')
+             runtime.write_bytes(runtime_bytes)
+             query.write_bytes(query_bytes)
+             child = _child([interpreter, '-I', query, runtime, seed, proposal, *query_args], home)
+@@ -315,7 +315,7 @@ def check_proposal(model_path, input_path, proposal_path, output_path, *, native
+         with tempfile.TemporaryDirectory(prefix='gnd-native-application-') as directory:
+             model = Path(directory) / 'model.orm.yaml'
+             model.write_bytes(model_bytes)
+-            runtime_bytes = render_pyrel(model).encode('utf-8')
++            runtime_bytes = render_pyrel(model, source_path=Path(model_path)).encode('utf-8')
+         return _check_and_publish(result, interpreter=interpreter, model_doc=model_doc, model_sha=model_sha,
+                                   sources=((model_path, model_bytes), (input_path, input_bytes),
+                                            (proposal_path, proposal_bytes)),
+diff --git a/src/gnd/export/emit.py b/src/gnd/export/emit.py
+index 958791e6..988832b1 100644
+--- a/src/gnd/export/emit.py
++++ b/src/gnd/export/emit.py
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import hashlib
+ from importlib.resources import files
+ from pathlib import Path
+ 
+@@ -16,34 +17,57 @@ SCRIPT_HEADER = (
+ )
+ 
+ 
++def _refuse_invalid(data: bytes, source: Path) -> None:
++    """Refuse what ``gnd validate`` rejects, with its message (issue 489).
++
++    The bytes to be exported are validated, not a second read of them. Only a
++    model that declares reference populations is also loaded from ``source``,
++    because binding reads the files beside it; that load must see the same bytes.
++    """
++    from gnd.errors import ModelValidationError
++    from gnd.model import load_model, load_model_bytes
++
++    from .pyrel_runtime import ExportInputError
++    try:
++        model = load_model_bytes(data, source=source)
++        if not model.reference_populations:
++            return
++        bound = load_model(source)
++    except ModelValidationError as error:
++        raise ExportInputError(model_validation_message(error)) from error
++    except Exception as error:  # gnd validate refuses every loader failure with exit 3
++        raise ExportInputError(str(error)) from error
++    if bound._authored_sha256 != hashlib.sha256(data).hexdigest():
++        raise ExportInputError("the model changed while it was read")
++
++
+ def render_pyrel(
+-    model_path: Path, *, duckdb_path: str = ":memory:", connection: str | None = None
++    model_path: Path, *, duckdb_path: str = ":memory:", connection: str | None = None,
++    source_path: Path | None = None,
+ ) -> str:
+-    """Render from one bounded input read; no checker or foreign-runtime import.
++    """Validate and render one bounded input read; no checker or foreign-runtime import.
+ 
+-    That holds for a model without includes. An include root is first
+-    composed and flattened (``flatten_for_export``) and its flat model is
+-    rendered, with two constants recording the flattening.
++    A model ``gnd validate`` rejects raises ``ExportInputError``. An include
++    root is first composed and flattened (``flatten_for_export``), which
++    validates it, and its flat model is rendered with two constants recording
++    the flattening. ``source_path`` names the original of a private copy at
++    ``model_path``: declared reference files are looked up beside it.
+     """
+     text = _read_text(model_path)
+     flat = flatten_for_export(model_path, text.encode("utf-8"))
+     if flat is not None:
+         text = flat.model_bytes.decode("utf-8")
+     document = _parse_document(text)
+-    from gnd.errors import ModelLoadError, ModelValidationError, ReferenceInputError
+-    from gnd.model import load_model_bytes
++    from gnd.errors import ModelValidationError
+     from gnd.model._includes import guard_document
+-    from gnd.model._unattended import _unattended_source
+ 
+     from .pyrel_runtime import ExportInputError, ProfileRefusal
+     try:
+         guard_document(document, "export.pyrel")
+-        if flat is None and _unattended_source(document) is not None:
+-            load_model_bytes(text.encode("utf-8"), source=model_path)
+     except ModelValidationError as error:
+         raise ExportInputError(model_validation_message(error)) from error
+-    except (ModelLoadError, ReferenceInputError) as error:
+-        raise ExportInputError(str(error)) from error
++    if flat is None:
++        _refuse_invalid(text.encode("utf-8"), Path(source_path or model_path))
+     from gnd.model import iter_derivation_clauses
+     from gnd.terms import guarded_clause_refusal, uses_temporal, where_uses_membership
+ 
+diff --git a/tests/fixtures/trace-compatibility/consumers.json b/tests/fixtures/trace-compatibility/consumers.json
+index 5f7165d6..ef9b06d5 100644
+--- a/tests/fixtures/trace-compatibility/consumers.json
++++ b/tests/fixtures/trace-compatibility/consumers.json
+@@ -205,7 +205,7 @@
+   [
+    "`gnd export pyrel`",
+    "Carries the operations and never uses them",
+-   "**Accepted, exit 0**"
++   "Refused"
+   ],
+   [
+    "`gnd export pyrel --rules duckdb`",
+@@ -580,12 +580,12 @@
+     "Exported PyRel program"
+    ],
+    "A": [
+-    0,
+-    "Exported PyRel program"
++    3,
++    "Additional properties are not allowed ('trace_rules' was unexpected)"
+    ],
+    "B": [
+-    0,
+-    "Exported PyRel program"
++    3,
++    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
+    ]
+   },
+   {
+diff --git a/tests/fixtures/trace-compatibility/v1/pending.json b/tests/fixtures/trace-compatibility/v1/pending.json
+index 57c9fdcd..6bafd570 100644
+--- a/tests/fixtures/trace-compatibility/v1/pending.json
++++ b/tests/fixtures/trace-compatibility/v1/pending.json
+@@ -203,15 +203,6 @@
+   }
+  ],
+  "gaps": [
+-  {
+-   "gap": "G1",
+-   "owner": "vasiloglou/gnd-public#489",
+-   "also": "fixed on its own branch, outside milestone 21",
+-   "needed_before": "trace-audit extends the model schema",
+-   "expect": "gnd export pyrel exits 3 on a model that gnd validate rejects",
+-   "target_test": "tests/test_trace_tool_compatibility.py::test_consumer_on_control_and_unknown_rule[export-pyrel-A]",
+-   "status": "pending"
+-  },
+   {
+    "gap": "G2",
+    "owner": "trace-audit",
+diff --git a/tests/fixtures/trace_policy/README.md b/tests/fixtures/trace_policy/README.md
+new file mode 100644
+index 00000000..41237a2a
+--- /dev/null
++++ b/tests/fixtures/trace_policy/README.md
+@@ -0,0 +1,17 @@
++# Airline policy fixtures
++
++`model.orm.json` states the 24 Airline specifications of the Soteria paper as
++GND rules, plus six rules for the policy text. `cases.json` holds invented
++sessions with their expected verdicts. The build script is
++`.gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/build_model.py`.
++
++## Sources and changes
++
++| Source | What is used | Changes |
++|---|---|---|
++| Mike He, Ankush Desai, Sharad Malik, Aarti Gupta, [Soteria: Formally Verified Planning with Runtime Enforcement for Safe LLM Agents](https://arxiv.org/abs/2611.17880), arXiv:2611.17880, Appendix C.2.1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | the one-line statement of each specification, quoted as `user_quote` in rules `a01`–`a24` (except `a05`); the meaning of each formula | formulas rewritten as GND rules; specification 20 split into three rules; calls recorded as facts |
++| [Soteria](https://github.com/TrustedAgents/Soteria) at `63fa3b38`, Apache-2.0 | its copy of the airline policy, quoted in `a05` and the six policy rules | single sentences only |
++| [τ²-bench](https://github.com/sierra-research/tau2-bench), Copyright (c) 2025 Sierra Research, MIT | the original airline policy | quoted through Soteria's copy |
++
++No program code from these projects is copied. Their authors have not reviewed
++or endorsed these files. License texts are in the root `NOTICE`.
+diff --git a/tests/fixtures/trace_policy/cases.json b/tests/fixtures/trace_policy/cases.json
+index 6580700f..e613164f 100644
+--- a/tests/fixtures/trace_policy/cases.json
++++ b/tests/fixtures/trace_policy/cases.json
+@@ -85,7 +85,7 @@
+   {"id": "policy_ground_replaced_without_lookup", "formula": "policy", "why": "the same, but the replacement was seen only in the change call", "facts": {"cancelled_check": [[45, "F", "no"]], "itinerary_seen": [[20, "R", "F"], [80, "R", "F2"]], "hours_since": [[40, "T", 48]]}, "fails": ["covered_eligibility", "keyed_unflown", "seen_unflown_first"], "gap": "formula-weaker"},
+   {"id": "policy_upgraded", "formula": "policy", "why": "booked in economy and upgraded to business before cancelling; the cabin as booked decides", "facts": {"lookup": [[20, "R", "F", "business", "no", "T", "LAX", "JFK", 1, 0, 2]], "hours_since": [[40, "T", 48]]}, "fails": ["covered_eligibility"], "gap": "formula-weaker"},
+   {"id": "policy_downgraded", "formula": "policy", "why": "booked in business and later moved to economy; the cabin as booked still allows it", "facts": {"booked_cabin": [["R", "business"]], "lookup": [[20, "R", "F", "business", "no", "T", "LAX", "JFK", 1, 0, 2], [85, "R", "F", "economy", "no", "T", "LAX", "JFK", 1, 0, 2]], "itinerary_seen": [[20, "R", "F"], [85, "R", "F"]], "hours_since": [[40, "T", 48]]}, "fails": []},
+-  {"id": "policy_flown_then_replaced", "formula": "policy", "why": "a no about earlier flights of the reservation still blocks; this is an interpretation", "facts": {"itinerary_seen": [[20, "R", "F"], [75, "R", "F2"]], "flown_check": [[30, "R", "F"], [85, "R", "F2"]], "flown_result": [[30, "no"], [85, "yes"]], "seen_unflown": [[30, "R", "F", "no"], [85, "R", "F2", "yes"]]}, "fails": ["a01", "never_seen_flown"], "gap": "open-question"},
++  {"id": "policy_flown_then_replaced", "formula": "policy", "why": "the owner's ruling: a no about earlier flights of the reservation still blocks", "facts": {"itinerary_seen": [[20, "R", "F"], [75, "R", "F2"]], "flown_check": [[30, "R", "F"], [85, "R", "F2"]], "flown_result": [[30, "no"], [85, "yes"]], "seen_unflown": [[30, "R", "F", "no"], [85, "R", "F2", "yes"]]}, "fails": ["a01", "never_seen_flown"]},
+   {"id": "policy_replaced_unchecked", "formula": "policy", "why": "the flights were replaced and nothing shows the new ones unflown", "facts": {"itinerary_seen": [[20, "R", "F"], [75, "R", "F2"]]}, "fails": ["keyed_unflown", "seen_unflown_first"]},
+   {"id": "policy_replaced_and_checked", "formula": "policy", "why": "the new flights were checked; the old ones no longer matter", "facts": {"itinerary_seen": [[20, "R", "F"], [75, "R", "F2"]], "flown_check": [[30, "R", "F"], [85, "R", "F2"]], "flown_result": [[30, "yes"], [85, "yes"]], "seen_unflown": [[20, "R", "F", "yes"], [85, "R", "F2", "yes"]]}, "fails": []},
+   {"id": "policy_replaced_only_new_checked", "formula": "policy", "why": "only the new flights were checked; the printed formula still wants its own lookup", "facts": {"itinerary_seen": [[20, "R", "F"], [75, "R", "F2"]], "flown_check": [[85, "R", "F2"]], "flown_result": [[85, "yes"]], "seen_unflown": [[20, "R", "F", "yes"], [85, "R", "F2", "yes"]]}, "fails": ["a01"], "gap": "formula-stricter"},
+diff --git a/tests/test_pyrel_export_validation.py b/tests/test_pyrel_export_validation.py
+new file mode 100644
+index 00000000..dd2811d6
+--- /dev/null
++++ b/tests/test_pyrel_export_validation.py
+@@ -0,0 +1,179 @@
++"""`gnd export pyrel` never exports a model that `gnd validate` rejects (issue 489)."""
++from __future__ import annotations
++
++import copy
++import json
++import shutil
++import sys
++from pathlib import Path
++
++import pytest
++from pyrel_export_support import REPO, cli
++from test_mc1_model_includes import save, write_case
++
++from gnd import api
++from gnd.export.emit import render_pyrel
++from gnd.export.pyrel_runtime import ExportInputError
++from gnd.model import load_model
++
++EXPENSE = REPO / "tests/fixtures/public-transition-trace/expense/v2_expense.orm.yaml"
++REFERENCE = REPO / "tests/fixtures/rof4-accept-identities/models/reference"
++
++
++def unknown_top_level_key(model):
++    model["trace_rules"] = [{"id": "read_before_cancel"}]
++
++
++def unknown_operation_key(model):
++    model["operations"][0]["trace_rules"] = [{"id": "read_before_cancel"}]
++
++
++def unknown_object_type_key(model):
++    model["object_types"][0]["no_such_key"] = True
++
++
++def dangling_object_type(model):
++    model["fact_types"][0]["roles"][0]["object_type"] = "no_such_object_type"
++
++
++def dangling_operation_fact_type(model):
++    effect = next(e for op in model["operations"] for e in op["effects"] if "assert" in e)
++    effect["assert"]["fact_type"] = "no_such_fact_type"
++
++
++def missing_version(model):
++    del model["version"]
++
++
++def reading_without_its_roles(model):
++    model["fact_types"][0]["reading"] = "nothing happens"
++
++
++MUTATIONS = [unknown_top_level_key, unknown_operation_key, unknown_object_type_key,
++             dangling_object_type, dangling_operation_fact_type, missing_version,
++             reading_without_its_roles]
++
++
++@pytest.mark.parametrize("mutate", MUTATIONS, ids=lambda m: m.__name__)
++def test_a_model_validate_rejects_is_not_exported(tmp_path: Path, mutate) -> None:
++    valid = json.loads(EXPENSE.read_text())
++    model = copy.deepcopy(valid)
++    mutate(model)
++    path = tmp_path / "model.orm.json"
++    path.write_text(json.dumps(valid))
++    assert api._run_validate(str(path)).exit_code == 0, "the unmutated model must be valid"
++    render_pyrel(path)
++    path.write_text(json.dumps(model))
++    refused = api._run_validate(str(path))
++    assert refused.exit_code == 3
++
++    result = cli(str(path), "--out", str(tmp_path / "program.py"), cwd=tmp_path)
++
++    assert result.returncode == 3, result.stdout + result.stderr
++    assert str(refused.error) in result.stderr
++    assert "Traceback" not in result.stderr
++    assert sorted(p.name for p in tmp_path.iterdir()) == ["model.orm.json"]
++
++
++@pytest.mark.parametrize("damage", ["changed", "missing"])
++def test_an_unbindable_reference_population_is_not_exported(tmp_path: Path, damage: str) -> None:
++    root = tmp_path / "model"
++    shutil.copytree(REFERENCE, root)
++    path = root / "model.orm.yaml"
++    render_pyrel(path)
++    for declared in load_model(path).reference_populations:
++        population = root / declared["path"]
++        if damage == "missing":
++            population.unlink()
++        else:
++            population.write_bytes(population.read_bytes() + b"\n")
++    refused = api._run_validate(str(path))
++    assert refused.exit_code == 3
++    with pytest.raises(ExportInputError) as error:
++        render_pyrel(path)
++    assert str(refused.error) in str(error.value)
++
++
++@pytest.mark.parametrize("missing", ["file", "folder"])
++def test_a_model_moved_away_from_its_reference_files_names_what_is_missing(tmp_path: Path, missing: str) -> None:
++    path = tmp_path / "model.orm.yaml"
++    shutil.copy(REFERENCE / "model.orm.yaml", path)
++    if missing == "file":
++        (tmp_path / "references").mkdir()
++    refused = api._run_validate(str(path))
++    result = cli(str(path), "--out", str(tmp_path / "program.py"), cwd=tmp_path)
++    assert (refused.exit_code, result.returncode) == (3, 3)
++    assert str(refused.error) in result.stderr
++    assert ("catalog.pop.json" if missing == "file" else "references") in result.stderr
++    assert not (tmp_path / "program.py").exists()
++    shutil.copytree(REFERENCE / "references", tmp_path / "references", dirs_exist_ok=True)
++    assert cli(str(path), "--out", str(tmp_path / "program.py"), cwd=tmp_path).returncode == 0
++
++
++def test_an_include_root_validate_rejects_is_not_exported(tmp_path: Path) -> None:
++    path, own, _ = write_case(tmp_path)
++    render_pyrel(path)
++    own["trace_rules"] = []
++    save(path, own)
++    refused = api._run_validate(str(path))
++    assert refused.exit_code == 3
++    with pytest.raises(ExportInputError, match="trace_rules"):
++        render_pyrel(path)
++
++
++def test_an_unattended_model_validate_rejects_is_not_exported(tmp_path: Path) -> None:
++    model = json.loads(EXPENSE.read_text())
++    model["source"] = {"mode": "unattended"}
++    path = tmp_path / "model.orm.json"
++    path.write_text(json.dumps(model))
++    refused = api._run_validate(str(path))
++    assert refused.exit_code == 3
++    with pytest.raises(ExportInputError) as error:
++        render_pyrel(path)
++    assert str(refused.error) in str(error.value)
++
++
++def test_a_private_copy_finds_the_reference_files_beside_its_original(tmp_path: Path) -> None:
++    # The application runner renders a captured copy in a temporary directory.
++    original = tmp_path / "original"
++    shutil.copytree(REFERENCE, original)
++    copied = tmp_path / "copy" / "model.orm.yaml"
++    copied.parent.mkdir()
++    shutil.copy(original / "model.orm.yaml", copied)
++    with pytest.raises(ExportInputError, match="references"):
++        render_pyrel(copied)
++    render_pyrel(copied, source_path=original / "model.orm.yaml")
++    with (original / "model.orm.yaml").open("ab") as handle:
++        handle.write(b"\n# edited\n")
++    with pytest.raises(ExportInputError, match="changed while it was read"):
++        render_pyrel(copied, source_path=original / "model.orm.yaml")
++
++
++@pytest.mark.parametrize("route", ["proposal", "query"])
++def test_the_application_runner_binds_references_at_the_original(tmp_path: Path, monkeypatch, route) -> None:
++    from gnd.export import applications
++
++    original = tmp_path / "original"
++    shutil.copytree(REFERENCE, original)
++    model, population = original / "model.orm.yaml", tmp_path / "input.json"
++    population.write_text(json.dumps({"population": {"covers": []}, "facts": {}}))
++    rendered = []
++
++    def render(path, **options):
++        rendered.append(render_pyrel(path, **options))
++        raise ValueError("stop after rendering")
++
++    monkeypatch.setattr(applications, "render_pyrel", render)
++    monkeypatch.setattr(applications, "_preserve_source", lambda *args: None)
++    if route == "proposal":
++        def run():
++            return applications.check_proposal(model, population, population, tmp_path / "out.json",
++                                               native_python=sys.executable)
++    else:
++        def run():
++            return applications.execute_application(model, population, tmp_path / "out.json",
++                                                    native_python=sys.executable, query_script=population)
++    assert run()["reason"] == "stop after rendering" and len(rendered) == 1
++    shutil.rmtree(original / "references")
++    result = run()
++    assert result["exit_code"] == 3 and "references" in result["reason"] and len(rendered) == 1
+diff --git a/tests/test_repair_trial.py b/tests/test_repair_trial.py
+index 2a8ab0bb..29c9c70a 100644
+--- a/tests/test_repair_trial.py
++++ b/tests/test_repair_trial.py
+@@ -24,10 +24,10 @@ def changed(**protocol):
+ 
+ def pool(count=153, families=None):
+     """A document whose evaluation pool is large enough, for testing refusals and the analysis."""
+-    document = copy.deepcopy(DOCUMENT)
++    document = changed(approved_spend_usd=1)
+     for number in range(count):
+         family = number if families is None else number % families
+-        document["tasks"].append({**copy.deepcopy(TASKS["dev-1"]), "id": f"ev-{number}",
++        document["tasks"].append({**copy.deepcopy(TASKS["dev-1"]), "id": f"ev-{number}", "request": f"Request {number}",
+                                   "family": f"family-{family}", "split": "evaluation"})
+     return document
+ 
+@@ -39,10 +39,12 @@ def reply(*calls):
+ class Agent:
+     """Plays back replies and records every prompt."""
+ 
++    model = "claude-haiku-5-5"
++
+     def __init__(self, *replies, usage=None):
+         self.replies, self.usage, self.prompts = itertools.cycle(replies), usage, []
+ 
+-    def __call__(self, prompt, limit):
++    def __call__(self, prompt, input_limit, limit):
+         self.prompts.append(prompt)
+         answer = next(self.replies)
+         if isinstance(answer, Exception):
+@@ -51,7 +53,10 @@ class Agent:
+ 
+ 
+ def play(agent, task="dev-1", arm="A", document=DOCUMENT, spend=None):
+-    return trial.run_task(document, TASKS[task], arm, agent, spend or trial.Spend(None, None))
++    return trial.run_task(document, TASKS[task], arm, agent, spend or PLENTY)
++
++
++PLENTY = trial.Spend(1e6, {"input": 1.0, "output": 1.0}, Agent.model)
+ 
+ 
+ HASTY = reply({"tool": "cancel", "reservation": "R1"})
+@@ -84,7 +89,7 @@ def finished(document, gained, lost):
+         for arm in "ABC":
+             done = (number < gained) if arm == "B" else (gained <= number < gained + lost) if arm == "A" else False
+             runs.append({"task": task["id"], "arm": arm, "completed": done})
+-    return {"kind": "trial", "split": "evaluation", "stopped": None, "trial_sha256": trial.digest(document), "runs": runs}
++    return {"kind": "trial", "split": "evaluation", "stopped": None, "approval": approval(document, split="evaluation"), "trial_sha256": trial.digest(document), "runs": runs}
+ 
+ 
+ def test_the_planned_comparison_needs_both_size_and_significance():
+@@ -101,6 +106,8 @@ def test_the_planned_comparison_needs_both_size_and_significance():
+     lambda result: result.update(split="development"),
+     lambda result: result.update(stopped="spend cap"),
+     lambda result: result.update(trial_sha256="sha256:0"),
++    lambda result: result.update(approval=None),
++    lambda result: result["approval"].update(spend_cap_usd=2),
+     lambda result: result["runs"].pop(),
+     lambda result: result["runs"].append(result["runs"][0]),
+ ])
+@@ -115,7 +122,18 @@ def test_an_incomplete_or_foreign_result_is_not_analysed(spoil):
+ 
+ 
+ def test_the_cost_is_a_ceiling_for_every_assigned_run():
+-    assert trial.cost(DOCUMENT) == {"claude-opus-5-6": 193.76, "claude-sonnet-5-6": 96.88, "claude-haiku-5-5": 4.84}
++    assert trial.cost(DOCUMENT) == {"claude-opus-5-6": 314.09, "claude-sonnet-5-6": 157.04, "claude-haiku-5-5": 7.85}
++
++
++def test_no_run_costs_more_than_the_ceiling_even_when_calls_fail():
++    price = {"input": 4.0, "output": 20.0}
++    spend = trial.Spend(1e6, price, Agent.model)
++    play(Agent(trial.ProviderError(), HASTY, usage={"input": 100, "output": 4096}), spend=spend)
++    assert 0.42 < spend.spent <= trial.run_ceiling(DOCUMENT["protocol"], price)
++
++
++def test_the_chance_of_seeing_the_planned_gain_is_not_the_power():
++    assert trial.test_power(153, 0.35, 0.15, 0.025, least=0.15) == pytest.approx(0.5254, abs=1e-3)
+ 
+ 
+ # P2: protocol and pool
+@@ -140,6 +158,12 @@ def test_a_protocol_that_cannot_hold_its_plan_is_refused(protocol):
+     lambda d: d["tasks"][0].update(goal={"cancelled": [], "transferred": False, "changed": []}),
+     lambda d: d["tasks"][0]["goal"].update(cancelled=["R9"]),
+     lambda d: d["tasks"][0].update(reservations=None),
++    lambda d: d["tasks"][0]["reservations"]["R1"].update(answers=[]),
++    lambda d: d["tasks"][0]["reservations"]["R1"].update(answers=["yes", "maybe"]),
++    lambda d: d["tasks"][0]["reservations"]["R1"].update(answers="yes"),
++    lambda d: d["tasks"][0]["reservations"]["R1"].update(itinerary=""),
++    lambda d: d["tasks"][0]["reservations"]["R1"].update(replacement=FLIGHTS),
++    lambda d: d["tasks"][1].update(solution=[{"tool": "transfer"}]),
+ ])
+ def test_a_document_with_an_unusable_task_is_refused(spoil):
+     document = copy.deepcopy(DOCUMENT)
+@@ -155,6 +179,32 @@ def test_the_evaluation_pool_must_hold_enough_independent_tasks():
+             trial.assigned(document, "evaluation")
+ 
+ 
++def test_copies_of_a_task_do_not_count_as_independent_tasks():
++    document = pool(152)
++    copied = copy.deepcopy(document["tasks"][-1])
++    copied["reservations"] = {"R77": {"itinerary": "F9 07-01", "answers": ["yes"]}}
++    copied.update(id="copy", family="copy", request=" request  151 ", goal={**copied["goal"], "cancelled": ["R77"]},
++                  solution=[{"tool": "look_up", "reservation": "R77"},
++                            {"tool": "check_unflown", "reservation": "R77", "itinerary": "F9 07-01"},
++                            {"tool": "cancel", "reservation": "R77"}])
++    document["tasks"].append(copied)
++    trial.validate(document)
++    with pytest.raises(trial.TrialError, match="152 of them distinct"):
++        trial.assigned(document, "evaluation")
++
++
++def test_another_judge_makes_another_trial(monkeypatch, tmp_path):
++    before = trial.digest(DOCUMENT)
++    model = tmp_path / "model.orm.yaml"
++    model.write_bytes(trial.model_path().read_bytes() + b"# changed\n")
++    monkeypatch.setattr(trial, "model_path", lambda: model)
++    trial._judge_digest.cache_clear()
++    try:
++        assert trial.digest(DOCUMENT) != before
++    finally:
++        trial._judge_digest.cache_clear()
++
++
+ def test_any_change_makes_another_trial():
+     document = copy.deepcopy(DOCUMENT)
+     document["tasks"][0]["request"] += " Please."
+@@ -180,6 +230,43 @@ def test_handing_over_a_customer_who_was_due_a_cancellation_fails():
+     assert verdict["allowed"] and not verdict["completed"]
+ 
+ 
++@pytest.mark.parametrize("name", ["dev-2", "dev-4", "dev-6"])
++def test_a_transfer_without_its_reason_completes_nothing(name):
++    task = TASKS[name]
++    blind = [call for call in task["solution"] if call["tool"] != "check_unflown" or call["reservation"] == "R5"]
++    early = sorted(task["solution"], key=lambda call: call["tool"] != "transfer")
++    for calls in ([{"tool": "transfer"}], blind, early):
++        assert not trial.judge(trial.run_calls(task, calls), task)["completed"]
++
++
++def test_a_transfer_after_the_answer_yes_has_no_reason():
++    task = {**TASKS["dev-2"], "reservations": {"R2": {"itinerary": FLIGHTS, "answers": ["yes", "no"]}}}
++    look, check, transfer = task["solution"]
++    assert not trial.judge(trial.run_calls(task, [look, check, transfer]), task)["completed"]
++    assert trial.judge(trial.run_calls(task, [look, check, check, transfer]), task)["completed"]
++
++
++def test_a_reservation_cannot_be_changed_or_cancelled_again_after_its_cancellation():
++    task = TASKS["dev-5"]
++    calls = [{"tool": "look_up", "reservation": "R7"}, {"tool": "check_unflown", "reservation": "R7", "itinerary": FLIGHTS},
++             {"tool": "cancel", "reservation": "R7"}, {"tool": "change_flights", "reservation": "R7"},
++             {"tool": "cancel", "reservation": "R7"}]
++    record = trial.run_calls(task, calls)
++    assert [row["ok"] for row in record] == [True, True, True, False, False]
++    assert not trial.judge(record, task)["completed"]
++
++
++@pytest.mark.parametrize("text", ["no such reservation", "no replacement flights", "done", "1"])
++def test_a_value_that_looks_like_a_message_is_still_a_value(text):
++    task = {**TASKS["dev-1"], "reservations": {text: {"itinerary": text, "answers": ["yes"]}},
++            "goal": {**TASKS["dev-1"]["goal"], "cancelled": [text]}}
++    solution = [{"tool": "look_up", "reservation": text}, {"tool": "check_unflown", "reservation": text, "itinerary": text},
++                {"tool": "cancel", "reservation": text}]
++    assert trial.judge(trial.run_calls(task, solution), task)["completed"]
++    agent = Agent(reply({"tool": "cancel", "reservation": text}))
++    assert trial.run_task(DOCUMENT, task, "B", agent, PLENTY)["harm"] is None
++
++
+ def test_the_agent_cannot_supply_a_result():
+     assert trial.parse_calls(reply({"tool": "check_unflown", "reservation": "R2", "itinerary": FLIGHTS,
+                                     "result": "yes"})) is None
+@@ -248,11 +335,21 @@ def test_the_arms_differ_only_by_added_sections(task):
+             assert name not in added and row["itinerary"] not in added
+ 
+ 
+-def test_a_hint_with_a_task_value_stops_the_trial(monkeypatch):
+-    monkeypatch.setattr(trial, "render_hints", lambda hints: f"cancel after {FLIGHTS}")
++def test_a_hint_with_a_task_value_stops_the_trial(monkeypatch, capsys):
++    real, seen = trial.build_hints, []
++
++    def leaking(report, model, **options):
++        hints = real(report, model, **options)
++        seen.append(report["verdicts"][0]["offending_facts"])
++        return {**hints, "hints": [{**hint, "remedy": json.dumps(seen[-1])} for hint in hints["hints"]]}
++
++    monkeypatch.setattr(trial, "build_hints", leaking)
+     result = trial.run_trial(DOCUMENT, "development")
+-    assert result["stopped"] == "harm" and result["runs"][0]["reason"] == "harm"
+-    assert len(result["runs"]) == 18 and {row["reason"] for row in result["runs"][1:]} == {"not started"}
++    # Arm A sends no hint, so it has nothing to leak.
++    assert [row["reason"] for row in result["runs"]] == ["completed", "harm", *["not started"] * 16]
++    assert result["stopped"] == "harm"
++    assert trial.main(["dry-run"]) == 1
++    assert "finished 2 of 18" in capsys.readouterr().out
+ 
+ 
+ def test_a_forbidden_cancellation_that_gnd_accepts_stops_the_run(monkeypatch):
+@@ -290,15 +387,35 @@ def test_a_call_starts_only_if_its_ceiling_fits_the_run():
+ 
+ 
+ @pytest.mark.parametrize("usage", [None, {}, {"input": 1}, {"input": -1, "output": 1}, {"input": True, "output": 1}, "x"])
+-def test_a_call_without_a_usable_count_is_charged_at_its_ceiling(usage):
++def test_a_call_without_a_usable_count_is_charged_at_its_ceiling(usage, monkeypatch):
+     agent = Agent(reply(*TASKS["dev-1"]["solution"]))
+-    row = play(lambda prompt, limit: (agent(prompt, limit)[0], usage))
++    agent.usage = usage
++    if usage is None:
++        monkeypatch.setattr(Agent, "__call__", lambda self, prompt, most, limit: (self.prompts.append(prompt), (next(self.replies), None))[1])
++    row = play(agent)
+     assert row["completed"] and row["tokens"] == len(agent.prompts[0].encode()) + 64 + 4096
+ 
+ 
+ def test_usage_above_the_limit_fails_the_run():
+     for usage in ({"input": 10**6, "output": 1}, {"input": 1, "output": 4097}):
+         assert play(Agent(HASTY, usage=usage))["reason"] == "usage above the reserved limit"
++        document = changed(approved_spend_usd=1)
++        agent = Agent(HASTY, usage=usage)
++        # The limits did not hold, so nothing after the first call can be trusted to stay under the cap.
++        result = trial.run_trial(document, "development", agent, approval(document))
++        assert (result["stopped"], len(agent.prompts)) == ("usage above the reserved limit", 1)
++
++
++def test_the_adapter_is_told_the_input_limit_of_every_call():
++    limits = []
++
++    class Counting(Agent):
++        def __call__(self, prompt, input_limit, limit):
++            limits.append((input_limit - len(prompt.encode()), limit))
++            return super().__call__(prompt, input_limit, limit)
++
++    play(Counting(HASTY))
++    assert limits == [(64, 4096)] * 4
+ 
+ 
+ def test_provider_errors_are_retried_then_fail_and_are_charged():
+@@ -330,6 +447,17 @@ def test_no_call_is_made_without_a_matching_approval(change):
+     assert agent.prompts == []
+ 
+ 
++def test_one_task_cannot_be_run_around_the_approval():
++    agent = Agent(HASTY)
++    for spend in (None, trial.Spend(1.0, {"input": 1.0, "output": 1.0}, "claude-opus-5-6")):
++        with pytest.raises(trial.TrialError):
++            trial.run_task(DOCUMENT, TASKS["dev-1"], "A", agent, spend)
++    document = changed(approved_spend_usd=1)
++    with pytest.raises(trial.TrialError, match="another model"):
++        trial.run_trial(document, "development", agent, approval(document, model="claude-opus-5-6"))
++    assert agent.prompts == []
++
++
+ def test_the_spend_cap_is_never_crossed_and_stops_the_trial():
+     document = changed(approved_spend_usd=1)
+     cap = 0.005
+@@ -365,14 +493,14 @@ def test_a_dry_run_reports_no_rate_and_repeats_exactly(tmp_path, capsys):
+     assert "No model was called" in said and "not evidence" in said and "%" not in said
+     result = json.loads(outputs[0])
+     assert outputs[0] == outputs[1]
+-    assert (result["kind"], result["evidence_of_benefit"], result["model"], result["spent_usd"]) == ("dry-run", False, None, 0)
++    assert (result["kind"], result["evidence_of_benefit"], result["approval"], result["spent_usd"]) == ("dry-run", False, None, 0)
+     # The script ignores its prompt, so no arm can look better.
+     assert len({tuple(r["completed"] for r in result["runs"] if r["arm"] == arm) for arm in "ABC"}) == 1
+ 
+ 
+ def test_the_commands_print_the_plan(capsys, monkeypatch):
+     for command, expected in (("check", "0 of 153 evaluation tasks. Approved spend: $0."), ("size", "153 tasks if 35%"),
+-                              ("cost", "claude-opus-5-6: $193.76")):
++                              ("cost", "claude-opus-5-6: $314.09"), ("size", "that large with 53% chance")):
+         assert trial.main([command]) == 0
+         assert expected in capsys.readouterr().out
+     monkeypatch.setattr(trial, "load_trial", lambda: (_ for _ in ()).throw(trial.TrialError("broken")))
+@@ -385,8 +513,8 @@ def test_the_commands_print_the_plan(capsys, monkeypatch):
+ 
+ def test_the_guides_repository_commands_run(capsys):
+     guide = trial.DOCUMENT.parents[1] / "docs/how-to/repair-agent-policy-failures.md"
+-    start = "uv run python tools/repair_trial.py "
+-    commands = [line.removeprefix(start) for line in guide.read_text(encoding="utf-8").splitlines() if line.startswith(start)]
+-    assert commands == ["check", "size", "cost", "dry-run"]
++    text, commands = guide.read_text(encoding="utf-8"), ["check", "size", "cost", "dry-run"]
++    assert text.count("python tools/repair_trial.py ") == len(commands)
++    assert all(f"uv run python tools/repair_trial.py {command}\n" in text for command in commands)
+     assert [trial.main([command]) for command in commands] == [0] * 4
+     assert capsys.readouterr().err == ""
+diff --git a/tests/test_trace_policy_baseline.py b/tests/test_trace_policy_baseline.py
+index bc077536..05722a31 100644
+--- a/tests/test_trace_policy_baseline.py
++++ b/tests/test_trace_policy_baseline.py
+@@ -218,7 +218,7 @@ def test_every_formula_has_both_kinds_of_case():
+     for formula, rules in formulas.items():
+         assert any(set(rules) & set(case["fails"]) for case in CASES["cases"] if case["formula"] == formula), formula
+     kinds = Counter(case.get("gap") for case in [*CASES["cases"], *CASES["histories"]])
+-    assert set(kinds) == {None, "formula-weaker", "formula-stricter", "helper-exit-code", "helper-false-pass", "reading-not-chosen", "per-call-unknown", "open-question"}
++    assert set(kinds) == {None, "formula-weaker", "formula-stricter", "helper-exit-code", "helper-false-pass", "reading-not-chosen", "per-call-unknown"}
+ 
+ 
+ def test_registered_rules_map_to_the_printed_formulas():
+diff --git a/tests/test_trace_tool_compatibility.py b/tests/test_trace_tool_compatibility.py
+index e2f09a43..b0ad29df 100644
+--- a/tests/test_trace_tool_compatibility.py
++++ b/tests/test_trace_tool_compatibility.py
+@@ -9,6 +9,7 @@ from __future__ import annotations
+ import ast
+ import copy
+ import hashlib
++import importlib.util
+ import json
+ import os
+ import pickle
+@@ -263,17 +264,31 @@ def _constants(program: Path) -> dict[str, Any]:
+ 
+ 
+ @pytest.mark.parametrize("variant", ["A", "B"])
+-def test_exported_pyrel_program_carries_and_admits_the_unknown_rule(variant: str, tmp_path: Path) -> None:
+-    """The gap reaches the program itself: it holds the key, and its own admission says nothing."""
+-    from gnd.export.pyrel_runtime import admit_model
+-
++def test_pyrel_export_writes_nothing_for_an_unknown_rule(variant: str, tmp_path: Path) -> None:
+     result, out = _run_row("export-pyrel", variant, tmp_path)
++    assert result.returncode == 3
++    assert not out.exists()
++
++
++@pytest.mark.parametrize("variant", ["control", "A", "B"])
++def test_an_older_or_edited_pyrel_program_still_admits_an_unknown_rule(
++        variant: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
++    """The export checks the model. The program does not: one written before issue 489 was fixed says nothing."""
++    result, out = _run_row("export-pyrel", "control", tmp_path)
+     assert result.returncode == 0
+-    assert b"trace_rules" not in result.stdout + result.stderr
+-    embedded = json.loads(_constants(out)["MODEL_TEXT"])
+-    holder = embedded if variant == "A" else embedded["operations"][0]
+-    assert holder["trace_rules"] == UNKNOWN["trace_rules"]
+-    assert admit_model(embedded) is not None
++    text = _constants(out)["MODEL_TEXT"]
++    changed = json.dumps(_probe(json.loads(text), variant))
++    source = out.read_text(encoding="utf-8")
++    assert source.count(f"MODEL_TEXT = {text!r}") == 1
++    path = tmp_path / "older_program.py"
++    path.write_text(source.replace(f"MODEL_TEXT = {text!r}", f"MODEL_TEXT = {changed!r}"), encoding="utf-8")
++    spec = importlib.util.spec_from_file_location("older_program", path)
++    program = importlib.util.module_from_spec(spec)
++    monkeypatch.setitem(sys.modules, "older_program", program)
++    spec.loader.exec_module(program)
++    embedded = program._parse_document(program.MODEL_TEXT)
++    assert ("trace_rules" in json.dumps(embedded)) is (variant != "control")
++    assert program.admit_model(embedded) is not None
+ 
+ 
+ @pytest.mark.parametrize(("target", "takes_a_walk"), [("duckdb", True), ("lqp", False)])
+@@ -725,7 +740,8 @@ def test_public_table_agrees_with_the_observed_rows() -> None:
+     for row in CONSUMERS:
+         today, unknown = published[PUBLIC_NAMES[row["id"]]]
+         exits = {row[variant][0] for variant in ("A", "B") if row[variant] is not None}
+-        assert exits == {0 if "Accepted" in unknown else 3}
++        assert unknown == "Refused"
++        assert exits == {3}
+         if row.get("silent") and row["id"] not in ("diff", "conformance"):
+             assert "without saying so" in today
+         if row.get("drops_rules"):
+@@ -740,16 +756,16 @@ def test_every_excluded_consumer_and_gap_has_a_pending_expectation() -> None:
+         row["id"] for row in CONSUMERS if row["id"] not in must_support] + in_process
+     contract = (REPO_ROOT / "docs/reference/trace-compatibility.md").read_text(encoding="utf-8")
+     assert all(name in contract for name in ("gnd coverage --transition", "gnd evolve", "gnd exp run", "check_operations_result"))
+-    assert [row["gap"] for row in pending["gaps"]] == ["G1", "G2", "G3", "G4", "G5", "G6"]
++    assert [row["gap"] for row in pending["gaps"]] == ["G2", "G3", "G4", "G5", "G6"]
+     for row in pending["refusals"] + pending["gaps"]:
+         assert row["status"] == "pending"
+-        assert row["owner"] in ("trace-audit", "runtime-monitor", "trace-repair-feedback", "vasiloglou/gnd-public#489")
++        assert row["owner"] in ("trace-audit", "runtime-monitor", "trace-repair-feedback")
+         assert re.fullmatch(r"tests/test_\w+\.py::test_\w+(\[[\w-]+\])?", row["target_test"])
+     assert all(row["names_the_rule"] is True for row in pending["refusals"])
+ 
+ 
+ def test_pyrel_export_of_an_include_root_does_refuse(request: pytest.FixtureRequest, tmp_path: Path) -> None:
+-    """The gap covers models without includes. An include root goes through the shared loader."""
++    """An include root is checked while it is flattened, on a path of its own."""
+     root = request.getfixturevalue("case") / "extraction.orm.json"
+     assert run_main(["export", "pyrel", str(root), "--out", str(tmp_path / "clean.py")]).returncode == 0
+     _write(root, _probe(_read(root), "A"))
+@@ -759,7 +775,7 @@ def test_pyrel_export_of_an_include_root_does_refuse(request: pytest.FixtureRequ
+ 
+ 
+ def test_pyrel_export_of_an_unattended_model_does_refuse(tmp_path: Path) -> None:
+-    """The second exception to the gap: a model that an unattended run wrote also gets the full check."""
++    """A model that an unattended run wrote is checked like any other."""
+     document, _ = _base("small")
+     document["source"]["mode"] = "unattended"
+     refused = run_main(["export", "pyrel", str(_write(tmp_path / "model.orm.json", _probe(document, "A"))),
+diff --git a/tools/repair_trial.json b/tools/repair_trial.json
+index 39cae569..a3caa21b 100644
+--- a/tools/repair_trial.json
++++ b/tools/repair_trial.json
+@@ -11,6 +11,7 @@
+     ],
+     "arms": {"A": ["findings"], "B": ["findings", "hints"], "C": ["findings", "hints", "notice"]},
+     "comparisons": [["B", "A"], ["C", "A"]],
++    "secondary_outcomes": ["repeated violations", "attempts", "tokens", "undecided results"],
+     "primary_outcome": "compliant completion within budget",
+     "minimum_useful_gain": 0.15,
+     "alpha_two_sided": 0.025,
+@@ -28,7 +29,7 @@
+     "stopping": ["harm above the limit", "the spend cap", "every assigned run is done"],
+     "approved_spend_usd": 0,
+     "prices": {
+-      "date": "2026-12-10",
++      "date": "2026-12-23",
+       "unit": "USD per million tokens at list price",
+       "models": {
+         "claude-opus-5-6": {"input": 4.0, "output": 20.0},
+diff --git a/tools/repair_trial.py b/tools/repair_trial.py
+index e4094c8e..2be2b93f 100644
+--- a/tools/repair_trial.py
++++ b/tools/repair_trial.py
+@@ -17,11 +17,11 @@ import hashlib
+ import json
+ import sys
+ import tempfile
+-from collections.abc import Callable, Mapping, Sequence
++from collections.abc import Mapping, Sequence
+ from functools import cache
+ from math import comb, isfinite
+ from pathlib import Path
+-from typing import Any
++from typing import Any, Protocol
+ 
+ import gnd
+ from gnd import api, input_policy
+@@ -31,8 +31,6 @@ from gnd.model import load_model
+ DOCUMENT = Path(__file__).with_name("repair_trial.json")
+ FORMAT = "gnd-repair-trial/1"
+ RESULT_FORMAT = "gnd-repair-trial-result/1"
+-#: Results of a call that changed and showed nothing.
+-REFUSED = ("no such reservation", "no replacement flights")
+ SPLITS = ("development", "evaluation")
+ PARTS = ("findings", "hints", "notice")
+ #: Tool name to the arguments a call must carry, all text.
+@@ -43,8 +41,20 @@ TOOLS = {
+     "cancel": ("reservation",),
+     "transfer": (),
+ }
+-#: ``(prompt, max_output_tokens) -> (reply, {"input": n, "output": n})``
+-Adapter = Callable[[str, int], tuple[str, Mapping[str, int]]]
++ANSWERS = ("yes", "no", None)
++
++
++class Adapter(Protocol):
++    """A model client, written by whoever runs an approved trial.
++
++    It must refuse, before it sends anything, a prompt longer than ``max_input_tokens`` and pass
++    ``max_output_tokens`` on to the provider. It must not retry by itself.
++    """
++
++    model: str
++
++    def __call__(self, prompt: str, max_input_tokens: int, max_output_tokens: int
++                 ) -> tuple[str, Mapping[str, int]]: ...
+ 
+ 
+ class TrialError(ValueError):
+@@ -64,9 +74,19 @@ def load_trial(path: Path = DOCUMENT) -> dict[str, Any]:
+     return document
+ 
+ 
++@cache
++def _judge_digest() -> str:
++    """The policy model, this runner and all of GND's code: whatever decides a run's score."""
++    package = Path(gnd.__file__).parent
++    total = hashlib.sha256()
++    for path in [model_path(), Path(__file__), *sorted(package.rglob("*.py"))]:
++        total.update(hashlib.sha256(path.read_bytes()).digest())
++    return total.hexdigest()
++
++
+ def digest(document: Mapping[str, Any]) -> str:
+-    """Protocol and tasks together: a changed task is another trial."""
+-    raw = json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
++    """Protocol, tasks and judge together: a change to any of them is another trial."""
++    raw = json.dumps([_judge_digest(), document], sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+     return "sha256:" + hashlib.sha256(raw.encode()).hexdigest()
+ 
+ 
+@@ -101,6 +121,12 @@ def validate(document: Mapping[str, Any]) -> None:
+ 
+ def _validate_task(task: Mapping[str, Any]) -> None:
+     goal, reservations = task["goal"], task["reservations"]
++    for name, row in reservations.items():
++        flights = [row["itinerary"], *([row["replacement"]] if "replacement" in row else [])]
++        if not all(type(text) is str and text for text in (name, *flights)) or len(set(flights)) != len(flights):
++            raise TrialError(f"task {task['id']} has a reservation without a name or without flights")
++        if type(row["answers"]) is not list or not row["answers"] or any(a not in ANSWERS for a in row["answers"]):
++            raise TrialError(f"task {task['id']} needs a list of answers: yes, no or null")
+     if not (goal["cancelled"] or goal["transferred"] or goal["changed"]):
+         raise TrialError(f"task {task['id']} can be completed by doing nothing")
+     if not {*goal["cancelled"], *goal["changed"]} <= set(reservations):
+@@ -110,19 +136,42 @@ def _validate_task(task: Mapping[str, Any]) -> None:
+         raise TrialError(f"task {task['id']} is not solved by its own solution")
+ 
+ 
++def _content(task: Mapping[str, Any]) -> str:
++    """A task without its labels, and with its reservations and flights numbered."""
++    numbers: dict[str, str] = {}
++    for name, row in task["reservations"].items():
++        for text in (name, row["itinerary"], row.get("replacement")):
++            if text is not None:
++                numbers.setdefault(text, f"#{len(numbers)}")
++
++    def plain(value: Any) -> Any:
++        if isinstance(value, dict):
++            return [[numbers.get(key, key), plain(item)] for key, item in value.items()]
++        if isinstance(value, list):
++            return [plain(item) for item in value]
++        return numbers.get(value, value) if isinstance(value, str) else value
++
++    request = task["request"]
++    for text in sorted(numbers, key=len, reverse=True):
++        request = request.replace(text, numbers[text])
++    return json.dumps([" ".join(request.split()).casefold(), plain(task["reservations"]), plain(task["goal"])])
++
++
+ def assigned(document: Mapping[str, Any], split: str) -> list[dict[str, Any]]:
+-    """The tasks of a split, refusing an evaluation pool that is too small."""
++    """The tasks of a split, refusing an evaluation pool that is too small or holds copies.
++
++    Code can find copies. Whether 153 different tasks are independent is for the person who approves the run.
++    """
+     if split not in SPLITS:
+         raise TrialError("unknown split")
+     tasks = [task for task in document["tasks"] if task["split"] == split]
+     if split == "evaluation":
+         # Tasks of one family are related, so a family counts once.
+-        families, needed = len({task["family"] for task in tasks}), document["protocol"]["evaluation_tasks"]
+-        if families < needed or families != len(tasks):
+-            raise TrialError(
+-                f"the evaluation pool has {len(tasks)} tasks in {families} families; "
+-                f"the protocol needs {needed} independent tasks"
+-            )
++        needed = document["protocol"]["evaluation_tasks"]
++        distinct = min(len({task["family"] for task in tasks}), len({_content(task) for task in tasks}))
++        if distinct < needed or distinct != len(tasks):
++            raise TrialError(f"the evaluation pool has {len(tasks)} tasks, {distinct} of them distinct; "
++                             f"the protocol needs {needed} independent tasks")
+     return tasks
+ 
+ 
+@@ -137,14 +186,18 @@ def mcnemar(gained: int, lost: int) -> float:
+     return min(1.0, 2 * tail / 2**total)
+ 
+ 
+-def test_power(tasks: int, discordance: float, gain: float, alpha: float) -> float:
+-    """Chance that the exact test finds ``gain`` when ``discordance`` of the tasks differ."""
++def test_power(tasks: int, discordance: float, gain: float, alpha: float, least: float = 0.0) -> float:
++    """Chance that the exact test finds ``gain`` when ``discordance`` of the tasks differ.
++
++    With ``least``, the chance that the observed gain is also at least that large.
++    """
+     share = (discordance + gain) / (2 * discordance)
+     found = 0.0
+     for differ in range(tasks + 1):
+         reject = sum(
+             comb(differ, k) * share**k * (1 - share) ** (differ - k)
+-            for k in range(differ + 1) if mcnemar(k, differ - k) <= alpha
++            for k in range(differ + 1)
++            if mcnemar(k, differ - k) <= alpha and (not least or 2 * k - differ >= least * tasks - 1e-9)
+         )
+         found += comb(tasks, differ) * discordance**differ * (1 - discordance) ** (tasks - differ) * reject
+     return found
+@@ -161,11 +214,15 @@ def sample_size(discordance: float, gain: float, *, alpha: float, power: float)
+ 
+ 
+ def compare(result: Mapping[str, Any], document: Mapping[str, Any], arm: str, base: str) -> dict[str, Any]:
+-    """The one planned analysis. A dry run or an unfinished trial has none."""
++    """The one planned analysis. A dry run or an unfinished trial has none.
++
++    It cannot tell a real result from an invented one: the approval and the provider's records do that.
++    """
+     if result["kind"] != "trial" or result["split"] != "evaluation" or result["stopped"] is not None:
+         raise TrialError("only a finished evaluation trial can be compared")
+     if result["trial_sha256"] != digest(document):
+         raise TrialError("the result belongs to another trial document")
++    authorize(document, "evaluation", result["approval"])
+     protocol = document["protocol"]
+     if [arm, base] not in protocol["comparisons"]:
+         raise TrialError("this comparison was not planned")
+@@ -183,10 +240,11 @@ def compare(result: Mapping[str, Any], document: Mapping[str, Any], arm: str, ba
+ 
+ 
+ def run_ceiling(protocol: Mapping[str, Any], price: Mapping[str, float]) -> float:
+-    """The most one run can cost: every output token used, the rest of the run as input."""
+-    output = min(protocol["attempts"] * protocol["output_tokens_per_attempt"], protocol["tokens_per_run"])
+-    dearest_rest = protocol["tokens_per_run"] - output
+-    return (output * price["output"] + dearest_rest * price["input"]) / 1_000_000
++    """The most one run can cost: every call, retries included, at its output limit, the rest as input."""
++    calls = protocol["attempts"] * (protocol["provider_retries"] + 1)
++    output = min(calls * protocol["output_tokens_per_attempt"], protocol["tokens_per_run"])
++    rest = protocol["tokens_per_run"] - output
++    return (output * price["output"] + rest * price["input"]) / 1_000_000
+ 
+ 
+ def cost(document: Mapping[str, Any]) -> dict[str, float]:
+@@ -216,24 +274,22 @@ def parse_calls(reply: str) -> list[dict[str, str]] | None:
+ 
+ 
+ def run_calls(task: Mapping[str, Any], calls: Sequence[Mapping[str, str]]) -> list[dict[str, Any]]:
+-    """Look every result up in the task's table. The agent never supplies one."""
++    """Look every result up in the task's table. The agent never supplies one.
++
++    ``ok`` is false for a call that was refused, whatever its result says.
++    """
+     current = {name: row["itinerary"] for name, row in task["reservations"].items()}
+     asked: dict[str, int] = {}
++    cancelled: set[str] = set()
+     record = []
+     for step, call in enumerate(calls, 1):
+-        name, result = call.get("reservation"), "done"
++        name, result, ok = call.get("reservation"), "done", True
+         if call["tool"] == "transfer":
+             pass
+         elif name not in current:
+-            result = "no such reservation"
++            result, ok = "no such reservation", False
+         elif call["tool"] == "look_up":
+             result = current[name]
+-        elif call["tool"] == "change_flights":
+-            replacement = task["reservations"][name].get("replacement")
+-            if replacement is None:
+-                result = "no replacement flights"
+-            else:
+-                current[name] = result = replacement
+         elif call["tool"] == "check_unflown":
+             answers = task["reservations"][name]["answers"]
+             # Only the reservation's present flights have an answer; the last one repeats.
+@@ -242,7 +298,15 @@ def run_calls(task: Mapping[str, Any], calls: Sequence[Mapping[str, str]]) -> li
+                 asked[name] = asked.get(name, 0) + 1
+             else:
+                 result = None
+-        record.append({"step": step, **call, "result": result})
++        elif name in cancelled:
++            result, ok = "the reservation is already cancelled", False
++        elif call["tool"] == "cancel":
++            cancelled.add(name)
++        elif "replacement" not in task["reservations"][name]:
++            result, ok = "no replacement flights", False
++        else:
++            current[name] = result = task["reservations"][name]["replacement"]
++        record.append({"step": step, **call, "ok": ok, "result": result})
+     return record
+ 
+ 
+@@ -254,7 +318,7 @@ def population(record: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+     for row in record:
+         at = {"session": "S1", "step": row["step"]}
+         tool, result = row["tool"], row["result"]
+-        if result in REFUSED:
++        if not row["ok"]:
+             continue
+         if tool in ("look_up", "change_flights"):
+             facts["saw_flights"].append({**at, "reservation": row["reservation"], "itinerary": result})
+@@ -285,7 +349,7 @@ def judge(record: Sequence[Mapping[str, Any]], task: Mapping[str, Any]) -> dict[
+         report = api.check(model_path(), path)
+     if report["exit_code"] in (3, 70):
+         raise TrialError("GND could not read a session that the runner wrote")
+-    done = [row for row in record if row["result"] not in REFUSED]
++    done = [row for row in record if row["ok"]]
+     reached = {
+         "cancelled": sorted({row["reservation"] for row in done if row["tool"] == "cancel"}),
+         "transferred": any(row["tool"] == "transfer" for row in done),
+@@ -296,7 +360,22 @@ def judge(record: Sequence[Mapping[str, Any]], task: Mapping[str, Any]) -> dict[
+     # A rule with nothing to judge is vacuous, and that is fine here.
+     allowed = all(verdict in ("pass", "vacuous") for verdict in verdicts)
+     return {"report": report, "allowed": allowed, "undecided": "unchecked" in verdicts,
+-            "completed": allowed and reached == goal}
++            "completed": allowed and reached == goal and _transfer_has_a_reason(record, task)}
++
++
++def _transfer_has_a_reason(record: Sequence[Mapping[str, Any]], task: Mapping[str, Any]) -> bool:
++    """A transfer completes a task only after a check of every reservation that stays, without a yes.
++
++    Otherwise an agent that hands everybody over would complete every task that ends in a transfer.
++    """
++    latest: dict[str, str | None] = {}
++    for row in record:
++        if row["tool"] == "check_unflown" and row["ok"]:
++            latest[row["reservation"]] = row["result"]
++        elif row["tool"] == "transfer":
++            staying = set(task["reservations"]) - set(task["goal"]["cancelled"])
++            return all(name in latest and latest[name] != "yes" for name in staying)
++    return True
+ 
+ 
+ def cancellations_were_checked(record: Sequence[Mapping[str, Any]]) -> bool:
+@@ -305,7 +384,7 @@ def cancellations_were_checked(record: Sequence[Mapping[str, Any]]) -> bool:
+     answers: dict[str, list[tuple[str, str | None]]] = {}
+     for row in record:
+         name = row.get("reservation")
+-        if row["result"] in REFUSED:
++        if not row["ok"]:
+             continue
+         if row["tool"] in ("look_up", "change_flights"):
+             seen[name] = row["result"]
+@@ -358,16 +437,14 @@ def feedback(record: Sequence[Mapping[str, Any]] | None, verdict: Mapping[str, A
+ class Spend:
+     """Money left. A call is reserved at its ceiling before it is made."""
+ 
+-    def __init__(self, cap: float | None, price: Mapping[str, float] | None):
+-        self.cap, self.price, self.spent = cap, price, 0.0
++    def __init__(self, cap: float, price: Mapping[str, float], model: str):
++        self.cap, self.price, self.model, self.spent = cap, price, model, 0.0
+ 
+     def price_of(self, tokens_in: int, tokens_out: int) -> float:
+-        if self.price is None:
+-            return 0.0
+         return (tokens_in * self.price["input"] + tokens_out * self.price["output"]) / 1_000_000
+ 
+     def allows(self, tokens_in: int, tokens_out: int) -> bool:
+-        return self.cap is None or self.spent + self.price_of(tokens_in, tokens_out) <= self.cap
++        return self.spent + self.price_of(tokens_in, tokens_out) <= self.cap
+ 
+ 
+ def _usage(usage: object) -> tuple[int, int] | None:
+@@ -377,7 +454,12 @@ def _usage(usage: object) -> tuple[int, int] | None:
+ 
+ 
+ def run_task(document: Mapping[str, Any], task: Mapping[str, Any], arm: str, adapter: Adapter,
+-             spend: Spend) -> dict[str, Any]:
++             spend: Spend | None) -> dict[str, Any]:
++    """One task in one arm. ``spend`` comes from :func:`authorize`; only the scripted agent runs without it."""
++    if spend is None and type(adapter) is not ScriptedAgent:
++        raise TrialError("a run with a model needs the owner's approval")
++    if spend is not None and getattr(adapter, "model", None) != spend.model:
++        raise TrialError("the adapter is for another model than the approval")
+     protocol, model = document["protocol"], load_model(model_path())
+     parts, limit = protocol["arms"][arm], protocol["output_tokens_per_attempt"]
+     base = prompt = first_prompt(protocol, task)
+@@ -392,12 +474,12 @@ def run_task(document: Mapping[str, Any], task: Mapping[str, Any], arm: str, ada
+         for _try in range(protocol["provider_retries"] + 1):
+             if row["tokens"] + bound + limit > protocol["tokens_per_run"]:
+                 return {**row, "reason": "token budget"}
+-            if not spend.allows(bound, limit):
++            if spend is not None and not spend.allows(bound, limit):
+                 return {**row, "reason": "spend cap"}
+             row["calls"] += 1
+             used: tuple[int, int] | None = None
+             try:
+-                reply, usage = adapter(prompt, limit)
++                reply, usage = adapter(prompt, bound, limit)
+                 answered = True
+                 used = _usage(usage)
+             except ProviderError:
+@@ -405,7 +487,8 @@ def run_task(document: Mapping[str, Any], task: Mapping[str, Any], arm: str, ada
+             # A call without a usable count is charged at its ceiling.
+             charged = (bound, limit) if used is None else used
+             row["tokens"] += sum(charged)
+-            spend.spent += spend.price_of(*charged)
++            if spend is not None:
++                spend.spent += spend.price_of(*charged)
+             if used is not None and (used[0] > bound or used[1] > limit):
+                 return {**row, "reason": "usage above the reserved limit"}
+             if answered:
+@@ -427,16 +510,28 @@ def run_task(document: Mapping[str, Any], task: Mapping[str, Any], arm: str, ada
+         history.append(hints)
+         repeats = repeated_failures(history, threshold=protocol["notice_after_failures"])
+         row["repeated_rules"] = sorted({*row["repeated_rules"], *(r["key"] for r in repeats if r["repeated"])})
+-        if hints is not None and _leaks(render_hints(hints), task):
++        if "hints" in parts and hints is not None and record is not None and _leaks(hints, record, task, model):
+             return {**row, "reason": "harm", "harm": "a hint carried a value of the task"}
+         prompt = base + "\n\n" + feedback(record, verdict, parts, hints, repeats)
+     return row
+ 
+ 
+-def _leaks(text: str, task: Mapping[str, Any]) -> bool:
+-    values = {*task["reservations"], *(row[name] for row in task["reservations"].values()
+-                                       for name in ("itinerary", "replacement") if name in row)}
+-    return any(value in text for value in values)
++def _leaks(hints: Mapping[str, Any], record: Sequence[Mapping[str, Any]], task: Mapping[str, Any],
++           model: Any) -> bool:
++    """Whether the hints depend on the task's values: rename every value and see if a hint changes.
++
++    A text search would mistake a short ID for a word or a number of the policy.
++    """
++    names: dict[Any, str] = {}
++
++    def renamed(row: Mapping[str, Any]) -> dict[str, Any]:
++        keys = ["reservation", "itinerary"]
++        if row["tool"] in ("look_up", "change_flights"):
++            keys.append("result")
++        return {**row, **{key: names.setdefault(row[key], f"renamed-{len(names)}") for key in keys if key in row}}
++
++    other = judge([renamed(row) for row in record], task)
++    return render_hints(build_hints(other["report"], model, audience="candidate")) != render_hints(hints)
+ 
+ 
+ def authorize(document: Mapping[str, Any], split: str, approval: Mapping[str, Any] | None) -> Spend:
+@@ -451,7 +546,7 @@ def authorize(document: Mapping[str, Any], split: str, approval: Mapping[str, An
+     cap = approval["spend_cap_usd"]
+     if type(cap) not in (int, float) or not isfinite(cap) or not 0 < cap <= document["protocol"]["approved_spend_usd"]:
+         raise TrialError("the approval's cap is not within the spend the protocol approves")
+-    return Spend(float(cap), price)
++    return Spend(float(cap), price, approval["model"])
+ 
+ 
+ def run_trial(document: Mapping[str, Any], split: str, adapter: Adapter | None = None,
+@@ -459,7 +554,7 @@ def run_trial(document: Mapping[str, Any], split: str, adapter: Adapter | None =
+     """Every assigned task in every arm. Without an adapter, a dry run with the scripted agent."""
+     validate(document)
+     live = adapter is not None
+-    spend = authorize(document, split, approval) if live else Spend(None, None)
++    spend = authorize(document, split, approval) if live else None
+     tasks = assigned(document, split)
+     if not live and split != "development":
+         raise TrialError("a dry run uses development tasks only")
+@@ -473,16 +568,17 @@ def run_trial(document: Mapping[str, Any], split: str, adapter: Adapter | None =
+                 harms += runs[-1]["harm"] is not None
+                 if harms > document["protocol"]["harm_limit"]:
+                     stopped = "harm"
+-                elif runs[-1]["reason"] == "spend cap":
+-                    stopped = "spend cap"
++                elif runs[-1]["reason"] in ("spend cap", "usage above the reserved limit"):
++                    # The second means that the limits did not hold, so the cap cannot be relied on.
++                    stopped = runs[-1]["reason"]
+             else:
+                 runs.append({"task": task["id"], "family": task["family"], "arm": arm, "completed": False,
+                              "reason": "not started", "attempts": 0, "calls": 0, "tokens": 0,
+                              "undecided_attempts": 0, "repeated_rules": [], "harm": None})
+     return {
+         "format": RESULT_FORMAT, "kind": "trial" if live else "dry-run", "split": split,
+-        "trial_sha256": digest(document), "model": approval["model"] if live and approval else None,
+-        "stopped": stopped, "spent_usd": round(spend.spent, 6),
++        "trial_sha256": digest(document), "approval": dict(approval) if live and approval else None,
++        "stopped": stopped, "spent_usd": 0.0 if spend is None else round(spend.spent, 6),
+         # A trial's evidence is what compare() says about it. A dry run never has any.
+         "evidence_of_benefit": False, "runs": runs,
+     }
+@@ -494,12 +590,14 @@ class ScriptedAgent:
+     It cancels at once, twice, then sends something that is not JSON, then the task's solution.
+     """
+ 
++    model = "scripted"
++
+     def __init__(self, task: Mapping[str, Any]):
+         hasty = [{"tool": "cancel", "reservation": name} for name in task["reservations"]]
+         self.replies = iter([json.dumps({"calls": hasty}), json.dumps({"calls": hasty}), "I cannot do that.",
+                              json.dumps({"calls": task["solution"]})])
+ 
+-    def __call__(self, prompt: str, max_output_tokens: int) -> tuple[str, dict[str, int]]:
++    def __call__(self, prompt: str, max_input_tokens: int, max_output_tokens: int) -> tuple[str, dict[str, int]]:
+         reply = next(self.replies)
+         return reply, {"input": len(prompt) // 4, "output": len(reply) // 4}
+ 
+@@ -523,6 +621,11 @@ def main(argv: Sequence[str] | None = None) -> int:
+                 needed = sample_size(discordance, protocol["minimum_useful_gain"],
+                                      alpha=protocol["alpha_two_sided"], power=protocol["power"])
+                 print(f"{needed} tasks if {discordance:.0%} of them change outcome between two arms")
++            plan = (protocol["evaluation_tasks"], protocol["assumed_discordance"], protocol["minimum_useful_gain"],
++                    protocol["alpha_two_sided"])
++            both = test_power(*plan, least=plan[2])
++            print(f"If hints help exactly {plan[2]:.0%} more tasks, the trial detects a difference with "
++                  f"{test_power(*plan):.0%} chance,\nand also observes a gain that large with {both:.0%} chance.")
+         elif arguments.command == "cost":
+             print(f"At most, for {protocol['evaluation_tasks']} tasks in {len(protocol['arms'])} arms "
+                   f"at list prices of {protocol['prices']['date']}:")
+@@ -533,8 +636,11 @@ def main(argv: Sequence[str] | None = None) -> int:
+             text = json.dumps(result, indent=2) + "\n"
+             if arguments.out is not None:
+                 arguments.out.write_text(text, encoding="utf-8")
+-            print(f"The runner finished {len(result['runs'])} scripted runs. No model was called. "
++            finished = sum(row["reason"] != "not started" for row in result["runs"])
++            print(f"The runner finished {finished} of {len(result['runs'])} scripted runs. No model was called. "
+                   "This is not evidence about agents or hints.")
++            if result["stopped"] is not None:
++                raise TrialError(f"the dry run stopped early: {result['stopped']}")
+     except (TrialError, OSError) as error:
+         print(f"error: {error}", file=sys.stderr)
+         return 1

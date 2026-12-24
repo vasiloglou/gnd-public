@@ -28,3 +28,9 @@ r4 changes the design where [the review](reviews/phase-2-r1/FINDINGS.md) showed 
     02c9ebdbd7304dcc832604565d9a72f46726fb4ec113473a667173b7863fece4  phase-2-spec.md
 
 The entry check for phase 2 exited 0 before the implementation and before these repairs.
+
+## Amendment after the second phase 2 review, December 23, 2026
+
+r5 tightens the same points where [the second review](reviews/phase-2-r2/FINDINGS.md) broke them. Goal, arms, sizes, budgets and the approved spend of 0 are unchanged. Delegated (auto=true) approved these bytes. No third review is authorized, so no reviewer has read these repairs.
+
+    56ed02232ed5824dac4320cda4733accfbd91ba2ddb15e50a7b135cae3f51c32  phase-2-spec.md

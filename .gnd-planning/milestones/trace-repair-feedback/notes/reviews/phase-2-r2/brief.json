@@ -1,0 +1,197 @@
+{
+  "base": "19820bb8",
+  "base_commit": "19820bb86771f498a8be7d071f38bd86db943b93",
+  "claims": [
+    "A task completes only when the policy holds and the customer got what was due, in a possible order, with a reason for every transfer",
+    "No task runs without a matching approval, and an adapter that honours its two limits cannot take a run above its token budget or the trial above its cap or the stated cost ceiling",
+    "The leak check finds every dependence of a hint on a task value and reports none for legal IDs or flights",
+    "The guide is accurate, including the 53% statement and the credits"
+  ],
+  "created": "2026-12-24T03:16:08.870702+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "3622bd5f5c8983c7c719170c7f1a8e74eb3141c5a58efdb7205eccb169d45969"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/007-flown-ruling.md",
+      "sha256": "5802293e611daaa916d02047eca7415052f611b5745410f2c6939b3b88e786e0"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/observed.json",
+      "sha256": "ce53fd8bd4adfe1842b81a159e42d2b70e4c4ddfa293370b1589136df99bd7d6"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/ruling-2/gates.txt",
+      "sha256": "60bade79e7817ece876d09a21dd8d24acb5adc7769501e464f09980b10cf2ec9"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/phase-2-gate.md",
+      "sha256": "8cbdb7b0c6948222f6c964b6ab6e3b1778dd836ddd74e4d80f9f564064ebb36f"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/phase-2-spec.md",
+      "sha256": "02c9ebdbd7304dcc832604565d9a72f46726fb4ec113473a667173b7863fece4"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/BRIEF.md",
+      "sha256": "02b83a8057202a02487fad5221802daf7e26dda23d80f5a688164f27aada99d1"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "77519eeed269bbdc65d79dc7ba51f17761cf7377ad77590691f6ae477bd6bd60"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/brief.json",
+      "sha256": "d1fd33dc4a48c0f8ac8b4ee280e9fd23f929d2f407d91490e86ad7d074b77f53"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "f287600dd745bbc68f1736c4194b5c905b947d104041802be59c2128406fc95c"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/review.md",
+      "sha256": "a34d285c3256a03bcba0673e6013e927c365087de566c4fb80edd0b2952b269d"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/run.json",
+      "sha256": "e2f7accef8bdb585fbb51bcb5d52b9f7c019957ef1bd9ca5e9832f4b42ae16e7"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/006-export-pyrel-follow-up.md",
+      "sha256": "1f9c3897ac789e38b782d1020f9f4ef35431c3c988176d647f7b4c212234e1a0"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/evidence/phase-1/make_samples.py",
+      "sha256": "1b0636efb25bdc27f73ae00888b7cf3d5facbc9fc57aa1bc49212857b2c0e1f7"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json",
+      "sha256": "e419b4455cbe7cf5648092709ed39b680aef8e0e982e9e7b5f92eca4582094fe"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md",
+      "sha256": "b90040028eb60905f4a1996cabf3c0e0b20110505fd6592e10175272f517a4c0"
+    },
+    {
+      "path": "NOTICE",
+      "sha256": "ce0e42d17b234e92b2e3beb3d91d58643000afbcd6ad96a499f624c0750ec5a9"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "9ee46589e4cfd7e62bc869df5d09bf40348c2f62cddeec8b8f2e4d6ce6e3f386"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "f89960c297033448db95c499e0207a9f0679f1157b7280b7802d31a94dc2c929"
+    },
+    {
+      "path": "dev/components/modules/export.md",
+      "sha256": "7d1f00308d2252024fe1a7432af85b436176d93081b84ba8ba25f8369f258e11"
+    },
+    {
+      "path": "dev/components/modules/tools.md",
+      "sha256": "992ed28e1efe3a133bb23fed34f6f6cb55baee0452743187147350e32d181670"
+    },
+    {
+      "path": "docs/concepts.md",
+      "sha256": "557c97493826795d76758231c4176e85a30cba120c78810382a9e9e655c3d85b"
+    },
+    {
+      "path": "docs/how-to/check-tool-call-policies.md",
+      "sha256": "0fa30587897ec57f634bc9f4ec7b9dde43106bdfcd934be8a40a571d56b8cae5"
+    },
+    {
+      "path": "docs/how-to/repair-agent-policy-failures.md",
+      "sha256": "be88495ddfe1b2eb9cf6cb9ae2ed9adf240f89e449947c769ee1e65cb8c2f1eb"
+    },
+    {
+      "path": "docs/reference/cli.md",
+      "sha256": "1e052733e1aa0f652121a6469a4de57c0b08eb866445a266755826323f8f90a0"
+    },
+    {
+      "path": "docs/reference/trace-compatibility.md",
+      "sha256": "276df382542651eb43e953d371fc4240905190bcfb89261ef19d4f0e194d43fb"
+    },
+    {
+      "path": "docs/release-notes.md",
+      "sha256": "c77f731315e46641b25352d84c9a6653cb785a86a25eca6d9a754c7bc46ac5f6"
+    },
+    {
+      "path": "docs/runtimes/pyrel.md",
+      "sha256": "3e519f891c04b86a4b9187b39413a28f5faf58a21ff5e17c1c4bd50260c761ee"
+    },
+    {
+      "path": "src/gnd/examples/tool_policy/README.md",
+      "sha256": "7e6ab549683b44c4140b9a0c053c74b7bf9ff1713968c04f6a7c494ffcd291d7"
+    },
+    {
+      "path": "src/gnd/examples/tool_policy/model.orm.yaml",
+      "sha256": "5a9fb41d5ec39b54f3359c3ea10bd99b15183a83d55164ef261ba0e3d1d33da7"
+    },
+    {
+      "path": "src/gnd/export/applications.py",
+      "sha256": "d360eafe5025b3a05db96f356c706f3654c8eddd5cd24ea5ee524d597b0ef7b2"
+    },
+    {
+      "path": "src/gnd/export/emit.py",
+      "sha256": "d2fae2f88dd9bb6aa0e7efd332c322b6d1fa0e71bad05d64754f942bbc3601fe"
+    },
+    {
+      "path": "tests/fixtures/trace-compatibility/consumers.json",
+      "sha256": "d8b538a2b0cfff98129500c04835281ba5bf75b3f8f8097aae7811fb0e5ecabe"
+    },
+    {
+      "path": "tests/fixtures/trace-compatibility/v1/pending.json",
+      "sha256": "45278291dd2177001cfe8aea62f9f9cf000f4831202afd3951f2bfe9d817b371"
+    },
+    {
+      "path": "tests/fixtures/trace_policy/README.md",
+      "sha256": "1843af3963bc64c11d9c5399323296189b01c2bdc7bda8622fa8582783e9fe2d"
+    },
+    {
+      "path": "tests/fixtures/trace_policy/cases.json",
+      "sha256": "eb8f77cbd901698add29b8d6403b4bd445c385ddce772233565957a74972d2a9"
+    },
+    {
+      "path": "tests/test_pyrel_export_validation.py",
+      "sha256": "cf785c4184e64f241e8d92a61926b376312b8df2b5e35eafc7021a490c5e55b5"
+    },
+    {
+      "path": "tests/test_repair_trial.py",
+      "sha256": "78508db1d62ee6c2c330a5dfc66ba91df582030258f968ef3c2102e3c71427be"
+    },
+    {
+      "path": "tests/test_trace_policy_baseline.py",
+      "sha256": "4b8353bcc814ce253fd8c4cd2607e7b3ce00ab81baf7975047fe32e2a6ffd74b"
+    },
+    {
+      "path": "tests/test_trace_tool_compatibility.py",
+      "sha256": "0428b67d21a7cc84ea8780e971f00bd5b0c0570982479c1511377867b2cf22aa"
+    },
+    {
+      "path": "tools/repair_trial.json",
+      "sha256": "ed5f519d80c18fb9f81e20b348ef34db3926a00de2422da9a5f0f659e113cfed"
+    },
+    {
+      "path": "tools/repair_trial.py",
+      "sha256": "adcfc4c28d4b6726007a157708ff946317013323efb8767ac9806f5c53112c27"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/trace-repair-feedback-plan.md",
+      "sha256": "67e3e7028bf1a8c39b1676bb20888edc7e92b5849db69ad5df31f0b72bf84386"
+    }
+  ],
+  "head": "611caac2e5bf71eafe3535aa233bd763de7d5dd6",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/diff.patch"
+  ],
+  "question": "Are the eleven findings of round 1 repaired at the rule that failed, and do the repairs introduce a wrong score, an unapproved or over-budget call, or an untrue statement in the guide? The diff also contains a merge of the reviewed local branch claude/trace-integration (milestones 19 and 20, issue 489): review only how it interacts with the files named tools/repair_trial.*, tests/test_repair_trial.py and docs/how-to/repair-agent-policy-failures.md. Focused tests may run locally with .venv/bin/python -m pytest on one file.",
+  "subject": "phase",
+  "version": 1
+}

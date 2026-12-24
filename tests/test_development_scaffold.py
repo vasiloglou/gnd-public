@@ -76,6 +76,46 @@ RETAINED_EXTERNAL_REFERENCES = {
         '/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/src/gnd/exp/' + line
         for line in ('incomplete_attempt.py:41', 'repair_hints.py:155', 'repair_hints.py:178', 'repair_hints.py:216', 'repair_hints.py:234', 'repair_hints.py:296')
     },
+    Path('.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/review.md'): {
+        '/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/' + line
+        for line in (
+            '.gnd-planning/milestones/trace-repair-feedback/notes/phase-2-gate.md:22',
+            'docs/how-to/repair-agent-policy-failures.md:54',
+            'tests/test_repair_trial.py:386',
+            'tools/repair_trial.json:100',
+            'tools/repair_trial.json:30',
+            'tools/repair_trial.py:102',
+            'tools/repair_trial.py:113',
+            'tools/repair_trial.py:163',
+            'tools/repair_trial.py:185',
+            'tools/repair_trial.py:237',
+            'tools/repair_trial.py:255',
+            'tools/repair_trial.py:276',
+            'tools/repair_trial.py:288',
+            'tools/repair_trial.py:390',
+            'tools/repair_trial.py:400',
+            'tools/repair_trial.py:430',
+            'tools/repair_trial.py:442',
+            'tools/repair_trial.py:532',
+            'tools/repair_trial.py:67',
+        )
+    },
+    Path('.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r2/review.md'): {
+        '/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/' + line
+        for line in (
+            'docs/how-to/repair-agent-policy-failures.md:223',
+            'docs/how-to/repair-agent-policy-failures.md:59',
+            'tests/test_repair_trial.py:514',
+            'tools/repair_trial.py:139',
+            'tools/repair_trial.py:160',
+            'tools/repair_trial.py:242',
+            'tools/repair_trial.py:366',
+            'tools/repair_trial.py:456',
+            'tools/repair_trial.py:475',
+            'tools/repair_trial.py:519',
+            'tools/repair_trial.py:77',
+        )
+    },
     # The RR3 spec's D6 row quotes proposed docs text with an elided link target.
     Path('.gnd-planning/milestones/rule-check-release/notes/phase-RR3-spec.md'): {'…'},
     # The NM4 DC2 draft quotes new text for several docs pages, links as written.

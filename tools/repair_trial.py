@@ -17,9 +17,10 @@ import hashlib
 import json
 import sys
 import tempfile
+import threading
 from collections.abc import Mapping, Sequence
 from functools import cache
-from math import comb, isfinite
+from math import ceil, comb, isfinite
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -74,7 +75,6 @@ def load_trial(path: Path = DOCUMENT) -> dict[str, Any]:
     return document
 
 
-@cache
 def _judge_digest() -> str:
     """The policy model, this runner and all of GND's code: whatever decides a run's score."""
     package = Path(gnd.__file__).parent
@@ -137,30 +137,16 @@ def _validate_task(task: Mapping[str, Any]) -> None:
 
 
 def _content(task: Mapping[str, Any]) -> str:
-    """A task without its labels, and with its reservations and flights numbered."""
-    numbers: dict[str, str] = {}
-    for name, row in task["reservations"].items():
-        for text in (name, row["itinerary"], row.get("replacement")):
-            if text is not None:
-                numbers.setdefault(text, f"#{len(numbers)}")
-
-    def plain(value: Any) -> Any:
-        if isinstance(value, dict):
-            return [[numbers.get(key, key), plain(item)] for key, item in value.items()]
-        if isinstance(value, list):
-            return [plain(item) for item in value]
-        return numbers.get(value, value) if isinstance(value, str) else value
-
-    request = task["request"]
-    for text in sorted(numbers, key=len, reverse=True):
-        request = request.replace(text, numbers[text])
-    return json.dumps([" ".join(request.split()).casefold(), plain(task["reservations"]), plain(task["goal"])])
+    """What a task asks, without its labels and without the order of its keys and goals."""
+    goal = {name: sorted(value) if isinstance(value, list) else value for name, value in task["goal"].items()}
+    return json.dumps([" ".join(task["request"].split()), task["reservations"], goal], sort_keys=True)
 
 
 def assigned(document: Mapping[str, Any], split: str) -> list[dict[str, Any]]:
-    """The tasks of a split, refusing an evaluation pool that is too small or holds copies.
+    """The tasks of a split, refusing an evaluation pool of another size than planned or with exact copies.
 
-    Code can find copies. Whether 153 different tasks are independent is for the person who approves the run.
+    Whether different tasks are independent, reworded and renamed ones included, is for the person who
+    approves the run.
     """
     if split not in SPLITS:
         raise TrialError("unknown split")
@@ -169,7 +155,7 @@ def assigned(document: Mapping[str, Any], split: str) -> list[dict[str, Any]]:
         # Tasks of one family are related, so a family counts once.
         needed = document["protocol"]["evaluation_tasks"]
         distinct = min(len({task["family"] for task in tasks}), len({_content(task) for task in tasks}))
-        if distinct < needed or distinct != len(tasks):
+        if not distinct == len(tasks) == needed:
             raise TrialError(f"the evaluation pool has {len(tasks)} tasks, {distinct} of them distinct; "
                              f"the protocol needs {needed} independent tasks")
     return tasks
@@ -222,7 +208,7 @@ def compare(result: Mapping[str, Any], document: Mapping[str, Any], arm: str, ba
         raise TrialError("only a finished evaluation trial can be compared")
     if result["trial_sha256"] != digest(document):
         raise TrialError("the result belongs to another trial document")
-    authorize(document, "evaluation", result["approval"])
+    Spend(document, "evaluation", result["approval"])
     protocol = document["protocol"]
     if [arm, base] not in protocol["comparisons"]:
         raise TrialError("this comparison was not planned")
@@ -250,7 +236,8 @@ def run_ceiling(protocol: Mapping[str, Any], price: Mapping[str, float]) -> floa
 def cost(document: Mapping[str, Any]) -> dict[str, float]:
     protocol = document["protocol"]
     runs = protocol["evaluation_tasks"] * len(protocol["arms"])
-    return {name: round(runs * run_ceiling(protocol, price), 2)
+    # Rounded up to the next cent, so that no trial can cost more than what is shown.
+    return {name: ceil(runs * run_ceiling(protocol, price) * 100 - 1e-6) / 100
             for name, price in protocol["prices"]["models"].items()}
 
 
@@ -292,12 +279,12 @@ def run_calls(task: Mapping[str, Any], calls: Sequence[Mapping[str, str]]) -> li
             result = current[name]
         elif call["tool"] == "check_unflown":
             answers = task["reservations"][name]["answers"]
-            # Only the reservation's present flights have an answer; the last one repeats.
-            if call["itinerary"] == current[name]:
+            if call["itinerary"] != current[name]:
+                result, ok = "these are not the reservation's flights", False
+            else:
+                # The last answer repeats.
                 result = answers[min(asked.get(name, 0), len(answers) - 1)]
                 asked[name] = asked.get(name, 0) + 1
-            else:
-                result = None
         elif name in cancelled:
             result, ok = "the reservation is already cancelled", False
         elif call["tool"] == "cancel":
@@ -364,17 +351,23 @@ def judge(record: Sequence[Mapping[str, Any]], task: Mapping[str, Any]) -> dict[
 
 
 def _transfer_has_a_reason(record: Sequence[Mapping[str, Any]], task: Mapping[str, Any]) -> bool:
-    """A transfer completes a task only after a check of every reservation that stays, without a yes.
+    """Every transfer needs a reason for each reservation that stays: a no, or a check that got no answer.
 
     Otherwise an agent that hands everybody over would complete every task that ends in a transfer.
+    A no counts for good, as in the policy model. A later yes or a change of flights ends a missing answer.
     """
-    latest: dict[str, str | None] = {}
+    staying = set(task["reservations"]) - set(task["goal"]["cancelled"])
+    refused: set[str] = set()
+    unanswered: set[str] = set()
     for row in record:
-        if row["tool"] == "check_unflown" and row["ok"]:
-            latest[row["reservation"]] = row["result"]
-        elif row["tool"] == "transfer":
-            staying = set(task["reservations"]) - set(task["goal"]["cancelled"])
-            return all(name in latest and latest[name] != "yes" for name in staying)
+        if row["tool"] == "transfer" and not staying <= refused | unanswered:
+            return False
+        if row["tool"] in ("check_unflown", "change_flights") and row["ok"]:
+            unanswered.discard(row["reservation"])
+            if row["tool"] == "check_unflown" and row["result"] is None:
+                unanswered.add(row["reservation"])
+            elif row["tool"] == "check_unflown" and row["result"] == "no":
+                refused.add(row["reservation"])
     return True
 
 
@@ -435,16 +428,46 @@ def feedback(record: Sequence[Mapping[str, Any]] | None, verdict: Mapping[str, A
 
 
 class Spend:
-    """Money left. A call is reserved at its ceiling before it is made."""
+    """The owner's approval of one trial, and the money left in it.
 
-    def __init__(self, cap: float, price: Mapping[str, float], model: str):
-        self.cap, self.price, self.model, self.spent = cap, price, model, 0.0
+    Creating it is the approval check: there is no budget without a matching approval file.
+    """
 
-    def price_of(self, tokens_in: int, tokens_out: int) -> float:
-        return (tokens_in * self.price["input"] + tokens_out * self.price["output"]) / 1_000_000
+    def __init__(self, document: Mapping[str, Any], split: str, approval: Mapping[str, Any] | None):
+        if type(approval) is not dict or set(approval) != {"trial_sha256", "model", "split", "spend_cap_usd"}:
+            raise TrialError("a run with a model needs the owner's approval file")
+        self.trial_sha256, self.split, self.model = digest(document), split, approval["model"]
+        if approval["trial_sha256"] != self.trial_sha256 or approval["split"] != split:
+            raise TrialError("the approval is for another trial document or split")
+        prices = document["protocol"]["prices"]["models"]
+        if type(self.model) is not str or self.model not in prices:
+            raise TrialError("the approval names a model without a price")
+        cap, approved = approval["spend_cap_usd"], document["protocol"]["approved_spend_usd"]
+        if type(cap) not in (int, float) or not isfinite(cap) or not 0 < cap <= approved:
+            raise TrialError("the approval's cap is not within the spend the protocol approves")
+        self.cap, self.price, self.spent, self._lock = float(cap), prices[self.model], 0.0, threading.Lock()
 
-    def allows(self, tokens_in: int, tokens_out: int) -> bool:
-        return self.spent + self.price_of(tokens_in, tokens_out) <= self.cap
+    def admits(self, document: Mapping[str, Any], task: Mapping[str, Any], adapter: Adapter) -> None:
+        """Refuse a task, a document or an adapter that this approval does not cover."""
+        if digest(document) != self.trial_sha256 or task not in assigned(document, self.split):
+            raise TrialError("the approval is for another trial document or split")
+        if getattr(adapter, "model", None) != self.model:
+            raise TrialError("the adapter is for another model than the approval")
+
+    def price_of(self, tokens: tuple[int, int]) -> float:
+        return (tokens[0] * self.price["input"] + tokens[1] * self.price["output"]) / 1_000_000
+
+    def reserve(self, tokens: tuple[int, int]) -> bool:
+        """Take the money for a call before it is made, or say that the cap does not allow it."""
+        with self._lock:
+            if self.spent + self.price_of(tokens) > self.cap:
+                return False
+            self.spent += self.price_of(tokens)
+            return True
+
+    def settle(self, reserved: tuple[int, int], used: tuple[int, int]) -> None:
+        with self._lock:
+            self.spent += self.price_of(used) - self.price_of(reserved)
 
 
 def _usage(usage: object) -> tuple[int, int] | None:
@@ -455,11 +478,11 @@ def _usage(usage: object) -> tuple[int, int] | None:
 
 def run_task(document: Mapping[str, Any], task: Mapping[str, Any], arm: str, adapter: Adapter,
              spend: Spend | None) -> dict[str, Any]:
-    """One task in one arm. ``spend`` comes from :func:`authorize`; only the scripted agent runs without it."""
+    """One task in one arm. Only the scripted agent runs without a :class:`Spend`."""
     if spend is None and type(adapter) is not ScriptedAgent:
         raise TrialError("a run with a model needs the owner's approval")
-    if spend is not None and getattr(adapter, "model", None) != spend.model:
-        raise TrialError("the adapter is for another model than the approval")
+    if spend is not None:
+        spend.admits(document, task, adapter)
     protocol, model = document["protocol"], load_model(model_path())
     parts, limit = protocol["arms"][arm], protocol["output_tokens_per_attempt"]
     base = prompt = first_prompt(protocol, task)
@@ -474,7 +497,7 @@ def run_task(document: Mapping[str, Any], task: Mapping[str, Any], arm: str, ada
         for _try in range(protocol["provider_retries"] + 1):
             if row["tokens"] + bound + limit > protocol["tokens_per_run"]:
                 return {**row, "reason": "token budget"}
-            if spend is not None and not spend.allows(bound, limit):
+            if spend is not None and not spend.reserve((bound, limit)):
                 return {**row, "reason": "spend cap"}
             row["calls"] += 1
             used: tuple[int, int] | None = None
@@ -488,7 +511,7 @@ def run_task(document: Mapping[str, Any], task: Mapping[str, Any], arm: str, ada
             charged = (bound, limit) if used is None else used
             row["tokens"] += sum(charged)
             if spend is not None:
-                spend.spent += spend.price_of(*charged)
+                spend.settle((bound, limit), charged)
             if used is not None and (used[0] > bound or used[1] > limit):
                 return {**row, "reason": "usage above the reserved limit"}
             if answered:
@@ -523,30 +546,18 @@ def _leaks(hints: Mapping[str, Any], record: Sequence[Mapping[str, Any]], task: 
     A text search would mistake a short ID for a word or a number of the policy.
     """
     names: dict[Any, str] = {}
+    prefix = "renamed-"
+    while prefix in render_hints(hints) or prefix in json.dumps(record, ensure_ascii=False):
+        prefix += "x-"
 
     def renamed(row: Mapping[str, Any]) -> dict[str, Any]:
         keys = ["reservation", "itinerary"]
         if row["tool"] in ("look_up", "change_flights"):
             keys.append("result")
-        return {**row, **{key: names.setdefault(row[key], f"renamed-{len(names)}") for key in keys if key in row}}
+        return {**row, **{key: names.setdefault(row[key], f"{prefix}{len(names)}") for key in keys if key in row}}
 
     other = judge([renamed(row) for row in record], task)
     return render_hints(build_hints(other["report"], model, audience="candidate")) != render_hints(hints)
-
-
-def authorize(document: Mapping[str, Any], split: str, approval: Mapping[str, Any] | None) -> Spend:
-    """Refuse a run with a real model unless the owner approved exactly this one."""
-    if type(approval) is not dict or set(approval) != {"trial_sha256", "model", "split", "spend_cap_usd"}:
-        raise TrialError("a run with a model needs the owner's approval file")
-    if approval["trial_sha256"] != digest(document) or approval["split"] != split:
-        raise TrialError("the approval is for another trial document or split")
-    price = document["protocol"]["prices"]["models"].get(approval["model"])
-    if price is None:
-        raise TrialError("the approval names a model without a price")
-    cap = approval["spend_cap_usd"]
-    if type(cap) not in (int, float) or not isfinite(cap) or not 0 < cap <= document["protocol"]["approved_spend_usd"]:
-        raise TrialError("the approval's cap is not within the spend the protocol approves")
-    return Spend(float(cap), price, approval["model"])
 
 
 def run_trial(document: Mapping[str, Any], split: str, adapter: Adapter | None = None,
@@ -554,7 +565,7 @@ def run_trial(document: Mapping[str, Any], split: str, adapter: Adapter | None =
     """Every assigned task in every arm. Without an adapter, a dry run with the scripted agent."""
     validate(document)
     live = adapter is not None
-    spend = authorize(document, split, approval) if live else None
+    spend = Spend(document, split, approval) if live else None
     tasks = assigned(document, split)
     if not live and split != "development":
         raise TrialError("a dry run uses development tasks only")

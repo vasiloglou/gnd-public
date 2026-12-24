@@ -743,7 +743,7 @@ def test_every_excluded_consumer_and_gap_has_a_pending_expectation() -> None:
     assert [row["gap"] for row in pending["gaps"]] == ["G1", "G2", "G3", "G4", "G5", "G6"]
     for row in pending["refusals"] + pending["gaps"]:
         assert row["status"] == "pending"
-        assert row["owner"] in ("trace-audit", "runtime-monitor", "trace-repair-feedback")
+        assert row["owner"] in ("trace-audit", "runtime-monitor", "trace-repair-feedback", "vasiloglou/gnd-public#489")
         assert re.fullmatch(r"tests/test_\w+\.py::test_\w+(\[[\w-]+\])?", row["target_test"])
     assert all(row["names_the_rule"] is True for row in pending["refusals"])
 

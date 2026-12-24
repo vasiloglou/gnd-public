@@ -205,8 +205,8 @@
  "gaps": [
   {
    "gap": "G1",
-   "owner": "trace-audit",
-   "also": "issue draft for the owner, not posted",
+   "owner": "vasiloglou/gnd-public#489",
+   "also": "fixed on its own branch, outside milestone 21",
    "needed_before": "trace-audit extends the model schema",
    "expect": "gnd export pyrel exits 3 on a model that gnd validate rejects",
    "target_test": "tests/test_trace_tool_compatibility.py::test_consumer_on_control_and_unknown_rule[export-pyrel-A]",
@@ -231,7 +231,7 @@
   {
    "gap": "G4",
    "owner": "trace-audit",
-   "also": "issue draft for the owner, not posted",
+   "also": "vasiloglou/gnd-public#490; proposed owner, not yet decided",
    "needed_before": "policy versions are compared with gnd diff",
    "expect": "gnd diff says that operations differ",
    "target_test": "tests/test_trace_tool_compatibility.py::test_diff_and_evolve_treat_a_changed_operation_differently",

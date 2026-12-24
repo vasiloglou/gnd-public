@@ -1,6 +1,6 @@
 # Draft issue: `gnd diff` does not report changed operations
 
-Status: draft, not posted.
+Status: posted by the coordinating session as [issue #490](https://github.com/vasiloglou/gnd-public/issues/490), with the owner's approval. This is the draft; the issue may differ.
 
 **What happens.** GND 0.7.8. Two models that differ only in an operation get a report with no difference in it, and exit 0. The two model digests differ, but nothing says why.
 

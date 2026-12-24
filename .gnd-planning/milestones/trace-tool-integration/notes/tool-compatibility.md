@@ -115,12 +115,22 @@ Step locations count from 1 in binding and rule findings (`$.steps[1]`) and from
 
 | ID | Gap | Proposed owner | Needed before |
 |---|---|---|---|
-| G1 | `export pyrel` accepts a model GND rejects, and so does the exported program | Milestone 21, unless the owner accepts the issue draft first | The model schema accepts trace rules (21) |
+| G1 | `export pyrel` accepts a model GND rejects, and so does the exported program | [Issue #489](https://github.com/vasiloglou/gnd-public/issues/489), fixed on its own branch by the owner's choice | The model schema accepts trace rules (21) |
 | G2 | `coverage --transition` accepts no report that `gnd check` writes for a walk | Milestone 21 | Walk evidence is cited in coverage |
 | G3 | Generated projects hold no operation rule, only a list of readings, and conformance does not say so | Milestone 22 | Any claim that a generated application passes through a monitor |
-| G4 | `gnd diff` ignores operations | Milestone 21, unless the owner accepts the issue draft first | Policy versions are compared with it |
+| G4 | `gnd diff` ignores operations | [Issue #490](https://github.com/vasiloglou/gnd-public/issues/490). Milestone 21 is proposed; the owner has not decided | Policy versions are compared with it |
 | G5 | Step findings carry no source or status. A finding about an effect (`retract-target`) has no rule ID either | Milestone 24 | Repair feedback cites policy text |
 | G6 | Two step numbering bases | Milestone 21 | Errors are mapped to events |
+
+### When the fix for issue 489 lands
+
+These describe the behaviour before that fix. Its change must update them together:
+
+- `tests/fixtures/trace-compatibility/consumers.json`: row `export-pyrel`, `A` and `B` from exit 0 to exit 3 with the loader's message, and the `gnd export pyrel` line of `public_table`.
+- `tests/fixtures/trace-compatibility/v1/pending.json`: gap G1, and the `export-pyrel` refusal.
+- `tests/test_trace_tool_compatibility.py`: `test_exported_pyrel_program_carries_and_admits_the_unknown_rule`, and `test_every_excluded_consumer_and_gap_has_a_pending_expectation` once G1 is gone.
+- `docs/reference/trace-compatibility.md`: the warning at the top, the table line, "One command to watch" and the last rollback step.
+- This page: finding 3, row B7 `export-pyrel` and gap G1. The program would still carry operations it never reads.
 
 ## Decision on first-release support
 

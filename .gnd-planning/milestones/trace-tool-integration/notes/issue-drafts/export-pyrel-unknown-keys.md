@@ -1,6 +1,6 @@
 # Draft issue: `gnd export pyrel` accepts models that `gnd validate` rejects
 
-Status: draft, not posted.
+Status: posted by the coordinating session as [issue #489](https://github.com/vasiloglou/gnd-public/issues/489), with the owner's approval. This is the draft; the issue may differ.
 
 **What happens.** GND 0.7.8. A model with a key the schema does not know is refused by `gnd validate` (exit 3). `gnd export pyrel` exports it with exit 0 and no warning. The exported program embeds the key, and its own admission step accepts the model too.
 

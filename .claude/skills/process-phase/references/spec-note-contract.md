@@ -43,6 +43,13 @@ specific function, layer or document the rule constrains here, and the test
 that shows it — or argued inapplicable in one sentence. See
 [`standing-rules.md`](standing-rules.md).
 
+Record the baseline, affected paths and owner-selected decision IDs here.
+For each, bind the first public result and checkpoint, sole rule owner, reuse
+choice and evidence, typed reader and consumer (including any reader audit),
+and planned input and model variations. Name the independent expected results,
+refusal and bypass control in §8. Scope any external predicate and its owner
+ruling before implementation. Use the six duties in [standing rules](standing-rules.md).
+
 ### 5. Goal
 
 One paragraph, in the vocabulary of the gate that will judge it. Exit codes and
@@ -70,6 +77,41 @@ Where the phase adds semantics, state the **normative order** and state which
 document is its one home. Two homes disagreeing is a defect, not an ambiguity —
 if the phase's work makes a second home diverge, one of them yields in this
 phase and the spec names which.
+
+#### Existing behavior the decision needs
+
+Ask what would change the design if it proved false. Record one line per
+declaration in the spec. Replace the placeholders with the full commit ID
+and the SHA-256 of the retained output. Here only the listing matters.
+
+```text
+dvt-premises {"claims":{"hidden":{"kind":"measured","statement":"The scanner skips dot files.","observation":"visible","input":{"revision":"<commit>"},"command":"scan frozen","expected":"a.txt\nb.csv\n"},"csv":{"kind":"assumption","statement":"CSV may need quoting."}},"depends":["hidden"]}
+dvt-observations {"visible":{"claim":"hidden","statement":"The scanner skips dot files.","input":{"revision":"<commit>"},"command":"scan frozen","actual":"a.txt\nb.csv\n","authorized":true,"artifact":{"path":"listing.txt","sha256":"<digest>"}}}
+```
+
+Use exactly these fields. IDs are case-sensitive, start with an ASCII
+letter or digit and contain up to 64 letters, digits, underscores or
+hyphens. Use unique JSON keys and list each required claim once in
+`depends`. Only a measured claim may appear there. If the implementation
+filters names itself, explain why, mark the prediction as an assumption
+and use `"depends":[]`. An independent design may omit the declarations.
+Put intended future behavior in the tests.
+
+Use a full lowercase Git commit ID reachable at the decision or substitute
+`{"path":"scanner.py","sha256":"<digest>"}` for both input objects.
+Use lowercase 64-digit SHA-256 hex and literal, repository-relative paths
+to regular files. Commit the inputs and output before approval. Match the
+claim ID, statement, command and input exactly. Strings must be nonblank.
+The actual result must equal the expected string and the output file's
+UTF-8 bytes, including any final newline. JSON formatting is immaterial.
+
+Reuse an authorized observation on the same input, including an expected
+negative result. An unexpected result stays in the evidence. If proof is
+missing, name the smallest authorized probe or explain how the changed
+design removes the need. Only the affected decision waits. The owner
+judges relevance and authority. Native approval verifies the declared
+links and file bytes without running the command. The spec digest binds
+both lines. Earlier rulings replay at their own commits.
 
 ### 7. Decisions
 
@@ -105,9 +147,52 @@ later repeat.
 
 ### 10. Size
 
-The honest figure — source lines and test lines, as an estimate at write time and
-as a measurement at record time. A phase that lands at three times its estimate
-is a finding about the estimate, recorded rather than smoothed over.
+Under `## 10. Size`, give one added-line estimate before approval.
+Write it outside code fences. Use the same heading level for all numbered
+sections. The reader takes the outermost numbered headings as sections.
+If the spec opens with its only level-one heading, a number alone or
+before a spaced dash identifies the document, as in `# 01 — Reader Spec`.
+Without `.` or `)`, only an unpadded section number from 1 to 11 followed
+by a label such as `9 Scope` sets the section level there.
+Deeper headings stay inside §10 until the next heading at its level or above.
+Use integer [low, high] ranges independent of time budgets and coding caps.
+For example,
+
+```text
+dvt-estimate {"source":[20,40],"tests":[10,30],"fixtures":[2000,2700],"generated":[0,0]}
+```
+
+Omit an unknown category. Zero means you expect no additions. Freeze
+the spec in the native approval chain or retain an explicit prose ruling
+in `notes/phase-N-gate.md`. In prose, use the actual authorized decision
+on a line just before the bound inputs. Use the literal heading below,
+lowercase SHA-256 digests and the actual filenames.
+
+```text
+Owner approved the spec and estimates on these bytes.
+
+## Bound inputs (SHA-256)
+
+    PLAN_SHA256  NAME-plan.md
+    SPEC_SHA256  phase-N-spec.md
+```
+
+For a delegated approval within the grant, use
+`Delegated (auto=true) approved the spec and estimates on these bytes.`
+For retained dated rulings the reader also recognizes an earlier line
+beginning `YYYY-MM-DD · delegated approval (auto=true)` followed by a
+comma or period. The last nonblank line before the bound inputs must then
+be exactly one of these three lines, with no other suffix.
+
+```text
+Adopt §7, the verification scope and estimates on these bytes.
+Adopt §7, the verification scope and estimates on these bytes. Continue with the failing cases.
+Adopt §7, the verification scope and estimates on these bytes. Continue with the failing cases after measured entry.
+```
+
+Retain the delegation and the plan gate. This binds a cost comparison only.
+Preserve previous approvals on amendments. Record a 3× result as an open
+question, as for every result strictly above twice a positive upper estimate.
 
 ### 11. Approval instrument
 

@@ -262,6 +262,23 @@ LOCAL_SKILL_FILES: frozenset[str] = frozenset(
         ".claude/skills/review-pr/agents/openai.yaml",
         ".codex/skills/review-pr/SKILL.md",
         ".codex/skills/review-pr/agents/openai.yaml",
+        # Added by the dev-tools 0.3.5 sync.
+        ".claude/skills/components/references/phase-prerequisite-rules.json",
+        ".claude/skills/components/scripts/ontology_admission.py",
+        ".claude/skills/components/scripts/ontology_snapshot.py",
+        ".claude/skills/process-phase/references/routing-planning-root.md",
+        ".claude/skills/process-phase/scripts/local_review.py",
+        ".claude/skills/process-phase/scripts/milestone_grants.py",
+        ".claude/skills/process-phase/scripts/milestone_intake.py",
+        ".claude/skills/process-phase/scripts/milestone_permissions.py",
+        ".codex/skills/components/references/phase-prerequisite-rules.json",
+        ".codex/skills/components/scripts/ontology_admission.py",
+        ".codex/skills/components/scripts/ontology_snapshot.py",
+        ".codex/skills/process-phase/references/routing-planning-root.md",
+        ".codex/skills/process-phase/scripts/local_review.py",
+        ".codex/skills/process-phase/scripts/milestone_grants.py",
+        ".codex/skills/process-phase/scripts/milestone_intake.py",
+        ".codex/skills/process-phase/scripts/milestone_permissions.py",
     }
 )
 

@@ -23,6 +23,9 @@ import tomllib
 
 MODEL = Path(__file__).with_suffix(".orm.json")
 UNKNOWN = ("unknown",)
+CONTEXT_LIMIT = 1000
+OUTPUT_LIMIT = 10000
+ANALYSIS_ERRORS = (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError)
 
 
 def digest(raw):
@@ -151,6 +154,7 @@ class Index:
 
         if "functools" in self.modules:
             self.cached.clear()  # A checkout-local module can shadow the standard library.
+        self.forwarders = forwarding_wrappers(self)
 
     def bind_import(self, mod, node, env):
         package = mod if self.modules[mod][0].stem == "__init__" else mod.rpartition(".")[0]
@@ -235,8 +239,237 @@ class Index:
         return val
 
 
+def suite_without_docstring(body):
+    if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+        if isinstance(body[0].value.value, str):
+            return body[1:]
+    return body
+
+
+def wrapper_guard(test, keywords_name, supplied):
+    if isinstance(test, ast.Constant) and (test.value is None or type(test.value) is bool):
+        return bool(test.value)
+    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+        answer = wrapper_guard(test.operand, keywords_name, supplied)
+        return None if answer is None else not answer
+    if (isinstance(test, ast.Call) and isinstance(test.func, ast.Attribute)
+            and isinstance(test.func.value, ast.Name) and test.func.value.id == keywords_name
+            and test.func.attr == "get" and not test.keywords and len(test.args) in (1, 2)
+            and isinstance(test.args[0], ast.Constant) and isinstance(test.args[0].value, str)):
+        default = test.args[1] if len(test.args) == 2 else ast.Constant(None)
+        if isinstance(default, ast.Constant) and (default.value is None or type(default.value) is bool):
+            return None if supplied is None else supplied.get(test.args[0].value, bool(default.value))
+    raise ValueError("unmodeled wrapper guard")
+
+
+def forwarding_paths(body, captured, args_name, kwargs_name, supplied, *, validate=False, guards=()):
+    """Collect the guarded calls made by a small, side-effect-free wrapper suite."""
+    for position, stmt in enumerate(body):
+        if isinstance(stmt, ast.Pass):
+            continue
+        if isinstance(stmt, ast.If):
+            guard = wrapper_guard(stmt.test, kwargs_name, supplied)
+            branches = (stmt.body, stmt.orelse) if validate or guard is None else (stmt.body if guard else stmt.orelse,)
+            return [edge for branch in branches
+                    for edge in forwarding_paths(branch + body[position + 1:], captured, args_name, kwargs_name,
+                                                 supplied, validate=validate, guards=(*guards, stmt.test))]
+        if isinstance(stmt, ast.Return):
+            node = stmt.value
+            if node is None or isinstance(node, ast.Constant):
+                return []
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == captured
+                    and len(node.args) == len(node.keywords) == 1 and isinstance(node.args[0], ast.Starred)
+                    and isinstance(node.args[0].value, ast.Name) and node.args[0].value.id == args_name
+                    and node.keywords[0].arg is None and isinstance(node.keywords[0].value, ast.Name)
+                    and node.keywords[0].value.id == kwargs_name):
+                return [(*guards, node)]
+        raise ValueError("unmodeled forwarding wrapper")
+    return []
+
+
+def stable_binding(tree, name):
+    """Return the single module-level statement that can bind a name."""
+    match = None
+    for stmt in tree.body:
+        names = writes([stmt])
+        if "*" in names:
+            return None
+        if name in names:
+            if match is not None:
+                return None
+            match = stmt
+    return match
+
+
+def wraps_metadata(index, mod, tree, expression, captured, before):
+    if ("functools" in index.modules or not isinstance(expression, ast.Call)
+            or expression.keywords or len(expression.args) != 1 or not isinstance(expression.args[0], ast.Name)
+            or expression.args[0].id != captured):
+        return False
+    callee = expression.func
+    if isinstance(callee, ast.Name):
+        name, expected = callee.id, ("symbol", "functools:wraps")
+    elif isinstance(callee, ast.Attribute) and callee.attr == "wraps" and isinstance(callee.value, ast.Name):
+        name, expected = callee.value.id, ("module", "functools")
+    else:
+        return False
+    binding = stable_binding(tree, name)
+    return (isinstance(binding, (ast.Import, ast.ImportFrom)) and binding.lineno < before
+            and name != captured and index.names[mod].get(name) == expected)
+
+
+def wrapper_shape(index, mod, tree, factory, application):
+    names = factory.args
+    parameters = names.posonlyargs + names.args
+    if (factory.decorator_list or len(parameters) != 1 or names.vararg or names.kwarg or names.kwonlyargs
+            or names.defaults or factory.returns or parameters[0].annotation):
+        return None
+    captured = parameters[0].arg
+    body = suite_without_docstring(factory.body)
+    if (len(body) != 2 or not isinstance(body[0], ast.FunctionDef) or not isinstance(body[1], ast.Return)
+            or not isinstance(body[1].value, ast.Name) or body[1].value.id != body[0].name):
+        return None
+    wrapper = body[0]
+    formals = wrapper.args
+    if (wrapper.name == captured or wrapper.returns or not formals.vararg or not formals.kwarg
+            or formals.posonlyargs or formals.args or formals.kwonlyargs
+            or formals.vararg.annotation or formals.kwarg.annotation
+            or captured in {formals.vararg.arg, formals.kwarg.arg}):
+        return None
+    decorators = wrapper.decorator_list
+    if decorators and (len(decorators) != 1
+                       or not wraps_metadata(index, mod, tree, decorators[0], captured, application.lineno)
+                       or any(isinstance(part, ast.Name) and part.id == wrapper.name for part in ast.walk(decorators[0]))):
+        return None
+    body = suite_without_docstring(wrapper.body)
+    if sum(isinstance(part, ast.If) for stmt in body for part in ast.walk(stmt)) > 4:
+        return None
+    params = captured, formals.vararg.arg, formals.kwarg.arg
+    try:
+        forwarding_paths(body, *params, None, validate=True)
+    except ValueError:
+        return None
+    return body, params
+
+
+def forwarding_wrappers(index):
+    wrappers = {}
+    for key, definition in index.functions.items():
+        if not isinstance(definition, ast.FunctionDef) or len(definition.decorator_list) != 1:
+            continue
+        application = definition.decorator_list[0]
+        if not isinstance(application, ast.Name):
+            continue
+        mod = key.split(":", 1)[0]
+        path, tree = index.modules[mod]
+        factory = stable_binding(tree, application.id)
+        if not isinstance(factory, ast.FunctionDef) or factory.lineno >= definition.lineno:
+            continue
+        shape = wrapper_shape(index, mod, tree, factory, application)
+        if shape is not None:
+            wrappers[key] = path, application, *shape
+    return wrappers
+
+
+def missing_forwarded_arguments(definition, positional_count, provided_keywords):
+    formals = definition.args
+    positional = formals.posonlyargs + formals.args
+    required = {param.arg for param in positional[:len(positional) - len(formals.defaults)]}
+    required.update(param.arg for param, default in zip(formals.kwonlyargs, formals.kw_defaults) if default is None)
+    received = {param.arg for param in positional[:positional_count]} | set(provided_keywords)
+    return bool(required - received)
+
+
+def forwarding_sites(wrapper, supplied):
+    path, application, body, params = wrapper
+    choices = forwarding_paths(body, *params, supplied)
+    if not choices:
+        return []
+    return [site(path, part) for part in (application, *choices[0])]
+
+
+ARGV_STATE = "<console argv>"
+IMPORTLIB_STATE = "<literal import loader>"
+
+
+def lose_argv(env):
+    if ARGV_STATE in env:
+        env[ARGV_STATE] = UNKNOWN
+
+
+def shadow_marker(module):
+    return "<literal module shadow " + module + ">"
+
+
+def stale_module_arguments(env, values):
+    for value in values:
+        if value[0] == "module":
+            env[IMPORTLIB_STATE] = UNKNOWN
+        elif value[0] == "literal-module":
+            env[shadow_marker(value[1])] = UNKNOWN
+
+
+def frame_bindings(body, env):
+    """Invalidate special facts affected by visible writes to global aliases."""
+    names = writes(body)
+    globals_written = {name for statement in body for part in ast.walk(statement)
+                       if isinstance(part, ast.Global) for name in part.names} & names
+    for name in globals_written:
+        binding = env.get(name, UNKNOWN)
+        if binding == ("module", "sys"):
+            lose_argv(env)
+            env[IMPORTLIB_STATE] = UNKNOWN
+        if binding in {("module", "importlib"), ("symbol", "importlib:import_module")}:
+            env[IMPORTLIB_STATE] = UNKNOWN
+    if ARGV_STATE in env:
+        # An unassigned local cannot read the corresponding module global.
+        env.update(dict.fromkeys(names - globals_written, UNKNOWN))
+
+
+def integer_literal(node):
+    if isinstance(node, ast.Constant) and type(node.value) is int:
+        return node.value
+    if (isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub)
+            and isinstance(node.operand, ast.Constant) and type(node.operand.value) is int):
+        return -node.operand.value
+    raise ValueError("not a literal integer")
+
+
+def argv_test(test, env):
+    """Evaluate only direct literal comparisons of a known argument vector."""
+    known = env.get(ARGV_STATE, UNKNOWN)
+    if (known == UNKNOWN or not isinstance(test, ast.Compare) or len(test.ops) != 1
+            or not isinstance(test.ops[0], (ast.Eq, ast.NotEq))):
+        return None
+    for indexed, literal in ((test.left, test.comparators[0]), (test.comparators[0], test.left)):
+        attr = indexed.value if isinstance(indexed, ast.Subscript) else None
+        if (not isinstance(attr, ast.Attribute) or attr.attr != "argv"
+                or not isinstance(attr.value, ast.Name) or env.get(attr.value.id) != ("module", "sys")):
+            continue
+        index = indexed.slice
+        try:
+            if isinstance(index, ast.Slice):
+                if not isinstance(literal, ast.List) or any(
+                        not isinstance(item, ast.Constant) or not isinstance(item.value, str)
+                        for item in literal.elts):
+                    return None
+                bounds = [integer_literal(part) if part is not None else None
+                          for part in (index.lower, index.upper, index.step)]
+                actual = known[1][slice(*bounds)]
+                expected = tuple(item.value for item in literal.elts)
+            else:
+                if not isinstance(literal, ast.Constant) or not isinstance(literal.value, str):
+                    return None
+                actual, expected = known[1][integer_literal(index)], literal.value
+        except (IndexError, ValueError):
+            return None
+        equal = actual == expected
+        return not equal if isinstance(test.ops[0], ast.NotEq) else equal
+    return None
+
+
 def import_state(env):
-    return {key: value for key, value in env.items() if key.startswith("<imported ")}
+    return {key: value for key, value in env.items() if key.startswith(("<imported ", "<literal module shadow ")) or key in {ARGV_STATE, IMPORTLIB_STATE}}
 
 
 class PendingCall(Exception):
@@ -266,11 +499,11 @@ class Extraction:
     def gap(self, owner, location, reason):
         self.gaps[owner, location].add(reason)
 
-    def context(self, binding):
+    def context(self, binding, location=None):
         owner = binding[0]
         if binding not in self.contexts:
-            if len(self.contexts) >= 1000:
-                raise AnalysisLimit("context_limit", "subject", f"analysis context limit reached while scheduling {owner}")
+            if len(self.contexts) >= CONTEXT_LIMIT:
+                raise context_limit(self.contexts, owner, location)
             node = owner if owner.endswith(":<script>") else f"@call{len(self.contexts)}"
             self.contexts[binding] = node
             self.owners[node] = owner
@@ -280,11 +513,11 @@ class Extraction:
                 self.edges[node, "", owner] = ()
         return self.contexts[binding]
 
-    def call(self, owner, env, args=(), globals_at_call=()):
+    def call(self, owner, env, args=(), globals_at_call=(), location=None):
         while args and args[-1] == UNKNOWN:
             args = args[:-1]
         binding = owner, args, globals_at_call, tuple(sorted(import_state(env).items()))
-        node = self.context(binding)
+        node = self.context(binding, location)
         if binding in self.completed:
             env.update(self.completed[binding])
         elif binding not in self.active:
@@ -314,11 +547,47 @@ class Extraction:
         if not self.owners[owner].endswith((":<module>", ":<script>")):
             return self.globals_at_call
         namespace = env if self.enclosing_globals is None else self.enclosing_globals
-        names = tuple(sorted((k, v) for k, v in namespace.items() if not k.startswith("<imported ")))
+        state = import_state(namespace)
+        names = tuple(sorted((k, v) for k, v in namespace.items() if k not in state))
         return self.globals_at_call + ((mod, names),)
 
-    def analyze(self, root):
-        loaded = {}
+    def load_indexed(self, owner, mod, imported, env, loc):
+        """Schedule the initializers for an import in package order."""
+        suspended = self.call_globals(owner, mod, env)
+        parts = imported.split(".")
+        active = [namespace for namespace, _ in suspended]
+        for depth in range(1, len(parts) + 1):
+            origin = ".".join(parts[:depth])
+            if origin not in self.idx.modules:
+                continue
+            marker = "<imported " + origin + ">"
+            if origin in active:
+                self.circular.update(active[active.index(origin):])
+            elif marker not in env:
+                target = self.call(origin + ":<module>", env, globals_at_call=suspended, location=loc)
+                self.edge(owner, target, [loc])
+            elif env.get(marker) == UNKNOWN:
+                self.gap(owner, loc, "conditional import cache state")
+            env[marker] = ("loaded",)
+
+    def console_entry(self, root, loaded):
+        """Give a wrapped entry its own invocation node before following its body."""
+        definition = self.idx.functions[root]
+        wrapper = self.idx.forwarders.get(root)
+        if wrapper is None:
+            return self.execute(root, loaded)
+        entry = self.context((root, ("<decorated console>",), (), ()))
+        self.edges.pop((entry, "", root))
+        locations = forwarding_sites(wrapper, {})
+        if locations:
+            if missing_forwarded_arguments(definition, 0, ()):
+                self.gap(entry, locations[-1], "unmodeled argument binding")
+            else:
+                self.edge(entry, self.execute(root, loaded), locations)
+        return entry
+
+    def analyze(self, root, argv=None, console=False):
+        loaded = {} if argv is None else {ARGV_STATE: ("argv", tuple(argv))}
         initializers = []
         # A function entry presupposes import-time execution of its package and module.
         root_mod, kind = root.split(":", 1)
@@ -334,7 +603,7 @@ class Extraction:
                 if marker not in loaded:
                     initializers.append((self.execute(initial, loaded), anchor))
                     loaded[marker] = ("loaded",)
-        self.entry = self.execute(root, loaded)
+        self.entry = self.console_entry(root, loaded) if console else self.execute(root, loaded)
         for initial, anchor in initializers:
             self.edge(self.entry, initial, [anchor])
         # The worklist explores alternative import paths without a process-wide
@@ -375,6 +644,8 @@ class Extraction:
             env.update(zip(params, args))
             body = fn.body
         env.update(loaded)
+        if name not in ("<module>", "<script>"):
+            frame_bindings(body, env)
         if owner in self.idx.cached:
             self.conditions.append(self.idx.cached[owner])
         fallthrough = True
@@ -440,8 +711,16 @@ class Extraction:
                 for annotation in [node.returns, *(a.annotation for a in ast.walk(node.args) if isinstance(a, ast.arg))]:
                     if annotation is not None:
                         self.expr(owner, mod, annotation, env)
-            if node.decorator_list:
+            key = f"{mod}:{node.name}"
+            modeled_wrapper = key in self.idx.forwarders and self.idx.functions.get(key) is node
+            if modeled_wrapper:
+                application = node.decorator_list[0]
+                self.edge(owner, f"{mod}:{application.id}", [site(path, application)])
+            elif node.decorator_list:
+                lose_argv(env)
                 self.gap(owner, loc, "definition-time decorator dispatch")
+            if isinstance(node, ast.ClassDef) and (node.bases or node.keywords):
+                lose_argv(env)
             if self.enclosing_globals is None and self.owners[owner].endswith((":<module>", ":<script>")):
                 env[node.name] = ("definition", f"{mod}:{node.name}")
             else:
@@ -453,7 +732,6 @@ class Extraction:
             for alias in node.names:
                 local = alias.asname or alias.name.split(".")[0]
                 val = imported_names[local]
-                suspended = self.call_globals(owner, mod, env)
                 if isinstance(node, ast.Import):
                     imported = alias.name
                 else:
@@ -462,25 +740,15 @@ class Extraction:
                     if self.idx.names.get(imported, {}).get(member) in (None, val) and submodule in self.idx.modules:
                         imported = submodule
                         val = ("module", submodule)
-                parts = imported.split(".")
-                for depth in range(1, len(parts) + 1):
-                    origin = ".".join(parts[:depth])
-                    if origin in self.idx.modules:
-                        target = origin + ":<module>"
-                        # Re-importing an active module returns its partial namespace.
-                        # Its initializer must not be scheduled a second time.
-                        marker = "<imported " + origin + ">"
-                        active = [namespace for namespace, _ in suspended]
-                        if origin in active:
-                            self.circular.update(active[active.index(origin):])
-                        elif marker not in env:
-                            self.edge(owner, self.call(target, env, globals_at_call=suspended), [loc])
-                        elif env.get(marker) == UNKNOWN:
-                            self.gap(owner, loc, "conditional import cache state")
-                        env[marker] = ("loaded",)
+                self.load_indexed(owner, mod, imported, env, loc)
+                if val == ("symbol", "sys:argv"):
+                    lose_argv(env)
+                if val[0] == "symbol" and val[1] in {"sys:modules", "sys:path", "sys:meta_path", "sys:path_hooks"}:
+                    env[IMPORTLIB_STATE] = UNKNOWN
                 env[local] = val
             return
         if isinstance(node, (ast.With, ast.AsyncWith)):
+            lose_argv(env)
             self.gap(owner, loc, "implicit context manager entry and exit")
             for item in node.items:
                 self.expr(owner, mod, item.context_expr, env)
@@ -492,8 +760,10 @@ class Extraction:
             del self.conditions[-len(node.items):]
             return
         if isinstance(node, ast.Try):
+            lose_argv(env)
             return self.try_statement(owner, mod, node, env)
         if isinstance(node, ast.Match):
+            lose_argv(env)
             self.expr(owner, mod, node.subject, env)
             original = env.copy()
             for case in node.cases:
@@ -525,9 +795,15 @@ class Extraction:
             if guard in ("__name__ == '__main__'", "'__main__' == __name__"):
                 branches = [node.body if self.owners[owner].endswith(":<script>") else node.orelse]
             else:
-                self.expr(owner, mod, node.test, env)
-                self.gap(owner, loc, "conditional truth test")
-                branches = [node.body, node.orelse]
+                selected = argv_test(node.test, env)
+                if selected is None:
+                    self.expr(owner, mod, node.test, env)
+                    lose_argv(env)
+                    self.gap(owner, loc, "conditional truth test")
+                    branches = [node.body, node.orelse]
+                else:
+                    branches = [node.body if selected else node.orelse]
+                    self.skipped.update(node.orelse if selected else node.body)
             self.conditions.append(site(path, node.test))
             exits = []
             for branch in branches:
@@ -547,9 +823,11 @@ class Extraction:
             env[node.targets[0].id] = self.expr(owner, mod, node.value, env)
             return
         if not isinstance(node, (ast.Expr, ast.Return, ast.Pass, ast.Raise)):
+            lose_argv(env)
             self.gap(owner, loc, "unsupported statement " + type(node).__name__)
         nested_loop = isinstance(node, (ast.For, ast.AsyncFor, ast.While))
         if nested_loop:
+            lose_argv(env)
             self.loop_exits.append(None)
         for child in ast.iter_child_nodes(node):
             if isinstance(child, ast.expr):
@@ -722,6 +1000,7 @@ class Extraction:
         if isinstance(node, ast.IfExp):
             self.expr(owner, mod, node.test, env)
             guard = site(path, node.test)
+            lose_argv(env)
             self.gap(owner, guard, "conditional truth test")
             self.conditions.append(guard)
             self.expr(owner, mod, node.body, env)
@@ -733,6 +1012,7 @@ class Extraction:
             # on iteration, local bindings, filters, and later generator consumption.
             first = node.generators[0].iter
             self.expr(owner, mod, first, env)
+            lose_argv(env)
             self.gap(owner, loc, "unmodeled comprehension iteration")
             eager = set(ast.walk(first))
             for inner in ast.walk(node):
@@ -747,104 +1027,192 @@ class Extraction:
             return UNKNOWN
         if isinstance(node, ast.Attribute):
             recv = self.expr(owner, mod, node.value, env)
+            if recv == ("module", "sys"):
+                if node.attr in {"argv", "__dict__"}:
+                    lose_argv(env)
+                if node.attr in {"modules", "path", "meta_path", "path_hooks", "__dict__"}:
+                    env[IMPORTLIB_STATE] = UNKNOWN
+            if recv == ("module", "importlib") and (
+                    node.attr == "__dict__" or node.attr == "import_module" and not isinstance(node.ctx, ast.Load)):
+                env[IMPORTLIB_STATE] = UNKNOWN
+            if recv[0] == "literal-module":
+                return self.literal_member(recv, node, env)
             if recv[0] == "instance":
                 for field, value, declaration in recv[2]:
                     if field == node.attr:
                         return ("field", value, recv[1], declaration)
             if recv[0] == "module":
+                if not isinstance(node.ctx, ast.Load):
+                    env[IMPORTLIB_STATE] = UNKNOWN
                 return self.idx.resolve(("symbol", recv[1] + ":" + node.attr), self.initializing)
+            lose_argv(env)
             self.gap(owner, loc, "possible implicit attribute dispatch")
             return path_expr(node, env)
         if isinstance(node, ast.Call):
-            self.evaluated.add((owner, loc))
-            values = tuple(self.expr(owner, mod, arg, env) for arg in node.args)
-            keywords = {kw.arg: self.expr(owner, mod, kw.value, env) for kw in node.keywords}
-            target = self.expr(owner, mod, node.func, env)
-            proof = [loc]
-            field_call = target[0] == "field"
-            if field_call:
-                proof = [*target[2:], loc]
-                target = target[1]
-            key = target[1] if target[0] in ("definition", "symbol") else None
-            if key in self.idx.functions:
-                definition = self.idx.functions[key]
-                cache_site = self.idx.cached.get(key)
-                if (definition.decorator_list and not cache_site) or isinstance(definition, ast.AsyncFunctionDef) or any(
-                        isinstance(n, (ast.Yield, ast.YieldFrom)) for n in ast.walk(definition)):
-                    self.deferred_calls[key].add((owner, loc))
-                    self.gap(owner, loc, "decorated or deferred callable")
-                    return UNKNOWN
-                positional = definition.args.posonlyargs + definition.args.args
-                formals = [a.arg for a in positional + definition.args.kwonlyargs]
-                if (any(isinstance(a, ast.Starred) for a in node.args) or len(values) > len(positional)
-                    or any(k not in formals[len(values):] or k in {a.arg for a in definition.args.posonlyargs}
-                           for k in keywords)):
-                    self.gap(owner, loc, "unmodeled argument binding")
-                    arguments = ()
-                else:
-                    arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
-                # During initialization a queued invocation must read the bindings
-                # at this call site, including through calls into another module.
-                dest = self.call(key, env, arguments, self.call_globals(owner, mod, env))
-                if field_call:
-                    creation, declaration, invocation = proof
-                    # Keep a field join specific to its construction and call arguments.
-                    origin = creation, dest
-                    binding = self.field_origins.setdefault(origin, f"@field{len(self.field_origins)}")
-                    self.field_calls.add((owner, invocation, binding, declaration))
-                    self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + ([cache_site] if cache_site else []) + proof)
-                    self.field_bindings.add((binding, declaration, dest))
-                else:
-                    if isinstance(node.func, ast.Name):
-                        name = node.func.id
-                        proof = self.idx.import_chain(mod, name, env.get(name)) + proof
-                    self.edge(owner, dest, ([cache_site] if cache_site else []) + proof)
-            elif key in self.idx.classes:
-                fields = self.idx.positional_fields(key)
-                if fields is not None and not node.keywords and len(fields) == len(values):
-                    return ("instance", loc, tuple((name, value, span) for (name, span), value in zip(fields, values)))
-                self.gap(owner, loc, "unmodeled constructor")
-            if key == "runpy:run_path" or key in self.loaders:
-                pos, execute, declaration = self.loaders.get(key, (0, True, None))
-                if len(values) > pos and values[pos][0] == "path":
-                    file = values[pos][1]
-                    self.edge(owner, "file:" + file, [*([declaration] if declaration else []), loc])
-                    self.edge(owner, "load:" + file, [*([declaration] if declaration else []), loc])
-                    if execute and file in self.idx.paths:
-                        dest = self.idx.paths[file] + ":<module>"
-                        self.edge(owner, self.call(dest, env), [*([declaration] if declaration else []), loc])
-                    elif execute:
-                        self.gap(owner, loc, "loader target outside indexed sources")
-                else:
-                    self.gap(owner, loc, "unresolved loader argument")
-            elif key in self.idx.functions or key in self.idx.classes:
-                return UNKNOWN
-            elif isinstance(node.func, ast.Attribute) and node.func.attr == "is_file":
-                base = path_expr(node.func.value, env)
-                if base[0] == "path":
-                    self.edge(owner, "file:" + base[1], [loc])
-                else:
-                    self.gap(owner, loc, "unknown receiver")
-            elif isinstance(node.func, ast.Name) and node.func.id == "str" and node.func.id not in env and len(values) == 1 and values[0][0] == "path":
-                return values[0]
-            elif key == "builtins:getattr" or (isinstance(node.func, ast.Name) and node.func.id == "getattr"
-                                                and "getattr" not in env):
-                self.gap(owner, loc, "dynamic getattr")
-            else:
-                self.gap(owner, loc, f"external call {key}" if key else "unresolved call")
-            return path_expr(node, env)
+            return self._call_expr(owner, mod, node, env, loc)
         if not isinstance(node, (ast.Tuple, ast.List, ast.Dict)):
+            lose_argv(env)
             self.gap(owner, loc, "possible implicit " + type(node).__name__ + " dispatch")
         for child in ast.iter_child_nodes(node):
             if isinstance(child, ast.expr):
-                self.expr(owner, mod, child, env)
+                value = self.expr(owner, mod, child, env)
+                if isinstance(node, (ast.Tuple, ast.List, ast.Dict, ast.Set)):
+                    stale_module_arguments(env, (value,))
         return path_expr(node, env)
 
 
+    def _call_expr(self, owner, mod, node, env, loc):
+        self.evaluated.add((owner, loc))
+        target = self.expr(owner, mod, node.func, env)
+        values = tuple(self.expr(owner, mod, arg, env) for arg in node.args)
+        keywords = {kw.arg: self.expr(owner, mod, kw.value, env) for kw in node.keywords}
+        proof = [loc]
+        field_call = target[0] == "field"
+        if field_call:
+            proof = [*target[2:], loc]
+            target = target[1]
+        if target[0] == "literal-import-member":
+            proof = [target[2], loc]
+            target = target[1]
+        key = target[1] if target[0] in ("definition", "symbol") else None
+        if (key == "importlib:import_module" and "importlib" not in self.idx.modules
+                and IMPORTLIB_STATE not in env):
+            return self.literal_import(owner, mod, node, env, loc)
+        if key in self.idx.functions:
+            definition = self.idx.functions[key]
+            cache_site = self.idx.cached.get(key)
+            wrapper = self.idx.forwarders.get(key)
+            if (definition.decorator_list and not cache_site and wrapper is None) or isinstance(definition, ast.AsyncFunctionDef) or any(
+                    isinstance(n, (ast.Yield, ast.YieldFrom)) for n in ast.walk(definition)):
+                lose_argv(env)
+                self.deferred_calls[key].add((owner, loc))
+                self.gap(owner, loc, "decorated or deferred callable")
+                return UNKNOWN
+            forwarded = []
+            if wrapper is not None:
+                supplied = {kw.arg: bool(kw.value.value) if isinstance(kw.value, ast.Constant)
+                            and (kw.value.value is None or type(kw.value.value) is bool) else None
+                            for kw in node.keywords}
+                forwarded = forwarding_sites(wrapper, None if None in supplied else supplied)
+                if not forwarded:
+                    return UNKNOWN
+            positional = definition.args.posonlyargs + definition.args.args
+            formals = [a.arg for a in positional + definition.args.kwonlyargs]
+            if (any(isinstance(a, ast.Starred) for a in node.args) or len(values) > len(positional)
+                or any(k not in formals[len(values):] or k in {a.arg for a in definition.args.posonlyargs}
+                       for k in keywords)):
+                stale_module_arguments(env, (*values, *keywords.values()))
+                self.gap(owner, loc, "unmodeled argument binding")
+                if wrapper is not None:
+                    return UNKNOWN
+                arguments = ()
+            else:
+                if wrapper is not None and missing_forwarded_arguments(definition, len(values), keywords):
+                    self.gap(owner, loc, "unmodeled argument binding")
+                    return UNKNOWN
+                arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
+            # During initialization a queued invocation must read the bindings
+            # at this call site, including through calls into another module.
+            dest = self.call(key, env, arguments, self.call_globals(owner, mod, env), location=loc)
+            if field_call:
+                creation, declaration, invocation = proof
+                # Keep a field join specific to its construction and call arguments.
+                origin = creation, dest
+                binding = self.field_origins.setdefault(origin, f"@field{len(self.field_origins)}")
+                self.field_calls.add((owner, invocation, binding, declaration))
+                self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + forwarded + ([cache_site] if cache_site else []) + proof)
+                self.field_bindings.add((binding, declaration, dest))
+            else:
+                if isinstance(node.func, ast.Name):
+                    name = node.func.id
+                    proof = self.idx.import_chain(mod, name, env.get(name)) + proof
+                self.edge(owner, dest, forwarded + ([cache_site] if cache_site else []) + proof)
+        elif key in self.idx.classes:
+            lose_argv(env)
+            fields = self.idx.positional_fields(key)
+            if fields is not None and not node.keywords and len(fields) == len(values):
+                return ("instance", loc, tuple((name, value, span) for (name, span), value in zip(fields, values)))
+            self.gap(owner, loc, "unmodeled constructor")
+        if key == "runpy:run_path" or key in self.loaders:
+            pos, execute, declaration = self.loaders.get(key, (0, True, None))
+            if len(values) > pos and values[pos][0] == "path":
+                file = values[pos][1]
+                self.edge(owner, "file:" + file, [*([declaration] if declaration else []), loc])
+                self.edge(owner, "load:" + file, [*([declaration] if declaration else []), loc])
+                if execute and file in self.idx.paths:
+                    dest = self.idx.paths[file] + ":<module>"
+                    self.edge(owner, self.call(dest, env, location=loc), [*([declaration] if declaration else []), loc])
+                elif execute:
+                    self.gap(owner, loc, "loader target outside indexed sources")
+            else:
+                self.gap(owner, loc, "unresolved loader argument")
+        elif key in self.idx.functions or key in self.idx.classes:
+            return UNKNOWN
+        elif isinstance(node.func, ast.Attribute) and node.func.attr == "is_file":
+            base = path_expr(node.func.value, env)
+            if base[0] == "path":
+                self.edge(owner, "file:" + base[1], [loc])
+            else:
+                self.gap(owner, loc, "unknown receiver")
+        elif isinstance(node.func, ast.Name) and node.func.id == "str" and node.func.id not in env and len(values) == 1 and values[0][0] == "path":
+            return values[0]
+        elif key == "builtins:getattr" or (isinstance(node.func, ast.Name) and node.func.id == "getattr"
+                                            and "getattr" not in env):
+            lose_argv(env)
+            stale_module_arguments(env, (*values, *keywords.values()))
+            self.gap(owner, loc, "dynamic getattr")
+        else:
+            lose_argv(env)
+            stale_module_arguments(env, (*values, *keywords.values()))
+            self.gap(owner, loc, f"external call {key}" if key else "unresolved call")
+        return path_expr(node, env)
+
+    def literal_member(self, module, node, env):
+        marker = shadow_marker(module[1])
+        if not isinstance(node.ctx, ast.Load) or node.attr == "__dict__":
+            env[marker] = UNKNOWN
+        if marker in env or IMPORTLIB_STATE in env:
+            return UNKNOWN
+        resolved = self.idx.resolve(("symbol", module[1] + ":" + node.attr), self.initializing)
+        return ("literal-import-member", resolved, module[2])
+
+    def literal_import(self, owner, mod, node, env, loc):
+        if (len(node.args) == 1 and not node.keywords and isinstance(node.args[0], ast.Constant)
+                and isinstance(node.args[0].value, str)):
+            name = node.args[0].value
+            if name in self.idx.modules and all(part.isidentifier() for part in name.split(".")):
+                self.load_indexed(owner, mod, name, env, loc)
+                return ("literal-module", name, loc)
+        lose_argv(env)
+        self.gap(owner, loc, "unresolved literal importlib.import_module target")
+        return UNKNOWN
+
+
 class AnalysisLimit(ValueError):
-    def __init__(self, code, scope, message):
+    def __init__(self, code, scope, message, *, limit=None):
         super().__init__(message)
-        self.code, self.scope = code, scope
+        self.code, self.scope, self.limit = code, scope, limit
+
+
+def context_limit(contexts, owner, location):
+    contributors = Counter(binding[0] for binding in contexts)
+    entries = sorted(contributors.items(), key=lambda item: (-item[1], item[0]))[:10]
+    attempted = {"owner": owner}
+    if location is not None:
+        attempted["site"] = location
+    limit = dict(ceiling=CONTEXT_LIMIT, contexts=len(contexts), next=attempted,
+                 contributors=[dict(owner=name, count=count) for name, count in entries])
+    return AnalysisLimit("context_limit", "subject", f"analysis context limit reached while scheduling {owner}",
+                         limit=limit)
+
+
+def output_limit(extension, completed):
+    relation = extension["fact_type"]
+    limit = dict(relation=relation, bound=OUTPUT_LIMIT,
+                 completed_relation_rows={name: len(rows) for name, rows in completed.items()})
+    if isinstance(extension.get("rows"), list):
+        limit["relation_rows"] = len(extension["rows"])
+    return AnalysisLimit("output_limit", "subject", f"{relation}: output-limit", limit=limit)
 
 
 def certify(api, model, population, targets, directory):
@@ -899,11 +1267,11 @@ def infer(extraction, registries, reverse_target=None, audit=None):
         relations = ["reachable", "retained"]
         if reverse_target is None:
             relations.append("reachable_gap")
-        check = api.check_with_extensions(MODEL, population, fact_types=relations, max_rows=10000)
+        check = api.check_with_extensions(MODEL, population, fact_types=relations, max_rows=OUTPUT_LIMIT)
         rows = {}
         for ext in check["extensions"]:
             if ext["status"] == "output-limit":
-                raise AnalysisLimit("output_limit", "subject", f"{ext['fact_type']}: output-limit")
+                raise output_limit(ext, rows)
             if ext["status"] != "complete":
                 raise ValueError(f"{ext['fact_type']}: {ext['status']}")
             rows[ext["fact_type"]] = ext["rows"]
@@ -1956,7 +2324,100 @@ def declarations(context, idx, registrations=()):
     return pairs, loaders
 
 
+def console_argv(argv):
+    if not isinstance(argv, list) or any(not isinstance(arg, str) or "\0" in arg for arg in argv):
+        raise ValueError("argv must contain strings without NUL")
+    return argv
+
+
+def console_scenario(scenario):
+    """Validate the shared console observation scenario."""
+    required = {"version", "console", "argv", "targets", "expect_exit"}
+    if not isinstance(scenario, dict) or not required <= scenario.keys() <= required | {"expect_stdout"}:
+        raise ValueError("expected a console scenario with version, console, argv, targets and expect_exit")
+    if type(scenario["version"]) is not int or scenario["version"] != 1:
+        raise ValueError("expected console scenario version 1")
+    if not isinstance(scenario["console"], str) or not scenario["console"]:
+        raise ValueError("console must be a nonempty command name")
+    console_argv(scenario["argv"])
+    targets = scenario["targets"]
+    if (not isinstance(targets, list) or not targets
+            or any(not isinstance(target, str) or not target for target in targets)
+            or len(set(targets)) != len(targets)):
+        raise ValueError("targets must contain unique target names")
+    code = scenario["expect_exit"]
+    if type(code) is not int or not 0 <= code <= 255:
+        raise ValueError("expect_exit must be an integer from 0 to 255")
+    if "expect_stdout" in scenario and not isinstance(scenario["expect_stdout"], str):
+        raise ValueError("expect_stdout must be a string")
+    return scenario
+
+
+def console_definition(index, target):
+    """Describe a synchronous definition and its corresponding trace identity."""
+    definition = index.functions.get(target)
+    if not isinstance(definition, ast.FunctionDef):
+        raise ValueError(f"unknown or unsupported synchronous function: {target}")
+    module, name = target.split(":")
+    path = str(index.modules[module][0])
+    first_line = min([definition.lineno, *(item.lineno for item in definition.decorator_list)])
+    return dict(target=target, module=module, name=name, path=path,
+                line=definition.lineno, first_line=first_line)
+
+
+def console_entries(root):
+    """Read the project script mapping and the bytes that define it."""
+    metadata = root / "pyproject.toml"
+    raw = metadata.read_bytes() if metadata.is_file() else b""
+    return raw, tomllib.loads(raw.decode()).get("project", {}).get("scripts", {})
+
+
+def console_target(name, entries):
+    """Resolve a console script to an indexed module-level function."""
+    ep = EntryPoint(name=name, value=entries[name], group="console_scripts")
+    if not ep.attr or "." in ep.attr:
+        raise ValueError(f"console {name} requires a module-level function: {ep.value}")
+    return f"{ep.module}:{ep.attr}"
+
+
+def static_identity(args, scenario, argv, revision, dirs, index):
+    identity = dict(snapshot=revision, source_dirs=list(map(str, dirs)))
+    if "revision" in args:
+        identity["revision"] = args["revision"]
+    if argv is not None:
+        identity.update(console=args["console"][0], argv=argv)
+    if scenario is not None:
+        names = (console_definition(index, name) for name in scenario["targets"])
+        targets = [{key: row[key] for key in ("target", "path", "line")} for row in names]
+        scenario_bytes = json.dumps(scenario, sort_keys=True, separators=(",", ":")).encode()
+        identity.update(targets=targets, scenario_digest=digest(scenario_bytes),
+                        query_mode=args["mode"], target_filter=args["target"])
+    return identity
+
+
+def analysis_failure(args, error, identity=None, *, code="infrastructure"):
+    failure = dict(version=1, status="incomplete", scope=args.get("report_root", args["root"]),
+                   reason=str(error), failure_version=1, code=getattr(error, "code", code),
+                   failure_scope=getattr(error, "scope", "query"))
+    if identity is not None:
+        failure.update(identity)
+    limit = getattr(error, "limit", None)
+    if limit is not None and (args.get("explain_limits") or "scenario" in args):
+        failure["limit"] = limit
+    return failure
+
+
 def report(args):
+    argv = None
+    try:
+        scenario = console_scenario(args["scenario"]) if "scenario" in args else None
+        if scenario is not None:
+            argv = scenario["argv"]
+            args = args | {"console": [scenario["console"]], "argv": argv}
+        elif "argv" in args:
+            argv = console_argv(args["argv"])
+    except ValueError as error:
+        return analysis_failure(args, error, code="invalid_input")
     root = Path(args["root"])
     dirs = [relative(d) for d in args["source_dir"]] or [Path("src") if (root / "src").is_dir() else Path(".")]
     data = sources(root, dirs)
@@ -1965,8 +2426,7 @@ def report(args):
     if args["mode"] == "safety":
         return safety_report(args, root, dirs, revision, idx)
     metadata = root / "pyproject.toml"
-    pyproject = metadata.read_bytes() if metadata.is_file() else b""
-    consoles = tomllib.loads(pyproject.decode()).get("project", {}).get("scripts", {})
+    pyproject, consoles = console_entries(root)
     raw = (root / args["context"]).read_bytes() if args["context"] else b'{"version":1}'
     ctx = json.loads(raw)
     if not isinstance(ctx, dict) or any(not isinstance(ctx.get(k, []), list) for k in ("profiles", "declarations", "observations")):
@@ -1983,10 +2443,7 @@ def report(args):
         name = str(relative(path))
         selected.append(("script:" + name, idx.paths[name] + ":<script>"))
     for name in args["console"] or ([] if selected else sorted(consoles)):
-        ep = EntryPoint(name=name, value=consoles[name], group="console_scripts")
-        if not ep.attr or "." in ep.attr:
-            raise ValueError(f"console {name} requires a module-level function: {ep.value}")
-        selected.append(("console:" + name, f"{ep.module}:{ep.attr}"))
+        selected.append(("console:" + name, console_target(name, consoles)))
     if not selected:
         raise ValueError("no entry points selected or discovered")
     profiles = [(args["profile"], selected)]
@@ -2008,6 +2465,7 @@ def report(args):
             target.startswith("file:") and target[5:] in idx.paths or
             target.endswith(":<module>") and target.split(":")[0] in idx.modules):
         raise AnalysisLimit("unsupported_target", "subject", f"unknown target: {target}")
+    identity = static_identity(args, scenario, argv, revision, dirs, idx)
     audit = [] if args.get("verify_proofs") else None
     results, gaps, roots = [], [], []
     unproved = []
@@ -2018,9 +2476,15 @@ def report(args):
             if entry not in idx.functions and not (label.startswith("script:") and entry.endswith(":<script>")):
                 raise ValueError(f"unknown root: {entry}")
             extraction = Extraction(idx, loaders)
-            extraction.analyze(entry)
-            paths, unresolved, retained = infer(
-                extraction, registries, target if args["mode"] == "reverse" else None, audit)
+            invocation = [label.removeprefix("console:"), *argv] if argv is not None and label.startswith("console:") else None
+            try:
+                extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
+                paths, unresolved, retained = infer(
+                    extraction, registries, target if args["mode"] == "reverse" else None, audit)
+            except ANALYSIS_ERRORS as error:
+                if scenario is None and not args.get("explain_limits"):
+                    raise
+                return analysis_failure(args, error, identity)
             reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}
             retained = [row for row in retained if not row["register"].endswith(":<module>")
                         or (row["read"], registries[row["register"], row["read"], row["handler"]][1]) in reached_gap_sites]
@@ -2062,9 +2526,9 @@ def report(args):
                                      reason="target-linked gap" if linked else reason,
                                      target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
                                                   for owner, loc in sorted(linked)]))
-    out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+    out = dict(version=1, status="complete", model=digest(MODEL.read_bytes()),
                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
-               source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
+               roots=roots, results=results, gaps=gaps, **identity)
     if suggest:
         out["dispatch_context"] = dispatch_context(idx, registrations, gaps)
     if audit is not None:
@@ -2110,9 +2574,8 @@ def report(args):
 if __name__ == "__main__":
     args = json.load(sys.stdin)
     try:
-        print(json.dumps(report(args), sort_keys=True))
-    except (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError) as error:
-        print(json.dumps(dict(version=1, status="incomplete", scope=args["root"], reason=str(error), failure_version=1,
-                              code=getattr(error, "code", "infrastructure"),
-                              failure_scope=getattr(error, "scope", "query"))))
-        sys.exit(2)
+        result = report(args)
+    except ANALYSIS_ERRORS as error:
+        result = analysis_failure(args, error)
+    print(json.dumps(result, sort_keys=True))
+    sys.exit(2 if result["status"] == "incomplete" else 0)

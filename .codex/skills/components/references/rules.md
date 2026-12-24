@@ -32,17 +32,17 @@ moved the catalog finds them there.
    `--allow-vacuous`):
 
    ```bash
-   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
    ```
 
-   The search requirement is tested with GND 0.7.1. Release 0.3.1
+   The search requirement is tested with GND 0.7.4. Release 0.3.1
    introduced the checks of a rule itself and the suggestion command. The `synth`
    extra is needed only for the cases GND builds from a rule. The script asks each
    command's `--help` whether a check is there and works as before when it is not, so
    0.3.0 from PyPI (`get-nick-done==0.3.0`) can still run the original architecture rules.
    The opt-in search rules use the pin above. A project that would
    rather not install it sets
-   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd"`. The script
+   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' gnd"`. The script
    stops (exit 2) when GND has no `--rule-ids` (release 0.1.0), and on a report of a
    version it does not know.
 2. Write the starter files (neither is overwritten if it exists):
@@ -315,6 +315,281 @@ rule only when someone means it. `--format json` lists every near miss with the 
 it. Exit 0 when it ran, 2 when it could not; without such a GND it prints `skip:` (exit 1 with
 `--require`).
 
+## Prerequisites for a first result
+
+To select a milestone or roadmap phase, put one unfenced declaration on its
+own line in the canonical milestone plan or the phase’s `NN-CONTEXT.md`.
+Replace REV with the full lowercase Git ID of the input commit and TREE and
+DIGEST with lowercase SHA-256 values.
+
+```text
+dvt-prerequisites {"version":1,"outcome":"list","input":{"revision":"REV","path":"sample","sha256":"TREE"},"command":"python scan.py sample","edges":[{"requires":"reader","proof":{"path":"evidence/reader.json","sha256":"DIGEST"}}]}
+```
+
+### GND-first
+
+Use `phase_tool.py adoption` to read the project mode. Native applies before
+the first commit and covers all applicable decisions. Incremental applies
+afterwards and covers new or materially changed decisions. An explicit setting
+wins, including Legacy to opt out. Retain approved scope on resume.
+
+**Before coding or delegating, in either lane**, compare the requested public
+outcome with the baseline. Name each affected decision, its consumer and one
+input with an independently expected result. Use the existing plan or spec,
+or one line in the fast-lane response. If no decision changes, say
+`Procedural` and why, then proceed without a model or extra paperwork.
+A policy encoded in data, configuration or a helper still counts.
+
+Create or update each supported rule in the pinned model before its consumer.
+Pass the rule and example to any coder. Keep I/O in code and return the model's
+verdict. Surface unsupported decisions to the owner before proceeding.
+
+**Evidence lane.** Use the approved plan's decision, consumer and action.
+For a milestone, run the following command with the plan's values. For a
+roadmap, replace `--milestone NAME` with `--phase NN`. Keep the same selector
+for `--verify`. If the approved scope is missing, ambiguous or rejected,
+stop before coding and ask the owner. Never fall back to `--fast-lane`.
+
+```sh
+phase_tool.py adoption --milestone NAME --permit first --rule renew library.py:renew reserved=false
+```
+
+**Fast lane.** Start with the requested behavior. For example, allow renewal
+only when the book is unreserved. Run from the project root before coding.
+
+```sh
+phase_tool.py adoption --fast-lane renew --permit first --rule renew library.py:renew reserved=false
+```
+
+**Both lanes.** For each Boolean decision supply `--rule ID FILE.py:FUNCTION FACT=true|false`
+with the allowed value. Use `[a-z][a-z0-9_]*` for executable IDs. This creates a guarded rule in
+`.devtools/gnd-decisions/ID.json`. An identical request reuses it. Review edits
+to an existing rule and update its expected input alongside the constraint.
+Keep the public consumer in a self-contained Python file that accepts one
+Boolean. Put the installed `components/scripts` directory on the application's
+Python import path. The check supplies it during replay.
+
+```python
+from rules_check import decide
+
+def renew(reserved):
+    return decide("renew", reserved=reserved)
+```
+
+**Before completion**, inspect the actual diff against the declaration, including
+any procedural claim. Trace each changed public outcome to its decision owner.
+Stop on an undeclared policy, an ignored verdict or missing proof. Resolve it
+in the same work, within the approved scope. Use the existing diff review or
+the driver's own inspection in the fast lane. No new record or review round.
+
+For each `--rule` command above or in a plan, repeat it with `--verify` in an
+isolated environment authorized to execute the consumer. Require exit 0 and
+the selected IDs in `verified`. This checks existing rules without creating
+them. It runs the working-tree consumer on the allowed and opposite inputs,
+then reverses the constraint on a disposable copy with the original input
+fixed. Report the observed results. Reuse proof for unchanged inputs.
+Stage rule and consumer together when committing. For richer models use
+`--route-only` for inspection and prove the same cases through the application
+skill. A route or repair packet alone cannot satisfy verification.
+
+**Static coverage.** A clean static check cannot establish completeness.
+The staged and range gates replay affected registrations and also check
+new or changed top-level Python functions taking one
+positional input for Boolean returns, including results stored in local
+variables. For dictionary literals and `dict()` calls, the check follows values
+returned by indexing or `.get()`, including edits to a module-level table.
+This includes local lists and tuples of key-value pairs passed to `dict()`.
+Register each decision separately, even in the same file.
+Only registered consumers run during replay. Unchanged functions, tests,
+comments and docstrings need no new registration. A change to Legacy takes
+effect for decisions in subsequent commits.
+
+**Plans.** For Incremental or Native add an `adoption` member to the JSON above.
+
+```json
+{"mode":"incremental","decisions":["renew"],"consumer":"library.renew","application":"first"}
+```
+
+List unique nonblank decision IDs and their first consumer. The existing
+`input` binds the baseline. Use `"decisions":[]` and `"application":"none"`
+only for work with no applicable decision. For a decision, run
+`phase_tool.py adoption --permit ACTION` with the plan's `--milestone NAME`
+or `--phase NN`. The action must match the declaration.
+
+In either lane, follow the returned skill. Choose `first` to recover just the
+affected behavior in an existing project or `extend` for a connected model
+(`gnd-existing-applications`). Choose `new` only for a new application in an
+empty destination (`gnd-application`). The route grants no write permission.
+Stay within the owner's request and leave unrelated decisions alone.
+
+List every proposed prerequisite once in `edges`. Each nonblank `requires`
+names a prerequisite of this outcome. Use `"proof":null` for an unsupported
+edge and `"edges":[]` for a completed scan that found none. Use strict JSON
+with unique keys and literal project-relative paths free of symlinks.
+
+Bind the tracked input directory at an ancestor commit (which may be HEAD).
+For each file, pair its path relative to that directory with the SHA-256 of
+its bytes. Sort the pairs by path and hash their compact UTF-8 JSON array
+(Python `json.dumps(pairs, separators=(",", ":")).encode()`). The current
+input must match in membership and bytes.
+
+Each proof is a regular file outside the input directory. Its JSON object
+repeats `outcome`, `requires`, `input` and `command` exactly. Add the fields
+for one kind of proof. Every file reference binds a path and its byte digest.
+
+- **Omission.** Add the fields shown below. Freeze the required output, run
+  the same comparison with and without the prerequisite, and retain the
+  expected bytes and both stdout captures at distinct paths. The baseline
+  must exit 0 and match exactly. The completed omission must miss those bytes
+  with exit 0, or exit 1 from the locked comparison with a recorded mismatch.
+  A matching omission gives no support. Hold an incomplete trial or tool failure.
+- **Constraint.** Add `"kind":"constraint"` and
+  `"ruling":{"path":"evidence/constraint.md","sha256":"R"}`. Commit the prior
+  scoped ruling with one unfenced `dvt-constraint` line. Its JSON object
+  repeats the same four fields and adds `"decision":"owner approved"` and a
+  nonblank `reason`. A proposal checks the ruling bytes at `HEAD`. The committed
+  plan ruling or roadmap plan-set approval must retain those bytes from at least
+  one of its parents. Later checks read the bytes bound by that approval.
+  The owner authenticates the ruling.
+
+```json
+{"kind":"omission","expected":{"path":"evidence/expected","sha256":"E"},"baseline":{"exit":0,"stdout":{"path":"evidence/full","sha256":"B"}},"omitted":{"exit":0,"stdout":{"path":"evidence/without","sha256":"O"}}}
+```
+
+Before approval, run the phase tool’s `check --prerequisites --milestone NAME`
+or `check --prerequisites --phase NN` from the project root. The direct check
+requires the declaration. The installed checker accepts the observed facts via
+`rules_check.py check --prerequisites POPULATION --format json`. GND must judge
+the complete inventory even for zero edges. An unsupported edge, stale input or
+unavailable judge exits 1. Defer the edge or correct its evidence and recheck.
+CLI usage errors exit 2. Exit 0 completes the planning check. Entry still requires the approved inputs,
+current core proof and separate authority. Treat the command in evidence as
+data. Under Legacy the unfenced declaration opts the unit into this check.
+
+#### Selective discovery
+
+If the requested result could change through a policy input, follow the first
+consumer to the input and its decision owner before fixing the scope. Use the
+component index to find candidates and read the source to confirm the link.
+Use the existing reuse or premise notes, or the fast-lane response, for the
+affected and protected results. Stop tracing once scope is clear.
+
+For the unchanged renewal CLI, removing `requires_unreserved` lets a current
+reserved loan renew. The related checks confirm that overdue loans stay denied
+and summary stays the same.
+Confirm that `renew_available` in the existing model owns the decision.
+
+If a summary heading changes only the display, say why it is procedural
+and continue as ordinary work with no additional dependency trace.
+
+Start with one input, its expected result, the behavior to protect and what can wait.
+Prefer existing verified results. When scope grows, a repair repeats or you reach
+75% of an available estimate, ask what requirement remains. Choose the cheapest
+decisive check. If the requirement is satisfied, stop expanding and finish
+verification. Do not create an estimate or a checkpoint for this advice.
+Keep authority and safety checks in force. Once renewal is verified, skip
+hypothetical future policy and keep the check that denies overdue loans.
+
+## Selected repairs
+
+At the spec gate the owner compares the proposed paths with the approved
+baseline and selects the new or materially changed decisions. Record their IDs,
+consumers and invariants. During implementation, diff review and verification
+compare the actual changed paths with that selection. Resolve omissions with
+the owner. Evidence applies only to the selected bytes and decisions. A selected
+change must resolve its own missing proof or second decision owner before
+acceptance. Earlier work outside its scope has no new obligation.
+
+| Duty | Evidence for the affected decision |
+|---|---|
+| GND-first | Identify the single decision owner. Trace typed facts to their sources and check completeness. Give supported constraints and decisions to the pinned model. Bound any unsupported predicate as described below. |
+| MVP-first | Start with one real input, a public action, expected output, cheap check and checkpoint. Keep prerequisites backed by an omission result or scoped ruling. Hold expansion on a missed checkpoint. |
+| Structured inputs | Identify the format reader and its consumers. Parse once and pass typed values. Audit the selected reader for a second parse of rendered output. |
+| General repairs | Name the failed invariant. Reproduce the original case. Change one legal input with the model fixed, then change the model with the original input fixed. Both challenges must change the public output. |
+| Reuse first | Search existing components, readers and pinned GND capabilities. Cite the implementation or search evidence behind the choice to reuse, adapt or add a component. |
+| Executable evidence | Specify the expected public results independently of the implementation. Exercise an allowed case, a refusal and a bypass that the test detects. Retain the actual results. |
+
+### Worked repair packet
+
+For a selected modeled repair, run the following from the evidence project
+root with the pinned GND installed and configured. This example uses the
+prerequisite decision. The first input proposes one supported edge. The
+changed input adds an unsupported edge. The changed rule rejects the original
+edge. The public result recorded here is the command exit and its JSON `ok`
+value.
+
+```bash
+.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py --root . check --repair-evidence repair.json --format json
+```
+
+Use strict UTF-8 JSON with unique keys. The version 1 packet selects at least
+one unique decision. Every file reference names a project-relative regular
+file without symlinks and the lowercase SHA-256 of its exact bytes. These
+digests refer to the recorded files before formatting for display.
+
+```json
+{"version":1,"decisions":[{
+  "id":"edge","invariant":"A prerequisite needs model support.","owner":"edge rule",
+  "reuse":{"choice":"reuse","component":"prerequisite_supported",
+           "evidence":{"path":"pack-0.json","sha256":"82d6cd13dd682717426ac06ec7d7af3628bd98bf0eec750d8fae32411aa236a8"}},
+  "observations":{"path":"observations.json","sha256":"dbfc970c00e2d021bb7d146d22181382ab6e634708bf12b1a8ae075e1175b220"}
+}]}
+```
+
+The reuse choice is `reuse`, `adapt` or `new`. The observations file binds the
+same decision to three cases. Each expected result pairs exit 0 or 1 with a
+non-null JSON output.
+
+```json
+{"decision":"edge","cases":{
+    "original": {
+      "input": {"path":"population-0.json","sha256":"ef82f086a60dc224411e9ba603320974b13a0631127296fff27607dcc952a564"},
+      "model": {"path":"pack-0.json","sha256":"82d6cd13dd682717426ac06ec7d7af3628bd98bf0eec750d8fae32411aa236a8"},
+      "expected": {"exit":0,"output":true},
+      "replay": {"path":"edge-original.json","sha256":"57c56db3748c6b653df646f9449abfbc844dc071c04cbb5e2643106b24d60c71"}
+    },
+    "changed_input": {
+      "input": {"path":"population-1.json","sha256":"48926518f0ce75eb10f6c727ada0b5cae5f3d20163ea506b2a69a0febd2c57b7"},
+      "model": {"path":"pack-0.json","sha256":"82d6cd13dd682717426ac06ec7d7af3628bd98bf0eec750d8fae32411aa236a8"},
+      "expected": {"exit":1,"output":false},
+      "replay": {"path":"edge-changed_input.json","sha256":"8f0ad654e1f6bce104681a243d46a4c2978473d10f679f1d57858bb2c4091fc1"}
+    },
+    "changed_model": {
+      "input": {"path":"population-0.json","sha256":"ef82f086a60dc224411e9ba603320974b13a0631127296fff27607dcc952a564"},
+      "model": {"path":"pack-1.json","sha256":"55a9068c5eda2544ab1aacd339dae9fb6ca843216a66321b318b1031ceea2275"},
+      "expected": {"exit":1,"output":false},
+      "replay": {"path":"edge-changed_model.json","sha256":"7c29b543182f4e05b2b08ffd2c0cbb1db6c2fe42ab06dbafc054b618f942a50a"}
+    }
+}}
+```
+
+Each replay names its case and records the two byte digests and actual public
+result. For example, the changed-model replay contains
+
+```json
+{"decision":"edge","challenge":"changed_model","input":"ef82f086a60dc224411e9ba603320974b13a0631127296fff27607dcc952a564","model":"55a9068c5eda2544ab1aacd339dae9fb6ca843216a66321b318b1031ceea2275","result":{"exit":1,"output":false}}
+```
+
+If a capability is unsupported, add `external` to the decision with three
+members. Its `predicate` object gives nonblank strings for `unsupported`,
+`input_contract`, `result_contract`, `unavailable` and `owner`. Its
+`regression` reference binds a file with `decision` (the ID), the same
+`predicate`, and a `case` in the shape above. Use a selected model, expect
+exit 1, and name the replay challenge `unavailable`. Its `ruling` reference
+binds a file repeating `decision`, `invariant`, the decision's `owner`,
+`observations`, `predicate` and `regression`, with `approved: true` and a
+nonblank `approved_by`. The owner confirms the approval covers these bytes.
+
+GND checks agreement for every case and changed output on each varied axis.
+Require one binding per required rule for each decision. Exit 0 records complete
+agreement. Exit 1 holds a repair, including missing GND, stale files, an
+unsupported exception or an incomplete judgment. Exit 2 reports CLI misuse.
+Inspect the rule, binding and remedy for each finding. The checker reads
+recorded data without executing commands from it. The owner verifies provenance,
+independence of expected results, coverage of changed paths and the meaning of
+the public observations. Matching digests and counts establish none of those
+judgments by themselves.
+
 ## Rules about plans
 
 For a project that uses the phase workflow. The same rules file can hold rules about the
@@ -428,7 +703,7 @@ facts with the three shipped rules in `handoff-rules.json` beside this file.
 A violation reports the rule and remedy. `rules_check.py test --handoff --require`
 exits 0 when each required rule produces both expected example verdicts.
 The hand-off command uses the installed GND executable. The tested pin is
-`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52`.
+`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf`.
 
 ## Search requirements
 

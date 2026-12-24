@@ -2,7 +2,7 @@
 
 ## 1. Status
 
-Draft, December 23, 2026. Awaiting the delegated ruling. No implementation before that ruling and a measured token-capture entry check.
+Approved by delegation, December 23, 2026: [ruling](phase-2-gate.md). Expected verdicts are committed before the first run.
 
 ## 2. Provenance
 
@@ -27,7 +27,7 @@ Draft, December 23, 2026. Awaiting the delegated ruling. No implementation befor
 - **One policy, one walk:** one builder turns every case row into a population. No per-formula population code.
 - **One home for prose:** the guide explains; the format reference stays normative. The guide links to it.
 - **Measure, don't argue:** each encoding choice below comes from a probe or gets a case.
-- **Unfalsifiable rule:** every formula has a case that fails only for that formula's own condition.
+- **Unfalsifiable rule:** every formula has a case that fails it. Where one formula implies another, both must fail and the case lists the exact set: A01 and A02 imply A19, A09–A11 imply A21, A16 and A17 imply A15, and A04–A06 imply parts of A20.
 - **Not-implemented is not violated:** a case GND leaves `unchecked` is reported as unchecked, never as a failure.
 
 ## 5. Goal
@@ -56,14 +56,14 @@ The archived two-pass model reproduces its 27 results byte for byte on 0.7.8, so
 | Path | Content |
 |---|---|
 | `src/gnd/examples/tool_policy/` | The guide's example: one model with the cancellation rule keyed by reservation, and four populations: matched, wrong reservation, late check, missing result |
-| `tests/fixtures/trace_policy/model.orm.json` | The 24 formulas as GND rules, ids `a01`–`a24` (ids must be lower case), plus the keyed rule `a01_keyed` |
+| `tests/fixtures/trace_policy/model.orm.json` | The 24 formulas as GND rules, ids `a01`–`a24` (ids must be lower case), plus four rules for the policy text: `keyed_unflown`, `seen_unflown_first`, `covered_eligibility`, `flown_then_transfer`. Written by `evidence/phase-2/build_model.py` |
 | `tests/fixtures/trace_policy/cases.json` | One row per case: id, formula, facts, expected verdict, reason. Written and committed before the first run |
 | `tests/test_trace_policy_baseline.py` | Builds the populations, runs `gnd.api`, compares |
 | `docs/how-to/check-tool-call-policies.md` | The guide, with the clauses GND cannot check |
 | `tools/run_tutorials.py` | One line registering the guide as a tutorial group, so its commands are executed |
 | `evidence/phase-2/` | Observed verdicts, commands, gap counts |
 
-One rule per formula, one pass, except A09–A11, which also need a derived relation fed back as facts. A12–A14 use ordered payment positions for the count. A07's text test and the payment kinds are observations supplied by the adapter.
+One rule per formula, one pass, except A09–A11, which also need a derived relation fed back as facts. A20 is three rules. A12–A14 are the count plus `a21`, because each also asks for an earlier lookup of the user. A12–A14 use ordered payment positions for the count. A07's text test and the payment kinds are observations supplied by the adapter.
 
 ### Gap kinds
 
@@ -82,7 +82,7 @@ Milestone 21 receives only `two-pass`, `per-call-unknown` and `not-expressible` 
 | # | Question | Conservative delegated answer |
 |---|---|---|
 | D1 | Original or current cabin after an upgrade? | Keep both readings as separate cases H02a and H02b, outside every denominator. Owner's question |
-| D2 | Which verdict counts as "expected" for the ten histories? | Both labels are reported: the strict witness against `a01_keyed`, and the printed formula's own meaning against `a01`. They are never merged into one score |
+| D2 | Which verdict counts as "expected" for the ten histories? | Both labels are reported: the strict witness against `keyed_unflown`, the policy witness against `seen_unflown_first`, and the printed formula's own meaning against `a01`. They are never merged into one score |
 | D3 | Do archived verdicts count as phase 2 evidence? | No. They are quoted beside new results, through the rule map only |
 | D4 | Report an accuracy figure? | No. Counts only |
 
@@ -91,7 +91,7 @@ Milestone 21 receives only `two-pass`, `per-call-unknown` and `not-expressible` 
 | Id | Case | Expected |
 |---|---|---|
 | T1 | The five frozen files hash to `2edeec16…` before anything is compared | exit 0; a changed byte fails |
-| T2 | Each of a01–a24: at least one passing and one failing case, the failure isolated to that rule | verdicts equal `cases.json` |
+| T2 | Each of a01–a24: at least one passing and one failing case | the exact set of failing and unchecked rules equals `cases.json` |
 | T3 | H01–H10, including H06 (wrong reservation) and H02 in both readings | verdicts equal the expected column; differences carry a gap kind |
 | T4 | An input the examples lack: two lookups of one user, each listing one of the two payment methods used | printed A09 fails; the per-payment encoding would pass |
 | T5 | The rule map covers 24 formulas and 29 distinct registered rules, one of them with no formula | exit 0 |

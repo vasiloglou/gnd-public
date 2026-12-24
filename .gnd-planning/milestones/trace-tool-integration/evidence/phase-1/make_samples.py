@@ -58,9 +58,19 @@ def stream(raw, folder, expected):
     return kept[:40] + extra + ([f"... {len(kept) - 40 - len(extra)} more lines"] if len(kept) > 40 else [])
 
 
+VALUE_KEYS = {"bindings", "facts", "offending_facts", "witness", "computed_post"}
+
+
+def hide(node):
+    """Replace every value below a key that holds fixture data."""
+    if isinstance(node, dict):
+        return {key: hide(item) for key, item in node.items()}
+    return [hide(item) for item in node] if isinstance(node, list) else node if node is None else "<value>"
+
+
 def mask_values(node, folder):
     if isinstance(node, dict):
-        return {key: mask_values(item, folder) for key, item in node.items()}
+        return {key: hide(item) if key in VALUE_KEYS else mask_values(item, folder) for key, item in node.items()}
     if isinstance(node, list):
         return [mask_values(item, folder) for item in node]
     return mask(node, folder) if isinstance(node, str) else node

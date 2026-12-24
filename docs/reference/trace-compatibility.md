@@ -27,9 +27,34 @@ Record the earlier action as a fact, then require that fact.
 | Precondition of the cancellation | Require that fact for the reservation's current flight |
 
 `gnd check` then refuses a cancellation whose check is missing, came too late,
-was for another reservation, or was for a flight that has since changed. The
-packaged `approvals` example uses the same idea: an expense is submitted only
-after it is approved. [Check an agent's plan](../agents/plans.md) runs it.
+was for another reservation, or was for a flight that has since changed.
+
+The packaged `approvals` example works the same way. An expense can be paid only
+after it was submitted, and submitting it records a fact. This plan pays without
+submitting first:
+
+<!-- gnd-run expect=0 -->
+```python
+from importlib.resources import files
+from shutil import copytree
+
+copytree(str(files("gnd") / "examples/approvals"), "approvals")
+```
+
+<!-- gnd-run expect=1 output=stdout -->
+```sh
+gnd check approvals/model.orm.yaml --pre approvals/state.pop.yaml --steps approvals/plan-draft-1.steps.json
+```
+
+```text
+...
+STEP 1 (reimburse_expense)
+...
+  [fail] $.steps[1].preconditions[id=pre_submitted]: step 1 (reimburse_expense) requires expense_submitted_to_workday to hold for {'expense': 41, 'submission': 'WD-8041'}, and it does not
+...
+```
+
+[Check an agent's plan](../agents/plans.md) repairs the plan and runs it again.
 
 There are two limits.
 
@@ -99,19 +124,16 @@ from importlib.resources import files
 
 from ruamel.yaml import YAML
 
-source = files("gnd") / "examples/approvals/model.orm.yaml"
-model = YAML(typ="safe").load(source.read_text(encoding="utf-8"))
+model = YAML(typ="safe").load((files("gnd") / "examples/approvals/model.orm.yaml").read_text(encoding="utf-8"))
 model["trace_rules"] = [{"id": "approve_before_submit"}]
 with open("unknown.orm.json", "w", encoding="utf-8") as handle:
     json.dump(model, handle, default=str)
 ```
 
-<!-- gnd-run expect=3 -->
+<!-- gnd-run expect=3 output=stdout -->
 ```sh
 gnd validate unknown.orm.json
 ```
-
-The message names the key:
 
 ```text
 ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]
@@ -119,8 +141,9 @@ ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected)
 
 ### One command to watch
 
-`gnd export pyrel` does not run the full model check. It accepts a model with
-an unknown rule, and the program it writes says nothing about the rule either.
+`gnd export pyrel` does not run the full model check on an ordinary model. It
+accepts an unknown rule, and the program it writes says nothing about the rule
+either. A model that uses `includes` does get the full check.
 Run `gnd validate` first and stop if it fails:
 
 ```sh
@@ -138,9 +161,15 @@ until it supports them. This is a plan and can change.
 1. Run `gnd validate` and your checks on the current version. Keep the reports.
 2. Upgrade GND. Models and walks without trace rules need no change.
 3. Run the same checks again and compare the reports.
-4. Add trace rules to one model. Run `gnd validate`, then every GND command
-   your project uses on that model. Expect some to refuse it.
-5. Keep the recorded-fact version of a rule until the trace rule gives the same
+4. Read which commands the release notes list as supporting trace rules.
+5. Add trace rules to one model. Run `gnd validate`, then every GND command
+   your project uses on that model. Each command that is not on the list must
+   refuse the model.
+6. **Stop if a command that is not on the list succeeds.** It ignored your rule.
+   Do not use its output, and roll back.
+7. Create your walk files again for the changed model. A walk names the exact
+   operations it was written for and is refused after they change.
+8. Keep the recorded-fact version of a rule until the trace rule gives the same
    answer on your own walks.
 
 ### Roll back
@@ -148,7 +177,11 @@ until it supports them. This is a plan and can change.
 1. Remove the trace rules from the model, or restore the version without them.
 2. Install the earlier GND version.
 3. Run `gnd validate`. If you missed a trace rule, it refuses the model.
-4. Do not rely on `gnd export pyrel` to notice a leftover rule.
+4. Run your walk checks again with the walk files from before the upgrade, and
+   compare the reports with the ones you kept. `gnd validate` does not look at
+   walks, so it cannot tell you that a walk belongs to another model version.
+5. Export again anything you exported while the trace rules were in the model.
+   Do not rely on `gnd export pyrel` to notice a leftover rule.
 
 Walks, reports and session evidence made without trace rules stay valid in both
 directions.
@@ -161,7 +194,9 @@ The repository has nine short walks for two rules, with the expected answers:
 - **Tested today:** each walk runs on a model without the rule and on one that
   records the earlier check as a fact.
 - **Pending:** the answer a trace rule should give. No GND version has run these.
+  [`pending.json`](https://github.com/vasiloglou/gnd-public/blob/main/tests/fixtures/trace-compatibility/v1/pending.json)
+  lists the refusals that each tool still owes.
 
-Three of the cancellations break the narrow rule "check first" although the
+Three of the cancellations fail the narrow rule "check first" although the
 airline policy allows them, because other evidence already shows that no flight
 was flown. A missing check and a wrong action are different findings.

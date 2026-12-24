@@ -21,12 +21,14 @@ import pytest
 from ruamel.yaml import YAML
 from support.cli_runner import run_main, run_process
 from support.repository import REPO_ROOT
+from test_ir3_pyrel_includes import built, case  # noqa: F401 -- include-root fixtures
 
 from gnd import api
 from gnd.incremental_state import ReuseRefused
 from gnd.model import load_model
 from gnd.population import load_population, load_population_bytes
 from gnd.transition import operations_digest, transition_model_identity
+from gnd.vocabulary import reading_text
 
 FIXTURES = REPO_ROOT / "tests/fixtures"
 EXPENSE = FIXTURES / "public-transition-trace/expense"
@@ -152,7 +154,7 @@ def test_consumer_on_control_and_unknown_rule(row: dict, variant: str, tmp_path:
         assert re.search(r"\boperations?\b", output, re.IGNORECASE) is None
         # An ID such as "record" is also an ordinary word, so only its quoted form counts.
         assert [op["id"] for op in operations
-                if (op["id"] if "_" in op["id"] else f'"op": "{op["id"]}"') in output] == []
+                if re.search(re.escape(op["id"]) if "_" in op["id"] else rf'"op"\s*:\s*"{op["id"]}"', output)] == []
     if "lists" in row:
         assert [op["id"] for op in operations if row["lists"].format(id=op["id"]) not in output] == []
     if row.get("quotes"):
@@ -160,13 +162,35 @@ def test_consumer_on_control_and_unknown_rule(row: dict, variant: str, tmp_path:
                   if "user_quote" in rule["provenance"]]
         assert len(quotes) == 6
         assert [quote for quote in quotes if quote not in output] == []
+        assert _verbalized_operations(output) == {
+            op["id"]: (reading_text(op["reading"]), op["parameters"],
+                       [rule["id"] for rule in op.get("preconditions", [])], op["effects"]) for op in operations}
     if row.get("drops_rules"):
         verbalization = next(out.rglob("*.verbalization.txt")).read_text(encoding="utf-8")
-        section = verbalization.split("=== Operations ===\n")[1]
-        assert section.split("=== ")[0].strip() == _operation_list(document)
+        lines = verbalization.splitlines()
+        start = lines.index("=== Operations ===") + 1
+        end = next((n for n in range(start, len(lines)) if re.fullmatch(r"=== .* ===", lines[n])), len(lines))
+        assert "\n".join(lines[start:end]).strip() == _operation_list(document)
         # That heading is the only mention. No notice says that the rules inside the operations are missing.
         assert len(re.findall(r"\boperations?\b", output, re.IGNORECASE)) == 1
         assert [op["id"] for op in operations if op["id"] in output] == []
+
+
+def _verbalized_operations(text: str) -> dict[str, tuple]:
+    """Reading, parameters, preconditions and effects per operation, read back from the review text."""
+    found: dict[str, tuple] = {}
+    for line in text.splitlines():
+        head = re.match(r"\[(operation|operation-precondition|operation-effect):([^:\]]+)[^\]]*\] ", line)
+        if head is None:
+            continue
+        canonical = json.loads(line.split(" canonical=", 1)[1])
+        if head[1] == "operation":
+            found[head[2]] = (line[head.end():].split(". Parameters: ")[0], canonical["parameters"], [], [])
+        elif head[1] == "operation-precondition":
+            found[head[2]][2].append(canonical["id"])
+        else:
+            found[head[2]][3].append(canonical)
+    return found
 
 
 def own_output(result: Any, model: Path) -> str:
@@ -185,7 +209,7 @@ def _operation_list(document: dict) -> str:
 
     blocks = []
     for operation in document["operations"]:
-        reading = re.sub(r"\{(\w+)(?::(\w+))?\}", lambda m: m[1] + (f" ({m[2]})" if m[2] else ""), operation["reading"])
+        reading = reading_text(operation["reading"])
         parameters = [(entry["name"], types[entry["object_type"]]) for entry in operation["parameters"]]
         blocks.append("\n".join([reading, *(f"  - {name}: {kind['name']} ({primitive(kind)})"
                                             for name, kind in parameters)]))
@@ -254,6 +278,17 @@ def test_rules_programs_hold_every_step_rule(target: str, takes_a_walk: bool, tm
     assert refused.returncode != 0
     assert ("--pre PRE.json --steps STEPS.json" in answer) is takes_a_walk
     assert ("unrecognized arguments: --steps" in answer) is not takes_a_walk
+    if takes_a_walk:
+        # The program reads the walk itself: it refuses a wrong binding, and a good walk gets as far as PyRel.
+        pre = _write(tmp_path / "pre.json", json.loads(json.dumps(YAML(typ="safe").load(WALK / "pre.pop.yaml"), default=str)))
+        wrong = [{"op": "approve_expense", "bindings": {"expense": "forty-one", "approver": "alice"}}]
+        answers = []
+        for steps in (wrong, None):
+            walk = _write(tmp_path / "walk.json", _steps(document, steps))
+            ran = run_process([sys.executable, "-I", str(out), "--pre", str(pre), "--steps", str(walk)])
+            answers.append((ran.stdout + ran.stderr).decode())
+        assert "refused: [transition:binding-type] step 1.expense" in answers[0]
+        assert "refused" not in answers[1]
 
 
 def test_exported_pyrel_program_never_reads_the_operations_it_carries(tmp_path: Path) -> None:
@@ -622,7 +657,7 @@ def test_a_finding_about_an_effect_has_no_rule_id() -> None:
 PUBLIC_NAMES = {
     "coverage": "gnd coverage", "verbalize-model": "gnd verbalize model", "extract": "gnd extract",
     "compose": "gnd compose", "validate": "gnd validate", "validate-trace": "gnd validate --trace",
-    "check-snapshot": "gnd check", "check-audit": "gnd check --pre --steps", "check-plan": "gnd check --pre --steps",
+    "check-snapshot": "gnd check on one population", "check-audit": "gnd check --pre --steps", "check-plan": "gnd check --pre --steps",
     "verify": "gnd verify", "verbalize-population": "gnd verbalize population", "why-not": "gnd why-not",
     "diff": "gnd diff", "export-pyrel": "gnd export pyrel", "export-pyrel-rules-duckdb": "gnd export pyrel --rules duckdb",
     "export-pyrel-rules-lqp": "gnd export pyrel --rules lqp", "export-souffle": "gnd export souffle",
@@ -630,15 +665,56 @@ PUBLIC_NAMES = {
     "export-ilp": "gnd export ilp", "codegen": "gnd codegen", "conformance": "gnd conformance", "synth": "gnd synth"}
 
 
+def _published_table() -> list[list[str]]:
+    page = (REPO_ROOT / "docs/reference/trace-compatibility.md").read_text(encoding="utf-8").splitlines()
+    start = page.index("## What each tool does")
+    end = next(n for n in range(start + 1, len(page)) if page[n].startswith("#"))
+    rows = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in page[start:end]
+            if line.lstrip().startswith("|")]
+    assert rows[0] == ["Tool", "Walks and operations today", "Unknown rule"]
+    return rows[2:]
+
+
 def test_public_table_agrees_with_the_observed_rows() -> None:
-    """docs/reference/trace-compatibility.md names every row and says what an unknown rule does there."""
-    page = (REPO_ROOT / "docs/reference/trace-compatibility.md").read_text(encoding="utf-8")
-    section = page.split("## What each tool does")[1].split("###")[0]
-    cells = [[cell.strip() for cell in line.strip("|").split("|")] for line in section.splitlines()
-             if line.startswith("| ") and not line.startswith("| Tool")]
-    published = {name: cell[2] for cell in cells for name in re.findall(r"`([^`]+)`", cell[0])}
+    """The page repeats the fixture's table word for word, and that table fits what each row does."""
+    table = TABLE["public_table"]
+    assert _published_table() == table
+    names = [name for tool, _, _ in table for name in ([part.strip().strip("`") for part in tool.split(",")]
+                                                      if " on one" not in tool else ["gnd check on one population"])]
+    assert len(names) == len(set(names))
+    published = {}
+    for (tool, today, unknown) in table:
+        for name in ([tool.replace("`", "")] if " on one" in tool else [part.strip().strip("`") for part in tool.split(",")]):
+            published[name] = (today, unknown)
     assert sorted(PUBLIC_NAMES) == sorted(row["id"] for row in CONSUMERS)
     for row in CONSUMERS:
+        today, unknown = published[PUBLIC_NAMES[row["id"]]]
         exits = {row[variant][0] for variant in ("A", "B") if row[variant] is not None}
-        assert published[PUBLIC_NAMES[row["id"]]] == {3: "Refused", 0: "**Accepted, exit 0**"}[exits.pop()]
-        assert not exits
+        assert exits == {0 if "Accepted" in unknown else 3}
+        if row.get("silent") and row["id"] not in ("diff", "conformance"):
+            assert "without saying so" in today
+        if row.get("drops_rules"):
+            assert "leave out their preconditions" in today
+
+
+def test_every_excluded_consumer_and_gap_has_a_pending_expectation() -> None:
+    pending = _read(FIXTURES / "trace-compatibility/v1/pending.json")
+    must_support = {"validate", "validate-trace", "check-snapshot", "check-audit", "check-plan"}
+    assert [row["consumer"] for row in pending["refusals"]] == [
+        row["id"] for row in CONSUMERS if row["id"] not in must_support]
+    assert [row["gap"] for row in pending["gaps"]] == ["G1", "G2", "G3", "G4", "G5", "G6"]
+    for row in pending["refusals"] + pending["gaps"]:
+        assert row["status"] == "pending"
+        assert row["owner"]
+        assert re.fullmatch(r"tests/test_\w+\.py::test_\w+(\[[\w-]+\])?", row["target_test"])
+    assert all(row["exit"] == 3 and row["names_the_rule"] for row in pending["refusals"])
+
+
+def test_pyrel_export_of_an_include_root_does_refuse(request: pytest.FixtureRequest, tmp_path: Path) -> None:
+    """The gap covers models without includes. An include root goes through the shared loader."""
+    root = request.getfixturevalue("case") / "extraction.orm.json"
+    assert run_main(["export", "pyrel", str(root), "--out", str(tmp_path / "clean.py")]).returncode == 0
+    _write(root, _probe(_read(root), "A"))
+    refused = run_main(["export", "pyrel", str(root), "--out", str(tmp_path / "unknown.py")])
+    assert refused.returncode == 3
+    assert b"trace_rules" in refused.stdout + refused.stderr

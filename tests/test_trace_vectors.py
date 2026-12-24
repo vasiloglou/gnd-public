@@ -43,8 +43,14 @@ def _files(case: dict, variant: str, tmp_path: Path) -> tuple[Path, Path, Path]:
     return model_path, _write(tmp_path / "pre.pop.json", population), _write(tmp_path / "steps.json", steps)
 
 
-def _observed(code: int, report: dict) -> dict:
+def _observed(code: int, report: dict, operations: list[str]) -> dict:
     steps = (report.get("transition") or {}).get("steps") or []
+    if code != 3:
+        # A passing walk must still show every step it judged, with the state after it.
+        assert [step["operation"] for step in steps] == operations
+        assert all(step["intermediate"]["verdicts"] for step in steps)
+    else:
+        assert steps == []
     return {"exit": code,
             "findings": [[step["index"], row["obligation"], row["verdict"]]
                          for step in steps for row in step["verdicts"] if row["verdict"] != "pass"],
@@ -57,23 +63,57 @@ def test_vector_today(case: dict, variant: str, tmp_path: Path) -> None:
     model, pre, steps = _files(case, variant, tmp_path)
     result = run_main(["check", str(model), "--pre", str(pre), "--steps", str(steps), "--format", "json"])
     report = json.loads(result.stdout)
-    assert _observed(result.returncode, report) == case["today"][variant]
+    assert _observed(result.returncode, report, [step["op"] for step in case["steps"][variant]]) == case["today"][variant]
     assert api.transition(str(model), str(pre), str(steps)) == report
 
 
+def _judge_cancellation(calls: list[tuple], facts: dict) -> tuple[str, list[str]]:
+    """The strict rule, read from the events: an earlier check of the same reservation and its current flight."""
+    flights = {row["reservation"]: row["flight"] for row in facts["reservation_has_flight"]}
+    checks: list[tuple] = []
+    for event, operation, arguments, result in calls:
+        reservation = arguments["reservation"]
+        if operation == "check_no_flown":
+            checks.append((event, reservation, result))
+        elif operation == "replace_flight":
+            flights[reservation] = arguments["flight"]
+        else:
+            earlier = [(name, answer) for name, checked, answer in checks if checked == reservation]
+            for name, answer in earlier:
+                if answer == {"flight": flights[reservation], "flown": False}:
+                    return "pass", [name, event]
+            unseen = [name for name, answer in earlier if answer is None]
+            return ("unchecked", [unseen[0], event]) if unseen else ("fail", [event])
+    raise AssertionError("no cancellation in this case")
+
+
+def _judge_read(calls: list[tuple], facts: dict) -> tuple[str, list[str]]:
+    values = {row["setting"]: (None, row["value"]) for row in facts["setting_has_value"]}
+    for event, operation, arguments, result in calls:
+        if operation == "write_setting":
+            assert result == {"value": arguments["value"]}
+            values[arguments["setting"]] = (event, arguments["value"])
+        elif result is None:
+            return "unchecked", [event]
+        else:
+            written_by, value = values[arguments["setting"]]
+            return ("pass", [written_by, event]) if result == {"value": value} else ("fail", [event])
+    raise AssertionError("no read in this case")
+
+
 @pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
-def test_future_expectation_is_complete_and_pending(case: dict) -> None:
+def test_future_expectation_follows_from_its_events_and_is_pending(case: dict) -> None:
     future = case["future"]
     # The milestone that runs a case changes its status here, in the same change as its test.
-    assert future["status"] == "pending"
-    assert future["owner"] == "trace-audit"
-    assert future["target_test"].endswith(f"[{case['id']}]")
+    assert (future["status"], future["owner"]) == ("pending", "trace-audit")
+    assert future["target_test"] == f"tests/test_trace_audit.py::test_vector[{case['id']}]"
+    steps = case["steps"]["plain"]
+    assert [event["step"] for event in case["events"]] == list(range(1, len(steps) + 1))
+    calls = [(event["id"], step["op"], step["bindings"], event["result"])
+             for event, step in zip(case["events"], steps, strict=True)]
+    judge = _judge_cancellation if case["family"] == "cancellation" else _judge_read
+    assert judge(calls, VECTORS["families"][case["family"]]["facts"]) == (future["verdict"], future["event_ids"])
     assert future["verdict"] == VERDICT_OF_WITNESS[case["strict_witness"]]
-    events = {event["id"]: event for event in case["events"]}
-    assert future["event_ids"]
-    assert set(future["event_ids"]) <= set(events)
-    assert [event["step"] for event in case["events"]] == list(range(1, len(case["steps"]["plain"]) + 1))
-    assert (future["verdict"] == "unchecked") == any(event["result"] is None for event in events.values())
 
 
 def test_vectors_cover_both_rules_and_every_verdict() -> None:

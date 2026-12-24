@@ -1,0 +1,207 @@
+{
+ "_comment": "What later milestones owe. Nothing here has run. Names of tests are proposals; the owner updates them in the same change.",
+ "refusals": [
+  {
+   "consumer": "coverage",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[coverage]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "verbalize-model",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[verbalize-model]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "extract",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[extract]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "compose",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[compose]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "verify",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[verify]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "verbalize-population",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[verbalize-population]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "why-not",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[why-not]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "diff",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[diff]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-pyrel",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-pyrel]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-pyrel-rules-duckdb",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-pyrel-rules-duckdb]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-pyrel-rules-lqp",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-pyrel-rules-lqp]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-souffle",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-souffle]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-lean",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-lean]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-lean-operation-free",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-lean-operation-free]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-ossie",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-ossie]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-ilp",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-ilp]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "codegen",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[codegen]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "conformance",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[conformance]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "synth",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[synth]",
+   "status": "pending",
+   "exit": 3,
+   "names_the_rule": true
+  }
+ ],
+ "gaps": [
+  {
+   "gap": "G1",
+   "owner": "unassigned: issue draft for the owner",
+   "needed_before": "trace-audit extends the model schema",
+   "expect": "gnd export pyrel exits 3 on a model that gnd validate rejects",
+   "target_test": "tests/test_trace_tool_compatibility.py::test_consumer_on_control_and_unknown_rule[export-pyrel-A]",
+   "status": "pending"
+  },
+  {
+   "gap": "G2",
+   "owner": "trace-audit",
+   "needed_before": "walk evidence is cited in coverage",
+   "expect": "gnd coverage --transition accepts the report that gnd check writes, and keeps its rule IDs",
+   "target_test": "tests/test_trace_audit.py::test_coverage_reads_walk_reports",
+   "status": "pending"
+  },
+  {
+   "gap": "G3",
+   "owner": "runtime-monitor",
+   "needed_before": "a generated application is said to pass through a monitor",
+   "expect": "codegen or conformance names the operations whose rules the project does not hold",
+   "target_test": "tests/test_runtime_monitor.py::test_generated_project_names_missing_rules",
+   "status": "pending"
+  },
+  {
+   "gap": "G4",
+   "owner": "unassigned: issue draft for the owner",
+   "needed_before": "policy versions are compared with gnd diff",
+   "expect": "gnd diff says that operations differ",
+   "target_test": "tests/test_trace_tool_compatibility.py::test_diff_and_evolve_treat_a_changed_operation_differently",
+   "status": "pending"
+  },
+  {
+   "gap": "G5",
+   "owner": "trace-repair-feedback",
+   "needed_before": "repair feedback cites policy text",
+   "expect": "a step finding leads to the source and quote of its rule, or says that it has no rule",
+   "target_test": "tests/test_trace_repair_feedback.py::test_finding_names_its_source",
+   "status": "pending"
+  },
+  {
+   "gap": "G6",
+   "owner": "trace-audit",
+   "needed_before": "errors are mapped to events",
+   "expect": "a shape error and a binding error on one step map to the same event",
+   "target_test": "tests/test_trace_audit.py::test_errors_map_to_events",
+   "status": "pending"
+  }
+ ]
+}

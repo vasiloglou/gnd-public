@@ -722,9 +722,9 @@ class Gate:
         event: dict[str, Any] = {"event": "outcome", "call_id": call["call_id"], "status": status}
         with self._mutex:
             fails: tuple[str, ...] = ()
-            if status == "succeeded":
-                event["result"] = {} if result is None else result
             try:
+                if status == "succeeded":  # a copy: what is checked is what is recorded
+                    event["result"] = {} if result is None else deepcopy(result)
                 fails = self._accepted(event, call["call_id"])
             except Exception as problem:  # noqa: BLE001 - what cannot be recorded as it is, is unknown
                 if status == "succeeded":

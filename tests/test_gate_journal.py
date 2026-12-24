@@ -327,6 +327,19 @@ def test_a_result_that_cannot_be_recorded_leaves_the_call_unknown(double, tmp_pa
     assert opened(tmp_path, desk(double)).log() == session.log()
 
 
+def test_what_is_recorded_is_what_was_checked(double, tmp_path):
+    policy, result = desk(double), {"note": "checked"}
+    session = opened(tmp_path, policy)
+    answer = session.preview(CALL)
+
+    def change_the_live_result(report, _proposed):
+        result["note"] = "changed later"
+        return report
+    policy.fault = change_the_live_result
+    session.dispatch(answer.permit, CALL, lambda _: result)
+    assert session.log()["events"][-1]["result"] == {"note": "checked"}
+
+
 def test_an_interrupted_tool_is_recorded_and_the_interrupt_goes_on(double, tmp_path):
     def tool(_):
         raise KeyboardInterrupt

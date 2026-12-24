@@ -1,0 +1,503 @@
+{
+ "schema_version": 1,
+ "reason": "The runtime gate reads the fields of a checker report, a journal entry and its own settings. None of these is a model document.",
+ "predecessor": "tests/fixtures/ontology-from-questions/successors/consolidation-history-dynamic-query-successor.json",
+ "predecessor_sha256": "0c5deeb63b9a8070ebe0878a01aefe211e4c7b4040028c8a34d147f72d1fc6af",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/gate.py",
+   "Decision",
+   "Literal['allow', 'block', 'undecided']",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "Decision",
+   "Mapping[str, str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "Decision",
+   "tuple[Mapping[str, str], ...]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "Decision",
+   "tuple[str, ...]",
+   3
+  ],
+  [
+   "src/gnd/gate.py",
+   "GateSettings",
+   "Mapping[str, frozenset[str]]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "GateSettings",
+   "frozenset[str]",
+   2
+  ],
+  [
+   "src/gnd/gate.py",
+   "Outcome",
+   "Literal['succeeded', 'failed', 'unknown']",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "Outcome",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_Reading",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_Reading",
+   "list[dict[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_Reading",
+   "list[str]",
+   7
+  ],
+  [
+   "src/gnd/gate.py",
+   "__init__",
+   "WeakKeyDictionary[Permit, _Grant]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "__init__",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/gate.py",
+   "__init__",
+   "list[dict[str, Any]]",
+   2
+  ],
+  [
+   "src/gnd/gate.py",
+   "__post_init__",
+   "getattr(self, name)",
+   2
+  ],
+  [
+   "src/gnd/gate.py",
+   "_accept",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_accepted",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_accepted",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_broken",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_broken",
+   "_VERDICTS.get(row['modality'], ())",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_broken",
+   "list[tuple[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_broken",
+   "tuple[str, str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_checked",
+   "Mapping[str, str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_checked",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/gate.py",
+   "_checked",
+   "header[name]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_checked",
+   "trace[name]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_checked",
+   "tuple[dict[str, Any], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_decide",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_decide",
+   "self._operations[call['op']]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_decide",
+   "str(issue['path']).split('.')[:2]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_document",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_document",
+   "self.audit_after[rule]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_entry_name",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_failing_entries",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_failing_entries",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_failing_entries",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_judge",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/gate.py",
+   "_judge",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_judge",
+   "tuple[Any, bool]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_parse",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_read",
+   "Mapping[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/gate.py",
+   "_read",
+   "Mapping[str, _Rule]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_read",
+   "Mapping[str, frozenset[str]]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_read",
+   "audit.get(name, ())",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_read",
+   "frozenset[str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_read",
+   "rules[row['rule']]",
+   2
+  ],
+  [
+   "src/gnd/gate.py",
+   "_read",
+   "steps[:number - 1]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_read",
+   "steps[number - 1]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_refuse_settings",
+   "operations[name]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_run",
+   "Callable[[dict[str, Any]], Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_run",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/gate.py",
+   "_run",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "dispatch",
+   "Callable[[dict[str, Any]], Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "dispatch",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "dispatch",
+   "self._grants.get(permit)",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "end",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "events",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "events",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "exclusive",
+   "Iterator[bool]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "finish",
+   "Literal['completed', 'aborted', 'budget-exhausted']",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "finish",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "header",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "judge",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/gate.py",
+   "log",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "log_digest",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "log_digest",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "names",
+   "frozenset[str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "no",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "open",
+   "journal.entries[0].get(key)",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "open",
+   "os.PathLike[str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "reconcile",
+   "Literal['succeeded', 'failed']",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "reconcile",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "reconcile",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "reconcile",
+   "self._journal.statuses().get(call_id)",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "recover",
+   "self._journal.statuses().get(call_id)",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "roster",
+   "dict[str, _Operation]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "roster",
+   "dict[str, _Rule]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "roster",
+   "tuple[dict[str, _Rule], dict[str, _Operation]]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "statuses",
+   "dict[str, str]",
+   2
+  ],
+  [
+   "src/gnd/gate.py",
+   "take",
+   "_VERDICTS.get(modality, ())",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "take",
+   "{'pass': self.holds, 'fail': self.fails, 'unchecked': self.unchecked}[verdict]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "verify_names",
+   "entry.name[:6]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10415,
+ "result_occurrences": 12903
+}

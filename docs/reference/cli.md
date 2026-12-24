@@ -120,6 +120,11 @@ prerequisites and credentials are separate from deterministic tutorial runs.
 | `gnd install --sync` | Refresh standard roots with existing installation receipts |
 | `gnd uninstall --project` | Remove managed skills while preserving user edits |
 
+`gnd export pyrel` exits `3`, with no output file, for every model that
+`gnd validate` rejects, in all three modes. That includes a model whose
+reference population files are missing or changed: keep them beside the model.
+See [PyRel export exits](../runtimes/pyrel.md#export-a-standalone-policy-audit).
+
 The readable PyRel rules profiles (`gnd export pyrel --rules duckdb` and
 `--rules lqp`) lower simple guarded antecedent filters and finite membership
 on bound Integer, String or Boolean variables. DuckDB reports unresolved

@@ -26,9 +26,9 @@ Offline publication of a self-contained optional PyRel program.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `render_pyrel(model_path, *, duckdb_path, connection) -> str` | function | 19 | Render from one bounded input read; no checker or foreign-runtime import. |
-| `render_pyrel_rules(model_path, target)` | function | 76 | The model's rules as a readable PyRel program of requirements (see ``pyrel_rules``). |
-| `render_pyrel_rules_report(model_path, target)` | function | 83 | The rules program and the ids of the rules it lists as not checked. |
+| `render_pyrel(model_path, *, duckdb_path, connection, source_path) -> str` | function | 44 | Validate and render one bounded input read; no checker or foreign-runtime import. |
+| `render_pyrel_rules(model_path, target)` | function | 100 | The model's rules as a readable PyRel program of requirements (see ``pyrel_rules``). |
+| `render_pyrel_rules_report(model_path, target)` | function | 107 | The rules program and the ids of the rules it lists as not checked. |
 
 ## gnd.export.ilp — `src/gnd/export/ilp.py`
 Components: export.ilp_neutral

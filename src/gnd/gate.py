@@ -28,7 +28,7 @@ from typing import Any, Literal, NoReturn
 from weakref import WeakKeyDictionary
 
 from gnd import artifacts, input_policy
-from gnd.gate_checker import Checker, Operation, Rule, WorkLimit
+from gnd.gate_checker import Checker, Operation, Rule
 
 __all__ = ["Decision", "Gate", "GateError", "GateSettings", "Outcome", "Permit", "ToolRefused"]
 
@@ -53,9 +53,8 @@ class GateSettings:
     """What the host program states about its tools, and the limits of a check.
 
     ``read_only`` names tools that change nothing. ``audit_after`` maps a rule to
-    the read-only tools that may run before that rule can be judged. The time of a
-    check grows with calls times facts: 4 seconds at both default limits, and more
-    than 10 on a busy machine.
+    the read-only tools that may run before that rule can be judged. A check takes
+    4 seconds at both default limits, and more than 10 on a busy machine.
     """
 
     read_only: frozenset[str] = frozenset()
@@ -67,11 +66,9 @@ class GateSettings:
 
     def __post_init__(self) -> None:
         def names(value: Any, what: str) -> frozenset[str]:
-            if isinstance(value, (str, bytes, Mapping)):
-                raise TypeError(f"{what} must be a collection of names")
-            found = frozenset(value)
+            found = {None} if isinstance(value, (str, bytes, Mapping)) else frozenset(value)
             if not all(type(name) is str and name for name in found):
-                raise TypeError(f"{what} must hold non-empty names")
+                raise TypeError(f"{what} must be a collection of non-empty names")
             return found
 
         if not isinstance(self.audit_after, Mapping):
@@ -539,8 +536,7 @@ class Gate:
         except OSError as error:
             raise GateError("journal-refused", "the session folder cannot be used") from error
         if {key: journal.entries[0].get(key) for key in first} != first:
-            raise GateError("journal-refused", "the session belongs to another session name, model, "
-                                               "set of starting facts or settings")
+            raise GateError("journal-refused", "the folder holds another session, model, starting facts or settings")
         return gate
 
     def _refuse_settings(self) -> None:
@@ -588,20 +584,20 @@ class Gate:
         """The decision table, first matching row first."""
         journal = self._journal
 
-        def no(decision: str, reason: str, rules: list[str] | None = None, **more: Any) -> Decision:
+        def answer(decision: str, reason: str, rules: list[str] | None = None, **more: Any) -> Decision:
             return Decision(decision, reason, self._named(rules or []), revision=journal.head, **more)
 
         try:
             journal.refresh()
         except (GateError, OSError):
-            return no("block", "journal-refused")
+            return answer("block", "journal-refused")
         if journal.end() is not None:
-            return no("block", "session-ended")
+            return answer("block", "session-ended")
         statuses = journal.statuses()
         if "running" in statuses.values():
-            return no("block", "call-open")
+            return answer("block", "call-open")
         if call is None or call["op"] not in self._operations or call["call_id"] in statuses:
-            return no("block", "invalid-request")
+            return answer("block", "invalid-request")
 
         writes, reading, failure, detail = self._writes(call["op"]), None, None, None
         if len(statuses) >= self._settings.max_calls:
@@ -616,34 +612,29 @@ class Gate:
             except _Refused as refusal:
                 if all(str(issue["path"]).split(".")[:2] == ["$", "proposed"] for issue in refusal.issues) \
                         and refusal.cause != "trace:precondition-inputs-uncovered":
-                    return no("block", "invalid-request", cause=refusal.cause, detail=refusal.detail)
+                    return answer("block", "invalid-request", cause=refusal.cause, detail=refusal.detail)
                 failure, detail = refusal.cause, refusal.detail
-            except WorkLimit:
-                failure = "work-limit"
             except Exception as error:  # noqa: BLE001 - any failure of the check means: not judged
                 failure = "not-understood" if isinstance(error, (_NotUnderstood, LookupError, TypeError, ValueError)) \
                     else "checker-error"
         if writes and any(status == "unknown" and self._writes(journal.operation_of(call_id))
                           for call_id, status in statuses.items()):
-            return no("block", "unresolved-write")
+            return answer("block", "unresolved-write")
         if writes and reading is not None and reading.earlier:
-            return no("block", "earlier-violation", reading.earlier)
+            return answer("block", "earlier-violation", reading.earlier)
         if failure == "trace:precondition-inputs-uncovered":
-            return no("undecided", "missing-evidence", cause=failure, detail=detail)
+            return answer("undecided", "missing-evidence", cause=failure, detail=detail)
         if failure is not None or reading is None:
-            return no("undecided", "check-failed", cause=failure, detail=detail)
+            return answer("undecided", "check-failed", cause=failure, detail=detail)
         warnings = self._named(reading.warnings)
         if reading.fails:
-            return no("block", "rule-failed", reading.fails, warnings=warnings)
+            return answer("block", "rule-failed", reading.fails, warnings=warnings)
         if reading.unchecked:
-            return no("undecided", "missing-evidence", reading.unchecked, missing=tuple(reading.missing), warnings=warnings)
+            return answer("undecided", "missing-evidence", reading.unchecked, missing=tuple(reading.missing), warnings=warnings)
         if reading.waiting:
-            return no("undecided", "needs-result", reading.waiting, warnings=warnings)
+            return answer("undecided", "needs-result", reading.waiting, warnings=warnings)
         reason = "audit-after" if reading.audited else "rules-hold" if reading.applied else "no-rule-applies"
-        return Decision("allow", reason, self._named(reading.holds), warnings=warnings,
-                        audit_after=tuple(reading.audited), revision=journal.head)
-
-    # running
+        return answer("allow", reason, reading.holds, warnings=warnings, audit_after=tuple(reading.audited))
 
     def dispatch(self, permit: Permit, call: Any, tool: Callable[[dict[str, Any]], Any]) -> Outcome:
         """Use the permit: write the call down, run ``tool(bindings)`` once, record the outcome."""
@@ -695,9 +686,9 @@ class Gate:
                 if status == "succeeded":
                     status, error = "unknown", problem
                     event = {"event": "outcome", "call_id": call["call_id"], "status": status}
-            recorded = True
             try:
                 self._journal.append("outcome", event=event, source="tool")
+                recorded = True
             except (_Taken, GateError, OSError):
                 recorded = False
         if fatal is not None:

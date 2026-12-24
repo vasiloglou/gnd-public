@@ -18,10 +18,12 @@ from typing import Any
 from gnd import patterns
 from gnd.checking_service import _resolve_population
 from gnd.documents import Model
+from gnd.exact_numbers import normalized
 from gnd.model._trace import TraceModel, variable
 from gnd.model_index import ModelIndex
 from gnd.population import Population
 from gnd.trace_log import Call, CallLog, refuse_unsupported
+from gnd.universe import resolve_primitive
 from gnd.values import identity_key
 
 DEFAULT_MAX_WORK = 1_000_000
@@ -66,31 +68,44 @@ class _Facts:
     def __init__(self, model: Model, pre: Population, spend: Callable[[], None]) -> None:
         self.covered = set(pre.covers or [])
         self.spend = spend
-        self.roles = ModelIndex.for_model(model).fact_type_roles()
-        self.start: dict[tuple[str, str, Any], list[dict[str, Any]]] = defaultdict(list)
+        index = ModelIndex.for_model(model)
+        self.roles = index.fact_type_roles()
+        self.kinds = {
+            fact_type: {role: str(resolve_primitive(object_type, model)) for role, object_type in roles.items()}
+            for fact_type, roles in index.role_object_types().items()}
+        self.start: dict[tuple[str, Any, Any], list[dict[str, Any]]] = defaultdict(list)
         self.listed: dict[str, set[Any]] = defaultdict(set)
-        self.writes: dict[tuple[str, str, Any], list[Call]] = defaultdict(list)
+        self.writes: dict[tuple[str, Any, Any], list[Call]] = defaultdict(list)
         for fact_type, facts in pre.facts.items():
             for fact in map(dict, facts):
                 self.listed[fact_type].add(_key(fact))
-                for role, value in fact.items():
-                    self.start[fact_type, role, identity_key(value)].append(fact)
+                for place in _places(fact):
+                    self.start[fact_type, *place].append(fact)
+
+    def ground(self, fact_type: str, roles: Mapping[str, Any]) -> dict[str, Any]:
+        """``roles`` with every decimal and rational written as a loaded population writes it."""
+        return {role: normalized(self.kinds[fact_type][role], value) for role, value in roles.items()}
+
+    def changes(self, call: Call) -> Iterator[tuple[str, str, dict[str, Any]]]:
+        for effect in call.operation.get("effects") or []:
+            for kind in ("retract", "assert"):
+                if kind in effect:
+                    fact_type, roles = patterns.ground_atom(effect[kind], call.bindings)
+                    yield kind, fact_type, self.ground(fact_type, roles)
 
     def wrote(self, call: Call) -> None:
         """Index a call by every fact it could change."""
-        keys = {}
-        for _, fact_type, roles in _changes(call):
-            for role in self.roles[fact_type]:
-                keys[fact_type, role, identity_key(roles[role]) if role in roles else _ABSENT] = None
-        for key in keys:
-            self.writes[key].append(call)
+        places = {(fact_type, *place): None for _, fact_type, roles in self.changes(call)
+                  for place in [*_places(roles), *((role, _ABSENT) for role in self.roles[fact_type] - set(roles))]}
+        for place in places:
+            self.writes[place].append(call)
 
     def _touching(self, fact_type: str, roles: Mapping[str, Any]) -> Iterator[Call]:
         """The calls that could change a matching fact, latest first. One role narrows them down: the rarest."""
-        def named(role: str) -> list[list[Call]]:
-            return [self.writes.get((fact_type, role, key), []) for key in (identity_key(roles[role]), _ABSENT)]
+        def named(place: tuple[Any, Any]) -> list[list[Call]]:
+            return [self.writes.get((fact_type, *key), []) for key in (place, (place[0], _ABSENT))]
 
-        latest = heapq.merge(*map(reversed, min(map(named, roles), key=lambda found: sum(map(len, found)))),
+        latest = heapq.merge(*map(reversed, min(map(named, _places(roles)), key=lambda found: sum(map(len, found)))),
                              key=lambda call: -(call.event or 0))
         previous = None
         for call in latest:
@@ -98,40 +113,46 @@ class _Facts:
                 previous = call
                 yield call
 
-    def _starting(self, fact_type: str, roles: Mapping[str, Any]) -> Iterator[dict[str, Any]]:
+    def _starting(self, fact_type: str, roles: dict[str, Any]) -> Iterator[dict[str, Any]]:
         """The matching facts of the population."""
-        for fact in min((self.start.get((fact_type, role, identity_key(value)), []) for role, value in roles.items()),
-                        key=len):
+        for fact in min((self.start.get((fact_type, *place), []) for place in _places(roles)), key=len):
             self.spend()
-            if patterns.matches(fact, dict(roles), identity=identity_key):
+            if patterns.matches(fact, roles, identity=identity_key):
                 yield fact
 
-    def holds(self, fact_type: str, roles: Mapping[str, Any], before: int, trigger: Call,
-              why: _Why) -> tuple[bool | None, list[Call]]:
-        """Whether a matching fact held just before event ``before``, and on a yes the calls that wrote it."""
-        whole = len(roles) == len(self.roles[fact_type])
-        if whole:
-            candidates = {_key(roles): dict(roles)}
-        else:
+    def matching(self, fact_type: str, roles: dict[str, Any], before: int,
+                 trigger: Call) -> Iterator[tuple[dict[str, Any] | None, bool | None, list[Call]]]:
+        """Every matching fact that held just before event ``before`` or might have, and the calls behind that.
+
+        A fact of None stands for the facts that nobody listed, when the population does not cover the type."""
+        covered = fact_type in self.covered
+        candidates: dict[Any, dict[str, Any]] = {}
+        if len(roles) < len(self.roles[fact_type]):
             candidates = {_key(fact): fact for fact in self._starting(fact_type, roles)}
             for call in self._touching(fact_type, roles):
                 self.spend()
-                for kind, changed, bound in _changes(call):
+                for kind, changed, bound in self.changes(call):
                     if kind == "assert" and changed == fact_type and patterns.matches(
-                            bound, dict(roles), identity=identity_key):
+                            bound, roles, identity=identity_key):
                         candidates.setdefault(_key(bound), bound)
+        if not covered or len(roles) == len(self.roles[fact_type]):
+            candidates[_key(roles)] = roles
+        for key, fact in candidates.items():
+            listed = key in self.listed[fact_type]
+            held, calls = self._one(fact_type, fact, True if listed else False if covered else None, trigger, before)
+            if held is not False:
+                yield fact if len(fact) == len(self.roles[fact_type]) else None, held, calls
+
+    def holds(self, fact_type: str, roles: dict[str, Any], before: int, trigger: Call,
+              why: _Why) -> tuple[bool | None, list[Call]]:
+        """Whether a matching fact held just before event ``before``, and on a yes the calls that wrote it."""
         unknown: list[Call] = []
         answer: bool | None = False
-        for key, fact in candidates.items():
-            base = True if key in self.listed[fact_type] else False if fact_type in self.covered else None
-            held, calls = self._one(fact_type, fact, base, trigger, before)
+        for _, held, calls in self.matching(fact_type, roles, before, trigger):
             if held:
                 return True, calls
-            if held is None:
-                answer = None
-                unknown.extend(calls)
-        if answer is False and fact_type not in self.covered and not whole:
             answer = None
+            unknown.extend(calls)
         if answer is None:
             why.add("trace:state-unknown", unknown, [{"call_id": c.call_id} for c in unknown if not c.settled])
             if fact_type not in self.covered:
@@ -147,7 +168,7 @@ class _Facts:
             self.spend()
             if call is trigger or call.status == "failed":
                 continue
-            value = _leaves(call, fact_type, fact)
+            value = self._leaves(call, fact_type, fact)
             if value is None:
                 continue
             if call.status == "succeeded" and call.settled_at is not None and call.settled_at < before:
@@ -166,24 +187,20 @@ class _Facts:
             return None, doubtful
         return answer, [call for call, _ in certain] if answer else []
 
+    def _leaves(self, call: Call, fact_type: str, fact: dict[str, Any]) -> bool | None:
+        """Whether the fact holds after this call; None when the call does not touch it."""
+        found = {kind for kind, changed, roles in self.changes(call)
+                 if changed == fact_type and patterns.matches(fact, roles, identity=identity_key)}
+        return True if "assert" in found else False if found else None
+
+
+def _places(roles: Mapping[str, Any]) -> list[tuple[Any, Any]]:
+    """The keys that find a fact: one for each role, and one that finds every fact of the type."""
+    return [(None, None), *((role, identity_key(value)) for role, value in roles.items())]
+
 
 def _key(fact: Mapping[str, Any]) -> tuple[Any, ...]:
     return tuple(sorted((role, identity_key(value)) for role, value in fact.items()))
-
-
-def _changes(call: Call) -> Iterator[tuple[str, str, dict[str, Any]]]:
-    for effect in call.operation.get("effects") or []:
-        for kind in ("retract", "assert"):
-            if kind in effect:
-                fact_type, roles = patterns.ground_atom(effect[kind], call.bindings)
-                yield kind, fact_type, roles
-
-
-def _leaves(call: Call, fact_type: str, fact: dict[str, Any]) -> bool | None:
-    """Whether the fact holds after this call; None when the call does not touch it."""
-    found = {kind for kind, changed, roles in _changes(call)
-             if changed == fact_type and patterns.matches(fact, roles, identity=identity_key)}
-    return True if "assert" in found else False if found else None
 
 
 # --- one session ------------------------------------------------------------------ #
@@ -193,6 +210,11 @@ def _leaves(call: Call, fact_type: str, fact: dict[str, Any]) -> bool | None:
 class _Obligation:
     rule: dict[str, Any]
     trigger: Call
+
+
+def check_max_work(value: Any) -> None:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError("max_work must be a whole number, 0 or more")
 
 
 class TraceSession:
@@ -208,16 +230,15 @@ class TraceSession:
             raise ValueError("session_id must be a text that is not empty")
         if history not in HISTORIES:
             raise ValueError("history must be 'complete' or 'partial'")
-        if isinstance(max_work, bool) or not isinstance(max_work, int) or max_work < 0:
-            raise ValueError("max_work must be a whole number, 0 or more")
+        check_max_work(max_work)
         model = policy._model
         refuse_unsupported(model)
         _resolve_population(pre, model=model, name="pre")
         self._log = CallLog(model, session_id, history)
-        self._rules = policy._rules
-        self._rank = {str(rule["id"]): number for number, rule in enumerate(self._rules)}
-        self._left = max_work
         self._facts = _Facts(model, pre, self._spend)
+        self._rules = [_one_spelling(rule, self._log, self._facts) for rule in policy._rules]
+        self._rank = {str(rule["id"]): number for number, rule in enumerate(self._rules)}
+        self._left, self._out_of_work = max_work, False
         self._findings: list[Entry] = []
         self._not_applicable: list[tuple[str, str]] = []
         self._open: dict[tuple[str, str], _Obligation] = {}
@@ -244,11 +265,11 @@ class TraceSession:
 
     def preview(self, proposed: Mapping[str, Any]) -> dict[str, list[Entry]]:
         """The answers about a call that has not been sent. Nothing is recorded."""
-        call, left = self._log.propose(proposed), self._left
+        call, left = self._log.propose(proposed), (self._left, self._out_of_work)
         try:
             return self._preview(call)
         finally:
-            self._left = left
+            self._left, self._out_of_work = left
 
     def record(self, event: Mapping[str, Any]) -> dict[str, list[Entry]]:
         """Take one event and return what it decided. A refused event changes nothing."""
@@ -276,6 +297,8 @@ class TraceSession:
             self._sent(call)
         elif call.settled and self._log.end is None:
             self._settled(call)
+        if self._out_of_work:
+            self._give_up()
 
     def _sent(self, call: Call) -> None:
         for rule in self._rules:
@@ -316,6 +339,13 @@ class TraceSession:
             self._findings.append(self._decide(obligation.rule, obligation.trigger, at="end"))
         self._open.clear()
 
+    def _give_up(self) -> None:
+        """No work is left: every duty that waits for a later call stays undecided."""
+        for rule, trigger in [(o.rule, o.trigger) for o in self._open.values()]:
+            if rule["type"] == "requires-later" and trigger.status == "succeeded":
+                self._close(rule, trigger)
+                self._findings.append(_finding(rule, trigger, "outcome", _unknown(_Why(["trace:work-limit"]))))
+
     def _preview(self, call: Call) -> dict[str, list[Entry]]:
         findings, pending, skipped = [], [], []
         for rule in self._rules:
@@ -331,6 +361,7 @@ class TraceSession:
 
     def _spend(self) -> None:
         if self._left <= 0:
+            self._out_of_work = True
             raise _OutOfWorkError
         self._left -= 1
 
@@ -382,22 +413,28 @@ class TraceSession:
 
     def _tests(self, rule: dict[str, Any], call: Call, trigger: Call,
                why: _Why) -> tuple[int, str, list[Call]] | None:
-        """The test that rules this call out as a witness, or None. ``why`` collects what is unknown."""
-        part = rule["earlier"]
+        """How many tests this call certainly passed and the one that rules it out as a witness, or None if none does.
+        ``why`` collects what is unknown."""
+        part, passed = rule["earlier"], 1
         if call.status != "succeeded":
             why.unsettled(call)
         else:
             why.calls.append(call)
             fields = _result(part, call, trigger)
             if fields is None:
-                return 1, "result-differs", [call]
+                return passed, "result-differs", [call]
             if fields:
                 why.add("trace:missing-result", missing=[{"call_id": call.call_id, "field": name} for name in fields])
+            else:
+                passed += 1
+        doubts = len(why.reasons)
         ended = self._invalidated(rule, call, trigger, why)
         if ended is not None:
-            return 2, "stale", [call, ended]
-        if "current" in part and self._current(part["current"], trigger, call, trigger, why)[0] is False:
-            return 3, "not-current", [call]
+            return passed, "stale", [call, ended]
+        passed += len(why.reasons) == doubts
+        if "current" in part and self._current(
+                part["current"], trigger, call, why, part.get("result"))[0] is False:
+            return passed, "not-current", [call]
         return None
 
     def _invalidated(self, rule: dict[str, Any], call: Call, trigger: Call, why: _Why) -> Call | None:
@@ -435,49 +472,99 @@ class TraceSession:
         if self._log.history == "partial":
             return _unknown(_Why(["trace:partial-history"]))
         why = _Why()
-        answer, writers = self._current(rule["current"], trigger, trigger, trigger, why)
+        answer, writers = self._current(rule["current"], trigger, trigger, why)
         if answer is None:
+            if why.reasons[0] == "trace:missing-result":  # the reason comes first, and it needs no other call
+                why = _Why(why.reasons, [], [row for row in why.missing if row.keys() != {"call_id"}])
             return _unknown(why)
         if answer:
             return {"verdict": "pass", "evidence": writers}
         return {"verdict": "fail", "cause": "not-current", "evidence": []}
 
-    def _current(self, atoms: list[dict[str, Any]], trigger: Call, source: Call, before: Call,
-                 why: _Why) -> tuple[bool | None, list[Call]]:
-        """Whether every atom held when ``before`` was sent, and the calls that wrote those facts.
-        ``$result`` names a field of ``source``."""
+    def _current(self, atoms: list[dict[str, Any]], trigger: Call, source: Call, why: _Why,
+                 wanted: Mapping[str, Any] | None = None) -> tuple[bool | None, list[Call]]:
+        """Whether every atom held when ``trigger`` was sent, and the calls that wrote those facts.
+
+        ``$result`` names a field of ``source``. ``wanted`` is what the rule wants that result to be: a field
+        that was not recorded can only have that value."""
         answer: bool | None = True
         writers: list[Call] = []
         missing: list[Entry] = []
         unknown = _Why()
-        at = before.event if before.event is not None else self._log.events + 1
+        given = {name: _value(term, trigger, None) for name, term in (wanted or {}).items()
+                 if not isinstance(term, Mapping)}
+        before = trigger.event if trigger.event is not None else self._log.events + 1
+        unfinished: list[tuple[str, dict[str, Any], dict[str, str]]] = []
         for atom in atoms:
-            roles, open_field = {}, False
+            fact_type, roles, fields = str(atom["fact_type"]), {}, {}
             for role, term in atom["bind"].items():
                 value = _value(term, trigger, source)
                 if value is _ABSENT:
-                    open_field = True
+                    name = variable(term)[1]  # type: ignore[index]
                     if source.status == "succeeded":
-                        missing.append({"call_id": source.call_id, "field": variable(term)[1]})  # type: ignore[index]
-                else:
-                    roles[role] = value
+                        missing.append({"call_id": source.call_id, "field": name})
+                    if name not in given:
+                        fields[role] = name
+                        continue
+                    value = given[name]
+                roles[role] = value
             if any(value is None for value in roles.values()):
                 return False, []  # a recorded null matches no fact
-            if open_field:
-                held, calls = None, []
-                if roles and self._facts.holds(str(atom["fact_type"]), roles, at, trigger, _Why())[0] is False:
-                    held = False  # no fact fits, whatever the missing value is
-            else:
-                held, calls = self._facts.holds(str(atom["fact_type"]), roles, at, trigger, unknown)
+            roles = self._facts.ground(fact_type, roles)
+            if fields:
+                unfinished.append((fact_type, roles, fields))
+                answer = None
+                continue
+            held, calls = self._facts.holds(fact_type, roles, before, trigger, unknown)
             if held is False:
                 return False, []
             answer = None if held is None else answer
             writers.extend(calls)
+        if unfinished and not self._fits(unfinished, before, trigger, unknown):
+            return False, []
         if missing:
             why.add("trace:missing-result", missing=missing)
         if unknown.reasons:
-            why.add(unknown.reasons[0], unknown.calls, unknown.missing)
+            why.add(unknown.reasons[0], unknown.calls)
+        why.missing.extend(unknown.missing)
         return answer, writers
+
+    def _fits(self, atoms: list[tuple[str, dict[str, Any], dict[str, str]]], before: int, trigger: Call,
+              unknown: _Why) -> bool:
+        """Whether some value for each missing field could make all these atoms hold.
+
+        ``unknown`` gets what the first such choice of facts rests on. An atom that only an unlisted fact can
+        satisfy is looked at again at the end, when later atoms have chosen the values. Lists are ``(rest, last)``."""
+        paths: list[tuple[int, dict[str, Any], Any, Any]] = [(0, {}, None, None)]
+        while paths:
+            done, chosen, again, doubts = paths.pop()
+            self._spend()
+            if done < len(atoms):
+                atom, first = atoms[done], True
+            elif again is not None:
+                (again, atom), first = again, False
+            else:
+                while doubts is not None:
+                    doubts, (fact_type, calls) = doubts
+                    unknown.add("trace:state-unknown", calls, [{"call_id": c.call_id} for c in calls if not c.settled])
+                    if fact_type not in self._facts.covered:
+                        unknown.missing.append({"fact_type": fact_type})
+                return True
+            fact_type, roles, fields = atom
+            bound = {**roles, **{role: chosen[name] for role, name in fields.items() if name in chosen}}
+            if not first and len(bound) < len(roles) + len(fields):
+                paths.append((done, chosen, again, doubts))  # still free, so some unlisted fact fits
+                continue
+            found = sorted(self._facts.matching(fact_type, bound, before, trigger), key=lambda row: row[1] is None)
+            for fact, held, calls in reversed(found):  # the last path is taken first: a fact that surely held
+                values = dict(chosen)
+                if fact is not None and any(
+                        identity_key(values.setdefault(name, fact[role])) != identity_key(fact[role])
+                        for role, name in fields.items()):
+                    continue
+                paths.append((done + first, values, (again, atom) if fact is None and first else again,
+                              doubts if held else (doubts, (fact_type, calls))))
+        return False
 
     # requires-later
 
@@ -492,7 +579,7 @@ class TraceSession:
                 try:
                     self._spend()
                 except _OutOfWorkError:
-                    return  # the obligation stays open and ends as undecided
+                    return  # _give_up closes it
                 if (trigger is not call and trigger.status == "succeeded" and _after(call, trigger)
                         and _result(part, call, trigger) == []):
                     self._close(rule, trigger)
@@ -575,6 +662,28 @@ def _parts(rule: Mapping[str, Any]) -> Iterator[dict[str, Any]]:
             yield rule[key]
     for key in ("invalidated_by", "released_by"):
         yield from rule.get(key) or []
+
+
+def _one_spelling(rule: dict[str, Any], log: CallLog, facts: _Facts) -> dict[str, Any]:
+    """The rule with every decimal and rational literal written as a loaded population writes it."""
+    def part(value: dict[str, Any]) -> dict[str, Any]:
+        made = dict(value)
+        if "op" in value:
+            made["match"] = log.one_spelling("parameters", value["op"], value.get("match") or {})
+            made["result"] = log.one_spelling("results", value["op"], value.get("result") or {})
+        if "current" in value:
+            made["current"] = [{**atom, "bind": facts.ground(str(atom["fact_type"]), atom["bind"])}
+                               for atom in value["current"]]
+        return made
+
+    made = part(rule)
+    for key in ("when", "earlier", "later"):
+        if key in rule:
+            made[key] = part(rule[key])
+    for key in ("invalidated_by", "released_by"):
+        if key in rule:
+            made[key] = [part(value) for value in rule[key]]
+    return made
 
 
 def _index(call: Call, names: tuple[str, ...]) -> tuple[Any, ...]:

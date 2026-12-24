@@ -15,13 +15,9 @@ from gnd.model._trace import trace_rules_digest
 from gnd.model_index import ModelIndex
 from gnd.model_queries import named_fact_types
 from gnd.population import Population
-from gnd.trace import check_trace, log_digest
+from gnd.trace import log_digest
 from gnd.transition import operations_digest, transition_model_identity
 from gnd.values import _content_digest
-
-
-class WorkLimit(Exception):
-    """The trace rules need more work than the gate allows. Nothing was decided."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,13 +78,5 @@ class Checker:
         return log_digest(events)
 
     def judge(self, log: dict[str, Any], proposed: dict[str, Any] | None, max_work: int) -> dict[str, Any]:
-        """Report 18 for this log and the proposed call.
-
-        ``api.transition`` has no ``max_work``. For a proposed call the trace rules
-        therefore run once alone, with the limit, before the full check starts.
-        """
-        if proposed is not None:
-            trace = check_trace(self._policy, self._population, log, proposed=proposed, max_work=max_work)["trace"]
-            if trace is not None and any(row["reason_code"] == "trace:work-limit" for row in trace["findings"]):
-                raise WorkLimit
-        return api.transition(self._policy, self._population, log, proposed=proposed)
+        """Report 18 for this log and the proposed call."""
+        return api.transition(self._policy, self._population, log, proposed=proposed, max_work=max_work)

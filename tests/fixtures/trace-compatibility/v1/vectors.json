@@ -1,5 +1,5 @@
 {
- "_comment": "Walks for tools that will support rules over several steps. 'today' is run now. 'future' stays pending until the owner milestone runs it. This is a test format, not a GND format.",
+ "_comment": "Walks for tools that will support rules over several steps. 'today' is run now. 'future' is run by the test it names. This is a test format, not a GND format.",
  "vector_schema": 1,
  "source": {
   "commit": "e99eb108954975ed6a5baf076af5863854e94d20",
@@ -917,7 +917,7 @@
     }
    },
    "future": {
-    "status": "pending",
+    "status": "done",
     "owner": "trace-audit",
     "target_test": "tests/test_trace_audit.py::test_vector[cancel-after-check]",
     "verdict": "pass",
@@ -999,7 +999,7 @@
     }
    },
    "future": {
-    "status": "pending",
+    "status": "done",
     "owner": "trace-audit",
     "target_test": "tests/test_trace_audit.py::test_vector[cancel-check-result-missing]",
     "verdict": "unchecked",
@@ -1086,7 +1086,7 @@
     }
    },
    "future": {
-    "status": "pending",
+    "status": "done",
     "owner": "trace-audit",
     "target_test": "tests/test_trace_audit.py::test_vector[cancel-check-too-late]",
     "verdict": "fail",
@@ -1172,7 +1172,7 @@
     }
    },
    "future": {
-    "status": "pending",
+    "status": "done",
     "owner": "trace-audit",
     "target_test": "tests/test_trace_audit.py::test_vector[cancel-other-reservation-checked]",
     "verdict": "fail",
@@ -1280,7 +1280,7 @@
     }
    },
    "future": {
-    "status": "pending",
+    "status": "done",
     "owner": "trace-audit",
     "target_test": "tests/test_trace_audit.py::test_vector[cancel-flight-changed-after-check]",
     "verdict": "fail",
@@ -1366,7 +1366,7 @@
     }
    },
    "future": {
-    "status": "pending",
+    "status": "done",
     "owner": "trace-audit",
     "target_test": "tests/test_trace_audit.py::test_vector[cancel-check-found-flown]",
     "verdict": "fail",
@@ -1445,7 +1445,7 @@
     }
    },
    "future": {
-    "status": "pending",
+    "status": "done",
     "owner": "trace-audit",
     "target_test": "tests/test_trace_audit.py::test_vector[read-returns-written-value]",
     "verdict": "pass",
@@ -1531,7 +1531,7 @@
     }
    },
    "future": {
-    "status": "pending",
+    "status": "done",
     "owner": "trace-audit",
     "target_test": "tests/test_trace_audit.py::test_vector[read-returns-other-value]",
     "verdict": "fail",
@@ -1612,7 +1612,7 @@
     }
    },
    "future": {
-    "status": "pending",
+    "status": "done",
     "owner": "trace-audit",
     "target_test": "tests/test_trace_audit.py::test_vector[read-result-missing]",
     "verdict": "unchecked",

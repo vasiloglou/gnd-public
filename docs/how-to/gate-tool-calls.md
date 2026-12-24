@@ -223,7 +223,8 @@ checker's own message.
 | `check_deadline` | 30 seconds. An answer that comes later counts as `undecided` | The default applies |
 
 List every fact type that a rule or an effect reads under `covers` in the
-starting facts. Otherwise the gate cannot decide.
+starting facts. If a rule about facts reads one that is not listed, `Gate.open`
+refuses. If only a precondition reads it, the answer is `undecided`.
 
 ### Write the tool function
 
@@ -253,7 +254,11 @@ The agent has no way to call these two. Keep it that way.
 
 The session folder holds every argument and answer, so it holds your customers'
 data. Only its owner can read it. The gate never deletes it; that is up to you.
-Use a local disk on macOS or Linux. Network disks were not tested, and the gate
+The gate notices a changed or missing file. It cannot
+notice that the *last* files were deleted while it was not running, so keep the
+folder where the agent cannot reach it. All arguments and answers of a session
+may take 10 MiB together; an answer that goes beyond that is recorded as
+unknown. Use a local disk on macOS or Linux. Network disks were not tested, and the gate
 does not open on Windows.
 
 ## What it cannot do

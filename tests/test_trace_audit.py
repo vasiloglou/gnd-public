@@ -768,3 +768,67 @@ def test_unreadable_files_are_refused(desk, tmp_path, raw):
     steps.write_bytes(raw)
     assert api.transition(desk["model"], desk["populations"]["booked"], steps)["exit_code"] == 3
     assert api.transition(desk["policy"], desk["populations"]["booked"], steps)["exit_code"] == 3
+
+
+# --- the shared vectors ------------------------------------------------------------------ #
+
+VECTORS = json.loads((REPO_ROOT / "tests/fixtures/trace-compatibility/v1/vectors.json").read_text())
+SAID = {"modality": "alethic", "source": "explicit", "status": "confirmed",
+        "provenance": {"csdp_step": 7, "user_quote": "The rule of the vector."}}
+#: Each family's rule as a trace rule, and the result fields its operations return.
+VECTOR_RULES = {
+    "cancellation": ({
+        "id": "judged", "type": "requires-earlier", "when": {"op": "cancel_reservation"}, **SAID,
+        "earlier": {"op": "check_no_flown", "match": {"reservation": "$reservation"}, "result": {"flown": False},
+                    "current": [{"fact_type": "reservation_has_flight",
+                                 "bind": {"reservation": "$reservation", "flight": "$result.flight"}}]},
+        "invalidated_by": [{"op": "replace_flight", "match": {"reservation": "$reservation"}}],
+    }, {"flight": "flight", "flown": "flown", "status": "reservation_status"}),
+    "read-after-write": ({
+        "id": "judged", "type": "result-matches-state", "when": {"op": "read_setting"}, **SAID,
+        "current": [{"fact_type": "setting_has_value", "bind": {"setting": "$setting", "value": "$result.value"}}],
+    }, {"value": "setting_value"}),
+}
+
+
+@pytest.mark.parametrize("case", VECTORS["cases"], ids=lambda case: case["id"])
+def test_vector(case, tmp_path):
+    """The plain steps and the recorded results give the verdict that the vector asks for, at its call."""
+    family = VECTORS["families"][case["family"]]
+    rule, fields = VECTOR_RULES[case["family"]]
+    document = copy.deepcopy(family["models"]["plain"])
+    declared = {row["id"] for row in document["object_types"]}
+    if "flown" in fields and "flown" not in declared:
+        document["object_types"].append({"id": "flown", "name": "Flown", "kind": "value", "primitive": "Boolean"})
+    returned = {step["op"]: set() for step in case["steps"]["plain"]}
+    for event, step in zip(case["events"], case["steps"]["plain"], strict=True):
+        returned[step["op"]] |= set(event["result"] or {})
+    for operation in document["operations"]:
+        # A field that no event of this case holds is declared as well, because the rule names it.
+        names = returned.get(operation["id"], set()) | (
+            {"flight", "flown"} if operation["id"] == "check_no_flown" else
+            {"value"} if operation["id"] == "read_setting" else set())
+        if names:
+            operation["results"] = [{"name": name, "object_type": fields[name]} for name in sorted(names)]
+    document.update(version=7, trace_rules=[rule])
+    model = write(tmp_path / "vector.orm.json", document)
+    policy = load_trace_model(model)
+    events = []
+    for event, step in zip(case["events"], case["steps"]["plain"], strict=True):
+        done = {"event": "outcome", "call_id": event["id"], "status": "succeeded"}
+        events += [{"event": "call", "call_id": event["id"], **step},
+                   {**done, "result": event["result"]} if event["result"] is not None else done]
+    log = {"steps_schema": 2, "model": "vector", "session_id": case["id"], "history": "complete",
+           "model_digest": transition_model_identity(policy._model),
+           "operations_digest": operations_digest(policy._model.operations),
+           "trace_rules_digest": trace_rules_digest([rule]),
+           "events": [*events, {"event": "end", "session": "completed"}]}
+    population = write(tmp_path / "pre.pop.json", {
+        "population": {"model": "vector", "model_id": document["model_id"], "source": "fixture",
+                       "covers": [fact_type["id"] for fact_type in document["fact_types"]]},
+        "facts": family["facts"]})
+    [finding] = valid(api.transition(model, population, log))["trace"]["findings"]
+    named = case["future"]["event_ids"]
+    assert (finding["verdict"], finding["about"]) == (case["future"]["verdict"], named[-1])
+    if finding["verdict"] != "fail":
+        assert [*finding["evidence"], finding["about"]] == named

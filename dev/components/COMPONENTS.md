@@ -12,7 +12,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 ### subsystem.check
 - does: Validate a model, flag identical fact readings with matching role players, and check a population against the model to produce a five-state verdict report with witnesses and exit band. Select an accepted population, compare temporary question rules with independent cases and measure extraction and answer quality. Treat protected membership as unknown when validating score denominators.
 - verbs: gnd check, check population, validate population, constraint verdicts, snapshot check, evaluate constraints, report violations
-- reread: 2026-12-23, trace-audit phase 1: a call log is checked by semantics.trace over the same walk evaluator.
+- reread: 2026-12-23, trace-audit phase 1: a call log is checked by semantics.trace over the same walk evaluator. Phase 2: population loading uses the shared exact-number spelling; its behavior is unchanged.
 - status: canonical
 - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports, check.acceptance, check.question_rules, check.scoring
 - members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.catalogue, check.compiled_obligations, check.constraint_families, check.duckdb, … +99 more (graph.md)
@@ -2297,8 +2297,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py, tests/test_assurance_check_measurement.py, tests/test_prepared_derivations.py
 - checked: partial
 - notes: Direct and session checks request report-only results through _check_unresolved. Receipts, extensions and transitions retain execution binding. api.py also orchestrates validation and delegates lane exports.
-- reread: 2026-12-23, trace-audit phase 1: validate, check and transition accept trace models through semantics.trace; transition takes a proposed call.
-
+- reread: 2026-12-23, trace-audit phase 2: transition takes max_work and passes it to semantics.trace.
 
 ### api.graph_paths
 
@@ -2450,7 +2449,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/documents.py
 - uses: infra.errors
-- used_by: check.admission, check.catalogue, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, … +22 more (graph.md)
+- used_by: agent.tool_gate, check.admission, check.catalogue, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.candidates, evolve.consolidation, evolve.policy, … +23 more (graph.md)
 - tests: tests/test_rf3_core.py, tests/test_rf3_review_regressions.py, tests/test_v51_phase2_extraction_scope.py
 - notes: IncludedFile privately retains exact raw bytes for authenticated evolution snapshots, with a default preserving six-positional construction and unchanged public serialization. Defining home for types and the structured-rule predicate exposed historically through gnd.model; attribute freezing does not freeze nested collections.
 - reread: 2026-12-23, trace-audit phase 1: Model refuses a version 7 document unless the model loader builds it.
@@ -2687,7 +2686,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - in: Population path or bytes; optional loaded Model and byte limit.
 - out: Population with warnings and a model validation marker when a model was supplied.
 - checked: partial
-- reread: 2026-12-16, checked the shared JSON decoder against the consolidation transport limit. Default reads retain the decoder's own limit and only explicit overrides use the override ceiling.
+- reread: 2026-12-23, the exact-number spelling moved to infra.exact_numbers normalized; loading is unchanged.
 
 
 ### model.query_index
@@ -2696,7 +2695,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_index.py
 - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
-- used_by: api.graph_paths, check.acceptance, check.admission, check.batch, check.catalogue, check.compiled_obligations, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.extension_selection, check.gap_report, … +66 more (graph.md)
+- used_by: agent.tool_gate, api.graph_paths, check.acceptance, check.admission, check.batch, check.catalogue, check.compiled_obligations, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.extension_selection, … +67 more (graph.md)
 - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
 - in: Loaded Model and query identifiers.
 - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows. Stable display iteration preserves live rows and equal-ID order.
@@ -2708,7 +2707,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_queries.py
 - uses: (none)
-- used_by: api.graph_paths, check.admission, check.applicability, check.branches, check.catalogue, check.decisions, check.derivation_souffle, check.needs_round_trip, check.population_structure, check.question_rules, check.run_record, check.universe, … +32 more (graph.md)
+- used_by: agent.tool_gate, api.graph_paths, check.admission, check.applicability, check.branches, check.catalogue, check.decisions, check.derivation_souffle, check.needs_round_trip, check.population_structure, check.question_rules, check.run_record, … +33 more (graph.md)
 - tests: tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py
 - notes: Both accepted variant names currently use strict inheritance semantics; callers still select their variant explicitly.
 
@@ -3047,7 +3046,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: codegen.service, exp.command, export.verification, extract.flatten_service, extract.service, fidelity.doccheck, fidelity.service, infra.output, review.command
 - tests: tests/test_report_json.py, tests/test_transition_report.py, tests/test_rof1_projected_text.py, tests/test_rof2_projected_text.py, tests/test_extraction_feedback.py
 - notes: Projected text is rendered from the projected payload only: for an active redaction policy on check, validate, walks, `check --admission` and verify, and for temporal terms on check, validate and walks (temporal admission and verify are not projected and print plain text); the plain routes share the same row renderers (render_check_rows, render_transition_rows) and the one extraction_line. _print_projected_text is a dispatcher kept for the historical binding. The module also delegates live assurance construction and receipt preparation through _live_assurance; it is not only a string formatter.
-- reread: 2026-12-23, trace-audit phase 1: validate --trace prints the trace rules digest.
+- reread: 2026-12-23, trace-audit phase 2: the TRACE section also lists each trace rule in words; other text is unchanged.
 
 
 ### semantics.ground_atoms
@@ -3245,7 +3244,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### model.trace_rules
 - does: Check operation results and trace rules of a version 7 model, and refuse such a model in every reader that does not support them [trace_issues, refuse_traced, refuse_trace_document].
-- verbs: TraceModel, trace_rules_digest, refuse_trace_document, refuse_traced, untraced_fields, trace_issues, result_fields, variable, operation results, trace rules, session rules, version 7
+- verbs: rule_sentence, trace rule in words, TraceModel, trace_rules_digest, refuse_trace_document, refuse_traced, untraced_fields, trace_issues, result_fields, variable, operation results, trace rules, session rules, version 7
 - in: Parsed model document
 - out: Validation issues, or TraceModelUnsupportedError holding the loaded TraceModel
 - status: canonical
@@ -3263,10 +3262,11 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Report 18 with the walk report inside, or the trace block alone, or the findings of one event
 - status: canonical
 - modules: src/gnd/trace.py, src/gnd/trace_log.py, src/gnd/trace_rules.py, src/gnd/trace_service.py
-- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.ground_atoms, semantics.transitions
+- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.ground_atoms, semantics.transitions
 - used_by: agent.tool_gate, cli.api, cli.checking_command
 - tests: tests/test_trace_audit.py, tests/test_trace_rules.py
 - notes: Reuses semantics.transitions for every state check; a call that failed or is unsettled is judged without its effects. gnd.trace is the public module.
+- reread: 2026-12-23, trace-audit phase 2: an uncovered fact type is known again once a call removes every match; the entry still holds.
 
 
 ### semantics.transitions
@@ -3342,12 +3342,12 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### infra.exact_numbers
 
-- does: Validate and canonicalize bounded native Decimal and Rational values.
-- verbs: validate, check
+- does: Validate and canonicalize bounded native Decimal and Rational values; normalized gives one spelling and leaves any other value.
+- verbs: validate, check, normalized, one spelling
 - status: canonical
 - modules: src/gnd/exact_numbers.py
 - uses: (none)
-- used_by: check.derivation_duckdb, check.population_structure, check.question_rules, evolve.consolidation, model.growth_row_repair, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, … +2 more (graph.md)
+- used_by: check.derivation_duckdb, check.population_structure, check.question_rules, evolve.consolidation, model.growth_row_repair, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, … +3 more (graph.md)
 - tests: tests/test_exact_numeric_aggregates_phase2.py
 
 ### infra.graphs
@@ -4390,7 +4390,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: allow, block or undecided with rule names; the outcome of a dispatched call; the history as a call log
 - status: experimental
 - modules: src/gnd/gate.py, src/gnd/gate_checker.py, src/gnd/examples/gated_agent/airline.py
-- uses: cli.api, infra.artifacts, infra.input_policy, model.loading, model.population_loading, model.scalar_identity, model.trace_rules, semantics.trace, semantics.transitions
+- uses: cli.api, infra.artifacts, infra.input_policy, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.trace, semantics.transitions
 - used_by: (none)
 - tests: tests/test_gate_journal.py, tests/test_runtime_monitor.py
 - notes: gate_checker is the only place that reaches the trace checker. test_gate_journal uses a test double, test_runtime_monitor the real checker. Not independently reviewed.

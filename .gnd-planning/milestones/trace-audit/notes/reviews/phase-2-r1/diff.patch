@@ -1,0 +1,3015 @@
+diff --git a/.gnd-planning/milestones/trace-audit/evidence/phase-2/dynamic-query-successor.json b/.gnd-planning/milestones/trace-audit/evidence/phase-2/dynamic-query-successor.json
+new file mode 100644
+index 00000000..fe4f8d79
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-audit/evidence/phase-2/dynamic-query-successor.json
+@@ -0,0 +1,894 @@
++{
++ "schema_version": 1,
++ "reason": "trace-audit phase-2: call logs, trace rules and the refusal of trace models",
++ "predecessor": ".gnd-planning/milestones/trace-audit/evidence/phase-1/dynamic-query-successor.json",
++ "predecessor_sha256": "c111a119b0ac1a2699906cf09672a026d3131e6b0a08cbfaa224d48ac90f1bb2",
++ "removed": [
++  [
++   "src/gnd/trace_service.py",
++   "_trace_block",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_service.py",
++   "_trace_block",
++   "list[dict[str, Any]]",
++   1
++  ]
++ ],
++ "added": [
++  [
++   "src/gnd/trace_log.py",
++   "CallLog",
++   "set[str]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "<module>",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_Obligation",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_Why",
++   "list[Call]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_Why",
++   "list[Entry]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_Why",
++   "list[str]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "Callable[[], None]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "Callable[[dict[str, Any], Call], Entry]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "dict[Any, dict[str, _Obligation]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "dict[Any, list[Call]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "dict[str, Any]",
++   2
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "dict[str, Callable[[dict[str, Any], Call], Entry]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "dict[str, _Obligation]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "dict[str, set[Any]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "dict[str, set[tuple[str, ...]]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "dict[tuple[str, str, Any], list[Call]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "dict[tuple[str, str, Any], list[dict[str, Any]]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "dict[tuple[str, str], _Obligation]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "list[Call]",
++   2
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "list[Entry]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "list[dict[str, Any]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "list[tuple[str, str]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "self._compared[part['op']]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "self.listed[fact_type]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "self.start[fact_type, role, identity_key(value)]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "set[Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "set[tuple[str, ...]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "tuple[str, ...]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "tuple[str, str, Any]",
++   2
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "__init__",
++   "tuple[str, str]",
++   2
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_applies",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_applies",
++   "call.bindings[name]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_by_call",
++   "dict[str, list[str]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_by_call",
++   "list[Entry]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_by_call",
++   "list[str]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_by_call",
++   "list[tuple[str, str]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_by_call",
++   "tuple[str, str]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_changes",
++   "Iterator[tuple[str, str, dict[str, Any]]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_changes",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_changes",
++   "effect[kind]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_changes",
++   "tuple[str, str, dict[str, Any]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_close",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_close",
++   "self._waiting[key]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_current",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_current",
++   "list[Call]",
++   2
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_current",
++   "list[Entry]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_current",
++   "list[dict[str, Any]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_current",
++   "tuple[bool | None, list[Call]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_decide",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_decide",
++   "self._judges[rule['type']]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_finding",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_finding",
++   "calls[call_id]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_index",
++   "call.bindings[name]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_index",
++   "tuple[Any, ...]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_index",
++   "tuple[str, ...]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_invalidated",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_judge_earlier",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_judge_earlier",
++   "list[Call]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_judge_earlier",
++   "tuple[int, str, list[Call]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_judge_later_at_end",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_judge_later_at_end",
++   "tuple[Call, _Why]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_judge_state",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_key",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_key",
++   "tuple[Any, ...]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_leaves",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_matching",
++   "Iterator[Call]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_matching",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_matching",
++   "self._calls.get((part['op'], names, _wanted(part, trigger)), [])",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_message",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_message",
++   "_CAUSES[found['cause']]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_message",
++   "_REASONS[found['reason_code']]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_of",
++   "Iterator[Call]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_of",
++   "self._calls.get((operation, (), ()), [])",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_one",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_one",
++   "list[Call]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_one",
++   "list[tuple[Call, bool]]",
++   2
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_one",
++   "tuple[Call, bool]",
++   2
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_one",
++   "tuple[bool | None, list[Call]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_ordered",
++   "list[Entry]",
++   2
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_parts",
++   "Iterator[dict[str, Any]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_parts",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_parts",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_parts",
++   "rule.get(key)",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_parts",
++   "rule[key]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_pending",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_preview",
++   "dict[str, list[Entry]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_preview",
++   "list[Entry]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_report",
++   "dict[str, list[Entry]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_report",
++   "list[Entry]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_report",
++   "place[row[0]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_report",
++   "self._rank[row[1]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_resolve",
++   "call.bindings[name]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_resolve",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_resolve",
++   "self._waiting.get((str(rule['id']), number, named), {})",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_result",
++   "(call.result or {}).get(name, _ABSENT)",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_result",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_result",
++   "list[str]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_sent",
++   "self._calls[_index(call, names)]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_sent",
++   "self._compared.get(str(call.operation['id']), ())",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_sent",
++   "self._waiting[key]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_starting",
++   "Iterator[dict[str, Any]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_starting",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_starting",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_starting",
++   "self.start.get((fact_type, role, identity_key(value)), [])",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_take",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_tests",
++   "dict[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_tests",
++   "list[Call]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_tests",
++   "tuple[int, str, list[Call]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_touching",
++   "Iterator[Call]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_touching",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_value",
++   "((source.result if source is not None else None) or {}).get(name, _ABSENT)",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_value",
++   "trigger.bindings[name]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_waits",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_waits",
++   "list[Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_wanted",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_wanted",
++   "part['match'][name]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "_wanted",
++   "tuple[Any, ...]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "add",
++   "Iterable[Call]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "add",
++   "Iterable[Entry]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "holds",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "holds",
++   "list[Call]",
++   2
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "holds",
++   "self.listed[fact_type]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "holds",
++   "self.roles[fact_type]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "holds",
++   "tuple[bool | None, list[Call]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "named",
++   "list[Call]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "named",
++   "list[list[Call]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "named",
++   "roles[role]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "named",
++   "self.writes.get((fact_type, role, key), [])",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "pending",
++   "list[Entry]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "place",
++   "self._log.calls.get(entry['about'])",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "place",
++   "self._rank[entry['rule']]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "place",
++   "tuple[float, int]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "preview",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "preview",
++   "dict[str, list[Entry]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "preview",
++   "list[Entry]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "record",
++   "Mapping[str, Any]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "record",
++   "dict[str, list[Entry]]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "record",
++   "list[Entry]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "record",
++   "self._findings[found:]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "record",
++   "self._not_applicable[skipped:]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "wrote",
++   "roles[role]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "wrote",
++   "self.roles[fact_type]",
++   1
++  ],
++  [
++   "src/gnd/trace_rules.py",
++   "wrote",
++   "self.writes[key]",
++   1
++  ],
++  [
++   "src/gnd/trace_service.py",
++   "check_trace",
++   "Mapping[str, Any]",
++   2
++  ],
++  [
++   "src/gnd/trace_service.py",
++   "check_trace",
++   "dict[str, Any]",
++   1
++  ]
++ ],
++ "result_distinct_rows": 10554,
++ "result_occurrences": 13038
++}
+diff --git a/.gnd-planning/milestones/trace-audit/evidence/phase-2/source-successors.json b/.gnd-planning/milestones/trace-audit/evidence/phase-2/source-successors.json
+new file mode 100644
+index 00000000..1620e942
+--- /dev/null
++++ b/.gnd-planning/milestones/trace-audit/evidence/phase-2/source-successors.json
+@@ -0,0 +1,21 @@
++{
++ "schema_version": 1,
++ "reason": "trace-audit phase-2",
++ "predecessor": ".gnd-planning/milestones/compiled-snapshot-obligations/evidence/CI/source-successors.json",
++ "predecessor_sha256": "bc74b5b0b46fcef779c3d7e8b6247013801174f0478db4667f1a8b549411a7fa",
++ "successors": [
++  {
++   "kind": "RF5",
++   "old": "gnd.cli",
++   "name": "_print_trace",
++   "home": "gnd.output",
++   "reason": "gnd validate --trace prints each trace rule in words.",
++   "before": {
++    "algorithm_sha256": "135820a4d4ab37cf68e058133fa61ee50f24d35aef673d5afebb4056520e821e"
++   },
++   "after": {
++    "algorithm_sha256": "e93acb6c3b0f083e5f79ccde6ae2f7e09231a59d79707059ed7159bd50c39f5f"
++   }
++  }
++ ]
++}
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index c81dfebd..55eb1558 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -3047,7 +3047,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - used_by: codegen.service, exp.command, export.verification, extract.flatten_service, extract.service, fidelity.doccheck, fidelity.service, infra.output, review.command
+ - tests: tests/test_report_json.py, tests/test_transition_report.py, tests/test_rof1_projected_text.py, tests/test_rof2_projected_text.py, tests/test_extraction_feedback.py
+ - notes: Projected text is rendered from the projected payload only: for an active redaction policy on check, validate, walks, `check --admission` and verify, and for temporal terms on check, validate and walks (temporal admission and verify are not projected and print plain text); the plain routes share the same row renderers (render_check_rows, render_transition_rows) and the one extraction_line. _print_projected_text is a dispatcher kept for the historical binding. The module also delegates live assurance construction and receipt preparation through _live_assurance; it is not only a string formatter.
+-- reread: 2026-12-23, trace-audit phase 1: validate --trace prints the trace rules digest.
++- reread: 2026-12-23, trace-audit phase 2: the TRACE section also lists each trace rule in words; other text is unchanged.
+ 
+ 
+ ### semantics.ground_atoms
+@@ -3056,7 +3056,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/patterns.py
+ - uses: (none)
+-- used_by: semantics.transitions
++- used_by: semantics.trace, semantics.transitions
+ - tests: tests/test_transition_report.py, tests/test_public_transition_contract.py
+ - notes: No package imports; the transition caller chooses the fact-type row list and injects value identity.
+ 
+@@ -3245,7 +3245,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### model.trace_rules
+ - does: Check operation results and trace rules of a version 7 model, and refuse such a model in every reader that does not support them [trace_issues, refuse_traced, refuse_trace_document].
+-- verbs: TraceModel, trace_rules_digest, refuse_trace_document, refuse_traced, untraced_fields, trace_issues, result_fields, variable, operation results, trace rules, session rules, version 7
++- verbs: rule_sentence, trace rule in words, TraceModel, trace_rules_digest, refuse_trace_document, refuse_traced, untraced_fields, trace_issues, result_fields, variable, operation results, trace rules, session rules, version 7
+ - in: Parsed model document
+ - out: Validation issues, or TraceModelUnsupportedError holding the loaded TraceModel
+ - status: canonical
+@@ -3257,16 +3257,17 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### semantics.trace
+-- does: Read a call log, check its state and build report 18 [run_call_log, read_log, CallLog].
+-- verbs: load_trace_model, load_trace_population, accepting, run_call_log, is_call_log, trace_lines, read_log, coverage_issues, CallLog, Call, log_digest, call_digest, call log, tool calls, session, outcome, unsettled call
++- does: Read a call log, check its state, judge the trace rules and build report 18 [run_call_log, read_log, CallLog, TraceSession].
++- verbs: load_trace_model, load_trace_population, check_trace, TraceSession, record, preview, pending, accepting, run_call_log, is_call_log, trace_lines, read_log, refuse_unsupported, coverage_issues, rules over several calls, earlier call, later call, runtime gate, CallLog, Call, log_digest, call_digest, call log, tool calls, session, outcome, unsettled call
+ - in: Model with or without trace rules, starting population, steps_schema 2 document, optional proposed call
+-- out: Report 18 with the walk report inside
++- out: Report 18 with the walk report inside, or the trace block alone, or the findings of one event
+ - status: canonical
+-- modules: src/gnd/trace.py, src/gnd/trace_log.py, src/gnd/trace_service.py
+-- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.transitions
++- modules: src/gnd/trace.py, src/gnd/trace_log.py, src/gnd/trace_rules.py, src/gnd/trace_service.py
++- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.ground_atoms, semantics.transitions
+ - used_by: cli.api, cli.checking_command
+-- tests: tests/test_trace_audit.py
++- tests: tests/test_trace_audit.py, tests/test_trace_rules.py
+ - notes: Reuses semantics.transitions for every state check; a call that failed or is unsettled is judged without its effects. gnd.trace is the public module.
++- reread: 2026-12-23, trace-audit phase 2: an uncovered fact type is known again once a call removes every match; the entry still holds.
+ 
+ 
+ ### semantics.transitions
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index 7e3d51e9..bf5fcd69 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -5963,7 +5963,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### semantics.ground_atoms
+ - uses: (none)
+-- used_by: semantics.transitions
++- used_by: semantics.trace, semantics.transitions
+ 
+ ### semantics.indexed_rows
+ - uses: semantics.snapshot_ir, semantics.snapshot_spec
+@@ -6119,7 +6119,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/temporal_guarded.py -> src/gnd/semantic_spec.py`
+ 
+ ### semantics.trace
+-- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.transitions
++- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.ground_atoms, semantics.transitions
+ - used_by: cli.api, cli.checking_command
+ 
+ #### semantics.trace -> check.branches
+@@ -6129,6 +6129,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/trace_log.py -> src/gnd/popvalidate.py`
+ 
+ #### semantics.trace -> check.service
++- `src/gnd/trace_rules.py -> src/gnd/checking_service.py`
+ - `src/gnd/trace_service.py -> src/gnd/checking_service.py`
+ 
+ #### semantics.trace -> check.universe
+@@ -6155,6 +6156,7 @@ Generated by `scripts/components_index.py`.
+ 
+ #### semantics.trace -> model.document
+ - `src/gnd/trace_log.py -> src/gnd/documents.py`
++- `src/gnd/trace_rules.py -> src/gnd/documents.py`
+ - `src/gnd/trace_service.py -> src/gnd/documents.py`
+ 
+ #### semantics.trace -> model.loading
+@@ -6163,21 +6165,28 @@ Generated by `scripts/components_index.py`.
+ 
+ #### semantics.trace -> model.population_loading
+ - `src/gnd/trace_log.py -> src/gnd/population.py`
++- `src/gnd/trace_rules.py -> src/gnd/population.py`
+ - `src/gnd/trace_service.py -> src/gnd/population.py`
+ 
+ #### semantics.trace -> model.query_index
+ - `src/gnd/trace_log.py -> src/gnd/model_index.py`
++- `src/gnd/trace_rules.py -> src/gnd/model_index.py`
+ 
+ #### semantics.trace -> model.reference_resolution
+ - `src/gnd/trace_log.py -> src/gnd/model_queries.py`
+ 
+ #### semantics.trace -> model.scalar_identity
+ - `src/gnd/trace_log.py -> src/gnd/values.py`
++- `src/gnd/trace_rules.py -> src/gnd/values.py`
+ 
+ #### semantics.trace -> model.trace_rules
+ - `src/gnd/trace_log.py -> src/gnd/model/_trace.py`
++- `src/gnd/trace_rules.py -> src/gnd/model/_trace.py`
+ - `src/gnd/trace_service.py -> src/gnd/model/_trace.py`
+ 
++#### semantics.trace -> semantics.ground_atoms
++- `src/gnd/trace_rules.py -> src/gnd/patterns.py`
++
+ #### semantics.trace -> semantics.transitions
+ - `src/gnd/trace_log.py -> src/gnd/transition.py`
+ - `src/gnd/trace_service.py -> src/gnd/transition.py`
+diff --git a/dev/components/modules/_root.md b/dev/components/modules/_root.md
+index 12ecb0fb..07871e3f 100644
+--- a/dev/components/modules/_root.md
++++ b/dev/components/modules/_root.md
+@@ -1072,11 +1072,11 @@ Components: infra.text_output
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `print_baseline(block) -> None` | function | 240 | The ``--baseline`` summary, with the warning for keys that move when rules are inserted. |
+-| `print_vacuous_acceptance(payload) -> None` | function | 256 | The ``--allow-vacuous`` closing line, when the option accepted a vacuous rule. |
+-| `render_check_rows(payload, declared, *, show_reason) -> list[str]` | function | 334 | The check layout from a payload's rows: the one home of this text. |
+-| `render_transition_rows(block, *, post, show_reason) -> list[str]` | function | 514 | The walk layout from a ``transition`` block's rows: the one home of this text. |
+-| `extraction_line(extraction) -> str` | function | 575 | ``EXTRACTION: state=<state>[ (<reason>)]``: the one home of verify's extraction line. |
++| `print_baseline(block) -> None` | function | 246 | The ``--baseline`` summary, with the warning for keys that move when rules are inserted. |
++| `print_vacuous_acceptance(payload) -> None` | function | 262 | The ``--allow-vacuous`` closing line, when the option accepted a vacuous rule. |
++| `render_check_rows(payload, declared, *, show_reason) -> list[str]` | function | 340 | The check layout from a payload's rows: the one home of this text. |
++| `render_transition_rows(block, *, post, show_reason) -> list[str]` | function | 520 | The walk layout from a ``transition`` block's rows: the one home of this text. |
++| `extraction_line(extraction) -> str` | function | 581 | ``EXTRACTION: state=<state>[ (<reason>)]``: the one home of verify's extraction line. |
+ 
+ ## gnd.patterns — `src/gnd/patterns.py`
+ Components: semantics.ground_atoms
+@@ -1759,7 +1759,7 @@ Closed exact scalar-term language shared by derivations and guarded rules.
+ 
+ ## gnd.trace — `src/gnd/trace.py`
+ Components: semantics.trace
+-Call logs and trace rules: load the policy, load the start state, name a log by digest.
++Call logs and trace rules: load the policy and the start state, judge a log or a session.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+@@ -1774,22 +1774,34 @@ The call log: a steps document with ``steps_schema: 2``.
+ | `call_digest(op, bindings) -> str` | function | 45 | ``sha256:`` over the canonical JSON of one operation and its arguments. |
+ | `json_copy(value, path) -> Any` | function | 130 | A private copy made of plain JSON values, so later changes by the caller do not reach it. |
+ | `Call` | class | 147 | One call and what the log says about it so far. |
+-| `Call.writes(self) -> bool` | method | 162 | (no docstring) |
+-| `Call.settled(self) -> bool` | method | 166 | (no docstring) |
+-| `Call.effects(self) -> str` | method | 170 | (no docstring) |
+-| `Call.needs_state(self) -> bool` | method | 180 | (no docstring) |
+-| `CallLog` | class | 185 | The calls of one session, built event by event. |
+-| `CallLog.state_known(self) -> bool` | method | 203 | Whether a call sent now would start from a known state. |
+-| `CallLog.check_order(self, event, path) -> Iterator[TraceIssue]` | method | 209 | (no docstring) |
+-| `CallLog.check_arguments(self, event, path) -> list[TraceIssue]` | method | 230 | (no docstring) |
+-| `CallLog.check_result(self, event, path) -> Iterator[TraceIssue]` | method | 239 | (no docstring) |
+-| `CallLog.apply(self, event) -> Call \| None` | method | 274 | Take one checked event and return the call it is about. |
+-| `CallLog.propose(self, proposed) -> Call` | method | 300 | The call this would be if it were sent now. The log does not change. |
+-| `CallLog.record(self, event) -> Call \| None` | method | 314 | Check and take one event. A refused event leaves the log unchanged. |
+-| `CallLog.session(self) -> str` | method | 328 | (no docstring) |
+-| `CallLog.state_summary(self) -> dict[str, Any]` | method | 331 | Whether every logged call was judged and every effect is known. |
+-| `read_log(document, model, rules, pre_path) -> CallLog` | function | 348 | A legal log, or ``TraceLogError`` with the first group of issues in full. |
+-| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 389 | Inputs that the state checks would read as absent although nobody claimed so. |
++| `Call.writes(self) -> bool` | method | 166 | (no docstring) |
++| `Call.settled(self) -> bool` | method | 170 | (no docstring) |
++| `Call.effects(self) -> str` | method | 174 | (no docstring) |
++| `Call.needs_state(self) -> bool` | method | 184 | (no docstring) |
++| `CallLog` | class | 189 | The calls of one session, built event by event. |
++| `CallLog.state_known(self) -> bool` | method | 208 | Whether a call sent now would start from a known state. |
++| `CallLog.check_order(self, event, path) -> Iterator[TraceIssue]` | method | 214 | (no docstring) |
++| `CallLog.check_arguments(self, event, path) -> list[TraceIssue]` | method | 235 | (no docstring) |
++| `CallLog.check_result(self, event, path) -> Iterator[TraceIssue]` | method | 244 | (no docstring) |
++| `CallLog.apply(self, event) -> Call \| None` | method | 279 | Take one checked event and return the call it is about. |
++| `CallLog.propose(self, proposed) -> Call` | method | 309 | The call this would be if it were sent now. The log does not change. |
++| `CallLog.record(self, event) -> Call \| None` | method | 323 | Check and take one event. A refused event leaves the log unchanged. |
++| `CallLog.session(self) -> str` | method | 337 | (no docstring) |
++| `CallLog.state_summary(self) -> dict[str, Any]` | method | 340 | Whether every logged call was judged and every effect is known. |
++| `refuse_unsupported(model) -> None` | function | 357 | (no docstring) |
++| `read_log(document, model, rules, pre_path) -> CallLog` | function | 364 | A legal log, or ``TraceLogError`` with the first group of issues in full. |
++| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 405 | Inputs that the state checks would read as absent although nobody claimed so. |
++
++## gnd.trace_rules — `src/gnd/trace_rules.py`
++Components: semantics.trace
++Judge trace rules, one event at a time.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `TraceSession` | class | 199 | The trace rules of one session. It gives answers, not permissions, and it is not thread-safe. |
++| `TraceSession.pending(self) -> list[Entry]` | method | 242 | What is outstanding now. |
++| `TraceSession.preview(self, proposed) -> dict[str, list[Entry]]` | method | 246 | The answers about a call that has not been sent. Nothing is recorded. |
++| `TraceSession.record(self, event) -> dict[str, list[Entry]]` | method | 254 | Take one event and return what it decided. A refused event changes nothing. |
+ 
+ ## gnd.trace_service — `src/gnd/trace_service.py`
+ Components: semantics.trace
+@@ -1797,12 +1809,13 @@ Check a call log: read it, replay the state checks and build report 18.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `load_trace_model(path) -> TraceModel` | function | 54 | Load a model of any version for a caller that evaluates trace rules. |
+-| `load_trace_population(policy, path) -> Population` | function | 64 | Load a population for a trace model. |
+-| `is_call_log(document) -> bool` | function | 69 | (no docstring) |
+-| `accepting(run, model_input, *, judges) -> _RunResult` | function | 73 | ``run(model)`` for a command that supports trace models. |
+-| `run_call_log(model_input, pre_input, steps_input, post_input, *, proposed, unredacted, pre_receipt)…` | function | 186 | Check one call log. ``steps_input`` is a path or a parsed document. |
+-| `trace_lines(trace) -> list[str]` | function | 312 | The text form of the ``trace`` block. |
++| `load_trace_model(path) -> TraceModel` | function | 56 | Load a model of any version for a caller that evaluates trace rules. |
++| `load_trace_population(policy, path) -> Population` | function | 66 | Load a population for a trace model. |
++| `is_call_log(document) -> bool` | function | 71 | (no docstring) |
++| `accepting(run, model_input, *, judges) -> _RunResult` | function | 75 | ``run(model)`` for a command that supports trace models. |
++| `run_call_log(model_input, pre_input, steps_input, post_input, *, proposed, unredacted, pre_receipt)…` | function | 188 | Check one call log. ``steps_input`` is a path or a parsed document. |
++| `check_trace(policy, pre, log, *, proposed, max_work) -> dict[str, Any]` | function | 309 | Judge the trace rules of one call log and nothing else: no precondition, no snapshot rule. |
++| `trace_lines(trace) -> list[str]` | function | 327 | The text form of the ``trace`` block. |
+ 
+ ## gnd.transition — `src/gnd/transition.py`
+ Components: semantics.transitions
+diff --git a/dev/components/modules/model.md b/dev/components/modules/model.md
+index 86634b6c..f613f8e1 100644
+--- a/dev/components/modules/model.md
++++ b/dev/components/modules/model.md
+@@ -125,18 +125,19 @@ Operation results and trace rules, model version 7.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `TraceModel` | class | 21 | A loaded model together with its trace rules. Deliberately not a ``Model``: |
+-| `TraceModel.model_id(self) -> str \| None` | method | 32 | (no docstring) |
+-| `TraceModel.version(self) -> int` | method | 36 | (no docstring) |
+-| `TraceModel.trace_rules(self) -> list[dict[str, Any]]` | method | 40 | A copy of the rules, as authored. |
+-| `TraceModel.declared_operations(self) -> list[dict[str, Any]]` | method | 45 | ``id`` of every operation, and whether it declares ``effects`` and ``preconditions``. |
+-| `trace_rules_digest(rules) -> str` | function | 58 | The digest of exactly the ``trace_rules`` section, like ``operations_digest``. |
+-| `refuse_trace_document(document) -> None` | function | 86 | Refuse a parsed model document that needs trace support. For tools that |
+-| `untraced_fields(document) -> dict[str, Any]` | function | 94 | (no docstring) |
+-| `refuse_traced(document, model) -> Any` | function | 98 | ``model``, unless the document needs trace support. |
+-| `result_fields(operation) -> dict[str, dict[str, Any]]` | function | 109 | (no docstring) |
+-| `variable(term) -> tuple[str, str] \| None` | function | 113 | ``("result", name)`` for ``$result.name``, ``("parameter", name)`` for |
+-| `trace_issues(doc) -> list[ValidationIssue]` | function | 303 | Semantic issues of the version 7 sections; empty for any other document. |
++| `TraceModel` | class | 22 | A loaded model together with its trace rules. Deliberately not a ``Model``: |
++| `TraceModel.model_id(self) -> str \| None` | method | 33 | (no docstring) |
++| `TraceModel.version(self) -> int` | method | 37 | (no docstring) |
++| `TraceModel.trace_rules(self) -> list[dict[str, Any]]` | method | 41 | A copy of the rules, as authored. |
++| `TraceModel.declared_operations(self) -> list[dict[str, Any]]` | method | 46 | ``id`` of every operation, and whether it declares ``effects`` and ``preconditions``. |
++| `trace_rules_digest(rules) -> str` | function | 59 | The digest of exactly the ``trace_rules`` section, like ``operations_digest``. |
++| `refuse_trace_document(document) -> None` | function | 87 | Refuse a parsed model document that needs trace support. For tools that |
++| `untraced_fields(document) -> dict[str, Any]` | function | 95 | (no docstring) |
++| `refuse_traced(document, model) -> Any` | function | 99 | ``model``, unless the document needs trace support. |
++| `rule_sentence(rule) -> str` | function | 107 | One trace rule in words. Names and literals come from the rule as authored. |
++| `result_fields(operation) -> dict[str, dict[str, Any]]` | function | 149 | (no docstring) |
++| `variable(term) -> tuple[str, str] \| None` | function | 153 | ``("result", name)`` for ``$result.name``, ``("parameter", name)`` for |
++| `trace_issues(doc) -> list[ValidationIssue]` | function | 343 | Semantic issues of the version 7 sections; empty for any other document. |
+ 
+ ## gnd.model._unattended — `src/gnd/model/_unattended.py`
+ Components: model.validation
+diff --git a/src/gnd/model/_trace.py b/src/gnd/model/_trace.py
+index 98f46649..a61e6f5a 100644
+--- a/src/gnd/model/_trace.py
++++ b/src/gnd/model/_trace.py
+@@ -7,6 +7,7 @@ the contract; ``representation-format.md`` documents the format.
+ """
+ from __future__ import annotations
+ 
++import json
+ from collections.abc import Iterator, Mapping
+ from copy import deepcopy
+ from typing import Any
+@@ -103,6 +104,45 @@ def refuse_traced(document: Mapping[str, Any], model: Any) -> Any:
+     return model
+ 
+ 
++def rule_sentence(rule: Mapping[str, Any]) -> str:
++    """One trace rule in words. Names and literals come from the rule as authored."""
++    trigger = f"'{rule['when']['op']}'"
++
++    def term(value: Any, source: str) -> str:
++        found = variable(value)
++        if found is None:
++            return json.dumps(value, ensure_ascii=False)
++        kind, name = found
++        return f"the {name} that {source} returned" if kind == "result" else f"the {name} of that {trigger}"
++
++    def call(part: Mapping[str, Any], *, returns: str = "that returned") -> str:
++        text = f"'{part['op']}' with " + " and ".join(
++            f"{name} = {term(value, '')}" for name, value in part["match"].items())
++        results = [f"{name} = {term(value, '')}" if not isinstance(value, dict)
++                   else f"{'an empty' if value['empty'] else 'a non-empty'} {name}"
++                   for name, value in (part.get("result") or {}).items()]
++        return text + (f" {returns} " + " and ".join(results) if results else "")
++
++    def facts(atoms: list[dict[str, Any]], source: str) -> str:
++        return " and ".join(f"{atom['fact_type']}({', '.join(f'{role} = {term(value, source)}' for role, value in atom['bind'].items())})"
++                            for atom in atoms)
++
++    def ends(parts: list[dict[str, Any]], none: str, some: str) -> str:
++        return f" {some}: a later " + ", or a later ".join(map(call, parts)) + "." if parts else f" {none}"
++
++    chosen = " and ".join(f"{name} = {term(value, '')}" for name, value in (rule["when"].get("match") or {}).items())
++    each = trigger + (f" with {chosen}" if chosen else "")
++    if rule["type"] == "requires-earlier":
++        part = rule["earlier"]
++        still = f", and this must hold when {trigger} is sent: {facts(part['current'], 'it')}" if "current" in part else ""
++        return (f"Each {each} needs an earlier {call(part)}{still}."
++                + ends(rule["invalidated_by"], "No later call ends this evidence.", "This ends the evidence"))
++    if rule["type"] == "requires-later":
++        return (f"Each {each} that succeeds needs a later {call(rule['later'])}."
++                + ends(rule["released_by"], "Nothing else ends this duty.", "This also ends the duty"))
++    return f"The result of each {each} must agree with the state before it: {facts(rule['current'], 'it')}."
++
++
+ # --- semantic checks --------------------------------------------------------- #
+ 
+ 
+diff --git a/src/gnd/output.py b/src/gnd/output.py
+index 7b57c654..1f1d62e2 100644
+--- a/src/gnd/output.py
++++ b/src/gnd/output.py
+@@ -14,7 +14,7 @@ from gnd import transition, verbalize
+ from gnd.checker import CheckReport
+ from gnd.checker import band as checker_band
+ from gnd.model import Model, ValidationIssue, derivation_classifications
+-from gnd.model._trace import trace_rules_digest
++from gnd.model._trace import rule_sentence, trace_rules_digest
+ 
+ 
+ def _print_issues(issues: list[ValidationIssue]) -> None:
+@@ -96,6 +96,12 @@ def _print_trace(model: Model, model_path: str, trace_rules: Sequence[Any] = ())
+     print(f"  operations_digest {transition.operations_digest(model.operations)}")
+     print(f"  trace_rules_digest {trace_rules_digest(list(trace_rules))}")
+ 
++    if trace_rules:
++        print("TRACE RULES")
++        for rule in trace_rules:
++            print(f"  [{rule['modality']}] {verbalize.path_segment(str(rule['id']))}: "
++                  f"{verbalize.line_text(rule_sentence(rule))}")
++
+     print("COMPILED OBLIGATIONS")
+     print("  Eligible standing subsets: snapshots check these only with --compiled-operations.")
+     print("  Step preconditions, dynamic rules and frames still require a walk.")
+diff --git a/src/gnd/trace.py b/src/gnd/trace.py
+index fd14d26d..43ddf638 100644
+--- a/src/gnd/trace.py
++++ b/src/gnd/trace.py
+@@ -1,5 +1,6 @@
+-"""Call logs and trace rules: load the policy, load the start state, name a log by digest."""
++"""Call logs and trace rules: load the policy and the start state, judge a log or a session."""
+ from gnd.trace_log import call_digest, log_digest
+-from gnd.trace_service import load_trace_model, load_trace_population
++from gnd.trace_rules import TraceSession
++from gnd.trace_service import check_trace, load_trace_model, load_trace_population
+ 
+-__all__ = ["call_digest", "load_trace_model", "load_trace_population", "log_digest"]
++__all__ = ["TraceSession", "call_digest", "check_trace", "load_trace_model", "load_trace_population", "log_digest"]
+diff --git a/src/gnd/trace_log.py b/src/gnd/trace_log.py
+index c9a6d372..fcd7c404 100644
+--- a/src/gnd/trace_log.py
++++ b/src/gnd/trace_log.py
+@@ -157,6 +157,10 @@ class Call:
+     #: The order of this call and another write is not known, for good.
+     order_unknown: bool = False
+     applied: bool = False
++    #: The event that settled this call.
++    settled_at: int | None = None
++    #: Every earlier call was settled when this one was sent.
++    quiet: bool = True
+ 
+     @property
+     def writes(self) -> bool:
+@@ -194,6 +198,7 @@ class CallLog:
+     #: Two writes overlapped, so no later state is known.
+     order_lost: bool = False
+     _open_writes: set[str] = field(default_factory=set)
++    _unsettled: set[str] = field(default_factory=set)
+     _operations: dict[str, dict[str, Any]] = field(default_factory=dict)
+ 
+     def __post_init__(self) -> None:
+@@ -282,6 +287,9 @@ class CallLog:
+         call = self.calls[event["call_id"]]
+         call.status = event["status"]
+         call.result = event.get("result")
++        if call.settled:
++            call.settled_at = self.events
++            self._unsettled.discard(call.call_id)
+         if call.settled and call.call_id in self._open_writes:
+             self._open_writes.discard(call.call_id)
+             call.applied = call.status == "succeeded" and not self.order_lost and self.history == "complete"
+@@ -289,7 +297,8 @@ class CallLog:
+ 
+     def _open(self, event: Mapping[str, Any]) -> Call:
+         call = Call(event["call_id"], self.events, self._operations.get(event["op"], {}),
+-                    dict(event["bindings"]), start_known=self.state_known)
++                    dict(event["bindings"]), start_known=self.state_known, quiet=not self._unsettled)
++        self._unsettled.add(call.call_id)
+         if call.writes:
+             self.order_lost = self.order_lost or bool(self._open_writes)
+             self._open_writes.add(call.call_id)
+@@ -345,6 +354,13 @@ class CallLog:
+         return {"complete": True, "reason_code": None, "about": None}
+ 
+ 
++def refuse_unsupported(model: Model) -> None:
++    if model.reference_populations:
++        raise TraceLogError([TraceIssue(
++            path="$.reference_populations", rule_id="trace:unsupported-section",
++            message="a call log cannot be checked against a model with reference populations")])
++
++
+ def read_log(document: Any, model: Model, rules: list[dict[str, Any]], pre_path: str | None) -> CallLog:
+     """A legal log, or ``TraceLogError`` with the first group of issues in full.
+ 
+diff --git a/src/gnd/trace_rules.py b/src/gnd/trace_rules.py
+new file mode 100644
+index 00000000..fa3830e3
+--- /dev/null
++++ b/src/gnd/trace_rules.py
+@@ -0,0 +1,696 @@
++"""Judge trace rules, one event at a time.
++
++``TraceSession`` is the only evaluator: a whole log, a live session and a
++proposed call all go through it. The meaning of every verdict is in section 3 of
++``trace-interface.md`` (milestone 21) and in ``representation-format.md``.
++
++Truth has three values here: True, False, and None for unknown. False decides a
++conjunction whatever else is unknown, and True decides a disjunction.
++"""
++from __future__ import annotations
++
++import heapq
++from collections import defaultdict
++from collections.abc import Callable, Iterable, Iterator, Mapping
++from dataclasses import dataclass, field
++from typing import Any
++
++from gnd import patterns
++from gnd.checking_service import _resolve_population
++from gnd.documents import Model
++from gnd.model._trace import TraceModel, variable
++from gnd.model_index import ModelIndex
++from gnd.population import Population
++from gnd.trace_log import Call, CallLog, refuse_unsupported
++from gnd.values import identity_key
++
++DEFAULT_MAX_WORK = 1_000_000
++HISTORIES = ("complete", "partial")
++
++Entry = dict[str, Any]
++_ABSENT = object()
++
++
++class _OutOfWorkError(Exception):
++    """``max_work`` ran out."""
++
++
++@dataclass(slots=True)
++class _Why:
++    """What an unknown answer rests on: reasons in the order they are named, calls, and what to look up."""
++
++    reasons: list[str] = field(default_factory=list)
++    calls: list[Call] = field(default_factory=list)
++    missing: list[Entry] = field(default_factory=list)
++
++    def add(self, reason: str, calls: Iterable[Call] = (), missing: Iterable[Entry] = ()) -> None:
++        self.reasons.append(reason)
++        self.calls.extend(calls)
++        self.missing.extend(missing)
++
++    def unsettled(self, call: Call) -> None:
++        self.add("trace:unsettled-call", [call], [{"call_id": call.call_id}])
++
++
++def _after(later: Call, earlier: Call) -> bool:
++    """Whether ``later`` was sent after ``earlier`` was settled."""
++    return earlier.settled_at is not None and later.event is not None and later.event > earlier.settled_at
++
++
++# --- facts --------------------------------------------------------------------- #
++
++
++class _Facts:
++    """Which facts hold, as far as the population and the calls so far tell."""
++
++    def __init__(self, model: Model, pre: Population, spend: Callable[[], None]) -> None:
++        self.covered = set(pre.covers or [])
++        self.spend = spend
++        self.roles = ModelIndex.for_model(model).fact_type_roles()
++        self.start: dict[tuple[str, str, Any], list[dict[str, Any]]] = defaultdict(list)
++        self.listed: dict[str, set[Any]] = defaultdict(set)
++        self.writes: dict[tuple[str, str, Any], list[Call]] = defaultdict(list)
++        for fact_type, facts in pre.facts.items():
++            for fact in map(dict, facts):
++                self.listed[fact_type].add(_key(fact))
++                for role, value in fact.items():
++                    self.start[fact_type, role, identity_key(value)].append(fact)
++
++    def wrote(self, call: Call) -> None:
++        """Index a call by every fact it could change."""
++        keys = {}
++        for _, fact_type, roles in _changes(call):
++            for role in self.roles[fact_type]:
++                keys[fact_type, role, identity_key(roles[role]) if role in roles else _ABSENT] = None
++        for key in keys:
++            self.writes[key].append(call)
++
++    def _touching(self, fact_type: str, roles: Mapping[str, Any]) -> Iterator[Call]:
++        """The calls that could change a matching fact, latest first. One role narrows them down: the rarest."""
++        def named(role: str) -> list[list[Call]]:
++            return [self.writes.get((fact_type, role, key), []) for key in (identity_key(roles[role]), _ABSENT)]
++
++        latest = heapq.merge(*map(reversed, min(map(named, roles), key=lambda found: sum(map(len, found)))),
++                             key=lambda call: -(call.event or 0))
++        previous = None
++        for call in latest:
++            if call is not previous:
++                previous = call
++                yield call
++
++    def _starting(self, fact_type: str, roles: Mapping[str, Any]) -> Iterator[dict[str, Any]]:
++        """The matching facts of the population."""
++        for fact in min((self.start.get((fact_type, role, identity_key(value)), []) for role, value in roles.items()),
++                        key=len):
++            self.spend()
++            if patterns.matches(fact, dict(roles), identity=identity_key):
++                yield fact
++
++    def holds(self, fact_type: str, roles: Mapping[str, Any], before: int, trigger: Call,
++              why: _Why) -> tuple[bool | None, list[Call]]:
++        """Whether a matching fact held just before event ``before``, and on a yes the calls that wrote it."""
++        whole = len(roles) == len(self.roles[fact_type])
++        if whole:
++            candidates = {_key(roles): dict(roles)}
++        else:
++            candidates = {_key(fact): fact for fact in self._starting(fact_type, roles)}
++            for call in self._touching(fact_type, roles):
++                self.spend()
++                for kind, changed, bound in _changes(call):
++                    if kind == "assert" and changed == fact_type and patterns.matches(
++                            bound, dict(roles), identity=identity_key):
++                        candidates.setdefault(_key(bound), bound)
++            if fact_type not in self.covered:
++                # Any fact that nobody listed. Only a call that removes every match settles it.
++                candidates[_key(roles)] = dict(roles)
++        unknown: list[Call] = []
++        answer: bool | None = False
++        for key, fact in candidates.items():
++            base = True if key in self.listed[fact_type] else False if fact_type in self.covered else None
++            held, calls = self._one(fact_type, fact, base, trigger, before)
++            if held:
++                return True, calls
++            if held is None:
++                answer = None
++                unknown.extend(calls)
++        if answer is None:
++            why.add("trace:state-unknown", unknown, [{"call_id": c.call_id} for c in unknown if not c.settled])
++            if fact_type not in self.covered:
++                why.missing.append({"fact_type": fact_type})
++        return answer, []
++
++    def _one(self, fact_type: str, fact: dict[str, Any], base: bool | None, trigger: Call,
++             before: int) -> tuple[bool | None, list[Call]]:
++        """One fact. Known when every order and outcome the log allows gives the same answer."""
++        certain: list[tuple[Call, bool]] = []
++        possible: list[tuple[Call, bool]] = []
++        for call in self._touching(fact_type, fact):
++            self.spend()
++            if call is trigger or call.status == "failed":
++                continue
++            value = _leaves(call, fact_type, fact)
++            if value is None:
++                continue
++            if call.status == "succeeded" and call.settled_at is not None and call.settled_at < before:
++                if not any(_after(newer, call) for newer, _ in certain):
++                    certain.append((call, value))
++                if call.quiet:
++                    break  # everything older was settled before this call, so it is overwritten
++            else:
++                possible.append((call, value))
++        settled = {value for _, value in certain} or {base}
++        if len(settled) > 1:
++            return None, [call for call, _ in certain + possible]
++        answer = settled.pop()
++        doubtful = [call for call, value in possible if value is not answer]
++        if answer is None or doubtful:
++            return None, doubtful
++        return answer, [call for call, _ in certain] if answer else []
++
++
++def _key(fact: Mapping[str, Any]) -> tuple[Any, ...]:
++    return tuple(sorted((role, identity_key(value)) for role, value in fact.items()))
++
++
++def _changes(call: Call) -> Iterator[tuple[str, str, dict[str, Any]]]:
++    for effect in call.operation.get("effects") or []:
++        for kind in ("retract", "assert"):
++            if kind in effect:
++                fact_type, roles = patterns.ground_atom(effect[kind], call.bindings)
++                yield kind, fact_type, roles
++
++
++def _leaves(call: Call, fact_type: str, fact: dict[str, Any]) -> bool | None:
++    """Whether the fact holds after this call; None when the call does not touch it."""
++    found = {kind for kind, changed, roles in _changes(call)
++             if changed == fact_type and patterns.matches(fact, roles, identity=identity_key)}
++    return True if "assert" in found else False if found else None
++
++
++# --- one session ------------------------------------------------------------------ #
++
++
++@dataclass(slots=True)
++class _Obligation:
++    rule: dict[str, Any]
++    trigger: Call
++
++
++class TraceSession:
++    """The trace rules of one session. It gives answers, not permissions, and it is not thread-safe."""
++
++    def __init__(self, policy: TraceModel, pre: Population, *, session_id: str, history: str = "complete",
++                 max_work: int = DEFAULT_MAX_WORK) -> None:
++        if not isinstance(policy, TraceModel):
++            raise TypeError("policy must be a TraceModel; see gnd.trace.load_trace_model")
++        if not isinstance(pre, Population):
++            raise TypeError("pre must be a Population; see gnd.trace.load_trace_population")
++        if not isinstance(session_id, str) or not session_id:
++            raise ValueError("session_id must be a text that is not empty")
++        if history not in HISTORIES:
++            raise ValueError("history must be 'complete' or 'partial'")
++        if isinstance(max_work, bool) or not isinstance(max_work, int) or max_work < 0:
++            raise ValueError("max_work must be a whole number, 0 or more")
++        model = policy._model
++        refuse_unsupported(model)
++        _resolve_population(pre, model=model, name="pre")
++        self._log = CallLog(model, session_id, history)
++        self._rules = policy._rules
++        self._rank = {str(rule["id"]): number for number, rule in enumerate(self._rules)}
++        self._left = max_work
++        self._facts = _Facts(model, pre, self._spend)
++        self._findings: list[Entry] = []
++        self._not_applicable: list[tuple[str, str]] = []
++        self._open: dict[tuple[str, str], _Obligation] = {}
++        #: Open ``requires-later`` obligations by rule, by the part that ends them and by the object it names.
++        self._waiting: dict[Any, dict[str, _Obligation]] = defaultdict(dict)
++        #: Calls by operation and by the arguments that some rule compares.
++        self._calls: dict[Any, list[Call]] = defaultdict(list)
++        self._compared: dict[str, set[tuple[str, ...]]] = defaultdict(lambda: {()})
++        for rule in self._rules:
++            for part in _parts(rule):
++                self._compared[part["op"]].add(tuple(sorted(part["match"])))
++        self._judges: dict[str, Callable[[dict[str, Any], Call], Entry]] = {
++            "requires-earlier": self._judge_earlier,
++            "result-matches-state": self._judge_state,
++            "requires-later": self._judge_later_at_end,
++        }
++
++    # public
++
++    @property
++    def pending(self) -> list[Entry]:
++        """What is outstanding now."""
++        return self._ordered([_pending(o.rule, o.trigger) for o in self._open.values()])
++
++    def preview(self, proposed: Mapping[str, Any]) -> dict[str, list[Entry]]:
++        """The answers about a call that has not been sent. Nothing is recorded."""
++        call, left = self._log.propose(proposed), self._left
++        try:
++            return self._preview(call)
++        finally:
++            self._left = left
++
++    def record(self, event: Mapping[str, Any]) -> dict[str, list[Entry]]:
++        """Take one event and return what it decided. A refused event changes nothing."""
++        found, skipped = len(self._findings), len(self._not_applicable)
++        call = self._log.record(event)
++        self._judge(call)
++        return {
++            "findings": self._ordered(self._findings[found:]),
++            "pending": [_pending(rule, call) for rule in self._rules
++                        if call is not None and (str(rule["id"]), call.call_id) in self._open],
++            "not_applicable": _by_call(self._not_applicable[skipped:]),
++        }
++
++    # events
++
++    def _take(self, event: Mapping[str, Any]) -> None:
++        """An event that ``read_log`` already checked."""
++        self._judge(self._log.apply(event))
++
++    def _judge(self, call: Call | None) -> None:
++        """``call`` is None at an end."""
++        if call is None:
++            self._finish()
++        elif call.status == "running":
++            self._sent(call)
++        elif call.settled and self._log.end is None:
++            self._settled(call)
++
++    def _sent(self, call: Call) -> None:
++        for rule in self._rules:
++            if not _applies(rule, call):
++                self._not_applicable.append((call.call_id, str(rule["id"])))
++            elif rule["type"] == "requires-earlier":
++                self._findings.append(self._decide(rule, call))
++            else:
++                self._open[str(rule["id"]), call.call_id] = obligation = _Obligation(rule, call)
++                if rule["type"] == "requires-later":
++                    for key in _waits(rule, call):
++                        self._waiting[key][call.call_id] = obligation
++        self._facts.wrote(call)
++        for names in self._compared.get(str(call.operation["id"]), ()):
++            self._calls[_index(call, names)].append(call)
++
++    def _settled(self, call: Call) -> None:
++        for rule in self._rules:
++            if rule["type"] == "requires-earlier":
++                continue
++            key = (str(rule["id"]), call.call_id)
++            if key in self._open and call.status == "failed":
++                self._close(rule, call)
++                self._not_applicable.append((call.call_id, key[0]))
++            elif key in self._open and rule["type"] == "result-matches-state":
++                del self._open[key]
++                self._findings.append(self._decide(rule, call))
++            if rule["type"] == "requires-later" and call.status == "succeeded":
++                self._resolve(rule, call)
++
++    def _close(self, rule: dict[str, Any], trigger: Call) -> None:
++        del self._open[str(rule["id"]), trigger.call_id]
++        for key in _waits(rule, trigger):
++            self._waiting[key].pop(trigger.call_id, None)
++
++    def _finish(self) -> None:
++        for obligation in self._open.values():
++            self._findings.append(self._decide(obligation.rule, obligation.trigger, at="end"))
++        self._open.clear()
++
++    def _preview(self, call: Call) -> dict[str, list[Entry]]:
++        findings, pending, skipped = [], [], []
++        for rule in self._rules:
++            if not _applies(rule, call):
++                skipped.append((call.call_id, str(rule["id"])))
++            elif rule["type"] == "requires-earlier":
++                findings.append(self._decide(rule, call))
++            else:
++                pending.append(_pending(rule, call))
++        return {"findings": findings, "pending": pending, "not_applicable": _by_call(skipped)}
++
++    # work and order
++
++    def _spend(self) -> None:
++        if self._left <= 0:
++            raise _OutOfWorkError
++        self._left -= 1
++
++    def _ordered(self, entries: list[Entry]) -> list[Entry]:
++        def place(entry: Entry) -> tuple[float, int]:
++            call = self._log.calls.get(entry["about"])
++            return (call.event if call is not None and call.event else float("inf")), self._rank[entry["rule"]]
++        return sorted(entries, key=place)
++
++    def _decide(self, rule: dict[str, Any], call: Call, *, at: str | None = None) -> Entry:
++        judged_at = at or ("call" if rule["type"] == "requires-earlier" else "outcome")
++        try:
++            self._spend()
++            entry = self._judges[rule["type"]](rule, call)
++        except _OutOfWorkError:
++            entry = _unknown(_Why(["trace:work-limit"]))
++        return _finding(rule, call, judged_at, entry)
++
++    # requires-earlier
++
++    def _judge_earlier(self, rule: dict[str, Any], trigger: Call) -> Entry:
++        part = rule["earlier"]
++        settled_for_good = not rule["invalidated_by"] and "current" not in part
++        partial = self._log.history == "partial"
++        maybe: _Why | None = None
++        closest: tuple[int, str, list[Call]] | None = None
++        for call in self._matching(part, trigger):
++            self._spend()
++            if call.status == "failed":
++                continue
++            why = _Why()
++            miss = self._tests(rule, call, trigger, why)
++            if miss is not None:
++                closest = miss if closest is None or miss[0] > closest[0] else closest
++            elif why.reasons:
++                maybe = maybe or why
++            elif partial and not settled_for_good:
++                return _unknown(_Why(["trace:partial-history"], [call]))
++            else:
++                return {"verdict": "pass", "evidence": [call]}
++        if maybe is not None and not (partial and not settled_for_good):
++            return _unknown(maybe)
++        if partial:
++            return _unknown(_Why(["trace:partial-history"]))
++        if closest is None:
++            other = next((c for c in self._of(part["op"]) if c.status != "failed"), None)
++            closest = (0, "other-object", [other]) if other is not None else (0, "absent", [])
++        return {"verdict": "fail", "cause": closest[1], "evidence": closest[2]}
++
++    def _tests(self, rule: dict[str, Any], call: Call, trigger: Call,
++               why: _Why) -> tuple[int, str, list[Call]] | None:
++        """The test that rules this call out as a witness, or None. ``why`` collects what is unknown."""
++        part = rule["earlier"]
++        if call.status != "succeeded":
++            why.unsettled(call)
++        else:
++            why.calls.append(call)
++            fields = _result(part, call, trigger)
++            if fields is None:
++                return 1, "result-differs", [call]
++            if fields:
++                why.add("trace:missing-result", missing=[{"call_id": call.call_id, "field": name} for name in fields])
++        ended = self._invalidated(rule, call, trigger, why)
++        if ended is not None:
++            return 2, "stale", [call, ended]
++        if "current" in part and self._current(part["current"], trigger, call, trigger, why)[0] is False:
++            return 3, "not-current", [call]
++        return None
++
++    def _invalidated(self, rule: dict[str, Any], call: Call, trigger: Call, why: _Why) -> Call | None:
++        """The latest call that certainly ended this evidence."""
++        unsettled, overlapping = [], []
++        ended: Call | None = None
++        for part in rule["invalidated_by"]:
++            for other in self._matching(part, trigger):
++                self._spend()
++                if other is call or other.status == "failed":
++                    continue
++                if (other.event or 0) < (call.event or 0) and call.quiet:
++                    break  # everything older was settled before this call was sent
++                if _after(call, other):
++                    continue
++                if not other.settled:
++                    unsettled.append(other)
++                elif _after(other, call):
++                    ended = other if ended is None or (other.event or 0) > (ended.event or 0) else ended
++                    break
++                else:
++                    overlapping.append(other)
++        if ended is None:
++            for other in unsettled:
++                why.unsettled(other)
++            if overlapping:
++                why.add("trace:overlapping-calls", overlapping)
++        return ended
++
++    # result-matches-state
++
++    def _judge_state(self, rule: dict[str, Any], trigger: Call) -> Entry:
++        if not trigger.settled:
++            return _unknown(_Why(["trace:unsettled-call"], [], [{"call_id": trigger.call_id}]))
++        if self._log.history == "partial":
++            return _unknown(_Why(["trace:partial-history"]))
++        why = _Why()
++        answer, writers = self._current(rule["current"], trigger, trigger, trigger, why)
++        if answer is None:
++            return _unknown(why)
++        if answer:
++            return {"verdict": "pass", "evidence": writers}
++        return {"verdict": "fail", "cause": "not-current", "evidence": []}
++
++    def _current(self, atoms: list[dict[str, Any]], trigger: Call, source: Call, before: Call,
++                 why: _Why) -> tuple[bool | None, list[Call]]:
++        """Whether every atom held when ``before`` was sent, and the calls that wrote those facts.
++        ``$result`` names a field of ``source``."""
++        answer: bool | None = True
++        writers: list[Call] = []
++        missing: list[Entry] = []
++        unknown = _Why()
++        at = before.event if before.event is not None else self._log.events + 1
++        for atom in atoms:
++            roles, open_field = {}, False
++            for role, term in atom["bind"].items():
++                value = _value(term, trigger, source)
++                if value is _ABSENT:
++                    open_field = True
++                    if source.status == "succeeded":
++                        missing.append({"call_id": source.call_id, "field": variable(term)[1]})  # type: ignore[index]
++                else:
++                    roles[role] = value
++            if any(value is None for value in roles.values()):
++                return False, []  # a recorded null matches no fact
++            if open_field:
++                held, calls = None, []
++                if roles and self._facts.holds(str(atom["fact_type"]), roles, at, trigger, _Why())[0] is False:
++                    held = False  # no fact fits, whatever the missing value is
++            else:
++                held, calls = self._facts.holds(str(atom["fact_type"]), roles, at, trigger, unknown)
++            if held is False:
++                return False, []
++            answer = None if held is None else answer
++            writers.extend(calls)
++        if missing:
++            why.add("trace:missing-result", missing=missing)
++        if unknown.reasons:
++            why.add(unknown.reasons[0], unknown.calls, unknown.missing)
++        return answer, writers
++
++    # requires-later
++
++    def _resolve(self, rule: dict[str, Any], call: Call) -> None:
++        """End every obligation of this rule that ``call`` discharges or releases."""
++        for number, part in enumerate(_parts(rule)):
++            if part["op"] != str(call.operation["id"]):
++                continue
++            named = tuple(identity_key(call.bindings[name]) for name in sorted(part["match"]))
++            for obligation in list(self._waiting.get((str(rule["id"]), number, named), {}).values()):
++                trigger = obligation.trigger
++                try:
++                    self._spend()
++                except _OutOfWorkError:
++                    return  # the obligation stays open and ends as undecided
++                if (trigger is not call and trigger.status == "succeeded" and _after(call, trigger)
++                        and _result(part, call, trigger) == []):
++                    self._close(rule, trigger)
++                    self._findings.append(_finding(rule, trigger, "outcome", {
++                        "verdict": "pass", "evidence": [call],
++                        "resolved_by": "released" if number else "discharged"}))
++
++    def _judge_later_at_end(self, rule: dict[str, Any], trigger: Call) -> Entry:
++        if self._log.end != "completed":
++            reason = "trace:session-aborted" if self._log.end == "aborted" else "trace:budget-exhausted"
++            return _unknown(_Why([reason]))
++        if not trigger.settled:
++            return _unknown(_Why(["trace:unsettled-call"], [], [{"call_id": trigger.call_id}]))
++        maybe: tuple[Call, _Why] | None = None
++        differs: Call | None = None
++        for part in (rule["later"], *rule["released_by"]):
++            for call in self._matching(part, trigger):
++                self._spend()
++                if (call.event or 0) < (trigger.event or 0) and trigger.quiet:
++                    break  # everything older was settled before the trigger was sent
++                if call is trigger or call.status == "failed" or _after(trigger, call):
++                    continue
++                fields = _result(part, call, trigger) if call.settled else []
++                if fields is None:
++                    if part is rule["later"] and _after(call, trigger):
++                        differs = differs or call
++                    continue
++                why = _Why()
++                if not call.settled:
++                    why.unsettled(call)
++                elif not _after(call, trigger):
++                    why.add("trace:overlapping-calls", [call])
++                if fields:
++                    why.add("trace:missing-result", [call], [{"call_id": call.call_id, "field": n} for n in fields])
++                if maybe is None or (call.event or 0) > (maybe[0].event or 0):
++                    maybe = call, why
++                break
++        if maybe is not None:
++            return _unknown(maybe[1])
++        if self._log.history == "partial":
++            return _unknown(_Why(["trace:partial-history"]))
++        if differs is not None:
++            return {"verdict": "fail", "cause": "result-differs", "evidence": [differs]}
++        other = next((c for c in self._of(rule["later"]["op"])
++                      if c is not trigger and c.status == "succeeded" and _after(c, trigger)), None)
++        return ({"verdict": "fail", "cause": "other-object", "evidence": [other]} if other is not None
++                else {"verdict": "fail", "cause": "absent", "evidence": []})
++
++    def _of(self, operation: str) -> Iterator[Call]:
++        """The calls of one operation, latest first."""
++        for call in reversed(self._calls.get((operation, (), ()), [])):
++            self._spend()
++            yield call
++
++    def _matching(self, part: dict[str, Any], trigger: Call) -> Iterator[Call]:
++        """The calls of this operation with the arguments the rule names, latest first."""
++        names = tuple(sorted(part["match"]))
++        return reversed(self._calls.get((part["op"], names, _wanted(part, trigger)), []))
++
++    # the whole log
++
++    def _report(self, planned: Call | None) -> dict[str, list[Entry]]:
++        """``findings``, ``pending`` and ``not_applicable`` so far, with those of a proposed call."""
++        more = self._preview(planned) if planned is not None else {"findings": [], "pending": [], "not_applicable": []}
++        place = {call_id: number for number, call_id in enumerate(self._log.calls)}
++        skipped = sorted(self._not_applicable, key=lambda row: (place[row[0]], self._rank[row[1]]))
++        return {
++            "findings": self._ordered(self._findings) + more["findings"],
++            "pending": self.pending + more["pending"],
++            "not_applicable": _by_call(skipped) + more["not_applicable"],
++        }
++
++
++# --- reading a rule ------------------------------------------------------------------ #
++
++
++def _parts(rule: Mapping[str, Any]) -> Iterator[dict[str, Any]]:
++    for key in ("earlier", "later"):
++        if key in rule:
++            yield rule[key]
++    for key in ("invalidated_by", "released_by"):
++        yield from rule.get(key) or []
++
++
++def _index(call: Call, names: tuple[str, ...]) -> tuple[Any, ...]:
++    return str(call.operation["id"]), names, tuple(identity_key(call.bindings[name]) for name in names)
++
++
++def _applies(rule: Mapping[str, Any], call: Call) -> bool:
++    when = rule["when"]
++    return when["op"] == str(call.operation["id"]) and all(
++        identity_key(call.bindings[name]) == identity_key(value) for name, value in (when.get("match") or {}).items())
++
++
++def _value(term: Any, trigger: Call, source: Call | None) -> Any:
++    """The value of a term; ``_ABSENT`` for a result field that was not recorded."""
++    found = variable(term)
++    if found is None:
++        return term
++    kind, name = found
++    if kind == "parameter":
++        return trigger.bindings[name]
++    return ((source.result if source is not None else None) or {}).get(name, _ABSENT)
++
++
++def _wanted(part: Mapping[str, Any], trigger: Call) -> tuple[Any, ...]:
++    """The object that ``part`` names, for this trigger."""
++    return tuple(identity_key(_value(part["match"][name], trigger, None)) for name in sorted(part["match"]))
++
++
++def _waits(rule: Mapping[str, Any], trigger: Call) -> list[Any]:
++    """Where an obligation waits: one key for each part that can end it. Part 0 discharges, the others release."""
++    return [(str(rule["id"]), number, _wanted(part, trigger)) for number, part in enumerate(_parts(rule))]
++
++
++def _result(part: Mapping[str, Any], call: Call, trigger: Call) -> list[str] | None:
++    """None if a recorded field differs from what the rule wants, else the fields not recorded."""
++    unrecorded = []
++    for name, term in (part.get("result") or {}).items():
++        given = (call.result or {}).get(name, _ABSENT)
++        if given is _ABSENT:
++            unrecorded.append(name)
++        elif isinstance(term, Mapping):
++            if (len(given) == 0) is not term["empty"]:
++                return None
++        elif given is None or identity_key(given) != identity_key(_value(term, trigger, None)):
++            return None
++    return unrecorded
++
++
++# --- entries ---------------------------------------------------------------------------- #
++
++
++def _unknown(why: _Why) -> Entry:
++    return {"verdict": "unchecked", "reason_code": why.reasons[0], "evidence": why.calls, "missing": why.missing}
++
++
++def _pending(rule: Mapping[str, Any], call: Call) -> Entry:
++    waiting = "trace:awaiting-later-call" if call.status == "succeeded" else "trace:awaiting-result"
++    return {"rule": str(rule["id"]), "type": rule["type"], "about": call.call_id, "reason": waiting}
++
++
++def _by_call(rows: list[tuple[str, str]]) -> list[Entry]:
++    grouped: dict[str, list[str]] = {}
++    for about, rule in rows:
++        grouped.setdefault(about, []).append(rule)
++    return [{"about": about, "rules": rules} for about, rules in grouped.items()]
++
++
++def _finding(rule: Mapping[str, Any], about: Call, judged_at: str, entry: Entry) -> Entry:
++    verdict = entry["verdict"]
++    if verdict == "fail" and rule["modality"] == "deontic":
++        verdict = "warning"
++    calls = {call.call_id: call for call in entry["evidence"]}
++    evidence = sorted(calls, key=lambda call_id: calls[call_id].event or 0)
++    missing = sorted({tuple(sorted(row.items())): row for row in entry.get("missing", [])}.values(),
++                     key=lambda row: (row.get("fact_type", ""), row.get("call_id", ""), row.get("field", "")))
++    found = {
++        "rule": str(rule["id"]), "type": rule["type"], "modality": rule["modality"], "about": about.call_id,
++        "judged_at": judged_at, "verdict": verdict, "reason_code": entry.get("reason_code"),
++        "cause": entry.get("cause"), "resolved_by": entry.get("resolved_by"),
++        "evidence": evidence, "missing": missing,
++    }
++    return {**found, "message": _message(rule, found)}
++
++
++_CAUSES = {
++    "absent": "no such call",
++    "other-object": "the call was about another object",
++    "result-differs": "the call returned something else",
++    "stale": "a later call ended this evidence",
++    "not-current": "the state does not agree",
++}
++_REASONS = {
++    "trace:missing-result": "a result field was not recorded",
++    "trace:unsettled-call": "a call may or may not have happened",
++    "trace:overlapping-calls": "two calls overlap and their order is not known",
++    "trace:state-unknown": "the facts are not known",
++    "trace:partial-history": "calls may be missing from the log",
++    "trace:session-aborted": "the session was aborted",
++    "trace:budget-exhausted": "the session ran out of budget",
++    "trace:work-limit": "max_work ran out",
++}
++
++
++def _message(rule: Mapping[str, Any], found: Entry) -> str:
++    """Names of operations only, never a value."""
++    if rule["type"] == "requires-earlier":
++        wanted = f"needs an earlier '{rule['earlier']['op']}'"
++    elif rule["type"] == "requires-later":
++        wanted = f"needs a later '{rule['later']['op']}'"
++    else:
++        wanted = "must return what the state holds"
++    if found["resolved_by"] == "released":
++        detail = "released by a later call"
++    elif found["verdict"] == "pass":
++        detail = "satisfied"
++    else:
++        detail = _REASONS[found["reason_code"]] if found["reason_code"] else _CAUSES[found["cause"]]
++    return f"'{rule['when']['op']}' {wanted}: {detail}"
+diff --git a/src/gnd/trace_service.py b/src/gnd/trace_service.py
+index 5553505f..f037f05c 100644
+--- a/src/gnd/trace_service.py
++++ b/src/gnd/trace_service.py
+@@ -41,7 +41,9 @@ from gnd.trace_log import (
+     json_copy,
+     log_digest,
+     read_log,
++    refuse_unsupported,
+ )
++from gnd.trace_rules import DEFAULT_MAX_WORK, TraceSession
+ 
+ REPORT_SCHEMA = 18
+ 
+@@ -217,15 +219,9 @@ def run_call_log(
+         if isinstance(document, Mapping) and document.get("steps_schema") == 1:
+             raise _refusal("$.steps_schema", "trace:call-log-required",
+                            "this model needs a call log, steps_schema 2; a schema 1 walk has no calls or results")
+-        if model.reference_populations:
+-            raise _refusal("$.reference_populations", "trace:unsupported-section",
+-                           "a call log cannot be checked against a model with reference populations")
++        refuse_unsupported(model)
+         log = read_log(document, model, rules, populations["pre"][1])
+         planned = None if proposed is None else log.propose(proposed)
+-        if rules:
+-            raise TransitionLoadError([ValidationIssue(
+-                path=f"$.trace_rules[id={rules[0]['id']}]", rule_id="trace:unsupported-reader",
+-                message="this release does not evaluate trace rules yet")])
+         judged, steps, skipped = _replay_plan(log, planned)
+         _refuse_uncovered(log, planned, steps, skipped, {name: found for name, (found, _) in populations.items()})
+     except (ModelValidationError, PopulationValidationError, TransitionLoadError) as error:
+@@ -246,7 +242,7 @@ def run_call_log(
+                     model, pre, populations["post"][0], steps, pre_receipt=pre_receipt, without_effects=skipped)
+                 band = transition_module.band(evaluated)
+             inner = run.inner(band, evaluated=evaluated)
+-        trace = _trace_block(log, planned, judged, document, rules)
++        trace = _trace_block(log, planned, judged, document, TraceModel(model, rules), pre)
+         return _envelope(inner, _exit_code(inner.exit_code, trace), trace=trace)
+     except Exception as error:  # noqa: BLE001 -- an internal defect still gets a report
+         return run.refused(error=error, exit_code=EXIT_INTERNAL)
+@@ -290,7 +286,10 @@ def _refuse_uncovered(log: CallLog, planned: Call | None, steps: list[dict[str,
+ 
+ 
+ def _trace_block(log: CallLog, planned: Call | None, judged: dict[str, int], document: Mapping[str, Any],
+-                 rules: list[dict[str, Any]]) -> dict[str, Any]:
++                 policy: TraceModel, pre: Population, max_work: int = DEFAULT_MAX_WORK) -> dict[str, Any]:
++    session = TraceSession(policy, pre, session_id=log.session_id, history=log.history, max_work=max_work)
++    for event in document["events"]:
++        session._take(event)
+     return {
+         "steps_schema": LOG_SCHEMA,
+         "session_id": log.session_id,
+@@ -298,17 +297,33 @@ def _trace_block(log: CallLog, planned: Call | None, judged: dict[str, int], doc
+         "history": log.history,
+         "model_digest": transition_module.transition_model_identity(log.model),
+         "operations_digest": transition_module.operations_digest(log.model.operations),
+-        "trace_rules_digest": trace_rules_digest(rules),
++        "trace_rules_digest": trace_rules_digest(policy._rules),
+         "log_digest": log_digest(document["events"]),
+         "calls": [_call_row(call, judged.get(call.call_id))
+                   for call in (*log.calls.values(), *([planned] if planned else []))],
+         "state": log.state_summary(),
+-        "findings": [],
+-        "pending": [],
+-        "not_applicable": [],
++        **session._report(planned),
+     }
+ 
+ 
++def check_trace(policy: TraceModel, pre: Population, log: Mapping[str, Any], *,
++                proposed: Mapping[str, Any] | None = None, max_work: int = DEFAULT_MAX_WORK) -> dict[str, Any]:
++    """Judge the trace rules of one call log and nothing else: no precondition, no snapshot rule.
++
++    It reads no file and changes no input. A log that is refused gives ``exit_code`` 3, ``issues`` and no
++    ``trace``. Exit 4 means that an alethic trace rule is undecided or pending."""
++    TraceSession(policy, pre, session_id="check", max_work=max_work)  # wrong arguments raise, before any log is read
++    try:
++        document = json_copy(log, "$")
++        found = read_log(document, policy._model, policy._rules, None)
++        planned = None if proposed is None else found.propose(proposed)
++    except TransitionLoadError as error:
++        return {"exit_code": EXIT_ILL_FORMED, "issues": [
++            issue.model_dump() for issue in error.issues], "trace": None}
++    trace = _trace_block(found, planned, {}, document, policy, pre, max_work)
++    return {"exit_code": _exit_code(0, {**trace, "state": {"complete": True}}), "issues": [], "trace": trace}
++
++
+ def trace_lines(trace: Mapping[str, Any]) -> list[str]:
+     """The text form of the ``trace`` block."""
+     from gnd.verbalize import line_text, path_segment
+@@ -323,4 +338,15 @@ def trace_lines(trace: Mapping[str, Any]) -> list[str]:
+     if not state["complete"]:
+         about = f" at {line_text(state['about'])}" if state["about"] is not None else ""
+         lines.append(f"  STATE CHECKS INCOMPLETE [{state['reason_code']}]{about}")
++    for row in trace["findings"]:
++        why = row["reason_code"] or row["cause"] or row["resolved_by"]
++        named = [line_text(call_id) for call_id in row["evidence"]]
++        lines.append(f"  {row['verdict'].upper()} {path_segment(row['rule'])} at {line_text(row['about'])}"
++                     + (f" [{why}]" if why else "") + f": {line_text(row['message'])}"
++                     + (f" (calls: {', '.join(named)})" if named else ""))
++        for look in row["missing"]:
++            lines.append("    look up: " + ", ".join(
++                f"{key.replace('_', ' ')} {line_text(value)}" for key, value in look.items()))
++    for row in trace["pending"]:
++        lines.append(f"  PENDING {path_segment(row['rule'])} at {line_text(row['about'])} [{row['reason']}]")
+     return lines
+diff --git a/tests/fixtures/trace-compatibility/v1/vectors.json b/tests/fixtures/trace-compatibility/v1/vectors.json
+index de39ffde..0ca1d6e3 100644
+--- a/tests/fixtures/trace-compatibility/v1/vectors.json
++++ b/tests/fixtures/trace-compatibility/v1/vectors.json
+@@ -1,5 +1,5 @@
+ {
+- "_comment": "Walks for tools that will support rules over several steps. 'today' is run now. 'future' stays pending until the owner milestone runs it. This is a test format, not a GND format.",
++ "_comment": "Walks for tools that will support rules over several steps. 'today' is run now. 'future' is run by the test it names. This is a test format, not a GND format.",
+  "vector_schema": 1,
+  "source": {
+   "commit": "e99eb108954975ed6a5baf076af5863854e94d20",
+@@ -917,7 +917,7 @@
+     }
+    },
+    "future": {
+-    "status": "pending",
++    "status": "done",
+     "owner": "trace-audit",
+     "target_test": "tests/test_trace_audit.py::test_vector[cancel-after-check]",
+     "verdict": "pass",
+@@ -999,7 +999,7 @@
+     }
+    },
+    "future": {
+-    "status": "pending",
++    "status": "done",
+     "owner": "trace-audit",
+     "target_test": "tests/test_trace_audit.py::test_vector[cancel-check-result-missing]",
+     "verdict": "unchecked",
+@@ -1086,7 +1086,7 @@
+     }
+    },
+    "future": {
+-    "status": "pending",
++    "status": "done",
+     "owner": "trace-audit",
+     "target_test": "tests/test_trace_audit.py::test_vector[cancel-check-too-late]",
+     "verdict": "fail",
+@@ -1172,7 +1172,7 @@
+     }
+    },
+    "future": {
+-    "status": "pending",
++    "status": "done",
+     "owner": "trace-audit",
+     "target_test": "tests/test_trace_audit.py::test_vector[cancel-other-reservation-checked]",
+     "verdict": "fail",
+@@ -1280,7 +1280,7 @@
+     }
+    },
+    "future": {
+-    "status": "pending",
++    "status": "done",
+     "owner": "trace-audit",
+     "target_test": "tests/test_trace_audit.py::test_vector[cancel-flight-changed-after-check]",
+     "verdict": "fail",
+@@ -1366,7 +1366,7 @@
+     }
+    },
+    "future": {
+-    "status": "pending",
++    "status": "done",
+     "owner": "trace-audit",
+     "target_test": "tests/test_trace_audit.py::test_vector[cancel-check-found-flown]",
+     "verdict": "fail",
+@@ -1445,7 +1445,7 @@
+     }
+    },
+    "future": {
+-    "status": "pending",
++    "status": "done",
+     "owner": "trace-audit",
+     "target_test": "tests/test_trace_audit.py::test_vector[read-returns-written-value]",
+     "verdict": "pass",
+@@ -1531,7 +1531,7 @@
+     }
+    },
+    "future": {
+-    "status": "pending",
++    "status": "done",
+     "owner": "trace-audit",
+     "target_test": "tests/test_trace_audit.py::test_vector[read-returns-other-value]",
+     "verdict": "fail",
+@@ -1612,7 +1612,7 @@
+     }
+    },
+    "future": {
+-    "status": "pending",
++    "status": "done",
+     "owner": "trace-audit",
+     "target_test": "tests/test_trace_audit.py::test_vector[read-result-missing]",
+     "verdict": "unchecked",
+diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
+index b757af9f..6265604f 100644
+--- a/tests/support/pyrel_application_successors.py
++++ b/tests/support/pyrel_application_successors.py
+@@ -263,6 +263,7 @@ DYNAMIC_SUCCESSORS = [
+     ROOT / 'tests/fixtures/ontology-from-questions/successors/appended-rows-dynamic-query-successor.json',
+     ROOT / 'tests/fixtures/ontology-from-questions/successors/consolidation-history-dynamic-query-successor.json',
+     ROOT / '.gnd-planning/milestones/trace-audit/evidence/phase-1/dynamic-query-successor.json',
++    ROOT / '.gnd-planning/milestones/trace-audit/evidence/phase-2/dynamic-query-successor.json',
+ ]
+ 
+ 
+diff --git a/tests/support/rf9_ci_sources.py b/tests/support/rf9_ci_sources.py
+index b11af9e1..12219eff 100644
+--- a/tests/support/rf9_ci_sources.py
++++ b/tests/support/rf9_ci_sources.py
+@@ -34,6 +34,7 @@ PHASE_SUCCESSORS = (
+     EVIDENCE.parents[4] / '.gnd-planning/maintenance/2026-12-23-process-exit-race/source-successors.json',
+     # trace-audit phase 1 (2026-12-23): validate, check and walks accept models with trace rules.
+     EVIDENCE.parents[4] / '.gnd-planning/milestones/trace-audit/evidence/phase-1/source-successors.json',
++    EVIDENCE.parents[4] / '.gnd-planning/milestones/trace-audit/evidence/phase-2/source-successors.json',
+ )
+ 
+ 
+diff --git a/tests/support/trace_worlds.py b/tests/support/trace_worlds.py
+new file mode 100644
+index 00000000..8cdcd66e
+--- /dev/null
++++ b/tests/support/trace_worlds.py
+@@ -0,0 +1,161 @@
++"""A second meaning for trace rules, by brute force.
++
++It lists every history that a call log allows: each unsettled call happened or did not, each call took effect
++at some moment between its ``call`` and its settling, each missing result had some value, each uncovered fact
++held or did not, and a partial history may hide one more call. A rule is then simply true or false in each.
++Written from ``trace-interface.md``; it shares no code with ``gnd.trace_rules``."""
++from __future__ import annotations
++
++from itertools import permutations, product
++
++FLIGHTS = ("F01", "F02", "F09")
++VALUES = {"flight": (*FLIGHTS, None), "flown": (True, False), "flown_flights": ((), ("F01",))}
++
++
++def calls_until(events, last):
++    """What the first ``last`` events say about each call."""
++    calls = {}
++    for number, event in enumerate(events[:last], start=1):
++        if event["event"] == "call":
++            calls[event["call_id"]] = {**event, "sent": number, "settled": None, "status": "running", "result": {}}
++        elif event["event"] == "outcome":
++            call = calls[event["call_id"]]
++            call["status"], call["result"] = event["status"], event.get("result", {})
++            if event["status"] != "unknown":
++                call["settled"] = number
++    return list(calls.values())
++
++
++def orders(calls, last):
++    """Every order in which the calls can have taken effect up to event ``last``."""
++    options = []
++    for call in calls:
++        if call["status"] == "failed":
++            options.append([None])
++        elif call["settled"] is not None:
++            options.append(list(range(call["sent"], call["settled"])))
++        else:
++            options.append([None, *range(call["sent"], last)])
++    for slots in product(*options):
++        by_slot = {}
++        for call, slot in zip(calls, slots, strict=True):
++            if slot is not None:
++                by_slot.setdefault(slot, []).append(call)
++        for parts in product(*(permutations(by_slot[slot]) for slot in sorted(by_slot))):
++            yield [call for part in parts for call in part]
++
++
++def value(term, trigger, source=None):
++    if isinstance(term, str) and term.startswith("$result."):
++        return source["result"][term[len("$result."):]]
++    return trigger["bindings"][term[1:]] if isinstance(term, str) and term.startswith("$") else term
++
++
++def matches(part, call, trigger):
++    if part["op"] != call["op"] or any(call["bindings"][k] != value(v, trigger) for k, v in part["match"].items()):
++        return False
++    for name, term in part.get("result", {}).items():
++        given = call["result"][name]
++        if isinstance(term, dict):
++            if (len(given) == 0) != term["empty"]:
++                return False
++        elif given is None or given != value(term, trigger):
++            return False
++    return True
++
++
++def step(state, call, operations):
++    """``state`` is a set of (fact type, ((role, value), ...)) after ``call``."""
++    def ground(atom):
++        return atom["fact_type"], {role: value(term, call) for role, term in atom["bind"].items()}
++
++    effects = operations[call["op"]]["effects"]
++    gone = [ground(effect["retract"]) for effect in effects if "retract" in effect]
++    new = [ground(effect["assert"]) for effect in effects if "assert" in effect]
++    kept = {(kind, roles) for kind, roles in state
++            if not any(kind == other and bound.items() <= dict(roles).items() for other, bound in gone)}
++    return kept | {(kind, tuple(sorted(roles.items()))) for kind, roles in new}
++
++
++def holds(atoms, state, trigger, source):
++    for atom in atoms:
++        bound = {role: value(term, trigger, source) for role, term in atom["bind"].items()}
++        if None in bound.values() or not any(
++                kind == atom["fact_type"] and bound.items() <= dict(roles).items() for kind, roles in state):
++            return False
++    return True
++
++
++def fields(rule):
++    """The result fields that the rule reads."""
++    names = set()
++    for part in [rule, *(rule[k] for k in ("earlier", "later") if k in rule)]:
++        names |= set(part.get("result", {}))
++        names |= {term[len("$result."):] for atom in part.get("current", []) for term in atom["bind"].values()
++                  if isinstance(term, str) and term.startswith("$result.")}
++    return names
++
++
++def answers(rule, finding, events, start, covered, operations, *, partial):
++    """The set of truth values of one finding over all worlds, and the calls that are a witness in every world."""
++    sent = {event["call_id"]: number for number, event in enumerate(events, start=1) if event["event"] == "call"}
++    about = finding["about"]
++    if rule["type"] == "requires-earlier":
++        last = sent[about]
++    elif rule["type"] == "result-matches-state":
++        last = max(n for n, event in enumerate(events, start=1) if event.get("call_id") == about)
++    else:
++        last = len(events)
++    calls = calls_until(events, last)
++    trigger = next(call for call in calls if call["call_id"] == about)
++    if rule["type"] == "requires-earlier":
++        calls.remove(trigger)
++    here = trigger["bindings"]["reservation"]
++    calls = [call for call in calls if call["bindings"]["reservation"] == here]
++    hidden = [None]
++    if partial:
++        hidden += [{"call_id": "hidden", "op": op, "sent": 0, "settled": None, "status": "running", "result": {},
++                    "bindings": {"reservation": here, "flight": flight}}
++                   for op in operations for flight in FLIGHTS]
++    unclaimed = [(kind, (("flight", flight), ("reservation", here))) for kind in ("reservation_has_flight",)
++                 if kind not in covered for flight in FLIGHTS]
++    starts = [start | {fact for fact, there in zip(unclaimed, chosen, strict=True) if there}
++              for chosen in product((False, True), repeat=len(unclaimed))]
++    needed = fields(rule)
++    truths, always = set(), None
++    for extra in hidden:
++        world = calls + ([extra] if extra else [])
++        gaps = [(call, name) for call in world if call["op"] == "look_up" and call["status"] != "failed"
++                for name in sorted(needed) if name not in call["result"]]
++        for filling in product(*(VALUES[name] for _, name in gaps)):
++            for (call, name), given in zip(gaps, filling, strict=True):
++                call["result"][name] = given
++            for order in orders(world, last):
++                for state in starts:
++                    seen = witnesses(rule, trigger, order, state, operations)
++                    truths.add(bool(seen))
++                    always = seen if always is None else always & seen
++        for call, name in gaps:
++            del call["result"][name]
++    return truths, always
++
++
++def witnesses(rule, trigger, order, state, operations):
++    """The calls that satisfy the rule in one world, empty if it is broken."""
++    if rule["type"] == "result-matches-state":
++        for call in order:
++            if call is trigger:
++                return {"state"} if holds(rule["current"], state, trigger, trigger) else set()
++            state = step(state, call, operations)
++        raise AssertionError("the trigger is in every order")
++    if rule["type"] == "requires-later":
++        after = order[order.index(trigger) + 1:]
++        return {call["call_id"] for call in after
++                if any(matches(part, call, trigger) for part in (rule["later"], *rule["released_by"]))}
++    for call in order:
++        state = step(state, call, operations)
++    part = rule["earlier"]
++    return {call["call_id"] for at, call in enumerate(order)
++            if matches(part, call, trigger)
++            and not any(matches(end, later, trigger) for end in rule["invalidated_by"] for later in order[at + 1:])
++            and holds(part.get("current", []), state, trigger, call)}
+diff --git a/tests/test_rf1_semantic_pins.py b/tests/test_rf1_semantic_pins.py
+index 5a51e072..7be25f0c 100644
+--- a/tests/test_rf1_semantic_pins.py
++++ b/tests/test_rf1_semantic_pins.py
+@@ -182,6 +182,8 @@ def _constraint_types() -> set[str]:
+     def walk(node, inside_type=False):
+         if isinstance(node, dict):
+             for key, value in node.items():
++                if key == "trace_rule":
++                    continue  # judged over a call log, not over a population: tests/test_trace_rules.py
+                 if key == "type" and isinstance(value, dict) and isinstance(value.get("const"), str):
+                     found.add(value["const"])
+                 walk(value)
+diff --git a/tests/test_trace_audit.py b/tests/test_trace_audit.py
+index dadfb6bb..69f2ca50 100644
+--- a/tests/test_trace_audit.py
++++ b/tests/test_trace_audit.py
+@@ -330,15 +330,6 @@ def test_validate_trace_prints_the_digests_a_log_needs(desk, tmp_path, capsys):
+     assert trace_rules_digest(rules) != trace_rules_digest([])
+ 
+ 
+-def test_a_log_is_refused_while_rules_cannot_be_judged(desk, tmp_path):
+-    """Until phase 2. A rule is never accepted and ignored."""
+-    rules = [CASES["rules"][name] for name in CASES["rules"]]
+-    model = write(tmp_path / "m.orm.json", {**CASES["model"], "trace_rules": rules})
+-    log = {**desk["header"], "trace_rules_digest": trace_rules_digest(rules), "events": []}
+-    report = valid(api.transition(model, desk["populations"]["booked"], log))
+-    assert (report["exit_code"], report["issues"][0]["rule_id"]) == (3, "trace:unsupported-reader")
+-
+-
+ # --- logs ------------------------------------------------------------------------------ #
+ 
+ 
+@@ -777,3 +768,67 @@ def test_unreadable_files_are_refused(desk, tmp_path, raw):
+     steps.write_bytes(raw)
+     assert api.transition(desk["model"], desk["populations"]["booked"], steps)["exit_code"] == 3
+     assert api.transition(desk["policy"], desk["populations"]["booked"], steps)["exit_code"] == 3
++
++
++# --- the shared vectors ------------------------------------------------------------------ #
++
++VECTORS = json.loads((REPO_ROOT / "tests/fixtures/trace-compatibility/v1/vectors.json").read_text())
++SAID = {"modality": "alethic", "source": "explicit", "status": "confirmed",
++        "provenance": {"csdp_step": 7, "user_quote": "The rule of the vector."}}
++#: Each family's rule as a trace rule, and the result fields its operations return.
++VECTOR_RULES = {
++    "cancellation": ({
++        "id": "judged", "type": "requires-earlier", "when": {"op": "cancel_reservation"}, **SAID,
++        "earlier": {"op": "check_no_flown", "match": {"reservation": "$reservation"}, "result": {"flown": False},
++                    "current": [{"fact_type": "reservation_has_flight",
++                                 "bind": {"reservation": "$reservation", "flight": "$result.flight"}}]},
++        "invalidated_by": [{"op": "replace_flight", "match": {"reservation": "$reservation"}}],
++    }, {"flight": "flight", "flown": "flown", "status": "reservation_status"}),
++    "read-after-write": ({
++        "id": "judged", "type": "result-matches-state", "when": {"op": "read_setting"}, **SAID,
++        "current": [{"fact_type": "setting_has_value", "bind": {"setting": "$setting", "value": "$result.value"}}],
++    }, {"value": "setting_value"}),
++}
++
++
++@pytest.mark.parametrize("case", VECTORS["cases"], ids=lambda case: case["id"])
++def test_vector(case, tmp_path):
++    """The plain steps and the recorded results give the verdict that the vector asks for, at its call."""
++    family = VECTORS["families"][case["family"]]
++    rule, fields = VECTOR_RULES[case["family"]]
++    document = copy.deepcopy(family["models"]["plain"])
++    declared = {row["id"] for row in document["object_types"]}
++    if "flown" in fields and "flown" not in declared:
++        document["object_types"].append({"id": "flown", "name": "Flown", "kind": "value", "primitive": "Boolean"})
++    returned = {step["op"]: set() for step in case["steps"]["plain"]}
++    for event, step in zip(case["events"], case["steps"]["plain"], strict=True):
++        returned[step["op"]] |= set(event["result"] or {})
++    for operation in document["operations"]:
++        # A field that no event of this case holds is declared as well, because the rule names it.
++        names = returned.get(operation["id"], set()) | (
++            {"flight", "flown"} if operation["id"] == "check_no_flown" else
++            {"value"} if operation["id"] == "read_setting" else set())
++        if names:
++            operation["results"] = [{"name": name, "object_type": fields[name]} for name in sorted(names)]
++    document.update(version=7, trace_rules=[rule])
++    model = write(tmp_path / "vector.orm.json", document)
++    policy = load_trace_model(model)
++    events = []
++    for event, step in zip(case["events"], case["steps"]["plain"], strict=True):
++        done = {"event": "outcome", "call_id": event["id"], "status": "succeeded"}
++        events += [{"event": "call", "call_id": event["id"], **step},
++                   {**done, "result": event["result"]} if event["result"] is not None else done]
++    log = {"steps_schema": 2, "model": "vector", "session_id": case["id"], "history": "complete",
++           "model_digest": transition_model_identity(policy._model),
++           "operations_digest": operations_digest(policy._model.operations),
++           "trace_rules_digest": trace_rules_digest([rule]),
++           "events": [*events, {"event": "end", "session": "completed"}]}
++    population = write(tmp_path / "pre.pop.json", {
++        "population": {"model": "vector", "model_id": document["model_id"], "source": "fixture",
++                       "covers": [fact_type["id"] for fact_type in document["fact_types"]]},
++        "facts": family["facts"]})
++    [finding] = valid(api.transition(model, population, log))["trace"]["findings"]
++    named = case["future"]["event_ids"]
++    assert (finding["verdict"], finding["about"]) == (case["future"]["verdict"], named[-1])
++    if finding["verdict"] != "fail":
++        assert [*finding["evidence"], finding["about"]] == named
+diff --git a/tests/test_trace_rules.py b/tests/test_trace_rules.py
+new file mode 100644
+index 00000000..f88290e6
+--- /dev/null
++++ b/tests/test_trace_rules.py
+@@ -0,0 +1,445 @@
++"""Trace rules (milestone 21, phase 2): rules over several calls of one session.
++
++``rule-labels.json`` is the answer key. It was committed before the evaluator existed."""
++from __future__ import annotations
++
++import copy
++import json
++import random
++import time
++from collections import Counter
++from itertools import product
++from types import SimpleNamespace
++
++import pytest
++import test_trace_audit as audit
++from support import trace_worlds
++from test_trace_audit import desk, valid, write  # noqa: F401 -- desk is a fixture
++
++from gnd import api
++from gnd.cli import main
++from gnd.errors import TraceLogError
++from gnd.model._trace import trace_rules_digest
++from gnd.trace import TraceSession, check_trace, load_trace_model, load_trace_population
++from gnd.trace_rules import DEFAULT_MAX_WORK
++from gnd.transition import evaluate_plan, operations_digest, transition_model_identity
++
++KEY = json.loads((audit.FIXTURES / "rule-cases.json").read_text())
++LABELS = json.loads((audit.FIXTURES / "rule-labels.json").read_text())["labels"]
++CASES = {row["id"]: row for row in KEY["cases"]}
++FIELDS = ("rule", "about", "verdict", "judged_at", "reason_code", "cause", "resolved_by", "evidence", "missing")
++KINDS = {name: rule["type"] for name, rule in KEY["rules"].items()}
++
++
++@pytest.fixture(scope="module")
++def ruled(desk, tmp_path_factory):  # noqa: F811
++    """For a case: the model file with its rules, the loaded policy, the population file and the log."""
++    root = tmp_path_factory.mktemp("ruled")
++    made = {}
++
++    def of(case):
++        names = tuple(case["rules"])
++        if names not in made:
++            rules = [KEY["rules"][name] for name in names]
++            path = write(root / f"{'-'.join(names)}.orm.json", {**audit.CASES["model"], "trace_rules": rules})
++            made[names] = path, load_trace_model(path), trace_rules_digest(rules)
++        path, policy, digest = made[names]
++        log = {**desk["header"], "trace_rules_digest": digest, "history": case.get("history", "complete"),
++               "events": case["events"]}
++        return path, policy, desk["populations"][case.get("population", "booked")], log
++    return of
++
++
++def found(rows):
++    """Findings without their text, and pending entries without the type, as the key has them."""
++    for row in rows["pending"]:
++        assert row["type"] == KINDS[row["rule"]]
++    return ([{key: row[key] for key in FIELDS} for row in rows["findings"]],
++            [{key: row[key] for key in ("rule", "about", "reason")} for row in rows["pending"]])
++
++
++def wanted(label):
++    return label["findings"], label["pending"]
++
++
++def accounted(rows, case):
++    """Every rule appears once for every call."""
++    calls = [event["call_id"] for event in case["events"] if event["event"] == "call"]
++    calls += [case["proposed"]["call_id"]] if "proposed" in case else []
++    seen = [(row["about"], row["rule"]) for key in ("findings", "pending") for row in rows[key]]
++    seen += [(row["about"], rule) for row in rows["not_applicable"] for rule in row["rules"]]
++    assert sorted(seen) == sorted((call, rule) for call in calls for rule in case["rules"])
++
++
++@pytest.mark.parametrize("name", sorted(CASES))
++def test_report_matches_the_key(ruled, name):
++    case, label = CASES[name], LABELS[name]
++    model, policy, pre, log = ruled(case)
++    report = valid(api.transition(model, pre, log, proposed=case.get("proposed")))
++    assert found(report["trace"]) == wanted(label)
++    assert report["exit_code"] == label["exit"]
++    accounted(report["trace"], case)
++    alone = check_trace(policy, load_trace_population(policy, pre), log, proposed=case.get("proposed"))
++    rows = ("findings", "pending", "not_applicable")
++    assert {key: alone["trace"][key] for key in rows} == {key: report["trace"][key] for key in rows}
++
++
++@pytest.mark.parametrize("name", sorted(CASES))
++def test_command_matches_the_key(ruled, tmp_path, capsys, name):
++    case, label = CASES[name], LABELS[name]
++    if "proposed" in case:
++        pytest.skip("the command has no proposed call")
++    model, _, pre, log = ruled(case)
++    steps = write(tmp_path / "log.json", log)
++    argv = ["check", str(model), "--pre", str(pre), "--steps", str(steps)]
++    assert main([*argv, "--format", "json"]) == label["exit"]
++    assert found(valid(json.loads(capsys.readouterr().out))["trace"]) == wanted(label)
++    assert main(argv) == label["exit"]
++    text = capsys.readouterr().out
++    assert all(f"{row['verdict'].upper()} {row['rule']} at {row['about']}" in text for row in label["findings"])
++    assert text.count("  PENDING ") == len(label["pending"])
++
++
++@pytest.mark.parametrize("name", sorted(CASES))
++def test_session_matches_the_key(ruled, name):
++    """Event by event, with a preview before every call."""
++    case, label = CASES[name], LABELS[name]
++    _, policy, pre, log = ruled(case)
++    session = TraceSession(policy, load_trace_population(policy, pre), session_id="s-1",
++                           history=log["history"])
++    rows = {"findings": [], "pending": [], "not_applicable": []}
++    for event in case["events"]:
++        if event["event"] == "call":
++            before = session.preview({key: event[key] for key in ("call_id", "op", "bindings")})
++        fresh = session.record(event)
++        if event["event"] == "call":
++            assert fresh == before  # looking first changes nothing, and gives the same answer
++        rows["findings"] += fresh["findings"]
++        rows["not_applicable"] += fresh["not_applicable"]
++    rows["pending"] = session.pending
++    if "proposed" in case:
++        extra = session.preview(case["proposed"])
++        rows = {key: rows[key] + extra[key] for key in rows}
++    assert sorted(found(rows)[0], key=str) == sorted(label["findings"], key=str)
++    assert found(rows)[1] == label["pending"]
++    accounted(rows, case)
++
++
++# --- a second evaluator --------------------------------------------------------------- #
++
++
++def more_rules():
++    """The rules of the key, and shapes the key lacks: facts matched by one role, two atoms, two ways to end."""
++    said = {key: KEY["rules"]["clean_check"][key] for key in ("modality", "source", "status", "provenance")}
++    flight = {"fact_type": "reservation_has_flight", "bind": {"reservation": "$reservation"}}
++    same = {"reservation": "$reservation"}
++    return [*KEY["rules"].values(),
++            {"id": "has_any", "type": "requires-earlier", "when": {"op": "cancel"},
++             "earlier": {"op": "look_up", "match": same, "current": [flight]},
++             "invalidated_by": [{"op": "drop", "match": same}], **said},
++            {"id": "has_f02", "type": "result-matches-state", "when": {"op": "look_up"},
++             "current": [{**flight, "bind": {**same, "flight": "F02"}}, flight], **said},
++            {"id": "reads_open", "type": "requires-earlier", "when": {"op": "look_up"},
++             "earlier": {"op": "move", "match": same,
++                         "current": [{**flight, "bind": {**same, "flight": "F02"}}]},
++             "invalidated_by": [{"op": "drop", "match": same}, {"op": "cancel", "match": same}], **said},
++            {"id": "dropped_or_cancelled", "type": "requires-later", "when": {"op": "look_up"},
++             "later": {"op": "drop", "match": same},
++             "released_by": [{"op": "cancel", "match": same}, {"op": "look_up", "match": same}], **said}]
++
++
++def more_operations():
++    """The operations of the key, one that only removes, one that only adds, and a flight that can be null."""
++    operations = copy.deepcopy(audit.CASES["model"]["operations"])
++    move, look = (next(op for op in operations if op["id"] == name) for name in ("move", "look_up"))
++    look["results"][0]["nullable"] = True
++    add = {**move, "id": "add", "reading": "{Reservation} also gets {Flight}", "effects": move["effects"][1:]}
++    return [*operations, add, {**move, "id": "drop", "reading": "{Reservation} loses its flight",
++            "parameters": move["parameters"][:1], "effects": move["effects"][:1]}]
++
++
++def random_events(rng, most):
++    """A legal session: calls overlap, stay open, fail, are settled late or lack results."""
++    events, unsettled = [], {}
++    for number in range(1, rng.randint(2, most) + 1):
++        op = rng.choice(("look_up", "look_up", "move", "move", "add", "cancel", "drop"))
++        call = {"event": "call", "call_id": f"c{number}", "op": op,
++                "bindings": {"reservation": "R01" if rng.random() < .9 else "R02"}}
++        if op in ("move", "add"):
++            call["bindings"]["flight"] = rng.choice(("F01", "F02", "F09"))
++        events.append(call)
++        unsettled[call["call_id"]] = call
++        for call_id in sorted(unsettled):
++            if rng.random() < .65:
++                events += outcome(rng, unsettled, call_id)
++    for call_id in sorted(unsettled):
++        if rng.random() < .4:
++            events += outcome(rng, unsettled, call_id)
++    return [*events, {"event": "end", "session": "completed"}]
++
++
++def outcome(rng, unsettled, call_id):
++    status = rng.choice(("succeeded", "succeeded", "succeeded", "succeeded", "failed", "unknown"))
++    call = unsettled[call_id]
++    if status == "unknown" and call.get("doubt"):
++        return []
++    if status == "unknown":
++        unsettled[call_id] = {**call, "doubt": True}
++        return [{"event": "outcome", "call_id": call_id, "status": status}]
++    del unsettled[call_id]
++    event = {"event": "outcome", "call_id": call_id, "status": status}
++    if status == "succeeded" and call["op"] == "look_up" and rng.random() < .9:
++        result = {"flight": rng.choice(("F01", "F01", "F02", "F02", None)), "flown": rng.random() < .3,
++                  "flown_flights": rng.choice(([], ["F01"]))}
++        event["result"] = {key: value for key, value in result.items() if rng.random() < .85}
++    return [event]
++
++
++@pytest.fixture(scope="module")
++def wide(tmp_path_factory):
++    """The model with one more operation and all rules, and two populations with their facts and coverage."""
++    root = tmp_path_factory.mktemp("wide")
++    operations = more_operations()
++    document = {**audit.CASES["model"], "operations": operations, "trace_rules": more_rules()}
++    policy = load_trace_model(write(root / "wide.orm.json", document))
++    populations = {}
++    for name in ("booked", "no-flight"):
++        source = audit.CASES["populations"][name]
++        facts = {(kind, tuple(sorted(row.items()))) for kind, rows in source["facts"].items() for row in rows}
++        populations[name] = (load_trace_population(policy, write(root / f"{name}.json", source)), facts,
++                             set(source["population"]["covers"]))
++    return SimpleNamespace(policy=policy, populations=populations, rules={rule["id"]: rule for rule in document["trace_rules"]},
++                           operations={op["id"]: op for op in operations})
++
++
++def digests(policy, events, history="complete"):
++    return {"steps_schema": 2, "model": "wide", "session_id": "s-1", "history": history,
++            "model_digest": transition_model_identity(policy._model),
++            "operations_digest": operations_digest(policy._model.operations),
++            "trace_rules_digest": trace_rules_digest(policy.trace_rules), "events": events}
++
++
++def one_after_another(events, finding):
++    """Whether no other call was open or overlapped another one when the finding was fixed."""
++    if finding["judged_at"] == "end":
++        last = len(events)
++    else:
++        last = max(number for number, event in enumerate(events, start=1)
++                   if event.get("call_id") == finding["about"] and event["event"] == finding["judged_at"])
++    calls = [call for call in trace_worlds.calls_until(events, last)
++             if call["status"] != "failed" and call["call_id"] != finding["about"]]
++    return all(call["settled"] for call in calls) and not any(
++        one is not two and one["sent"] < two["settled"] and two["sent"] < one["settled"] for one in calls for two in calls)
++
++
++@pytest.mark.parametrize("block", range(4))
++def test_against_every_possible_history(wide, block):
++    """A pass holds in every history the log allows, and a failure in none.
++
++    ``unchecked`` is exact when calls come one after another. With open or overlapping calls it is cautious:
++    each condition is judged alone, although one unknown call can decide two of them."""
++    seen = Counter()
++    for seed in range(block * 1000, block * 1000 + 800):
++        rng = random.Random(seed)
++        partial = rng.random() < .15
++        population, facts, covered = wide.populations["no-flight" if rng.random() < .2 else "booked"]
++        events = random_events(rng, 3 if partial else 4)
++        session = TraceSession(wide.policy, population, session_id="s", history="partial" if partial else "complete")
++        for finding in [row for event in events for row in session.record(event)["findings"]]:
++            if finding["reason_code"] == "trace:unsettled-call" and not finding["evidence"]:
++                continue  # the judged call itself may not have happened
++            truths, always = trace_worlds.answers(wide.rules[finding["rule"]], finding, events, facts, covered,
++                                                  wide.operations, partial=partial)
++            verdict, where = finding["verdict"], (seed, finding)
++            seen[finding["type"], verdict] += 1
++            if verdict == "pass":
++                assert truths == {True}, where
++                if finding["type"] != "result-matches-state":
++                    assert set(finding["evidence"]) <= always, where
++            elif verdict in ("fail", "warning"):
++                assert truths == {False}, where
++            elif not partial and one_after_another(events, finding):
++                assert truths == {True, False}, where
++    kinds = {rule["type"] for rule in wide.rules.values()}
++    assert {(kind, verdict) for kind in kinds for verdict in ("pass", "fail", "unchecked")} <= set(seen)
++
++
++def test_one_call_at_a_time_equals_the_whole_log(wide):
++    """A preview equals the answer in every longer log, and nothing that comes later revises a finding."""
++    for seed in range(5000, 5200):
++        events = random_events(random.Random(seed), 6)
++        population = wide.populations["booked"][0]
++        session = TraceSession(wide.policy, population, session_id="s-1")
++        kept = []
++        for number, event in enumerate(events):
++            if event["event"] == "call":
++                looked = session.preview({key: event[key] for key in ("call_id", "op", "bindings")})
++                assert session.record(event) == looked
++                kept += looked["findings"]
++            else:
++                kept += session.record(event)["findings"]
++            if number % 5 == 0:
++                part = check_trace(wide.policy, population, digests(wide.policy, events[:number + 1]))["trace"]
++                assert sorted(part["findings"], key=str) == sorted(kept, key=str)
++                assert part["pending"] == session.pending
++        whole = check_trace(wide.policy, population, digests(wide.policy, events))
++        assert sorted(whole["trace"]["findings"], key=str) == sorted(kept, key=str)
++        accounted(whole["trace"], {"events": events, "rules": list(wide.rules)})
++        assert whole["trace"]["pending"] == []
++
++
++def test_the_facts_agree_with_the_replay_of_the_state_checks(wide):
++    """The evaluator and the walk compute the same state."""
++    population = wide.populations["booked"][0]
++    model = wide.policy._model
++    for seed in range(100):
++        rng = random.Random(seed)
++        calls = [("move", {"reservation": rng.choice(("R01", "R02")), "flight": rng.choice(("F01", "F02"))})
++                 if rng.random() < .5 else ("add", {"reservation": rng.choice(("R01", "R02")), "flight": rng.choice(("F01", "F02"))})
++                 if rng.random() < .5 else ("drop", {"reservation": rng.choice(("R01", "R02"))}) for _ in range(5)]
++        events = []
++        for number, (op, bindings) in enumerate(calls):
++            events += [{"event": "call", "call_id": f"c{number}", "op": op, "bindings": bindings},
++                       {"event": "outcome", "call_id": f"c{number}", "status": "succeeded"}]
++        end = evaluate_plan(model, population, [{"op": op, "bindings": bindings} for op, bindings in calls])
++        state = {(row["reservation"], row["flight"]) for row in end.computed_post["facts"].get("reservation_has_flight", [])}
++        session = TraceSession(wide.policy, population, session_id="s")
++        for event in events:
++            session.record(event)
++        for reservation, flight in product(("R01", "R02"), ("F01", "F02")):
++            session.record({"event": "call", "call_id": f"{reservation}{flight}", "op": "look_up",
++                            "bindings": {"reservation": reservation}})
++            rows = session.record({"event": "outcome", "call_id": f"{reservation}{flight}", "status": "succeeded",
++                                   "result": {"flight": flight}})["findings"]
++            verdict = next(row["verdict"] for row in rows if row["rule"] == "true_read")
++            assert verdict == ("pass" if (reservation, flight) in state else "fail")
++
++
++# --- bounds ------------------------------------------------------------------------------ #
++
++
++def busy(calls, objects):
++    """A long session: each object is moved, looked up and cancelled again and again."""
++    events = []
++    for number in range(calls):
++        op = ("move", "look_up", "cancel")[number % 3]
++        bindings = {"reservation": f"R{number // 3 % objects:05}"}
++        if op == "move":
++            bindings["flight"] = "F02"
++        result = {"result": {"flight": "F02", "flown": False, "flown_flights": []}} if op == "look_up" else {}
++        events += [{"event": "call", "call_id": f"c{number}", "op": op, "bindings": bindings},
++                   {"event": "outcome", "call_id": f"c{number}", "status": "succeeded", **result}]
++    return events
++
++
++def work(wide, events):
++    session = TraceSession(wide.policy, wide.populations["booked"][0], session_id="s")
++    for event in events:
++        session.record(event)
++    assert "trace:work-limit" not in {row["reason_code"] for row in session._findings}
++    return DEFAULT_MAX_WORK - session._left
++
++
++def test_a_long_log_stays_in_bounds(wide):
++    """With many objects the work grows with the log. Repeating one object is allowed to cost more."""
++    began = time.monotonic()
++    short, long = work(wide, busy(600, 200)), work(wide, busy(2400, 800))
++    assert long < 4.2 * short
++    assert work(wide, busy(2000, 5)) < DEFAULT_MAX_WORK
++    assert time.monotonic() - began < 20
++
++
++def test_too_little_work_never_gives_a_new_answer(wide):
++    events = [*busy(24, 2), {"event": "call", "call_id": "x", "op": "drop", "bindings": {"reservation": "R00001"}},
++              {"event": "end", "session": "completed"}]
++    population = wide.populations["booked"][0]
++    log = digests(wide.policy, events)
++    full = {(row["rule"], row["about"]): row for row in check_trace(wide.policy, population, log)["trace"]["findings"]}
++    limited = 0
++    for limit in (0, 1, 2, 3, 5, 8, 13, 40, 80, 150, 300):
++        report = check_trace(wide.policy, population, log, max_work=limit)
++        accounted(report["trace"], {"events": events, "rules": list(wide.rules)})
++        for row in report["trace"]["findings"]:
++            if row["reason_code"] == "trace:work-limit":
++                limited += 1
++                assert (row["verdict"], row["evidence"], row["missing"]) == ("unchecked", [], [])
++            else:
++                assert row == full[row["rule"], row["about"]]
++        assert limit > 5 or report["exit_code"] == 4
++    assert limited
++
++
++# --- a session ------------------------------------------------------------------------------ #
++
++
++LOOK = {"event": "call", "call_id": "c1", "op": "look_up", "bindings": {"reservation": "R01"}}
++
++
++@pytest.mark.parametrize("event", [
++    {}, {"event": "call"}, LOOK, {**LOOK, "call_id": "c2", "op": "nope"}, {**LOOK, "call_id": "c2", "bindings": {}},
++    {"event": "outcome", "call_id": "c9", "status": "failed"},
++    {"event": "outcome", "call_id": "c1", "status": "succeeded", "result": {"nope": 1}},
++    {"event": "outcome", "call_id": "c1", "status": "failed", "result": {}}, {"event": "end", "session": "open"},
++    {"event": "outcome", "call_id": "\ud800", "status": "failed"},
++], ids=range(10))
++def test_a_refused_event_changes_nothing(wide, event):
++    def later(session):
++        rows = [session.record(row) for row in (
++            {"event": "outcome", "call_id": "c1", "status": "succeeded", "result": {"flight": "F01", "flown": False}},
++            {"event": "call", "call_id": "c2", "op": "cancel", "bindings": {"reservation": "R01"}},
++            {"event": "end", "session": "completed"})]
++        return rows, session.pending
++
++    clean, other = (TraceSession(wide.policy, wide.populations["booked"][0], session_id="s") for _ in range(2))
++    clean.record(LOOK)
++    other.record(LOOK)
++    with pytest.raises(TraceLogError) as refused:
++        other.record(event)
++    assert refused.value.issues
++    assert later(other) == later(clean)
++
++
++def test_wrong_arguments_are_refused_at_once(wide):
++    population = wide.populations["booked"][0]
++    for change in ({"history": "some"}, {"max_work": -1}, {"max_work": True}, {"session_id": ""}):
++        with pytest.raises(ValueError):
++            TraceSession(wide.policy, population, **{"session_id": "s", **change})
++    with pytest.raises(TypeError):
++        TraceSession(wide.policy._model, population, session_id="s")
++    with pytest.raises(TypeError):
++        TraceSession(wide.policy, {}, session_id="s")
++
++
++def test_check_trace_reports_a_refused_log(wide):
++    """Exit 3 with issues, and the caller's documents stay as they were."""
++    population = wide.populations["booked"][0]
++    log = digests(wide.policy, [LOOK, LOOK])
++    before = copy.deepcopy(log)
++    report = check_trace(wide.policy, population, log)
++    assert (report["exit_code"], report["trace"], report["issues"][0]["rule_id"]) == (3, None, "trace:duplicate-call-id")
++    assert log == before
++    log = digests(wide.policy, [LOOK])
++    refused = check_trace(wide.policy, population, log, proposed={"call_id": "c1", "op": "drop", "bindings": {}})
++    assert refused["exit_code"] == 3
++    assert check_trace(wide.policy, population, "not a log")["exit_code"] == 3
++    # A state that is not known leaves this report alone: it judges trace rules only.
++    moves = [{"event": "call", "call_id": "c1", "op": "drop", "bindings": {"reservation": "R01"}}]
++    assert check_trace(wide.policy, population, digests(wide.policy, moves))["exit_code"] == 0
++
++
++def test_validate_prints_every_rule_in_words(tmp_path, capsys):
++    rules = more_rules()
++    operations = more_operations()
++    model = write(tmp_path / "m.orm.json", {**audit.CASES["model"], "operations": operations, "trace_rules": rules})
++    assert main(["validate", str(model), "--trace"]) == 0
++    lines = capsys.readouterr().out.splitlines()
++    said = {rule["id"]: next(line for line in lines if f" {rule['id']}: " in line) for rule in rules}
++    assert said["clean_check"] == (
++        "  [alethic] clean_check: Each 'cancel' needs an earlier 'look_up' with reservation = the reservation of that "
++        "'cancel' that returned flown = false, and this must hold when 'cancel' is sent: "
++        "reservation_has_flight(reservation = the reservation of that 'cancel', flight = the flight that it returned). "
++        "This ends the evidence: a later 'move' with reservation = the reservation of that 'cancel'.")
++    assert said["checked_once"].endswith("No later call ends this evidence.")
++    assert said["read_back_each"].endswith("Nothing else ends this duty.")
++    assert "an empty flown_flights" in said["no_flown_list"]
++    assert "Each 'move' with flight = \"F09\" needs" in said["f09_needs_check"]
+diff --git a/tests/test_trace_vectors.py b/tests/test_trace_vectors.py
+index 951776a6..7e552bb3 100644
+--- a/tests/test_trace_vectors.py
++++ b/tests/test_trace_vectors.py
+@@ -127,10 +127,9 @@ def _judge_read(calls: list[tuple], facts: dict) -> tuple[str, list[str]]:
+ 
+ 
+ @pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
+-def test_future_expectation_follows_from_its_events_and_is_pending(case: dict) -> None:
++def test_future_expectation_follows_from_its_events(case: dict) -> None:
+     future = case["future"]
+-    # The milestone that runs a case changes its status here, in the same change as its test.
+-    assert (future["status"], future["owner"]) == ("pending", "trace-audit")
++    assert (future["status"], future["owner"]) == ("done", "trace-audit")
+     assert future["target_test"] == f"tests/test_trace_audit.py::test_vector[{case['id']}]"
+     steps = case["steps"]["plain"]
+     assert [event["step"] for event in case["events"]] == list(range(1, len(steps) + 1))
+diff --git a/tools/gnd_layers.json b/tools/gnd_layers.json
+index 515c4fb3..e69329d1 100644
+--- a/tools/gnd_layers.json
++++ b/tools/gnd_layers.json
+@@ -1196,6 +1196,9 @@
+     "gnd.trace_log": {
+       "layer": "semantics"
+     },
++    "gnd.trace_rules": {
++      "layer": "semantics"
++    },
+     "gnd.trace_service": {
+       "layer": "semantics"
+     },

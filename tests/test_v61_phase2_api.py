@@ -46,9 +46,10 @@ def test_public_signatures_are_stable() -> None:
     compiled = inspect.signature(api.check).parameters['compiled_operations']
     assert compiled.kind is inspect.Parameter.KEYWORD_ONLY
     assert compiled.default is False
-    assert tuple(inspect.signature(api.transition).parameters) == ('model', 'pre', 'steps', 'post', 'unredacted', 'references', 'pre_receipt', 'proposed')
-    proposed = inspect.signature(api.transition).parameters['proposed']
-    assert (proposed.kind, proposed.default) == (inspect.Parameter.KEYWORD_ONLY, None)
+    assert tuple(inspect.signature(api.transition).parameters) == ('model', 'pre', 'steps', 'post', 'unredacted', 'references', 'pre_receipt', 'proposed', 'max_work')
+    for name in ('proposed', 'max_work'):
+        added = inspect.signature(api.transition).parameters[name]
+        assert (added.kind, added.default) == (inspect.Parameter.KEYWORD_ONLY, None)
     for function in (api.validate, api.check, api.transition):
         parameter = inspect.signature(function).parameters['unredacted']
         assert parameter.kind is inspect.Parameter.KEYWORD_ONLY

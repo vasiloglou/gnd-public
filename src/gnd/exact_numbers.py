@@ -87,6 +87,18 @@ def valid(kind: str, text: object) -> bool:
     return True
 
 
+def normalized(kind: str | None, value: object) -> object:
+    """The one spelling of a decimal or rational text; any other value as it is.
+
+    Invalid text stays too: the validator of the reader reports where it is."""
+    if kind not in KINDS or not isinstance(value, str):
+        return value
+    try:
+        return str(parse(str(kind), value))
+    except ValueError:
+        return value
+
+
 def literal(term: object) -> str | None:
     if isinstance(term, dict) and len(term) == 1:
         return {"decimal": "Decimal", "rational": "Rational"}.get(next(iter(term)))

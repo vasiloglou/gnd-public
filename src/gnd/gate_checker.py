@@ -13,11 +13,18 @@ from gnd.documents import structured_derivation_ids
 from gnd.model import TraceModel
 from gnd.model._trace import trace_rules_digest
 from gnd.model_index import ModelIndex
-from gnd.model_queries import named_fact_types
+from gnd.model_queries import named_fact_types, named_object_types
 from gnd.population import Population
 from gnd.trace import log_digest
 from gnd.transition import operations_digest, transition_model_identity
+from gnd.universe import _constraint_role_refs, _universe_types
 from gnd.values import _content_digest
+
+# Kinds of rule that read the facts and object types they name and nothing else. Any
+# other kind, also a new one, is taken to range over every instance that plays its roles.
+_READS_WHAT_IT_NAMES = frozenset({
+    "uniqueness", "frequency", "exclusion", "subset", "equality", "ring", "value-comparison", "guarded", "textual",
+    "value", "cardinality", "subtype-partition"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,11 +71,26 @@ class Checker:
                 for place, rule, _ in ModelIndex.for_model(self._policy._model).iter_constraints_shared()}
 
     def uncovered(self) -> list[str]:
-        """Fact types that a rule about facts reads and the starting facts do not cover.
-        The checker takes such facts as absent. It refuses only what a computed relation reads."""
-        model, read = self._policy._model, set()
-        for _, rule, owner in ModelIndex.for_model(model).iter_constraints_shared():
+        """Fact types that a check of the facts reads and the starting facts do not cover.
+
+        The checker takes such facts as absent. It refuses only what a computed
+        relation or a precondition reads. A rule may read the facts it names, or
+        every known instance of an object type; so does ``create``, which must not
+        meet an instance that exists.
+        """
+        model, read, kinds = self._policy._model, set(), set()
+        index = ModelIndex.for_model(model)
+        for _, rule, owner in index.iter_constraints_shared():
             read |= named_fact_types(rule) | ({str(owner["id"])} if owner else set())
+            kinds |= named_object_types(rule)
+            if rule.get("type") not in _READS_WHAT_IT_NAMES:
+                kinds |= {index.role_object_type(ref["fact_type"], ref["role"]) for ref in _constraint_role_refs(rule)}
+                own = index.role_object_types()[str(owner["id"])] if owner else {}
+                kinds |= {own[rule["role"]]} if "role" in rule else set(own.values())
+        for operation in model.operations or []:
+            kinds |= {effect["create"]["object_type"] for effect in operation["effects"] if "create" in effect}
+        for kind in kinds - {None}:
+            read |= set(index.facts_for_objects(_universe_types(str(kind), model)))
         return sorted(read - set(structured_derivation_ids(model)) - set(self._population.covers or []))
 
     def fact_count(self) -> int:

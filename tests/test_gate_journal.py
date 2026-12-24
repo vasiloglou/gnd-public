@@ -485,8 +485,8 @@ def test_a_tool_that_closes_files_is_still_reported_as_run(double, tmp_path, mon
 def test_a_new_session_folder_is_flushed_to_the_disk(double, tmp_path, monkeypatch):
     flushed, fsync = [], gate.os.fsync
     monkeypatch.setattr(gate.os, "fsync", lambda handle: (flushed.append(gate.os.fstat(handle).st_ino), fsync(handle)))
-    opened(tmp_path, desk(double))
-    assert tmp_path.stat().st_ino in flushed
+    opened(tmp_path / "new" / "tree", desk(double))
+    assert {folder.stat().st_ino for folder in (tmp_path, tmp_path / "new", tmp_path / "new" / "tree")} <= set(flushed)
 
 
 @pytest.mark.parametrize("result", [[1], {"note": float("nan")}, {"note": object()}])
@@ -520,3 +520,18 @@ def test_a_start_that_already_breaks_a_changed_rule_stops_writes(double, tmp_pat
         double.entry("dynamic-rule", "alethic", "fail", "never_drops")))
     answer = session.preview(CALL)
     assert (answer.decision, answer.reason, answer.rules) == ("block", "earlier-violation", ("never_drops",))
+
+
+def test_a_late_check_of_a_result_allows_nothing(double, tmp_path, monkeypatch):
+    """The answer of a tool is a fact, so it is recorded. A later call needs a check of its own that is in time."""
+    session, now = opened(tmp_path, desk(double)), [0.0]
+    permit = session.preview(CALL).permit
+
+    def clock():
+        now[0] += 100.0
+        return now[0]
+
+    monkeypatch.setattr(gate.time, "monotonic", clock)
+    assert session.dispatch(permit, CALL, lambda _: None).status == "succeeded"
+    answer = session.preview({**CALL, "call_id": "c2"})
+    assert (answer.decision, answer.cause, answer.permit) == ("undecided", "deadline", None)

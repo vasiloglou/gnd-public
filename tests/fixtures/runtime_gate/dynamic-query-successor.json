@@ -205,24 +205,6 @@
   ],
   [
    "src/gnd/gate.py",
-   "_failing_entries",
-   "dict[str, Any]",
-   1
-  ],
-  [
-   "src/gnd/gate.py",
-   "_failing_entries",
-   "list[dict[str, Any]]",
-   1
-  ],
-  [
-   "src/gnd/gate.py",
-   "_failing_entries",
-   "list[str]",
-   1
-  ],
-  [
-   "src/gnd/gate.py",
    "_judge",
    "dict[str, Any]",
    2
@@ -333,6 +315,42 @@
    "src/gnd/gate.py",
    "_run",
    "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_states",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_states",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/gate.py",
+   "_states",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_states",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_states",
+   "steps[-1]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_states",
+   "tuple[dict[str, Any], list[str]]",
    1
   ],
   [
@@ -530,10 +548,22 @@
   [
    "src/gnd/gate_checker.py",
    "uncovered",
+   "index.role_object_types()[str(owner['id'])]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "uncovered",
    "list[str]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "uncovered",
+   "own[rule['role']]",
    1
   ]
  ],
- "result_distinct_rows": 10676,
- "result_occurrences": 13194
+ "result_distinct_rows": 10681,
+ "result_occurrences": 13200
 }

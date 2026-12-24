@@ -313,3 +313,44 @@ def test_facts_that_a_rule_reads_and_nobody_supplied_are_refused(tmp_path):
     with pytest.raises(gate.GateError, match=r"facts-uncovered.*'grounded'"):
         gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path, *grounded(None)), session="S1")
     assert not (tmp_path / "S1").exists()
+
+
+ALL_CASES = {  # rules that need every known case, wherever it appears
+    "mandatory": {"role": "case"},
+    "cardinality": {"scope": "object", "object_type": "case", "bound": {"max": 2}},
+    "value": {"object_type": "case_name", "allowed": ["K01", "K09"]},
+    "mandatory-disjunctive": {"role_refs": [{"fact_type": "case_is_marked", "role": "case"}, {"fact_type": "tagged", "role": "case"}]},
+    None: {}}  # no rule: creating a case must not meet one that exists
+
+
+def cases(kind, seen):
+    """The booking policy where a case may also appear in ``seen``. ``seen`` is None when nobody says."""
+    model, population = gate_model.documents(())
+    model["fact_types"] += [gate_model.relation(name, reading, ("case", "case"), ("mark", "word")) for name, reading in
+                            (("seen", "{Case} was seen as {Word}"), ("tagged", "{Case} is tagged {Word}"))]
+    if kind is not None:
+        opens = next(row for row in model["operations"] if row["id"] == "open_case")
+        opens["effects"] = [effect for effect in opens["effects"] if "create" not in effect]  # only the rule needs them
+        rule = {"id": "all_cases", "type": kind, "modality": "alethic", **ALL_CASES[kind], **gate_model.said("All.", 5)}
+        marked = next(row for row in model["fact_types"] if row["id"] == "case_is_marked")
+        (marked.setdefault("constraints", []) if kind == "mandatory" else model["constraints"]).append(rule)
+    for name, rows in (("tagged", []), ("seen", seen)):
+        if rows is not None:
+            population["population"]["covers"].append(name)
+            population["facts"][name] = [{"case": case, "mark": "x"} for case in rows]
+    return model, population
+
+
+@pytest.mark.parametrize("kind", ALL_CASES, ids=str)
+def test_a_check_of_every_instance_needs_all_places_where_one_may_appear(tmp_path, kind):
+    call = {"call_id": "c1", "op": "open_case", "bindings": {"case": "K09"}}
+    for name, seen, expected in (("fine", [], "allow"), ("broken", ["K09"] if kind is None else ["K07"], "block")):
+        opened = gate.Gate.open(tmp_path / name, *gate_model.load(tmp_path / f"{name}-files", *cases(kind, seen)), session="S1")
+        assert opened.preview(call).decision == expected
+    with pytest.raises(gate.GateError, match=r"facts-uncovered.*'seen'"):
+        gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path / "files", *cases(kind, None)), session="S1")
+
+
+def test_the_last_report_names_a_broken_rule_about_facts(tmp_path):
+    opened = gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path / "files", *cases("value", ["K07"])), session="S1")
+    assert opened.finish("completed")["fails"] == [{"call_id": None, "rule": "all_cases"}]

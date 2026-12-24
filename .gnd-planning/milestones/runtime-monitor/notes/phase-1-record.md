@@ -20,7 +20,7 @@ All 86 scenarios (88 runs) give the decisions that were committed before any che
 
 The gate's fault: a refusal can list several causes, and the gate read only the first. It said "check failed" where it should have named the missing facts. It stopped the call either way.
 
-The independent review found a second one that no scenario covered: a rule about facts that nobody supplied was allowed. The gate now refuses to open.
+The independent review found a second one that no scenario covered: a rule about facts that nobody supplied was allowed. The gate now refuses to open. The closing panel found the same gap for rules over all instances of an object type and for creating an object; that is closed too.
 
 ## Airline policy
 
@@ -78,6 +78,7 @@ So the repairs and contract r9 did not make it slower; the load did.
 ## Review
 
 - A fresh Claude session reviewed 78b8a89d: two blocking findings and seven smaller ones, all judged and the real faults fixed ([findings](reviews/gate-r1/FINDINGS.md)). It is the same model family as the author.
+- A light panel closed the milestone with four valid reviews: two more blocking findings about facts that nobody supplied, both fixed ([findings](reviews/close-r1/FINDINGS.md)). No reviewer has read these last repairs.
 - The evaluator's last repairs (0fd57477) were read by no reviewer.
 - A Codex review of the gate is still owed: one run after the weekly limit resets, without paid credits. An earlier attempt was stopped by the provider's filter and returned nothing.
 
@@ -85,8 +86,8 @@ So the repairs and contract r9 did not make it slower; the load did.
 
 On the merged code, December 24, 2026:
 
-- Gate tests: 494 passed (179 with the double, 315 with the real evaluator, including the 13 recorded sessions).
-- Tests of every other component touched since e92b44f2, the source guards, the layer map, the packaged skills and the guide pages: 1,625 passed, 5 skipped.
-- 31 safety checks were removed one at a time. Each removal made at least one test fail.
+- Gate tests, after the last repairs: 501 passed (180 with the double, 321 mostly with the real evaluator, including the 13 recorded sessions).
+- Tests of every other component touched since e92b44f2, the source guards, the layer map, the packaged skills and the guide pages: 1,625 passed, 5 skipped. After the last repairs only the guards, the layer map, the packaged skills and the gate guide were run again; they pass.
+- 36 safety checks were removed one at a time. Each removal made at least one test fail. The 7 that the last repairs touched were tried on the final code, the other 29 before them.
 - `ruff`: 116 findings, the same number as on main. None in a gate file.
 - The full default test suite was not run. `tests/test_rf1_session_pins.py` has 4 failures on main and was not run here.

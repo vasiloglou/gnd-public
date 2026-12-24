@@ -3210,7 +3210,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/universe.py
 - uses: check.constraint_families, model.atom_bindings, model.document, model.query_index, model.reference_resolution, model.scalar_identity
-- used_by: check.acceptance, check.admission, check.applicability, check.population_structure, check.question_rules, checker.evaluate, discover.candidates, discover.population_view, evolve.candidates, evolve.consolidation, evolve.population_check, extract.reference_schemes, … +11 more (graph.md)
+- used_by: agent.tool_gate, check.acceptance, check.admission, check.applicability, check.population_structure, check.question_rules, checker.evaluate, discover.candidates, discover.population_view, evolve.candidates, evolve.consolidation, evolve.population_check, … +12 more (graph.md)
 - tests: tests/test_rf3_core.py, tests/test_rf6_index.py, tests/test_checker_families.py, tests/test_popvalidate.py, tests/test_vg1_object_type_scaling.py
 - notes: Also owns constraint shape/scope hooks dispatched through FAMILIES; layer-map placement is model despite the check area chosen by capability. Historical model, checker and popvalidate names remain compatibility aliases. The descendant, denoting and kind walks read model.query_index's per-model tables (VG1); resolve_reference_value_type stays the uncached definition those tables cache.
 - reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
@@ -4390,7 +4390,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: allow, block or undecided with rule names; the outcome of a dispatched call; the history as a call log
 - status: experimental
 - modules: src/gnd/gate.py, src/gnd/gate_checker.py, src/gnd/examples/gated_agent/airline.py
-- uses: cli.api, infra.artifacts, infra.input_policy, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.trace, semantics.transitions
+- uses: check.universe, cli.api, infra.artifacts, infra.input_policy, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.trace, semantics.transitions
 - used_by: (none)
 - tests: tests/test_gate_journal.py, tests/test_runtime_monitor.py
 - notes: gate_checker is the only place that reaches the trace checker. test_gate_journal uses a test double, test_runtime_monitor the real checker. Not independently reviewed.

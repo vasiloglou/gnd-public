@@ -13,12 +13,12 @@ December 23, 2026 · Changes [spec r6](phase-1-spec.md) for part 1b. Where the t
 | Name of the policy in the log | Model name | The model's ID. Models have no name |
 | A refusal with several causes | The first is named | Uncovered starting facts are named first, because the host can repair those |
 | A session that follows the policy and has a rule over a computed relation | The plan (section 2) says it exits 4 | It exits 0 when `covers` lists the relation and its inputs. It can exit 4 when the relation is left out and no tool can change its inputs. The gate reads verdicts either way |
-| Facts that a rule reads and nobody supplied | Not stated for plain rules | `Gate.open` refuses (`facts-uncovered`). The evaluator reads such facts as absent |
+| Facts that a rule or a `create` reads and nobody supplied | Not stated for plain rules | `Gate.open` refuses (`facts-uncovered`). The evaluator reads such facts as absent |
 | A journal changed while the gate is open | Checked when opening | Every answer reads the whole folder again |
 
 | Default limits | "Set from the first measurement" | 100 calls, 1,000 starting facts, a deadline of 30 s, `max_work` 1,000,000. Before: 200, 5,000, 5 s |
 
-The measurement: one check costs about 4.5 ms for each call in the history plus 0.036 ms for each call and starting fact. The old limits together would need about 37 s.
+The measurement: one check costs about 4.5 ms for each call in the history plus 0.036 ms for each pair of a call and a starting fact. The old limits together would need about 37 s.
 
 | Calls | Facts | Seconds |
 |---|---|---|

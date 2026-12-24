@@ -176,16 +176,16 @@ class _Journal:
         return f"{position:06d}.json"
 
     def prepare(self) -> None:
+        missing = [folder for folder in self.folder.parents if not folder.exists()]
         self.folder.parent.mkdir(parents=True, exist_ok=True)
-        try:
+        with suppress(FileExistsError):
             self.folder.mkdir(mode=0o700)
-            parent = os.open(self.folder.parent, os.O_RDONLY)
+        for folder in (self.folder, *missing):  # or a power cut could lose the whole session
+            parent = os.open(folder.parent, os.O_RDONLY)
             try:
-                os.fsync(parent)  # or a power cut could lose the whole session
+                os.fsync(parent)
             finally:
                 os.close(parent)
-        except FileExistsError:
-            pass
         found = self.folder.lstat()
         if not stat.S_ISDIR(found.st_mode) or stat.S_IMODE(found.st_mode) & 0o077 or found.st_uid != os.getuid():
             raise GateError("journal-refused", "the session folder must be a folder that only its owner can open")
@@ -420,15 +420,9 @@ def _read(trace: Mapping[str, Any], walk: Mapping[str, Any], call: Mapping[str, 
     row, = (row for row in trace["calls"] if row["call_id"] == call_id)
     if row["status"] != "proposed" or row["operation"] != call["op"] or row["start_state"] not in ("known", "unknown"):
         raise _NotUnderstood
-    steps, snapshot = walk["steps"], walk["pre_snapshot"]["verdicts"]
-    reading.earlier += _failing_entries(walk["pre_snapshot_verdicts"])
-    number = row["step"]
-    for step in steps if number is None else steps[:number - 1]:
-        reading.earlier += _failing_entries(step["verdicts"])
-        snapshot = step["intermediate"]["verdicts"]
-    before = {rule["constraint_ref"]: rule for rule in snapshot}
-    reading.earlier += [name for name, rule in before.items()
-                        if rule["modality"] == "alethic" and rule["verdict"] == "fail"]
+    steps, number = walk["steps"], row["step"]
+    before, failing = _states(walk, steps if number is None else steps[:number - 1], "fail")
+    reading.earlier += failing
     if row["start_state"] == "unknown":
         if operation.effects or operation.preconditions:
             reading.unchecked.append("state")
@@ -455,8 +449,13 @@ def _entry_name(entry: Mapping[str, Any]) -> str:
     return str(entry["obligation"] or entry["kind"])
 
 
-def _failing_entries(entries: list[dict[str, Any]]) -> list[str]:
-    return [_entry_name(entry) for entry in entries if entry["modality"] == "alethic" and entry["verdict"] == "fail"]
+def _states(walk: Mapping[str, Any], steps: list[dict[str, Any]], verdict: str) -> tuple[dict[str, Any], list[str]]:
+    """The rules about facts after these steps, and every mandatory one with this verdict up to there."""
+    entries = [*walk["pre_snapshot_verdicts"], *(entry for step in steps for entry in step["verdicts"])]
+    last = steps[-1]["intermediate"] if steps else walk["pre_snapshot"]
+    snapshot = {rule["constraint_ref"]: rule for rule in last["verdicts"]}
+    named = [*((_entry_name(entry), entry) for entry in entries), *snapshot.items()]
+    return snapshot, [name for name, row in named if row["modality"] == "alethic" and row["verdict"] == verdict]
 
 
 # --- the gate ------------------------------------------------------------------- #
@@ -517,7 +516,7 @@ class Gate:
         if checker.fact_count() > settings.max_facts:
             raise GateError("max_facts", "the starting facts are more than the gate may check")
         if uncovered := checker.uncovered():
-            raise GateError("facts-uncovered", f"a rule reads {uncovered}, which the starting facts do not cover")
+            raise GateError("facts-uncovered", f"the checks read {uncovered}, which the starting facts do not cover")
         try:
             _checked(gate._judge([], None)[0], gate._header, checker.log_digest([]))
         except _Refused as refusal:
@@ -593,8 +592,7 @@ class Gate:
             return answer("block", "journal-refused")
         if journal.end() is not None:
             return answer("block", "session-ended")
-        statuses = journal.statuses()
-        if "running" in statuses.values():
+        if "running" in (statuses := journal.statuses()).values():
             return answer("block", "call-open")
         if call is None or call["op"] not in self._operations or call["call_id"] in statuses:
             return answer("block", "invalid-request")
@@ -756,7 +754,7 @@ class Gate:
             self._journal.append("settled", event=event, source=source)
 
     def finish(self, status: Literal["completed", "aborted", "budget-exhausted"]) -> dict[str, Any]:
-        """End the session and report what was broken or left open."""
+        """End the session and report what was broken or left open. A rule about facts has no ``call_id``."""
         if status not in ("completed", "aborted", "budget-exhausted"):
             raise GateError("status", "a session ends as completed, aborted or budget-exhausted")
         with self._host_action():
@@ -765,8 +763,7 @@ class Gate:
                 if ended["event"]["session"] != status:
                     raise GateError("session-ended", "the session already ended in another way")
                 return deepcopy(ended["report"])
-            statuses = journal.statuses()
-            if "running" in statuses.values():
+            if "running" in (statuses := journal.statuses()).values():
                 raise GateError("call-open", "recover the open call first")
             unresolved = [call_id for call_id, found in statuses.items()
                           if found == "unknown" and self._writes(journal.operation_of(call_id))]
@@ -776,10 +773,13 @@ class Gate:
             report = {"session": status, "unresolved": unresolved, "judged": False, "fails": [], "unchecked": []}
             try:
                 events = [*journal.events(), event]
-                trace, _ = _checked(self._judge(events, None)[0], self._header, self._checker.log_digest(events))
+                trace, walk = _checked(self._judge(events, None)[0], self._header, self._checker.log_digest(events))
                 report["fails"] = [{"call_id": about, "rule": rule} for about, rule in _broken(trace)]
                 report["unchecked"] = [{"call_id": row["about"], "rule": row["rule"]} for row in trace["findings"]
                                        if row["modality"] == "alethic" and row["verdict"] == "unchecked"]
+                for key, verdict in (("fails", "fail"), ("unchecked", "unchecked")):
+                    report[key] += [{"call_id": None, "rule": name}
+                                    for name in self._named(_states(walk, walk["steps"], verdict)[1])]
                 report["judged"] = True
             except Exception as error:
                 if status == "completed":

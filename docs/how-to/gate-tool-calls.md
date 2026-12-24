@@ -224,7 +224,8 @@ checker's own message.
 
 List every fact type that a rule or an effect reads under `covers` in the
 starting facts. If a rule about facts reads one that is not listed, `Gate.open`
-refuses. If only a precondition reads it, the answer is `undecided`.
+refuses. A rule about all instances of an object type, and an operation that
+creates one, read every fact type where such an instance can appear. If only a precondition reads it, the answer is `undecided`.
 
 ### Write the tool function
 

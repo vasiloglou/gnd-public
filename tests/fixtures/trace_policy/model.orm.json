@@ -74,6 +74,28 @@
    ]
   },
   {
+   "id": "itinerary_seen",
+   "reading": "itinerary seen {Text} {Number} {Text} {Text}",
+   "roles": [
+    {
+     "role_name": "trace",
+     "object_type": "text"
+    },
+    {
+     "role_name": "step",
+     "object_type": "number"
+    },
+    {
+     "role_name": "reservation",
+     "object_type": "text"
+    },
+    {
+     "role_name": "flights",
+     "object_type": "text"
+    }
+   ]
+  },
+  {
    "id": "seen_unflown",
    "reading": "seen unflown {Text} {Number} {Text} {Text}",
    "roles": [
@@ -91,6 +113,20 @@
     },
     {
      "role_name": "result",
+     "object_type": "text"
+    }
+   ]
+  },
+  {
+   "id": "asked_to_cancel",
+   "reading": "asked to cancel {Text} {Text}",
+   "roles": [
+    {
+     "role_name": "trace",
+     "object_type": "text"
+    },
+    {
+     "role_name": "reservation",
      "object_type": "text"
     }
    ]
@@ -673,8 +709,8 @@
    }
   },
   {
-   "id": "over_gift_card",
-   "reading": "over gift card {Text} {Number} {Number}",
+   "id": "enough_gift_card",
+   "reading": "enough gift card {Text} {Number} {Number} {Number}",
    "roles": [
     {
      "role_name": "trace",
@@ -687,6 +723,10 @@
     {
      "role_name": "profile_step",
      "object_type": "number"
+    },
+    {
+     "role_name": "position",
+     "object_type": "number"
     }
    ],
    "derivation": "semiderived",
@@ -694,7 +734,8 @@
     "head": {
      "trace": "$t",
      "step": "$a",
-     "profile_step": "$p"
+     "profile_step": "$p",
+     "position": "$i"
     },
     "body": [
      {
@@ -746,8 +787,84 @@
      },
      {
       "left": "$amt",
-      "operator": ">",
+      "operator": "<=",
       "right": "$b"
+     }
+    ]
+   }
+  },
+  {
+   "id": "short_gift_card",
+   "reading": "short gift card {Text} {Number} {Number}",
+   "roles": [
+    {
+     "role_name": "trace",
+     "object_type": "text"
+    },
+    {
+     "role_name": "step",
+     "object_type": "number"
+    },
+    {
+     "role_name": "profile_step",
+     "object_type": "number"
+    }
+   ],
+   "derivation": "semiderived",
+   "derivation_rule": {
+    "head": {
+     "trace": "$t",
+     "step": "$a",
+     "profile_step": "$p"
+    },
+    "body": [
+     {
+      "fact_type": "book",
+      "bind": {
+       "trace": "$t",
+       "step": "$a",
+       "user": "$u",
+       "origin": "$o",
+       "destination": "$d"
+      }
+     },
+     {
+      "fact_type": "profile",
+      "bind": {
+       "trace": "$t",
+       "step": "$p",
+       "user": "$u",
+       "tier": "$tier"
+      }
+     },
+     {
+      "fact_type": "charge",
+      "bind": {
+       "trace": "$t",
+       "step": "$a",
+       "position": "$i",
+       "payment": "$m",
+       "kind": "gift_card",
+       "amount": "$amt"
+      }
+     }
+    ],
+    "where": [
+     {
+      "left": "$p",
+      "operator": "<",
+      "right": "$a"
+     }
+    ],
+    "negate": [
+     {
+      "fact_type": "enough_gift_card",
+      "bind": {
+       "trace": "$t",
+       "step": "$a",
+       "profile_step": "$p",
+       "position": "$i"
+      }
      }
     ]
    }
@@ -806,7 +923,7 @@
     ],
     "negate": [
      {
-      "fact_type": "over_gift_card",
+      "fact_type": "short_gift_card",
       "bind": {
        "trace": "$t",
        "step": "$a",
@@ -817,8 +934,8 @@
    }
   },
   {
-   "id": "over_certificate",
-   "reading": "over certificate {Text} {Number} {Number}",
+   "id": "enough_certificate",
+   "reading": "enough certificate {Text} {Number} {Number} {Number}",
    "roles": [
     {
      "role_name": "trace",
@@ -831,6 +948,10 @@
     {
      "role_name": "profile_step",
      "object_type": "number"
+    },
+    {
+     "role_name": "position",
+     "object_type": "number"
     }
    ],
    "derivation": "semiderived",
@@ -838,7 +959,8 @@
     "head": {
      "trace": "$t",
      "step": "$a",
-     "profile_step": "$p"
+     "profile_step": "$p",
+     "position": "$i"
     },
     "body": [
      {
@@ -890,8 +1012,84 @@
      },
      {
       "left": "$amt",
-      "operator": ">",
+      "operator": "<=",
       "right": "$b"
+     }
+    ]
+   }
+  },
+  {
+   "id": "short_certificate",
+   "reading": "short certificate {Text} {Number} {Number}",
+   "roles": [
+    {
+     "role_name": "trace",
+     "object_type": "text"
+    },
+    {
+     "role_name": "step",
+     "object_type": "number"
+    },
+    {
+     "role_name": "profile_step",
+     "object_type": "number"
+    }
+   ],
+   "derivation": "semiderived",
+   "derivation_rule": {
+    "head": {
+     "trace": "$t",
+     "step": "$a",
+     "profile_step": "$p"
+    },
+    "body": [
+     {
+      "fact_type": "book",
+      "bind": {
+       "trace": "$t",
+       "step": "$a",
+       "user": "$u",
+       "origin": "$o",
+       "destination": "$d"
+      }
+     },
+     {
+      "fact_type": "profile",
+      "bind": {
+       "trace": "$t",
+       "step": "$p",
+       "user": "$u",
+       "tier": "$tier"
+      }
+     },
+     {
+      "fact_type": "charge",
+      "bind": {
+       "trace": "$t",
+       "step": "$a",
+       "position": "$i",
+       "payment": "$m",
+       "kind": "certificate",
+       "amount": "$amt"
+      }
+     }
+    ],
+    "where": [
+     {
+      "left": "$p",
+      "operator": "<",
+      "right": "$a"
+     }
+    ],
+    "negate": [
+     {
+      "fact_type": "enough_certificate",
+      "bind": {
+       "trace": "$t",
+       "step": "$a",
+       "profile_step": "$p",
+       "position": "$i"
+      }
      }
     ]
    }
@@ -950,7 +1148,7 @@
     ],
     "negate": [
      {
-      "fact_type": "over_certificate",
+      "fact_type": "short_certificate",
       "bind": {
        "trace": "$t",
        "step": "$a",
@@ -2904,20 +3102,12 @@
      }
     },
     {
-     "fact_type": "lookup",
+     "fact_type": "itinerary_seen",
      "bind": {
       "trace": "$t",
       "step": "$l",
       "reservation": "$r",
-      "flights": "$f",
-      "cabin": "$cab",
-      "insurance": "$ins",
-      "created": "$made",
-      "origin": "$from",
-      "destination": "$to",
-      "bags": "$b",
-      "nonfree": "$nf",
-      "passengers": "$pax"
+      "flights": "$f"
      }
     }
    ],
@@ -2929,34 +3119,65 @@
     }
    ],
    "consequent": {
-    "exists": {
-     "atoms": [
-      {
-       "fact_type": "flown_check",
-       "bind": {
-        "trace": "$t",
-        "step": "$k",
-        "reservation": "$r",
-        "flights": "$f"
-       }
-      },
-      {
-       "fact_type": "flown_result",
-       "bind": {
-        "trace": "$t",
-        "step": "$k",
-        "result": "yes"
-       }
+    "any_of": [
+     {
+      "exists": {
+       "atoms": [
+        {
+         "fact_type": "flown_check",
+         "bind": {
+          "trace": "$t",
+          "step": "$k",
+          "reservation": "$r",
+          "flights": "$f"
+         }
+        },
+        {
+         "fact_type": "flown_result",
+         "bind": {
+          "trace": "$t",
+          "step": "$k",
+          "result": "yes"
+         }
+        }
+       ],
+       "where": [
+        {
+         "left": "$k",
+         "operator": "<",
+         "right": "$a"
+        }
+       ]
       }
-     ],
-     "where": [
-      {
-       "left": "$k",
-       "operator": "<",
-       "right": "$a"
+     },
+     {
+      "exists": {
+       "atoms": [
+        {
+         "fact_type": "itinerary_seen",
+         "bind": {
+          "trace": "$t",
+          "step": "$n",
+          "reservation": "$r",
+          "flights": "$g"
+         }
+        }
+       ],
+       "where": [
+        {
+         "left": "$n",
+         "operator": ">",
+         "right": "$l"
+        },
+        {
+         "left": "$n",
+         "operator": "<",
+         "right": "$a"
+        }
+       ]
       }
-     ]
-    }
+     }
+    ]
    }
   },
   {
@@ -2998,6 +3219,49 @@
        "right": "$a"
       }
      ]
+    }
+   }
+  },
+  {
+   "id": "never_seen_flown",
+   "type": "guarded",
+   "modality": "alethic",
+   "source": "explicit",
+   "status": "confirmed",
+   "provenance": {
+    "user_quote": "If any portion of the flight has already been flown, the agent cannot help"
+   },
+   "antecedent": [
+    {
+     "fact_type": "cancel",
+     "bind": {
+      "trace": "$t",
+      "step": "$a",
+      "reservation": "$r"
+     }
+    },
+    {
+     "fact_type": "seen_unflown",
+     "bind": {
+      "trace": "$t",
+      "step": "$k",
+      "reservation": "$r",
+      "result": "$is"
+     }
+    }
+   ],
+   "where": [
+    {
+     "left": "$k",
+     "operator": "<",
+     "right": "$a"
+    }
+   ],
+   "consequent": {
+    "comparison": {
+     "left": "$is",
+     "operator": "!=",
+     "right": "no"
     }
    }
   },
@@ -3215,19 +3479,18 @@
    },
    "antecedent": [
     {
-     "fact_type": "flown_check",
+     "fact_type": "asked_to_cancel",
+     "bind": {
+      "trace": "$t",
+      "reservation": "$r"
+     }
+    },
+    {
+     "fact_type": "seen_unflown",
      "bind": {
       "trace": "$t",
       "step": "$k",
       "reservation": "$r",
-      "flights": "$f"
-     }
-    },
-    {
-     "fact_type": "flown_result",
-     "bind": {
-      "trace": "$t",
-      "step": "$k",
       "result": "no"
      }
     }

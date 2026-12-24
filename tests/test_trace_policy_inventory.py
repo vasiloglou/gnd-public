@@ -63,7 +63,8 @@ def test_freeze():
     policy = (NOTES / "policy-map.md").read_text(encoding="utf-8")
     assert f"SHA-256 `{digest}`" in policy.splitlines()
     assert "63fa3b383c8a13d1124f055dc51f052ec7ef7ab4" in policy
-    ledger = list(csv.DictReader(policy.split("```csv\n", 1)[1].split("```", 1)[0].splitlines()))
+    with (NOTES / "case-ledger.csv").open(encoding="utf-8", newline="") as source:
+        ledger = list(csv.DictReader(source))
     labels = [json.loads((NOTES / name).read_bytes()) for name in FILES[3:]]
     assert len(ledger) == len(labels[0]) == len(labels[1])
     assert {row["id"] for row in ledger} == labels[0].keys() == labels[1].keys()

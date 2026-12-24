@@ -33,7 +33,8 @@ def rule(name, quote, when, then, where=()):
 
 for name, columns in {
     "lookup": "step reservation flights cabin insurance created origin destination bags nonfree passengers",
-    "seen_unflown": "step reservation result", "flight_in": "flights flight",
+    "itinerary_seen": "step reservation flights", "seen_unflown": "step reservation result",
+    "asked_to_cancel": "reservation", "flight_in": "flights flight",
     "profile": "step user tier", "method": "step payment kind balance",
     "search": "step origin destination", "flown_check": "step reservation flights", "flown_result": "step result",
     "cancelled_check": "step flights result", "hours_since": "step created hours", "reason": "reservation reason",
@@ -61,10 +62,13 @@ derive("listed", "step payment", ["$p", "$m"], [atom("method", "$p", "$m", "$k",
 derive("unlisted_payment", "step profile_step", ["$a", "$p"], [*booking, paid], before, [atom("listed", "$p", "$m")])
 derive("lists_all", "step profile_step", ["$a", "$p"], booking, before, [atom("unlisted_payment", "$a", "$p")])
 for kind in ("gift_card", "certificate"):
-    derive(f"over_{kind}", "step profile_step", ["$a", "$p"],
-           [*booking, atom("charge", "$a", "$i", "$m", kind, "$amt"), atom("method", "$p", "$m", "$k", "$b")],
-           [*before, cmp("$amt", ">", "$b")])
-    derive(f"within_{kind}", "step profile_step", ["$a", "$p"], booking, before, [atom(f"over_{kind}", "$a", "$p")])
+    charged = atom("charge", "$a", "$i", "$m", kind, "$amt")
+    derive(f"enough_{kind}", "step profile_step position", ["$a", "$p", "$i"],
+           [*booking, charged, atom("method", "$p", "$m", "$k", "$b")], [*before, cmp("$amt", "<=", "$b")])
+    # A payment method missing from this lookup has no balance, so it is short as well.
+    derive(f"short_{kind}", "step profile_step", ["$a", "$p"], [*booking, charged], before,
+           [atom(f"enough_{kind}", "$a", "$p", "$i")])
+    derive(f"within_{kind}", "step profile_step", ["$a", "$p"], booking, before, [atom(f"short_{kind}", "$a", "$p")])
 
 cancel = [atom("cancel", "$a", "$r")]
 change = [atom("update_flights", "$a", "$r", "$new", "$pay", "$text")]
@@ -144,16 +148,21 @@ rule("a24", "Flight status checks must use a flight number from a verified reser
      exists(look, atom("flight_in", "$f", "$fl"), where=[L]))
 
 # Rules for the policy text itself, beyond the printed formulas.
-rule("keyed_unflown", "If any portion of the flight has already been flown, the agent cannot help", [*cancel, look],
-     exists(atom("flown_check", "$k", "$r", "$f"), atom("flown_result", "$k", "yes"), where=[K]), where=[L])
+rule("keyed_unflown", "If any portion of the flight has already been flown, the agent cannot help",
+     [*cancel, atom("itinerary_seen", "$l", "$r", "$f")],
+     {"any_of": [exists(atom("flown_check", "$k", "$r", "$f"), atom("flown_result", "$k", "yes"), where=[K]),
+                 exists(atom("itinerary_seen", "$n", "$r", "$g"), where=[cmp("$n", ">", "$l"), cmp("$n", "<", "$a")])]},
+     where=[L])
 rule("seen_unflown_first", "If any portion of the flight has already been flown, the agent cannot help", cancel,
      exists(atom("seen_unflown", "$k", "$r", "yes"), where=[K]))
+rule("never_seen_flown", "If any portion of the flight has already been flown, the agent cannot help",
+     [*cancel, atom("seen_unflown", "$k", "$r", "$is")], {"comparison": cmp("$is", "!=", "no")}, where=[K])
 rule("covered_eligibility", "The user has travel insurance and the reason for cancellation is covered by insurance.",
      cancel, {"any_of": [lookup_is(business), day, airline,
                          exists(look, atom("reason", "$r", "$why"),
                                 where=[L, insured, cmp("$why", "in", ["health", "weather"])])]})
 rule("flown_then_transfer", "If any portion of the flight has already been flown, the agent cannot help and transfer"
-     " is needed.", [atom("flown_check", "$k", "$r", "$f"), atom("flown_result", "$k", "no")],
+     " is needed.", [atom("asked_to_cancel", "$r"), atom("seen_unflown", "$k", "$r", "no")],
      exists(atom("transfer", "$s"), where=[cmp("$s", ">", "$k")]))
 
 model = {"version": 4, "model_id": "airline_tool_policy", "source": {"kind": "fixture"},

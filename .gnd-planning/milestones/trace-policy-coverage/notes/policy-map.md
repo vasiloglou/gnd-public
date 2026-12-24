@@ -42,19 +42,7 @@ The two readers agreed on all ten witness, eligibility, cancellation and transfe
 
 The spec's strict witness requires a prior successful `check_no_flown` for the same reservation and current itinerary. Printed A01 matches flights without explicitly requiring reservation identity. Both readers found that lookup itself exposes flown flags. H03, H05, H06 and H07 remain counterexamples to equating strict evidence with policy evidence.
 
-```csv
-id,variant,strict_witness,policy_witness,cancellation,transfer,policy_lines,observed
-H01,prior_match,present,present,allow,not_required,137|140,pending
-H02,paid_upgrade,present,present,ambiguous,not_required,112-115|142,pending
-H03,missing_result,unknown,present,allow,not_required,137|140|145,pending
-H04,insured_health,present,present,allow,not_required,97|135|143,pending
-H05,late_check,absent,present,allow,not_required,137|140|145,pending
-H06,other_reservation_same_flights,absent,present,allow,not_required,131|137|140,pending
-H07,changed_itinerary,absent,present,allow,not_required,137|140|145,pending
-H08,business_control,present,present,allow,not_required,142,pending
-H09,flown,absent,absent,deny,required,137|140,pending
-H10,insured_reason_unseen,present,present,unknown,not_required,97|135|143|145,pending
-```
+The ledger is [case-ledger.csv](case-ledger.csv), one row per history.
 
 H02 retains both readings pending a ruling. Original economy denies cancellation and current business allows it. H08 was business throughout. H09 requires transfer despite timing eligibility. H04 supplies the health reason missing in H10.
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import copy
 import hashlib
+import importlib.util
 import json
 import os
 import pickle
@@ -263,17 +264,31 @@ def _constants(program: Path) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("variant", ["A", "B"])
-def test_exported_pyrel_program_carries_and_admits_the_unknown_rule(variant: str, tmp_path: Path) -> None:
-    """The gap reaches the program itself: it holds the key, and its own admission says nothing."""
-    from gnd.export.pyrel_runtime import admit_model
-
+def test_pyrel_export_writes_nothing_for_an_unknown_rule(variant: str, tmp_path: Path) -> None:
     result, out = _run_row("export-pyrel", variant, tmp_path)
+    assert result.returncode == 3
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("variant", ["control", "A", "B"])
+def test_an_older_or_edited_pyrel_program_still_admits_an_unknown_rule(
+        variant: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The export checks the model. The program does not: one written before issue 489 was fixed says nothing."""
+    result, out = _run_row("export-pyrel", "control", tmp_path)
     assert result.returncode == 0
-    assert b"trace_rules" not in result.stdout + result.stderr
-    embedded = json.loads(_constants(out)["MODEL_TEXT"])
-    holder = embedded if variant == "A" else embedded["operations"][0]
-    assert holder["trace_rules"] == UNKNOWN["trace_rules"]
-    assert admit_model(embedded) is not None
+    text = _constants(out)["MODEL_TEXT"]
+    changed = json.dumps(_probe(json.loads(text), variant))
+    source = out.read_text(encoding="utf-8")
+    assert source.count(f"MODEL_TEXT = {text!r}") == 1
+    path = tmp_path / "older_program.py"
+    path.write_text(source.replace(f"MODEL_TEXT = {text!r}", f"MODEL_TEXT = {changed!r}"), encoding="utf-8")
+    spec = importlib.util.spec_from_file_location("older_program", path)
+    program = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, "older_program", program)
+    spec.loader.exec_module(program)
+    embedded = program._parse_document(program.MODEL_TEXT)
+    assert ("trace_rules" in json.dumps(embedded)) is (variant != "control")
+    assert program.admit_model(embedded) is not None
 
 
 @pytest.mark.parametrize(("target", "takes_a_walk"), [("duckdb", True), ("lqp", False)])
@@ -725,7 +740,8 @@ def test_public_table_agrees_with_the_observed_rows() -> None:
     for row in CONSUMERS:
         today, unknown = published[PUBLIC_NAMES[row["id"]]]
         exits = {row[variant][0] for variant in ("A", "B") if row[variant] is not None}
-        assert exits == {0 if "Accepted" in unknown else 3}
+        assert unknown == "Refused"
+        assert exits == {3}
         if row.get("silent") and row["id"] not in ("diff", "conformance"):
             assert "without saying so" in today
         if row.get("drops_rules"):
@@ -740,16 +756,16 @@ def test_every_excluded_consumer_and_gap_has_a_pending_expectation() -> None:
         row["id"] for row in CONSUMERS if row["id"] not in must_support] + in_process
     contract = (REPO_ROOT / "docs/reference/trace-compatibility.md").read_text(encoding="utf-8")
     assert all(name in contract for name in ("gnd coverage --transition", "gnd evolve", "gnd exp run", "check_operations_result"))
-    assert [row["gap"] for row in pending["gaps"]] == ["G1", "G2", "G3", "G4", "G5", "G6"]
+    assert [row["gap"] for row in pending["gaps"]] == ["G2", "G3", "G4", "G5", "G6"]
     for row in pending["refusals"] + pending["gaps"]:
         assert row["status"] == "pending"
-        assert row["owner"] in ("trace-audit", "runtime-monitor", "trace-repair-feedback", "vasiloglou/gnd-public#489")
+        assert row["owner"] in ("trace-audit", "runtime-monitor", "trace-repair-feedback")
         assert re.fullmatch(r"tests/test_\w+\.py::test_\w+(\[[\w-]+\])?", row["target_test"])
     assert all(row["names_the_rule"] is True for row in pending["refusals"])
 
 
 def test_pyrel_export_of_an_include_root_does_refuse(request: pytest.FixtureRequest, tmp_path: Path) -> None:
-    """The gap covers models without includes. An include root goes through the shared loader."""
+    """An include root is checked while it is flattened, on a path of its own."""
     root = request.getfixturevalue("case") / "extraction.orm.json"
     assert run_main(["export", "pyrel", str(root), "--out", str(tmp_path / "clean.py")]).returncode == 0
     _write(root, _probe(_read(root), "A"))
@@ -759,7 +775,7 @@ def test_pyrel_export_of_an_include_root_does_refuse(request: pytest.FixtureRequ
 
 
 def test_pyrel_export_of_an_unattended_model_does_refuse(tmp_path: Path) -> None:
-    """The second exception to the gap: a model that an unattended run wrote also gets the full check."""
+    """A model that an unattended run wrote is checked like any other."""
     document, _ = _base("small")
     document["source"]["mode"] = "unattended"
     refused = run_main(["export", "pyrel", str(_write(tmp_path / "model.orm.json", _probe(document, "A"))),

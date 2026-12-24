@@ -241,7 +241,7 @@ def execute_application(model_path, input_path, output_path, *, native_python=No
             proposal = home / 'proposal.json'
             model.write_bytes(model_bytes)
             seed.write_bytes(input_bytes)
-            runtime_bytes = render_pyrel(model).encode('utf-8')
+            runtime_bytes = render_pyrel(model, source_path=Path(model_path)).encode('utf-8')
             runtime.write_bytes(runtime_bytes)
             query.write_bytes(query_bytes)
             child = _child([interpreter, '-I', query, runtime, seed, proposal, *query_args], home)
@@ -315,7 +315,7 @@ def check_proposal(model_path, input_path, proposal_path, output_path, *, native
         with tempfile.TemporaryDirectory(prefix='gnd-native-application-') as directory:
             model = Path(directory) / 'model.orm.yaml'
             model.write_bytes(model_bytes)
-            runtime_bytes = render_pyrel(model).encode('utf-8')
+            runtime_bytes = render_pyrel(model, source_path=Path(model_path)).encode('utf-8')
         return _check_and_publish(result, interpreter=interpreter, model_doc=model_doc, model_sha=model_sha,
                                   sources=((model_path, model_bytes), (input_path, input_bytes),
                                            (proposal_path, proposal_bytes)),

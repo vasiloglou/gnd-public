@@ -119,3 +119,16 @@ dvt-estimate {"source":[1,20],"tests":[90,180],"fixtures":[900,2200],"generated"
 ## 11. Approval instrument
 
 `cases.json` with expected verdicts, committed before the first checker run, together with this text.
+
+## Implementation findings
+
+1. **A counting rule is vacuous within its limit.** The first run matched all 62 expected sets and failed one assumption of the test: `a12`–`a14` have nothing to judge until there is one payment too many. The test now says so.
+2. **"Two-pass" is not a gap (refutes the probe row on A09–A11 in section 6).** The probe left the helper relation out of `covers`, so a plain `exists` was `unchecked`. Measured afterwards on the same histories:
+
+   | Form | Rule verdicts | Exit on a compliant history |
+   |---|---|---|
+   | `exists`, helper not in `covers` | `unchecked` | 4 |
+   | `exists`, helper in `covers` with no rows | right | 1, because the empty claim differs from the computed rows |
+   | `any_of` with the `exists` as one branch, helper not in `covers` | right | 4, because nobody claimed the helper |
+
+   The model now uses the third form in one plain `gnd check`. No expected verdict changed. The gap kind `two-pass` is replaced by `helper-exit-code`: the verdicts are right, but the exit code of a compliant history is not 0.

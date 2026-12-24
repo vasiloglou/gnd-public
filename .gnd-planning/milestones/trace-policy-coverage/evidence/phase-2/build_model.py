@@ -44,7 +44,7 @@ for name, columns in {
 }.items():
     fact(name, columns)
 
-# Helper relations for "one earlier profile lookup covers every payment". They need a second pass.
+# Helper relations for "one earlier profile lookup covers every payment". GND computes them during the check.
 booking = [atom("book", "$a", "$u", "$o", "$d"), atom("profile", "$p", "$u", "$tier")]
 before = [cmp("$p", "<", "$a")]
 paid = atom("charge", "$a", "$i", "$m", "$k", "$amt")
@@ -52,7 +52,7 @@ paid = atom("charge", "$a", "$i", "$m", "$k", "$amt")
 
 def derive(name, columns, head, body, where=(), negate=()):
     fact(name, columns)
-    facts[-1].update(derivation="derived", derivation_rule={
+    facts[-1].update(derivation="semiderived", derivation_rule={
         "head": atom(name, *head)["bind"], "body": body,
         **({"where": list(where)} if where else {}), **({"negate": list(negate)} if negate else {})})
 
@@ -104,10 +104,15 @@ rule("a07", "Flight change payment must be a single card from user profile (not 
      exists(atom("method", "$p", "$pay", "$k", "$bal"), where=[P, cmp("$text", "=", "no")]))
 rule("a08", "Flight search must precede booking with matching route.", book,
      exists(atom("search", "$k", "$o", "$d"), where=[K]))
-rule("a09", "All payment methods must come from user profile.", book, exists(atom("lists_all", "$a", "$p")))
-rule("a10", "Gift card payments must not exceed available balance.", book, exists(atom("within_gift_card", "$a", "$p")))
+def helper(name):
+    """An `any_of` rule reads a computed helper directly. Its second branch can never hold."""
+    return {"any_of": [exists(atom(name, "$a", "$p")), {"comparison": cmp("$a", "<", 0)}]}
+
+
+rule("a09", "All payment methods must come from user profile.", book, helper("lists_all"))
+rule("a10", "Gift card payments must not exceed available balance.", book, helper("within_gift_card"))
 rule("a11", "Certificate payments must not exceed available balance.", book,
-     exists(atom("within_certificate", "$a", "$p")))
+     helper("within_certificate"))
 for name, kind, limit, quote in (("a12", "gift_card", 3, "At most 3 gift cards per booking."),
                                  ("a13", "certificate", 1, "At most 1 certificate per booking."),
                                  ("a14", "credit_card", 1, "At most 1 credit card per booking.")):

@@ -1,4 +1,4 @@
-{"agree": 62, "cases": 62, "gaps": {"formula-weaker": 7, "per-call-unknown": 4, "two-pass": 3, "open-question": 2}, "rows": [
+{"agree": 62, "cases": 62, "gaps": {"formula-weaker": 7, "per-call-unknown": 4, "helper-exit-code": 3, "open-question": 2}, "rows": [
 {"id": "all_hold", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "a01_other_flights", "expected": {"fail": ["a01", "keyed_unflown"], "unchecked": []}, "actual": {"fail": ["a01", "keyed_unflown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "a01_other_reservation", "expected": {"fail": ["keyed_unflown"], "unchecked": []}, "actual": {"fail": ["keyed_unflown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-weaker"},
@@ -24,10 +24,10 @@
 {"id": "a07_unlisted", "expected": {"fail": ["a07"], "unchecked": []}, "actual": {"fail": ["a07"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "a08_reverse_only", "expected": {"fail": ["a08"], "unchecked": []}, "actual": {"fail": ["a08"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "a09_unlisted", "expected": {"fail": ["a09"], "unchecked": []}, "actual": {"fail": ["a09"], "unchecked": [], "vacuous": ["a14"]}, "gap": null},
-{"id": "a09_split_lookups", "expected": {"fail": ["a09"], "unchecked": []}, "actual": {"fail": ["a09"], "unchecked": [], "vacuous": ["a12", "a14"]}, "gap": "two-pass"},
-{"id": "a10_one_cent_over", "expected": {"fail": ["a10"], "unchecked": []}, "actual": {"fail": ["a10"], "unchecked": [], "vacuous": ["a12"]}, "gap": "two-pass"},
+{"id": "a09_split_lookups", "expected": {"fail": ["a09"], "unchecked": []}, "actual": {"fail": ["a09"], "unchecked": [], "vacuous": ["a12", "a14"]}, "gap": "helper-exit-code"},
+{"id": "a10_one_cent_over", "expected": {"fail": ["a10"], "unchecked": []}, "actual": {"fail": ["a10"], "unchecked": [], "vacuous": ["a12"]}, "gap": "helper-exit-code"},
 {"id": "a10_same_card_twice", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a12"]}, "gap": "formula-weaker"},
-{"id": "a11_one_cent_over", "expected": {"fail": ["a11"], "unchecked": []}, "actual": {"fail": ["a11"], "unchecked": [], "vacuous": ["a13"]}, "gap": "two-pass"},
+{"id": "a11_one_cent_over", "expected": {"fail": ["a11"], "unchecked": []}, "actual": {"fail": ["a11"], "unchecked": [], "vacuous": ["a13"]}, "gap": "helper-exit-code"},
 {"id": "a12_three", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a12"]}, "gap": null},
 {"id": "a12_four", "expected": {"fail": ["a12"], "unchecked": []}, "actual": {"fail": ["a12"], "unchecked": [], "vacuous": []}, "gap": null},
 {"id": "a13_one", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a13"]}, "gap": null},

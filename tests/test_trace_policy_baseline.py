@@ -18,14 +18,13 @@ MODEL = json.loads(MODEL_PATH.read_bytes())
 CASES = json.loads((FIXTURES / "cases.json").read_bytes())
 HISTORIES = json.loads((NOTES / "histories.json").read_bytes())
 ROLES = {fact["id"]: [role["role_name"] for role in fact["roles"]] for fact in MODEL["fact_types"]}
-DERIVED = [fact["id"] for fact in MODEL["fact_types"] if fact.get("derivation") == "derived"]
-ASSERTED = [name for name in ROLES if name not in DERIVED]
+ASSERTED = [fact["id"] for fact in MODEL["fact_types"] if "derivation" not in fact]
 RULES = [rule["id"] for rule in MODEL["constraints"]]
 POLICY_RULES = {"keyed_unflown", "seen_unflown_first", "covered_eligibility", "flown_then_transfer"}
 
 
 def run(folder, rows, uncovered=()):
-    """Return each rule's verdict. The derived helpers are computed first, then checked as facts."""
+    """Return each rule's verdict from one plain check."""
     facts = {name: [dict(zip(ROLES[name], ["trace", *row], strict=True)) for row in rows.get(name, [])]
              for name in ASSERTED}
     population = {"format_version": 2, "instances": {}, "facts": facts, "population": {
@@ -33,14 +32,10 @@ def run(folder, rows, uncovered=()):
         "covers": [name for name in ASSERTED if name not in uncovered]}}
     path = folder / "history.pop.json"
     path.write_text(json.dumps(population), encoding="utf-8")
-    for extension in api.check_with_extensions(MODEL_PATH, path, fact_types=DERIVED)["extensions"]:
-        assert extension["status"] == "complete", extension
-        facts[extension["fact_type"]] = extension["rows"]
-    population["population"]["covers"] += DERIVED
-    path.write_text(json.dumps(population), encoding="utf-8")
     report = api.check(MODEL_PATH, path)
-    assert report["exit_code"] in {0, 1, 2, 4}, report["issues"]
-    assert all(row["verdict"] == "pass" for row in report["derivations"])
+    # A helper relation nobody claimed is reported as unchecked, so a compliant history exits 4 and not 0.
+    assert report["exit_code"] in {1, 4}, report["issues"]
+    assert {row["verdict"] for row in report["derivations"]} == {"unchecked"}
     return dict(zip(RULES, (verdict["verdict"] for verdict in report["verdicts"]), strict=True))
 
 
@@ -131,7 +126,7 @@ def test_every_formula_has_both_kinds_of_case():
     for formula, rules in formulas.items():
         assert any(set(rules) & set(case["fails"]) for case in CASES["cases"] if case["formula"] == formula), formula
     kinds = Counter(case.get("gap") for case in [*CASES["cases"], *CASES["histories"]])
-    assert set(kinds) == {None, "formula-weaker", "two-pass", "per-call-unknown", "open-question"}
+    assert set(kinds) == {None, "formula-weaker", "helper-exit-code", "per-call-unknown", "open-question"}
 
 
 def test_registered_rules_map_to_the_printed_formulas():

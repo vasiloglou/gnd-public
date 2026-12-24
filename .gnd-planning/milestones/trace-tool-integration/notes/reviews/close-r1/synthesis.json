@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "run_sha256": "eae8a75194995a6ad352aeec5ca7bfb69c48dabe429f0cc3bcc95ab940f05c3c",
+  "summary": "Three valid reviews, all asking for revisions. Gemini cannot run on this account; Kimi and Qwen exited nonzero. The tool quorum of three is met. The project bar of four is not.",
+  "agreed_concerns": [
+    {
+      "group_id": "G1",
+      "severity": "high",
+      "title": "Two gaps have no owning milestone",
+      "summary": "C2 requires an owner for each gap. G1 and G4 are marked unassigned.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gaps-g1-g4-without-owning-milestone"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "gap-owners-unassigned"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "stale-export-not-refused"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "rollback-needs-files-never-kept"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "results-overstate-two-model-probe"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "coverage-refusal-cause"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "loader-only-rows-not-probed"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Assign the gaps",
+      "action": "Give G1 and G4 an owning milestone and make the test reject an unassigned owner.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gaps-g1-g4-without-owning-milestone"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "gap-owners-unassigned"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gaps-g1-g4-without-owning-milestone",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "gap-owners-unassigned",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Correct the guide",
+      "action": "Say what stale exports really do and which files to keep before an upgrade.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "stale-export-not-refused"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "rollback-needs-files-never-kept"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "stale-export-not-refused",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "rollback-needs-files-never-kept",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "Probe the remaining consumers",
+      "action": "Run the unknown-rule probe on coverage with an accepted report and on the loader-only consumers.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "coverage-refusal-cause"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "loader-only-rows-not-probed"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "coverage-refusal-cause",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "loader-only-rows-not-probed",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

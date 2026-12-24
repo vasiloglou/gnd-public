@@ -1,5 +1,7 @@
 # Runtime gate scenarios
 
+`recorded.json` holds the expected decisions for 13 recorded τ²-bench sessions, committed before the gate ran on them. The recordings stay outside Git. Without the file their test is skipped.
+
 `scenarios.json` holds the expected answers of the runtime gate, written before any checker ran on them. The decision rules are in section 2 of the [milestone plan](../../../.gnd-planning/milestones/runtime-monitor/notes/runtime-monitor-plan.md).
 
 - `policy_calls` names 33 calls from the airline cases in [`../trace_policy`](../trace_policy/README.md).

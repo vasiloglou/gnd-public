@@ -191,7 +191,9 @@ def test_a_report_the_gate_cannot_trust_allows_nothing(double, tmp_path, name):
     assert (answer.decision, answer.reason, answer.permit) == ("undecided", "check-failed", None)
 
 
-@pytest.mark.parametrize("kind", sorted(gate._STEP_KINDS))
+@pytest.mark.parametrize("kind", [  # written out: a kind that the gate forgets must fail here
+    "assert-redundant", "compiled-subset", "create-freshness", "dynamic-rule", "frame-delta", "intermediate-unloadable",
+    "precondition", "retract-target"])
 def test_each_kind_of_step_entry_decides(double, tmp_path, kind):
     policy = desk(double)
     session = opened(tmp_path, policy)
@@ -433,3 +435,88 @@ def test_settings_that_contradict_the_model_are_refused(double, tmp_path, settin
     with pytest.raises(gate.GateError, match="settings"):
         opened(tmp_path, desk(double), **settings)
     assert list(tmp_path.iterdir()) == []
+
+
+def damage(folder, how):
+    if how == "changed":
+        (folder / "000002.json").write_bytes((folder / "000002.json").read_bytes().replace(b"succeeded", b"failed"))
+    elif how == "stray file":
+        (folder / "notes.txt").write_text("{}")
+    else:
+        (folder / how).unlink()
+
+
+@pytest.mark.parametrize("how", ["changed", "stray file", "000001.json", "000002.json"])
+def test_an_open_gate_notices_a_damaged_journal(double, tmp_path, how):
+    session, runs = opened(tmp_path, desk(double)), []
+    session.dispatch(session.preview(CALL).permit, CALL, lambda _: None)
+    after = {**CALL, "call_id": "c2"}
+    permit = session.preview(after).permit
+    damage(tmp_path / "S1", how)
+    answer = session.preview(after)
+    assert (answer.decision, answer.reason) == ("block", "journal-refused")
+    assert session.dispatch(permit, after, runs.append).reason == "journal-refused"
+    assert runs == []
+
+
+def test_a_file_added_during_the_listing_is_no_gap(double, tmp_path, monkeypatch):
+    session = opened(tmp_path, desk(double))
+    session.dispatch(session.preview(CALL).permit, CALL, lambda _: None)
+    entries = [entry for entry in gate.os.scandir(tmp_path / "S1") if entry.name != "000001.json"]
+    monkeypatch.setattr(gate.os, "scandir", lambda _: entries)
+    assert opened(tmp_path, desk(double)).log() == session.log()
+
+
+def test_a_tool_that_closes_files_is_still_reported_as_run(double, tmp_path, monkeypatch):
+    session, handles, open_file = opened(tmp_path, desk(double)), [], gate.os.open
+    permit = session.preview(CALL).permit
+
+    def noted(path, *arguments, **options):
+        handle = open_file(path, *arguments, **options)
+        if Path(path).name == "lock":
+            handles.append(handle)
+        return handle
+
+    monkeypatch.setattr(gate.os, "open", noted)
+    outcome = session.dispatch(permit, CALL, lambda _: gate.os.close(handles.pop()))
+    assert (outcome.started, outcome.status, outcome.recorded) == (True, "succeeded", True)
+
+
+def test_a_new_session_folder_is_flushed_to_the_disk(double, tmp_path, monkeypatch):
+    flushed, fsync = [], gate.os.fsync
+    monkeypatch.setattr(gate.os, "fsync", lambda handle: (flushed.append(gate.os.fstat(handle).st_ino), fsync(handle)))
+    opened(tmp_path, desk(double))
+    assert tmp_path.stat().st_ino in flushed
+
+
+@pytest.mark.parametrize("result", [[1], {"note": float("nan")}, {"note": object()}])
+@pytest.mark.parametrize("settled", [False, True])
+def test_a_host_mistake_is_a_gate_error(double, tmp_path, result, settled):
+    def tool(_):
+        raise TimeoutError
+    session = opened(tmp_path, desk(double))
+    session.dispatch(session.preview(CALL).permit, CALL, tool)
+    if settled:
+        session.reconcile("c1", "failed", source="operator")
+    with pytest.raises(gate.GateError, match="result"):
+        session.reconcile("c1", "succeeded", result, source="operator")
+    with pytest.raises(gate.GateError, match="not-unknown"):
+        session.reconcile(["c1"], "failed", source="operator")
+    with pytest.raises(gate.GateError, match="not-open"):
+        session.recover(["c1"], source="operator")
+
+
+def test_a_folder_of_another_user_is_refused(double, tmp_path, monkeypatch):
+    opened(tmp_path, desk(double))
+    monkeypatch.setattr(gate.os, "getuid", lambda: (tmp_path / "S1").stat().st_uid + 1)
+    with pytest.raises(gate.GateError, match="only its owner"):
+        opened(tmp_path, desk(double))
+
+
+def test_a_start_that_already_breaks_a_changed_rule_stops_writes(double, tmp_path):
+    policy = desk(double)
+    session = opened(tmp_path, policy)
+    policy.fault = double.changed(lambda report: report["report"]["transition"]["pre_snapshot_verdicts"].append(
+        double.entry("dynamic-rule", "alethic", "fail", "never_drops")))
+    answer = session.preview(CALL)
+    assert (answer.decision, answer.reason, answer.rules) == ("block", "earlier-violation", ("never_drops",))

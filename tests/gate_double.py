@@ -82,6 +82,12 @@ class CheckerDouble:
                 {name: gate_checker.Operation(bool(op.get("effects")), bool(op.get("preconditions")))
                  for name, op in self.policy.operations.items()})
 
+    def state_rules(self):
+        return {}
+
+    def uncovered(self):
+        return []
+
     def fact_count(self) -> int:
         return self.facts.count
 

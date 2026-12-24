@@ -18,10 +18,11 @@ import stat
 import threading
 import time
 from collections.abc import Callable, Iterator, Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from copy import deepcopy
 from dataclasses import dataclass, field
 from importlib.util import find_spec
+from itertools import count
 from pathlib import Path
 from typing import Any, Literal, NoReturn
 from weakref import WeakKeyDictionary
@@ -130,8 +131,8 @@ class Decision(_NoTruthValue):
 class Outcome(_NoTruthValue):
     """What ``dispatch`` did. ``started`` says whether the tool ran.
 
-    ``recorded`` is False when the outcome could not be written. The call then
-    stays open until ``Gate.recover``.
+    ``recorded`` is False when writing the outcome failed. The next answer says
+    whether the call is still open; if so, use ``Gate.recover``.
     """
 
     started: bool
@@ -163,7 +164,11 @@ class _Journal:
     def __init__(self, folder: Path) -> None:
         self.folder = folder
         self.entries: list[dict[str, Any]] = []
-        self.head = "sha256:" + "0" * 64
+        self.digests = ["sha256:" + "0" * 64]  # of the start, then of each entry
+
+    @property
+    def head(self) -> str:
+        return self.digests[-1]
 
     @staticmethod
     def supported() -> bool:
@@ -177,6 +182,11 @@ class _Journal:
         self.folder.parent.mkdir(parents=True, exist_ok=True)
         try:
             self.folder.mkdir(mode=0o700)
+            parent = os.open(self.folder.parent, os.O_RDONLY)
+            try:
+                os.fsync(parent)  # or a power cut could lose the whole session
+            finally:
+                os.close(parent)
         except FileExistsError:
             pass
         found = self.folder.lstat()
@@ -194,20 +204,25 @@ class _Journal:
                 continue  # a staged file was left by a crash; nobody reads it
             else:
                 raise GateError("journal-refused", "the session folder holds something the gate did not write")
-        if sorted(positions) != list(range(len(positions))):
+        # A listing may miss a file that is being added, so look for each missing one by name.
+        gaps = set(range(max([len(self.entries) - 1, *positions]) + 1)).difference(positions)
+        if not all((self.folder / self.name(position)).exists() for position in gaps):
             raise GateError("journal-refused", "an entry is missing from the journal")
 
     def refresh(self) -> None:
-        """Read entries that another gate object or process added."""
-        while True:
-            position = len(self.entries)
+        """Read the folder again. Entries read before must be unchanged; new ones are added."""
+        self.verify_names()
+        for position in count():
             try:
                 handle = os.open(self.folder / self.name(position), os.O_RDONLY | os.O_NOFOLLOW)
             except FileNotFoundError:
                 return
             with os.fdopen(handle, "rb") as stream:
                 data = stream.read(_MAX_ENTRY_BYTES + 1)
-            self._accept(self._parse(position, data), data)
+            if position == len(self.entries):
+                self._accept(self._parse(position, data), data)
+            elif "sha256:" + artifacts.sha256_hex(data) != self.digests[position + 1]:
+                raise GateError("journal-refused", f"entry {position} was changed")
 
     def _parse(self, position: int, data: bytes) -> dict[str, Any]:
         try:
@@ -223,12 +238,11 @@ class _Journal:
 
     def _accept(self, entry: dict[str, Any], data: bytes) -> None:
         self.entries.append(entry)
-        self.head = "sha256:" + artifacts.sha256_hex(data)
+        self.digests.append("sha256:" + artifacts.sha256_hex(data))
 
     def append(self, kind: str, **content: Any) -> None:
         position = len(self.entries)
-        data = artifacts.canonical_json_bytes(
-            {"position": position, "previous": self.head, "kind": kind, **content})
+        data = artifacts.canonical_json_bytes({"position": position, "previous": self.head, "kind": kind, **content})
         entry = self._parse(position, data)  # before writing: an entry nobody can read would end the session
         try:
             artifacts.publish_leaf_atomic(self.folder, self.name(position), data, mode=_OWNER_ONLY)
@@ -253,7 +267,8 @@ class _Journal:
             else:
                 yield True
         finally:
-            os.close(handle)
+            with suppress(OSError):  # a tool may have closed it; that must not hide what the tool did
+                os.close(handle)
 
     # what the entries say
 
@@ -269,6 +284,9 @@ class _Journal:
             elif event["event"] == "outcome":
                 found[event["call_id"]] = event["status"]
         return found
+
+    def status_of(self, call_id: Any) -> str | None:
+        return self.statuses().get(call_id) if type(call_id) is str else None
 
     def operation_of(self, call_id: str) -> str:
         return next(e["op"] for e in self.events() if e["event"] == "call" and e["call_id"] == call_id)
@@ -408,8 +426,7 @@ def _read(trace: Mapping[str, Any], walk: Mapping[str, Any], call: Mapping[str, 
     steps, snapshot = walk["steps"], walk["pre_snapshot"]["verdicts"]
     reading.earlier += _failing_entries(walk["pre_snapshot_verdicts"])
     number = row["step"]
-    earlier_steps = steps if number is None else steps[:number - 1]
-    for step in earlier_steps:
+    for step in steps if number is None else steps[:number - 1]:
         reading.earlier += _failing_entries(step["verdicts"])
         snapshot = step["intermediate"]["verdicts"]
     before = {rule["constraint_ref"]: rule for rule in snapshot}
@@ -483,6 +500,7 @@ class Gate:
     def __init__(self, journal: _Journal, checker: Checker, session: str, settings: GateSettings) -> None:
         self._journal, self._checker, self._session, self._settings = journal, checker, session, settings
         self._rules, self._operations = checker.roster()
+        self._state_rules = checker.state_rules()
         self._header = {"steps_schema": 2, **checker.header(), "session_id": session, "history": "complete"}
         self._mutex = threading.RLock()
         self._grants: WeakKeyDictionary[Permit, _Grant] = WeakKeyDictionary()
@@ -501,6 +519,8 @@ class Gate:
         gate._refuse_settings()
         if checker.fact_count() > settings.max_facts:
             raise GateError("max_facts", "the starting facts are more than the gate may check")
+        if uncovered := checker.uncovered():
+            raise GateError("facts-uncovered", f"a rule reads {uncovered}, which the starting facts do not cover")
         try:
             _checked(gate._judge([], None)[0], gate._header, checker.log_digest([]))
         except _Refused as refusal:
@@ -511,7 +531,6 @@ class Gate:
                                         "facts": checker.facts_digest(), "settings": settings._document()}
         try:
             journal.prepare()
-            journal.verify_names()
             journal.refresh()
             if not journal.entries:
                 journal.append("open", **first)
@@ -538,6 +557,10 @@ class Gate:
                 raise GateError("settings", f"audit_after may name only read_only tools for '{rule}'")
 
     # judging
+
+    def _named(self, rules: list[str]) -> tuple[str, ...]:
+        """Each rule once, by its ID where the report gives only its place in the model."""
+        return tuple(dict.fromkeys(self._state_rules.get(rule, rule) for rule in rules))
 
     def _writes(self, op: str) -> bool:
         return op not in self._settings.read_only
@@ -566,7 +589,7 @@ class Gate:
         journal = self._journal
 
         def no(decision: str, reason: str, rules: list[str] | None = None, **more: Any) -> Decision:
-            return Decision(decision, reason, tuple(dict.fromkeys(rules or ())), revision=journal.head, **more)
+            return Decision(decision, reason, self._named(rules or []), revision=journal.head, **more)
 
         try:
             journal.refresh()
@@ -582,14 +605,13 @@ class Gate:
 
         writes, reading, failure, detail = self._writes(call["op"]), None, None, None
         if len(statuses) >= self._settings.max_calls:
-            failure = "max_calls"
+            failure = "max_calls"  # the check does not start, so nobody looks at the arguments
         else:
             events = journal.events()
             try:
                 report, in_time = self._judge(events, call)
                 trace, walk = _checked(report, self._header, self._checker.log_digest(events))
-                reading = _read(trace, walk, call, self._operations[call["op"]], self._rules,
-                                self._settings.audit_after)
+                reading = _read(trace, walk, call, self._operations[call["op"]], self._rules, self._settings.audit_after)
                 failure = "work-limit" if reading.limit else None if in_time else "deadline"
             except _Refused as refusal:
                 if all(str(issue["path"]).split(".")[:2] == ["$", "proposed"] for issue in refusal.issues) \
@@ -610,7 +632,7 @@ class Gate:
             return no("undecided", "missing-evidence", cause=failure, detail=detail)
         if failure is not None or reading is None:
             return no("undecided", "check-failed", cause=failure, detail=detail)
-        warnings = tuple(dict.fromkeys(reading.warnings))
+        warnings = self._named(reading.warnings)
         if reading.fails:
             return no("block", "rule-failed", reading.fails, warnings=warnings)
         if reading.unchecked:
@@ -618,7 +640,7 @@ class Gate:
         if reading.waiting:
             return no("undecided", "needs-result", reading.waiting, warnings=warnings)
         reason = "audit-after" if reading.audited else "rules-hold" if reading.applied else "no-rule-applies"
-        return Decision("allow", reason, tuple(dict.fromkeys(reading.holds)), warnings=warnings,
+        return Decision("allow", reason, self._named(reading.holds), warnings=warnings,
                         audit_after=tuple(reading.audited), revision=journal.head)
 
     # running
@@ -710,7 +732,7 @@ class Gate:
     def recover(self, call_id: str, *, source: str) -> None:
         """Record ``unknown`` for a call that a crash left open. This does not settle it."""
         with self._host_action():
-            if self._journal.statuses().get(call_id) != "running":
+            if self._journal.status_of(call_id) != "running":
                 raise GateError("not-open", "this call is not open")
             self._journal.append("outcome", source=self._source(source),
                                  event={"event": "outcome", "call_id": call_id, "status": "unknown"})
@@ -722,10 +744,13 @@ class Gate:
             raise GateError("outcome", "an outcome is 'succeeded' with an optional result, or 'failed' without one")
         event: dict[str, Any] = {"event": "outcome", "call_id": call_id, "status": outcome}
         if outcome == "succeeded":
-            event["result"] = {} if result is None else deepcopy(dict(result))
+            try:
+                event["result"] = _thaw(artifacts.canonical_json_bytes({} if result is None else dict(result)))
+            except (TypeError, ValueError, RecursionError):
+                raise GateError("result", "a result is plain JSON with a name for each field") from None
         with self._host_action():
             source = self._source(source)
-            status = self._journal.statuses().get(call_id)
+            status = self._journal.status_of(call_id)
             if any(entry["kind"] == "settled" and artifacts.canonical_json_bytes(entry["event"])
                    == artifacts.canonical_json_bytes(event) for entry in self._journal.entries):
                 return

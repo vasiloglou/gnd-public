@@ -127,7 +127,7 @@ def test_gnd_check_on_the_exported_log_finds_the_same(tmp_path, monkeypatch, cap
     paths = [tmp_path / part for part in ("model.orm.json", "pre.pop.json", "log.json")]
     paths[0].write_text(json.dumps(model), encoding="utf-8")
     paths[1].write_text(json.dumps(facts), encoding="utf-8")
-    log, offline = run.gate.log(), []
+    log, offline = {**run.gate._header, "events": run.history()}, []
     for length in range(len(log["events"]) + 1):
         paths[2].write_text(json.dumps({**log, "events": log["events"][:length]}), encoding="utf-8")
         code = cli.main(["check", str(paths[0]), "--pre", str(paths[1]), "--steps", str(paths[2]), "--format", "json"])
@@ -283,3 +283,33 @@ def test_the_work_limit_reaches_the_real_checker(tmp_path):
     assert opened.dispatch(decision.permit, call, lambda _call: {"flight": "F01", "flown": False}).recorded
     answer = opened.preview({"call_id": "c2", "op": "cancel_reservation", "bindings": {"reservation": "R01"}})
     assert (answer.decision, answer.reason, answer.cause) == ("undecided", "check-failed", "work-limit")
+
+
+def grounded(rows):
+    """The booking policy with one more rule about facts. ``rows`` is None when the starting facts say nothing."""
+    model, population = gate_model.documents(())
+    model["fact_types"].append(gate_model.relation("grounded", "{Flight} is grounded as {Word}",
+                                                   ("flight", "flight"), ("mark", "word")))
+    model["constraints"].append({
+        "id": "never_grounded", "type": "exclusion", "modality": "alethic", **gate_model.said("Never."),
+        "role_seq_a": [{"fact_type": "reservation_has_flight", "role": "flight"}],
+        "role_seq_b": [{"fact_type": "grounded", "role": "flight"}]})
+    if rows is not None:
+        population["population"]["covers"].append("grounded")
+        population["facts"]["grounded"] = rows
+    return model, population
+
+
+@pytest.mark.parametrize(("rows", "expected"), [
+    ([], ("allow", "rules-hold", ("never_grounded",))),
+    ([{"flight": "F02", "mark": "yes"}], ("block", "rule-failed", ("never_grounded",)))])
+def test_a_rule_about_facts_decides_and_is_named_by_its_id(tmp_path, rows, expected):
+    opened = gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path, *grounded(rows)), session="S1")
+    answer = opened.preview({"call_id": "c1", "op": "replace_flight", "bindings": {"reservation": "R01", "flight": "F02"}})
+    assert (answer.decision, answer.reason, answer.rules) == expected
+
+
+def test_facts_that_a_rule_reads_and_nobody_supplied_are_refused(tmp_path):
+    with pytest.raises(gate.GateError, match=r"facts-uncovered.*'grounded'"):
+        gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path, *grounded(None)), session="S1")
+    assert not (tmp_path / "S1").exists()

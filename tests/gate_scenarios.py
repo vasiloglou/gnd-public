@@ -20,6 +20,7 @@ from unittest import mock
 
 import gate_double as double
 import gate_model
+import pytest
 
 from gnd import artifacts, gate
 
@@ -264,7 +265,7 @@ class Run:
             self.step(step)
         end = self.scenario["end"]
         assert self.desk.count() == (end["attempts"], end["effects"])
-        history = [] if self.gate is None else [e for e in self.gate.log()["events"] if e["event"] == "call"]
+        history = [] if self.gate is None else [e for e in self.history() if e["event"] == "call"]
         assert len(history) == end["calls_in_history"]
 
     def step(self, step):
@@ -286,6 +287,14 @@ class Run:
             for _ in range(step.get("repeat", 1)):
                 self.call(step)
         assert self.desk.count()[0] - before - self.nested(step) == step.get("expect", {}).get("runs", 0)
+
+    def history(self):
+        """What the gate has read. It exports nothing from a folder that someone damaged."""
+        if self.scenario["id"] not in ("journal_edited", "journal_gap"):
+            return self.gate.log()["events"]
+        with pytest.raises(gate.GateError, match="journal-refused"):
+            self.gate.log()
+        return self.gate._journal.events()
 
     @staticmethod
     def nested(step):

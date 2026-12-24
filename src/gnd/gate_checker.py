@@ -9,8 +9,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from gnd import api
+from gnd.documents import structured_derivation_ids
 from gnd.model import TraceModel
 from gnd.model._trace import trace_rules_digest
+from gnd.model_index import ModelIndex
+from gnd.model_queries import named_fact_types
 from gnd.population import Population
 from gnd.trace import check_trace, log_digest
 from gnd.transition import operations_digest, transition_model_identity
@@ -58,6 +61,19 @@ class Checker:
         return ({rule["id"]: Rule(rule["type"], rule["modality"]) for rule in self._policy.trace_rules},
                 {row["id"]: Operation(row["effects"], row["preconditions"])
                  for row in self._policy.declared_operations})
+
+    def state_rules(self) -> dict[str, str]:
+        """The ID of each rule about facts, by the place that a report names it with."""
+        return {place: str(rule.get("id") or place)
+                for place, rule, _ in ModelIndex.for_model(self._policy._model).iter_constraints_shared()}
+
+    def uncovered(self) -> list[str]:
+        """Fact types that a rule about facts reads and the starting facts do not cover.
+        The checker takes such facts as absent. It refuses only what a computed relation reads."""
+        model, read = self._policy._model, set()
+        for _, rule, owner in ModelIndex.for_model(model).iter_constraints_shared():
+            read |= named_fact_types(rule) | ({str(owner["id"])} if owner else set())
+        return sorted(read - set(structured_derivation_ids(model)) - set(self._population.covers or []))
 
     def fact_count(self) -> int:
         return sum(len(rows) for rows in self._population.facts.values())

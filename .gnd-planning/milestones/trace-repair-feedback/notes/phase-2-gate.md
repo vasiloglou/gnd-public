@@ -12,3 +12,11 @@ Delegated (auto=true) approved the spec on these bytes.
 
     67e3e7028bf1a8c39b1676bb20888edc7e92b5849db69ad5df31f0b72bf84386  trace-repair-feedback-plan.md
     b40693dfbb8c874e8f51149e2382cff894637fc8de195aaebf7f9100c57c8ec7  phase-2-spec.md
+
+## Amendment, December 23, 2026
+
+r3 adds one obligation from the owner, relayed by the coordinating session: credit Soteria in the guide and the release note entry. Nothing else changed. Delegated (auto=true) approved these bytes; the ruling on r2 above is kept.
+
+    041f1a0071be60f79a16fd51476dedc1cbfdaf880f7aeb05accf55c4beaa8fdb  phase-2-spec.md
+
+The completed-run capture check for phase 1, left open by [002-phase-1.md](../002-phase-1.md), exited 0. Output and reasoning tokens are unknown on all 81 rows. The entry check for phase 2 still exits 1.

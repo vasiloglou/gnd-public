@@ -1,6 +1,6 @@
 # Phase 2 · Trial protocol and dry run
 
-r2 · December 23, 2026 · ruled in [phase-2-gate.md](phase-2-gate.md).
+r3 · December 23, 2026 · ruled in [phase-2-gate.md](phase-2-gate.md).
 
 ## 1. Goal
 
@@ -53,6 +53,8 @@ Plan r3 sections 4 to 6. The world is the shipped example `src/gnd/examples/tool
 ## 6. Documentation
 
 The guide answers: what a hint contains, how to handle a rule that keeps failing, how to read a session that did not finish, and that the benefit is unmeasured. Entries for navigation, release notes and the tutorial go to the coordinating session.
+
+**Credit to Soteria** (owner, December 23, 2026). The guide and the release note entry say what comes from Soteria and what is GND's, and cite only claims checked against the source. If nothing here is taken from it, they link to the credit in `docs/concepts.md`, which milestone 19 writes and this milestone does not edit. Citation: Mike He, Ankush Desai, Sharad Malik and Aarti Gupta, "Soteria: Formally Verified Planning with Runtime Enforcement for Safe LLM Agents", arXiv:2611.17880 (CC BY 4.0). Code: <https://github.com/TrustedAgents/Soteria> (Apache-2.0).
 
 ## 7. Stops
 

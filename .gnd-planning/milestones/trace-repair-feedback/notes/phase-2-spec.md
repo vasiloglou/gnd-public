@@ -1,6 +1,6 @@
 # Phase 2 · Trial protocol and dry run
 
-Draft r1 · December 23, 2026 · awaiting the ruling that follows phase 1.
+r2 · December 23, 2026 · ruled in [phase-2-gate.md](phase-2-gate.md).
 
 ## 1. Goal
 
@@ -8,7 +8,7 @@ If the owner later funds a trial, someone can run it without inventing a rule af
 
 ## 2. Provenance
 
-Plan r3 sections 4 to 6. The world is the shipped example `src/gnd/examples/tool_policy/model.orm.yaml`: three rules, each with a quote and a remedy. Phase 1 supplies `build_hints` and `repeated_failures`.
+Plan r3 sections 4 to 6. The world is the shipped example `src/gnd/examples/tool_policy/model.orm.yaml`: three rules, each with a quote and a remedy. Phase 1 supplies `build_hints` and `repeated_failures`. The plan names a folder `tools/repair_trial/`; one script and one data file are enough.
 
 ## 3. Files
 
@@ -23,7 +23,7 @@ Plan r3 sections 4 to 6. The world is the shipped example `src/gnd/examples/tool
 
 **Task.** A user request, a table of tool results, the required end state and a family name. The agent returns a list of calls. The runner looks each result up in the table; the agent never supplies one. The calls and results become a population, and `gnd.api.check` judges it.
 
-**Success.** Every rule passes and the end state equals the task's goal. A rule that does not apply is fine. An empty session fails every task, because every goal requires an action.
+**Success.** Every rule passes and the end state equals the task's goal. A rule that does not apply is fine. The end state is the set of cancelled reservations and whether the customer was transferred. The runner derives it from the calls, because the model has no fact for a transfer. An empty session fails every task, because every goal requires an action.
 
 **Arms.** A receives the current open fields of each failed rule: address, message and offending facts. B adds the candidate hints. C adds one notice when a rule has failed in two attempts in a row. The arms differ in nothing else, which a test checks byte by byte.
 
@@ -31,11 +31,11 @@ Plan r3 sections 4 to 6. The world is the shipped example `src/gnd/examples/tool
 
 **Model calls.** The runner takes an adapter: `(prompt, max_output_tokens) -> (text, usage)`. Only the scripted adapter ships. A live run also needs an approval file that names the protocol digest, model, split and spend cap. The protocol's approved spend is 0, so no approval file exists and the refusal is tested. No network code is included.
 
-**Budgets.** The reservation before each call is the output cap plus an upper bound for the prompt. A call that could pass the run or spend limit is not made, and the run counts as a failure.
+**Budgets.** The reservation before each call is the output cap plus an upper bound for the prompt: its UTF-8 byte count, since a token holds at least one byte. A run stops at 4 attempts or 40,000 tokens. A call that could pass the run or spend limit is not made, and the run counts as a failure.
 
 **Result file.** Kind, protocol digest, per-run rows and `evidence_of_benefit: false` for a dry run. A dry run prints no rate and no comparison.
 
-**Cost.** Computed from the protocol: tasks × arms × attempts × token caps × list price, with the price date. It is an upper bound, not a forecast.
+**Cost.** Tasks × arms × the most one run may cost. That is 4 × 4,096 output tokens and the rest of the 40,000 as input, at list price with its date. Prices for each candidate model are shown; choosing one is the owner's decision. It is an upper bound, not a forecast.
 
 ## 5. Tests
 

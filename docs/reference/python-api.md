@@ -494,7 +494,8 @@ print(render_hints(hints))
 
 `build_hints(report, model, *, audience, first=None)` takes the JSON document of
 `gnd check` or `api.check` and returns a `gnd-repair-hints/1` document. It
-refuses a report made with another model, or a walk made with other operations.
+refuses a report made with another model, a walk made with other operations, a
+validation, and a report whose findings are missing or do not match its totals.
 
 | Field | Meaning |
 |---|---|
@@ -539,7 +540,8 @@ writing anything.
   `judgment_admitted` is null for a case without a judgment gate.
 
 It raises `RunRefused` for an unknown run, changed evidence, or a session that
-was stopped in the middle of an attempt. The output is for the operator: do not
+was stopped in the middle of an attempt. The message names no retained file or
+value; the exception's `__cause__` has the details. The output is for the operator: do not
 show it to the agent.
 
 ## Under a disclosure mode

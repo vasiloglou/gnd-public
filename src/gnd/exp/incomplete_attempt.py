@@ -39,8 +39,8 @@ def describe_run(experiment_root: str | Path, run_id: str) -> dict[str, Any]:
     except RunRefused:
         raise
     except Exception as error:  # damaged evidence can fail anywhere in the replay
-        # A validation error can quote the input it refused, so only its type is named.
-        reason = str(error) if type(error) in (ValueError, HintError) else type(error).__name__
+        # The replay's own messages can quote a file name or a value. The cause keeps them.
+        reason = str(error) if type(error) is HintError else type(error).__name__
         raise RunRefused(f"the retained evidence was refused: {reason}") from error
 
 

@@ -126,12 +126,14 @@ def test_changed_evidence_and_a_session_stopped_during_an_attempt_are_refused(se
     root, run = session(7)
     launch = run / "launches" / "9999.json"
     launch.write_text("{}")
-    with pytest.raises(RunRefused, match="uncommitted launch intent"):
+    with pytest.raises(RunRefused) as refused:
         describe_run(root, run.name)
+    assert "uncommitted launch intent" in str(refused.value.__cause__)
     launch.unlink()
     (run / ".staging" / "0002").mkdir()
-    with pytest.raises(RunRefused, match="staging"):
+    with pytest.raises(RunRefused) as refused:
         describe_run(root, run.name)
+    assert "staging" in str(refused.value.__cause__)
     (run / ".staging" / "0002").rmdir()
     attempt = run / "attempts/0001/attempt.json"
     attempt.chmod(0o600)
@@ -214,3 +216,13 @@ def test_a_linked_run_directory_is_refused(session, tmp_path):
     (run / "attempts").symlink_to(tmp_path / "elsewhere")
     with pytest.raises(RunRefused, match="not a real directory"):
         describe_run(root, run.name)
+
+
+def test_a_refusal_does_not_repeat_a_retained_file_name(session):
+    root, run = session(7)
+    folder = run / "attempts/0001/candidate"
+    folder.chmod(0o700)
+    (folder / "SECRET-TICKET-314159").symlink_to(root)
+    with pytest.raises(RunRefused) as refused:
+        describe_run(root, run.name)
+    assert "SECRET" not in str(refused.value)

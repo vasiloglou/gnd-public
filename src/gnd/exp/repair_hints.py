@@ -8,6 +8,7 @@ or a finding's ``locator`` text beyond an exact match with a declared one.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
@@ -18,7 +19,8 @@ from gnd.address import constraint_address, declared_constraint_address, derivat
 from gnd.artifacts import canonical_json_bytes, sha256_hex
 from gnd.branches import REGISTRY
 from gnd.compiled_obligations import compiled_entries
-from gnd.documents import Model
+from gnd.documents import Model, structured_derivation_ids
+from gnd.exp.session_eval import _wire_band
 from gnd.model_index import ModelIndex
 from gnd.transition import operations_digest
 from gnd.values import model_identity_matches
@@ -29,13 +31,27 @@ Audience = Literal["candidate", "operator"]
 _VIOLATED = frozenset({"fail", "warning"})
 _SETTLED = frozenset({"pass", "vacuous"})
 _EXIT_CODES = frozenset({0, 1, 2, 3, 4, 70})
-_REASONS = frozenset(row.reason_code for row in REGISTRY if row.reason_code is not None)
+_REFUSED = frozenset({3, 70})
 _RULE_KINDS = {"precondition": "preconditions", "dynamic-rule": "dynamic_rules"}
 _EFFECT_KINDS = frozenset(
     {"create-freshness", "retract-target", "assert-redundant", "intermediate-unloadable"}
 )
 _DIRECTIONS = frozenset({"undeclared-assert", "undeclared-retract"})
 _MODALITIES = frozenset({"alethic", "deontic"})
+_WALK_PARTS = ("pre_snapshot", "pre_snapshot_verdicts", "steps", "frame_verdicts", "post_snapshot")
+
+
+def _registered_reasons() -> dict[str, frozenset[str]]:
+    """The checker's reasons by what they are about: a rule, a derivation or a walk finding."""
+    found: dict[str, set[str]] = {}
+    about = {"snapshot": "constraint", "applicability": "constraint", "derivation": "derivation"}
+    for row in REGISTRY:
+        if row.reason_code is not None and (row.surface in about or row.surface == "transition"):
+            found.setdefault(about.get(row.surface, row.family), set()).add(row.reason_code)
+    return {name: frozenset(reasons) for name, reasons in found.items()}
+
+
+_REASONS = _registered_reasons()
 
 
 class HintError(ValueError):
@@ -53,6 +69,7 @@ class _Origin:
     rule: str | None = None
     declared: Mapping[str, Any] | None = None
     owner: str = "candidate"
+    reasons: frozenset[str] = frozenset()
 
 
 class _Origins:
@@ -67,6 +84,7 @@ class _Origins:
             origin = _Origin(
                 (0, order), declared_constraint_address(ref, row)[0], "rule", str(row.get("type")),
                 None if identifier is None else str(identifier), row, row.get("owner", "candidate"),
+                _REASONS["constraint"],
             )
             self.constraints[ref] = origin
             if origin.rule is not None:
@@ -74,6 +92,7 @@ class _Origins:
         self.fact_order = {
             str(row["id"]): order for order, row in enumerate(index.iter_fact_types_shared())
         }
+        self.structured = bool(structured_derivation_ids(model))
         self.derivations = {
             derivation_address(name): order for name, order in self.fact_order.items()
         }
@@ -87,7 +106,7 @@ class _Origins:
                     identifier = str(row.get("id"))
                     self.rules.setdefault((operation, kind, identifier), []).append(_Origin(
                         (1, position, rank, order), f"operation:{operation}/{kind}:{identifier}",
-                        "rule", kind, identifier, row,
+                        "rule", kind, identifier, row, reasons=_REASONS[kind],
                     ))
         self.compiled = {
             str(entry["locator"]): (str(operation["id"]), str(entry["obligation"]))
@@ -105,7 +124,7 @@ class _Origins:
         order = self.derivations.get(reference)
         if order is None:
             raise HintError("a finding names a derivation the model does not have")
-        return _Origin((2, order), reference, "derivation", "derivation")
+        return _Origin((2, order), reference, "derivation", "derivation", reasons=_REASONS["derivation"])
 
     def rule(self, operation: str, kind: str, identifier: str) -> _Origin:
         found = self.rules.get((operation, kind, identifier), [])
@@ -120,6 +139,7 @@ class _Origins:
             (1, position, len(_RULE_KINDS), sorted(_EFFECT_KINDS).index(kind),
              -1 if fact_type is None else self.fact_order[fact_type]),
             f"operation:{operation}/{kind}{suffix}", "operation", kind, None, declared,
+            reasons=_REASONS.get(kind, frozenset()),
         )
 
 
@@ -143,7 +163,7 @@ def _rows(
 
 
 def _walk_findings(
-    walk: Mapping[str, Any], origins: _Origins
+    walk: Mapping[str, Any], origins: _Origins, *, computed: bool
 ) -> Iterator[tuple[_Origin, Mapping[str, Any], dict[str, Any]]]:
     def snapshot(name: str, holder: Mapping[str, Any], where: dict[str, Any]):
         value = holder.get(name)
@@ -151,12 +171,13 @@ def _walk_findings(
             raise HintError(f"report member {name!r} is not an object")
         yield from _snapshot_findings(value, origins, where)
 
-    # A computed final state has no frame, and no snapshot when it could not be loaded.
-    computed = "computed_post" in walk
+    if any(name not in walk for name in _WALK_PARTS):
+        raise HintError("the walk lacks a part of its report")
     yield from snapshot("pre_snapshot", walk, {"family": "pre_snapshot"})
     for row in _rows(walk, "pre_snapshot_verdicts"):
         yield _step_origin(row, origins, None), row, {"family": "pre_snapshot"}
-    for step in _rows(walk, "steps"):
+    steps = _rows(walk, "steps")
+    for step in steps:
         number, operation = step.get("index"), _text(step, "operation")
         if type(number) is not int or number < 1:
             raise HintError("a step has no number")
@@ -166,16 +187,21 @@ def _walk_findings(
         for row in _rows(step, "verdicts"):
             yield _step_origin(row, origins, operation), row, {"family": "step", **where}
         yield from snapshot("intermediate", step, {"family": "after_step", **where})
+    # A computed final state has no frame, and no snapshot when it could not be loaded.
     for row in _rows(walk, "frame_verdicts", may_be_null=computed):
         yield _step_origin(row, origins, None), row, {"family": "frame"}
-    if not computed or walk.get("post_snapshot") is not None:
+    unloaded = computed and steps and any(
+        row.get("kind") == "intermediate-unloadable" for row in _rows(steps[-1], "verdicts")
+    )
+    if not unloaded or walk["post_snapshot"] is not None:
         yield from snapshot("post_snapshot", walk, {"family": "post_snapshot"})
 
 
 def _snapshot_findings(report: Mapping[str, Any], origins: _Origins, where: dict[str, Any]):
     for row in _rows(report, "verdicts"):
         yield origins.constraint(row), row, where
-    for row in _rows(report, "derivations", may_be_null=True):
+    # Only a model without structured derivations has a report without their list.
+    for row in _rows(report, "derivations", may_be_null=not origins.structured):
         yield origins.derivation(row), row, where
 
 
@@ -213,41 +239,57 @@ def _state(row: Mapping[str, Any]) -> str | None:
     raise HintError("a finding has an unknown verdict")
 
 
-def _reason(row: Mapping[str, Any]) -> str:
-    """Only a reason the checker registers; any other text could be a value."""
+def _reason(row: Mapping[str, Any], origin: _Origin) -> str:
+    """Only a reason the checker registers for this kind of finding; other text could be a value."""
     code = _text(row, "reason_code")
-    if code not in _REASONS:
-        raise HintError("an undecided finding has no registered reason code")
+    if code not in origin.reasons:
+        raise HintError("an undecided finding has no reason registered for its kind")
     return code
 
 
-def _payload(report: object, model: Model, audience: str) -> tuple[Mapping[str, Any], int]:
-    """Check the report's shape and that it describes exactly this model."""
+def _agrees(report: Mapping[str, Any], rows: Sequence[Mapping[str, Any]], *, walk: bool) -> bool:
+    """Whether the findings are all there, by the report's own totals."""
+    code = report["exit_code"]
+    if walk:
+        return _wire_band(rows) == code
+    found = Counter(row["verdict"] for row in rows)
+    counts = report.get("counts")
+    if type(counts) is not dict or {k: v for k, v in counts.items() if v} != dict(found):
+        return False
+    return report["command"] == "verify" or code != 1 or bool(found["fail"])
+
+
+def _payload(report: object, model: Model, audience: str) -> tuple[Mapping[str, Any], bool]:
+    """The checked report and whether it is a walk; it must describe exactly this model."""
     if type(report) is not dict:
         raise HintError("the report is not a JSON object")
     inner = report.get("report", report)
-    if type(inner) is not dict or inner.get("tool", "gnd") != "gnd" or "verdicts" not in inner:
+    if type(inner) is not dict or inner.get("tool", "gnd") != "gnd" or "transition" not in inner:
+        raise HintError("the report is not a GND check report")
+    if inner.get("command") not in ("check", "verify"):
         raise HintError("the report is not a GND check report")
     code = inner.get("exit_code")
     if type(code) is not int or code not in _EXIT_CODES:
         raise HintError("the report has no GND exit code")
-    walk = inner.get("transition")
-    if walk is not None and type(walk) is not dict:
-        raise HintError("report member 'transition' is not an object")
-    if walk is not None and audience == "candidate":
+    block, evaluated = inner["transition"], False
+    if block is not None:
+        if type(block) is not dict or type(block.get("evaluated")) is not bool:
+            raise HintError("report member 'transition' is not a walk")
+        evaluated = block["evaluated"]
+        if not evaluated and any(block.get(name) is not None for name in _WALK_PARTS):
+            raise HintError("a walk that was not evaluated has findings")
+    # Newer snapshot reports carry an empty walk; a refused walk is one without a population.
+    walk = evaluated or (block is not None and code in _REFUSED and inner.get("population") is None)
+    if walk and audience == "candidate":
         raise HintError("transition feedback is closed: a candidate gets no hints for a walk")
     if any(
         model_identity_matches(holder.get("model_digest"), model) is None
         for holder in ((report,) if inner is report else (report, inner))
     ):
         raise HintError("the report does not carry this model's digest")
-    if (
-        walk is not None
-        and walk.get("evaluated") is True
-        and walk.get("operations_digest") != operations_digest(model.operations)
-    ):
+    if evaluated and block.get("operations_digest") != operations_digest(model.operations):
         raise HintError("the report does not carry the digest of this model's operations")
-    return inner, code
+    return inner, walk
 
 
 def _prerequisites(
@@ -289,19 +331,23 @@ def build_hints(
         raise disclosure.DisclosureRefused("repair hints are refused in customer disclosure mode")
     if audience not in ("candidate", "operator"):
         raise HintError("audience must be 'candidate' or 'operator'")
-    inner, code = _payload(report, model, audience)
+    inner, walk = _payload(report, model, audience)
+    code = inner["exit_code"]
     origins = _Origins(model)
     before = _prerequisites(first, origins)
-    walk = inner.get("transition")
-    if code in (3, 70) or (walk is not None and walk.get("evaluated") is not True):
-        findings: Iterable[tuple[_Origin, Mapping[str, Any], dict[str, Any]]] = ()
-    elif walk is not None:
-        findings = _walk_findings(walk, origins)
+    findings: list[tuple[_Origin, Mapping[str, Any], dict[str, Any]]] = []
+    if code not in _REFUSED:
+        findings = list(
+            _walk_findings(inner["transition"], origins, computed=inner.get("post") == "computed")
+            if walk else _snapshot_findings(inner, origins, {"family": "snapshot"})
+        )
+        states = [_state(row) for _origin, row, _where in findings]
+        if not _agrees(inner, [row for _origin, row, _where in findings], walk=walk):
+            raise HintError("the report's findings do not add up to its result")
     else:
-        findings = _snapshot_findings(inner, origins, {"family": "snapshot"})
+        states = []
     hints: dict[tuple[tuple[int, ...], str], dict[str, Any]] = {}
-    for origin, row, where in findings:
-        state = _state(row)
+    for (origin, row, where), state in zip(findings, states, strict=True):
         if state is None or (audience == "candidate" and origin.owner != "candidate"):
             continue
         modality = _text(row, "modality")
@@ -309,7 +355,7 @@ def build_hints(
             raise HintError("a finding has an unknown modality")
         place = dict(where)
         if state == "undecided":
-            place["reason"] = _reason(row)
+            place["reason"] = _reason(row, origin)
         hint = hints.setdefault((origin.order, state), _hint(origin, state, modality))
         if place not in hint["where"][-1:]:
             hint["where"].append(place)
@@ -392,7 +438,7 @@ def repeated_failures(
         if identity not in (None, (document["model_digest"], document["audience"])):
             raise HintError("the attempts differ in model or audience")
         identity = document["model_digest"], document["audience"]
-        if document["exit_code"] in (3, 70):
+        if document["exit_code"] in _REFUSED:
             continue
         states: dict[str, set[str]] = {}
         for hint in document["hints"]:

@@ -4,6 +4,7 @@ import json
 import subprocess
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -126,7 +127,7 @@ def broken_walk(model, operations_digest):
          "findings": [{"witness": SECRET}], "reason_code": None}]}, "verdicts": [
         finding("step", "dynamic-rule", fact_type="ticket_score", obligation="score_never_decreases")]}]
     digest = api.check(WALKS / "models/dynamic.orm.yaml", WALKS / "populations/pre-open.pop.yaml")["model_digest"]
-    return {"tool": "gnd", "exit_code": 1, "model_digest": digest, "verdicts": [], "transition": {
+    return {"tool": "gnd", "command": "check", "population": None, "exit_code": 1, "model_digest": digest, "verdicts": [], "transition": {
         "evaluated": True, "operations_digest": operations_digest, "pre_snapshot": snapshot,
         "pre_snapshot_verdicts": [], "steps": steps, "post_snapshot": snapshot, "frame_verdicts": [
             finding("frame", "frame-delta", fact_type="note", direction="undeclared-assert")]}}
@@ -213,7 +214,7 @@ def test_a_compiled_rule_is_joined_through_its_declared_locator():
     empty = {"verdicts": []}
     from gnd.values import _model_digest
 
-    report = {"exit_code": 1, "model_digest": f"sha256:{_model_digest(model)}", "verdicts": [], "transition": {
+    report = {"command": "check", "exit_code": 1, "model_digest": f"sha256:{_model_digest(model)}", "verdicts": [], "transition": {
         "evaluated": True, "operations_digest": operations_digest(model.operations), "pre_snapshot": empty,
         "steps": [], "post_snapshot": empty, "frame_verdicts": [], "pre_snapshot_verdicts": [
             {"kind": "compiled-subset", "locator": entry["locator"], "obligation": entry["obligation"],
@@ -226,6 +227,12 @@ def test_a_compiled_rule_is_joined_through_its_declared_locator():
 
 
 # Audience and disclosure -----------------------------------------------------
+
+
+def recount(report):
+    """An edited snapshot report with totals that fit its findings again."""
+    found = Counter(row["verdict"] for row in [*report["verdicts"], *(report["derivations"] or [])])
+    return {**report, "counts": {name: found[name] for name in report["counts"]}}
 
 
 def owned_model(tmp_path, owner):
@@ -251,12 +258,14 @@ def test_a_candidate_never_learns_of_another_owners_rule(owner, tmp_path):
     for row in report["verdicts"]:
         if row["constraint_ref"] == "constraints[0]":
             row["verdict"] = "fail"
+    report = recount({**report, "exit_code": 1})
     candidate = build_hints(report, model, audience="candidate", first=first)
     operator = build_hints(report, model, audience="operator", first=first)
     assert "look_up_before_cancelling" not in json.dumps(candidate) + render_hints(candidate)
     assert "look_up_before_cancelling" in violated(operator)
     for row in report["verdicts"][1:]:
         row["verdict"] = "pass"
+    report = recount(report)
     alone = build_hints(report, model, audience="candidate", first=first)
     assert alone["hints"] == []
     assert alone["exit_code"] == 1
@@ -269,7 +278,7 @@ def test_a_candidate_never_learns_of_another_owners_rule(owner, tmp_path):
 def test_a_walk_stays_closed_to_a_candidate(walk_model, walk_report):
     with pytest.raises(HintError, match="closed"):
         build_hints(walk_report, walk_model, audience="candidate")
-    walk_report["transition"] = {"evaluated": False}
+    walk_report.update(transition={"evaluated": False}, exit_code=3)
     with pytest.raises(HintError, match="closed"):
         build_hints(walk_report, walk_model, audience="candidate")
 
@@ -382,11 +391,14 @@ def damaged(report):
     yield {name: value for name, value in report.items() if name != "model_digest"}
     yield {**report, "report": 3}
     for change in ({"verdict": "maybe"}, {"verdict": None}, {"constraint_ref": "constraints[99]"},
-                   {"constraint_ref": ["x"]}, {"verdict": "unchecked", "reason_code": None},
-                   {"verdict": "unchecked", "reason_code": "two words"},
-                   {"verdict": "unchecked", "reason_code": "reservation-314159"},
-                   {"verdict": "fail", "modality": SECRET}):
-        yield {**report, "verdicts": [{**row, **change}]}
+                   {"constraint_ref": ["x"]}, {"verdict": "fail", "modality": SECRET}):
+        yield recount({**report, "verdicts": [{**row, **change}]})
+    yield {**report, "verdicts": []}
+    yield {**report, "command": "validate"}
+    yield {**report, "transition": {}}
+    yield {**report, "transition": {"evaluated": False, "steps": []}}
+    yield {name: value for name, value in report.items() if name != "transition"}
+    yield {name: value for name, value in report.items() if name != "counts"}
     yield {**report, "derivations": [{"derivation_ref": "derivation:nope", "verdict": "fail"}]}
     yield {**report, "extra": float("nan")}
     yield {**report, "extra": object()}
@@ -436,6 +448,81 @@ def test_a_computed_walk_whose_states_cannot_be_loaded_keeps_its_findings(walk_m
     assert ("intermediate-unloadable", "undecided") in states
 
 
+@pytest.mark.parametrize("audience", ["candidate", "operator"])
+def test_a_redacted_snapshot_report_keeps_its_findings(audience):
+    """Newer snapshot reports carry an empty transition block. It is not a walk."""
+    folder = ROOT / "tests/fixtures/rof1-projected-text"
+    path = folder / "models/contacts-redacted.orm.yaml"
+    report = api.check(path, folder / "populations/contacts-fail.pop.yaml")
+    assert report["transition"]["evaluated"] is False
+    document = build_hints(report, load_model(path), audience=audience)
+    assert sum(len(hint["where"]) for hint in document["hints"]) == sum(report["counts"].values()) == 3
+
+
+@pytest.mark.parametrize("reason", [None, 3, "two words", "reservation-314159", "transition:intermediate-state-unloadable",
+                                    "derivation-not-covered"])
+def test_only_a_reason_registered_for_the_finding_is_shown(reason):
+    path = TOOL / "model.orm.yaml"
+    model, report = load_model(path), api.check(path, TOOL / "answer_unknown.pop.yaml")
+    assert build_hints(report, model, audience="candidate")["hints"]
+    for row in report["verdicts"]:
+        if row["verdict"] == "unchecked":
+            row["reason_code"] = reason
+    with pytest.raises(HintError, match="reason"):
+        build_hints(report, model, audience="candidate")
+
+
+def test_a_validation_is_not_a_check():
+    path = TOOL / "model.orm.yaml"
+    with pytest.raises(HintError, match="not a GND check report"):
+        build_hints(api.validate(path), load_model(path), audience="operator")
+
+
+def declared_walk(model):
+    walk = json.loads((WALKS / "walks/ticket.steps.json").read_bytes())
+    walk["steps"] = [step for step in walk["steps"] if step["op"] == "resolve"]
+    assert walk["steps"]
+    return api.transition(model, WALKS / "populations/pre-open.pop.yaml", walk, WALKS / "populations/post-resolved.pop.yaml")
+
+
+def test_a_declared_walk_cannot_lose_its_final_findings(walk_model):
+    report = declared_walk(walk_model)
+    before = build_hints(report, walk_model, audience="operator")
+    assert {"derivation:ready", "derivation:ticket_score"} <= {hint["key"] for hint in before["hints"]}
+    lost = copy.deepcopy(report)
+    lost["transition"].update(computed_post=None, frame_verdicts=None, post_snapshot=None)
+    with pytest.raises(HintError):
+        build_hints(lost, walk_model, audience="operator")
+
+
+@pytest.mark.parametrize("name", ["evaluated", "pre_snapshot", "pre_snapshot_verdicts", "steps", "frame_verdicts",
+                                  "post_snapshot", "operations_digest"])
+@pytest.mark.parametrize("build", ["computed", "declared"])
+def test_a_walk_without_one_of_its_parts_is_refused(name, build, walk_model):
+    if build == "declared":
+        report = declared_walk(walk_model)
+    else:
+        walk = json.loads((WALKS / "walks/ticket.steps.json").read_bytes())
+        report = api.transition(walk_model, WALKS / "populations/pre-open.pop.yaml", walk)
+    build_hints(report, walk_model, audience="operator")
+    del report["transition"][name]
+    with pytest.raises(HintError):
+        build_hints(report, walk_model, audience="operator")
+
+
+@pytest.mark.parametrize("damage", ["null", "missing"])
+def test_missing_derivation_findings_are_not_read_as_none(damage, walk_model):
+    report = declared_walk(walk_model)
+    holder = report["transition"]["post_snapshot"]
+    assert any(row["verdict"] == "fail" for row in holder["derivations"])
+    if damage == "missing":
+        del holder["derivations"]
+    else:
+        holder["derivations"] = None
+    with pytest.raises(HintError):
+        build_hints(report, walk_model, audience="operator")
+
+
 def test_refusal_order():
     model = load_model(TOOL / "model.orm.yaml")
     report = {**api.check(TOOL / "model.orm.yaml", TOOL / "later_no.pop.yaml"), "model_digest": "sha256:x"}
@@ -465,6 +552,7 @@ def test_many_findings_take_linear_work():
     model = load_model(TOOL / "model.orm.yaml")
     report = api.check(TOOL / "model.orm.yaml", TOOL / "later_no.pop.yaml")
     report["verdicts"] = report["verdicts"] * 7000
+    report["counts"] = {name: count * 7000 for name, count in report["counts"].items()}
     start = time.perf_counter()
     document = build_hints(report, model, audience="operator")
     assert time.perf_counter() - start < 10

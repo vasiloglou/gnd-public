@@ -71,6 +71,11 @@ RETAINED_EXTERNAL_REFERENCES = {
         ('/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/intelligent-pasteur-df4027/'
         '.gnd-planning/milestones/rule-check-followups/notes/phase-FU5-spec.md:122'),
     },
+    # The trace-repair-feedback round 2 reviewer links source lines by absolute worktree path.
+    Path('.gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-1-r2/review.md'): {
+        '/Users/nikolaosvasiloglou/github-repos/gnd-public/.claude/worktrees/trace-repair-feedback-899323/src/gnd/exp/' + line
+        for line in ('incomplete_attempt.py:41', 'repair_hints.py:155', 'repair_hints.py:178', 'repair_hints.py:216', 'repair_hints.py:234', 'repair_hints.py:296')
+    },
     # The RR3 spec's D6 row quotes proposed docs text with an elided link target.
     Path('.gnd-planning/milestones/rule-check-release/notes/phase-RR3-spec.md'): {'…'},
     # The NM4 DC2 draft quotes new text for several docs pages, links as written.
@@ -93,8 +98,12 @@ OS_HOME = Path('.gnd-planning/milestones/ossie-interchange')
 AC_HOME = Path('.gnd-planning/milestones/authored-model-consolidation')
 AC_PLAN = AC_HOME / 'notes/authored-model-consolidation-plan.md'
 GR_HOME = Path('.gnd-planning/milestones/goal-based-skills')
+TR_REVIEWS = Path('.gnd-planning/milestones/trace-repair-feedback/notes/reviews')
 NJ_HOME = Path('.gnd-planning/milestones/numeric-join-discovery')
 RETAINED_DOCUMENT_ORIGINS = {
+    # Verbatim Codex reviews of trace-repair-feedback phase 1; their links start at the repository root.
+    TR_REVIEWS / 'phase-1-r1/review.md': (
+        Path('AGENTS.md'), '238a2b9e2801e442487ca6b1d9ff0a69323fccacdc813b0a354696c86bdb075b'),
     Path('.gnd-planning/milestones/derivation-backends/notes/close-delta.md'): (
         Path('.gnd-planning/milestones/derivation-backends/002-phase-1.md'),
         '3cda952a1885e5d10bee68bc5d02a6d16f3dc16a261fc151f7e4a7847502e2ef'),

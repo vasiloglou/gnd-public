@@ -68,7 +68,19 @@
   [
    "src/gnd/exp/repair_hints.py",
    "_Origin",
+   "frozenset[str]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_Origin",
    "tuple[int, ...]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "__init__",
+   "_REASONS[kind]",
    1
   ],
   [
@@ -105,6 +117,18 @@
    "src/gnd/exp/repair_hints.py",
    "__init__",
    "tuple[str, str, str]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_agrees",
+   "Mapping[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_agrees",
+   "Sequence[Mapping[str, Any]]",
    1
   ],
   [
@@ -182,7 +206,13 @@
   [
    "src/gnd/exp/repair_hints.py",
    "_payload",
-   "tuple[Mapping[str, Any], int]",
+   "block.get(name)",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_payload",
+   "tuple[Mapping[str, Any], bool]",
    1
   ],
   [
@@ -243,6 +273,36 @@
    "src/gnd/exp/repair_hints.py",
    "_reason",
    "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_registered_reasons",
+   "about.get(row.surface, row.family)",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_registered_reasons",
+   "dict[str, frozenset[str]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_registered_reasons",
+   "dict[str, set[str]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_registered_reasons",
+   "frozenset[str]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_registered_reasons",
+   "set[str]",
    1
   ],
   [
@@ -338,6 +398,12 @@
   [
    "src/gnd/exp/repair_hints.py",
    "_walk_findings",
+   "steps[-1]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_walk_findings",
    "tuple[_Origin, Mapping[str, Any], dict[str, Any]]",
    1
   ],
@@ -345,12 +411,6 @@
    "src/gnd/exp/repair_hints.py",
    "build_hints",
    "Iterable[str]",
-   1
-  ],
-  [
-   "src/gnd/exp/repair_hints.py",
-   "build_hints",
-   "Iterable[tuple[_Origin, Mapping[str, Any], dict[str, Any]]]",
    1
   ],
   [
@@ -387,6 +447,12 @@
    "src/gnd/exp/repair_hints.py",
    "build_hints",
    "hint['where'][-1:]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "build_hints",
+   "list[tuple[_Origin, Mapping[str, Any], dict[str, Any]]]",
    1
   ],
   [
@@ -429,6 +495,12 @@
    "src/gnd/exp/repair_hints.py",
    "derivation",
    "self.derivations.get(reference)",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "effect",
+   "_REASONS.get(kind, frozenset())",
    1
   ],
   [
@@ -540,6 +612,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10422,
- "result_occurrences": 12901
+ "result_distinct_rows": 10434,
+ "result_occurrences": 12914
 }

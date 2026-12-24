@@ -1,0 +1,117 @@
+{
+  "base": "8086eb1d",
+  "base_commit": "8086eb1d03ae94b471e49ac522ee9407fb411470",
+  "claims": [
+    "accepted, accepted_attempt, best_attempt and the per-case fields agree with the retained evidence for every legal ranking, judgment gate and ending",
+    "No text that is not registered or model-authored can reach a hint, its rendered text or an error message",
+    "No missing or null part of a report reads as an empty list of findings",
+    "The documentation matches the behaviour"
+  ],
+  "created": "2026-12-24T02:28:58.276950+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "68fd66e58fcaf8ad3b65e3c9815ecca3a96f22d614993fa88fae518758f56daa"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/evidence/phase-1/dynamic-query-successor.json",
+      "sha256": "188f4bab428531daa764dcbc5486e5350133e32aaf5df571e9289bcafa006f5c"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "f6aa2ff49e280764ff6ef042bb54dedbf01a6fadb4a49ed64806f2b954cb0006"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "300f2090cd36d5b42aa4718917bee43bbf35456565603dc8afa7fe50d2fd340f"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "a864bcee35b1acb763f370d74dd6f98b1df0a569a4beb09b1a9d39ad872ad4fe"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "aa892405f2446d060e4665f4817647b06d7f9a7ae0a8062e0e1272a0053d6992"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-1-r1/review.md",
+      "sha256": "238a2b9e2801e442487ca6b1d9ff0a69323fccacdc813b0a354696c86bdb075b"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-1-r1/run.json",
+      "sha256": "4e23798d585c18c9f903a1f32baa9001733f27c321e810e845a72129b1ff54e2"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "4c4ad31734a6144bfdcee6b67f158d77197d8a5c8a754ea0914e08585c57ea34"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "c232d3d4ad101b561ee45e5295c5e409bdabc33350c6f0006ff6798485389858"
+    },
+    {
+      "path": "dev/components/modules/exp.md",
+      "sha256": "2d52d6ecb00d9eb3cd3d6986600bbadf51354377d8f3eb58d61ee7fc4d6d94f1"
+    },
+    {
+      "path": "docs/reference/capabilities.md",
+      "sha256": "e474107730b8726d505e38a9cce788ae3f953f473afe2a7f99b3a3b3ed15efac"
+    },
+    {
+      "path": "docs/reference/formats.md",
+      "sha256": "723670600c9f91e78559ca06710ce77869fafa96fa5fc9bfd65766686fcae677"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "1d54612438dec59f5d017142858c4d212b1c5fa372a9acfacc0d3810dee65214"
+    },
+    {
+      "path": "src/gnd/exp/incomplete_attempt.py",
+      "sha256": "e627fee723b3967ab268704b215bc3d406626f5e8e221aa952c3c4e8b690384e"
+    },
+    {
+      "path": "src/gnd/exp/repair_hints.py",
+      "sha256": "22457026f22dbed0dee233879d74683b5931b40c87fa2dea615df7f2996da233"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "86a8aea69ba4aaf8b7052ebf2df60734f91282944e0dade25c1d765d64803bdb"
+    },
+    {
+      "path": "tests/test_incomplete_attempt.py",
+      "sha256": "a489f30eeb930aa5e1e1275ab9056cdc37f7bf683035fa539e96ab2d085cb17f"
+    },
+    {
+      "path": "tests/test_repair_hints.py",
+      "sha256": "93982efb7e055c1d6a5290e64512713bd72963ff8036b46e57244913b343a940"
+    },
+    {
+      "path": "tests/test_rof4_accept_identities.py",
+      "sha256": "ceda7089e1d0ea98276765124c9d304648e386fda10df56795a7f5de982189fe"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "6f32ce975f9b62fb1ca1487f98acba08067d01884192b6c479939be03c56799f"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/phase-1-spec.md",
+      "sha256": "b348decd73a091dbc42fa9e0352f1e3e58ac0eece3532753b5b8dd208a12502c"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/trace-repair-feedback-plan.md",
+      "sha256": "67e3e7028bf1a8c39b1676bb20888edc7e92b5849db69ad5df31f0b72bf84386"
+    }
+  ],
+  "head": "8873fb2dfbcda1defd21c5d6c28e1038d0b27774",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-1-r1/diff.patch"
+  ],
+  "question": "Are the six findings of round 1 repaired at the rule that failed, and do the repairs introduce a wrong or misleading result for any legal report, model or retained session? Focused tests may run locally with .venv/bin/python -m pytest on one file.",
+  "subject": "phase",
+  "version": 1
+}

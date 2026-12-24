@@ -1,6 +1,6 @@
 # Repair feedback and partial results
 
-Draft r2 · December 23, 2026 · [Milestone 24](https://github.com/vasiloglou/gnd-public/milestone/24) · [Issue #479](https://github.com/vasiloglou/gnd-public/issues/479) · [First phase](phase-1-spec.md). Replaces draft r1 of December 13, which stays in Git history at e7549599.
+Draft r3 · December 23, 2026 · [Milestone 24](https://github.com/vasiloglou/gnd-public/milestone/24) · [Issue #479](https://github.com/vasiloglou/gnd-public/issues/479) · [First phase](phase-1-spec.md). Replaces draft r1 of December 13 (Git history, e7549599). r3 answers the [first review round](reviews/plan-r1/FINDINGS.md).
 
 A failed check tells an agent what broke. It does not tell the agent which policy sentence it broke, or that the same rule failed last time. This milestone builds that feedback for open sessions, reports an incomplete attempt without softening its rejection, and prepares, but does not run, the trial that would show whether the feedback helps.
 
@@ -29,20 +29,21 @@ What exists today, read from the code at e7549599:
 
 - A constraint may declare `remedy` and `provenance.user_quote`. `gnd check --rule-ids` prints the remedy. No session feedback carries the remedy or the quote.
 - Preconditions and dynamic rules have a source, status and provenance, but the schema gives them no `remedy`. An effect has none of these; its operation has a source and status.
-- Session feedback for a transition case is closed: step, operation and outcome only (`TransitionStepFeedback`). Constraint feedback is open: it names the rule and the offending facts.
+- Session feedback for a transition case is closed. A step row holds step, operation and outcome (`TransitionStepFeedback`); the case row adds the band and, in version 7, unmet walk floors. Constraint feedback is open: it names the rule and the offending facts.
+- The model digest does not cover operations. A transition report carries a separate `operations_digest`.
 - `best_key` ranks attempts and breaks ties by the earliest attempt. A session stops when the same candidate returns with the same verifier signature (`RecurrencePair`). The same rule failing on a *different* candidate is not detected.
 
 What this milestone adds:
 
 | Part | Contract |
 |---|---|
-| **Sourced hints** | `build_hints(report, model, audience=...)` returns a separate document, `gnd-repair-hints/1`. It refuses a report whose model digest differs. Each hint names the rule, verdict, modality, source, status, quote and declared remedy |
+| **Sourced hints** | `build_hints(report, model, audience=...)` takes the JSON document of `gnd check` or `gnd.api.check`, not the internal `CheckReport`, and returns a separate document, `gnd-repair-hints/1`. It refuses a report whose model digest is missing or differs, and a transition report whose `operations_digest` is missing or differs. The document repeats the check's exit code, so an empty hint list cannot look like a pass. Each hint names the rule, verdict, modality, source, status, quote and declared remedy |
 | **G5** | A precondition or dynamic-rule finding is joined to its rule by operation and rule ID. A finding about an effect has `rule: null` and carries its operation's source and status, marked `basis: operation`. A frame finding has no source and says so |
 | **Three values** | `fail` and `warning` are violations. `unchecked` is `undecided`, asks for the missing evidence and never claims a violation |
 | **Audience** | `candidate` accepts snapshot check reports only, and omits rules the model assigns to another owner without saying so. It refuses transition reports, because that feedback is closed. `operator` sees all. Customer disclosure mode refuses both |
-| **Order** | Model order, unless the caller declares that one rule comes before another. A dependent hint then names the rule to repair first. No order is guessed |
+| **Order** | Model order, unless the caller declares that one rule comes before another. A dependent hint then names the rule to repair first. No order is guessed. For a candidate, a prerequisite owned by someone else is dropped, and no error names it |
 | **Repeated failure** | Counts how many attempts in a row the same rule failed, whatever the candidate. An undecided or unevaluated attempt neither adds to the count nor clears it. It changes no verdict, ranking or stop |
-| **Incomplete attempt** | A read-only view of a finished or interrupted session. It replays the evidence first, then reports the recorded disposition, `accepted: false`, the best attempt and its unmet rules |
+| **Incomplete attempt** | A read-only view of a session whose attempts are all committed. It replays the evidence, then reports the disposition, the best attempt and that attempt's unmet rules. `accepted` is true only when the terminal result says so and the replay agrees. A session stopped between attempts has no terminal result: disposition `null`, `accepted: false`, and a null best attempt if none qualified. A session stopped *during* an attempt is refused with that reason, because its evidence is not committed. An unknown run is refused before any directory could be created |
 
 ## 3. Files
 
@@ -119,11 +120,11 @@ Each phase runs its own tests, `uv run python -m pytest -q tests/test_exp_sessio
 | Risk | Control |
 |---|---|
 | A value leaks through a message, binding, locator or model text | Hints never read messages, facts, bindings or values. A test plants a marker in every value slot of real reports and searches the output |
-| Hint and report disagree about the model | Digest check before anything is read |
+| Hint and report disagree about the model or its operations | Both digests are checked before a finding is read. A test edits only a precondition's quote |
 | A repeat counter is taken for the session's own stop | Separate name, no import from the runner, a test that dispositions do not change |
 | A dry run is quoted as evidence | The result file carries `evidence_of_benefit: false` and no rates |
 
-dvt-close {"phases":["phase-1","phase-2"],"questions":["What improvement, sample size and spend would justify enabling hints?"],"requirements":{"exit":"uv run python -m pytest -q tests/test_exp_session_rank.py tests/test_exp_session_recurrence.py tests/test_exp_session_evidence_compat.py"},"slow":{"command":"uv run pytest","trigger":"Integrated main CI or separately requested suite diagnosis","reason":"Use affected checks and focused regressions during development"}}
+dvt-close {"phases":["phase-1","phase-2"],"questions":["What improvement, sample size and spend would justify enabling hints?"],"requirements":{"exit":"uv run python -m pytest -q tests/test_repair_hints.py tests/test_incomplete_attempt.py tests/test_repair_trial.py tests/test_exp_session_rank.py tests/test_exp_session_recurrence.py tests/test_exp_session_evidence_compat.py"},"slow":{"command":"uv run pytest","trigger":"Integrated main CI or separately requested suite diagnosis","reason":"Use affected checks and focused regressions during development"}}
 
 ## 10. Questions for the owner
 

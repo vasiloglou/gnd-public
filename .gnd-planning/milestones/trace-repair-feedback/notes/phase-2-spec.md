@@ -8,7 +8,7 @@ If the owner later funds a trial, someone can run it without inventing a rule af
 
 ## 2. Provenance
 
-Plan r2 sections 4 to 6. The world is the shipped example `src/gnd/examples/tool_policy/model.orm.yaml`: three rules, each with a quote and a remedy. Phase 1 supplies `build_hints` and `repeated_failures`.
+Plan r3 sections 4 to 6. The world is the shipped example `src/gnd/examples/tool_policy/model.orm.yaml`: three rules, each with a quote and a remedy. Phase 1 supplies `build_hints` and `repeated_failures`.
 
 ## 3. Files
 

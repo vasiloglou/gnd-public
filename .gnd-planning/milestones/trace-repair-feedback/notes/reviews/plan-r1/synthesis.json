@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "run_sha256": "3c154a8361351a6f7131c449396d649108cf6d538b348ae0ed677aca163eae73",
+  "summary": "Three valid reviews: Qwen approves; Claude and Codex revise. GLM timed out; Gemini and Kimi exited with errors. The quorum of three is met.",
+  "agreed_concerns": [
+    {
+      "group_id": "G1",
+      "severity": "high",
+      "title": "A declared repair order can name another owner's rule",
+      "summary": "A candidate hint could name a hidden prerequisite.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "repair-order-leaks-foreign-rule"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "hidden-rule-order"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "group_id": "G2",
+      "severity": "medium",
+      "title": "The interrupted-session contract is not defined",
+      "summary": "A session without a result has no disposition, and replay refuses one stopped during an attempt.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "interrupted-mid-attempt-refused"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "interrupted-disposition"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "digest-excludes-operations"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "exit-command-cannot-fail-for-c1-c2"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "empty-candidate-hints-look-clean"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "store-constructor-writes"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "transition-feedback-also-has-floors"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "unbound-check-report"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Bind the operation rules",
+      "action": "Also check the operations digest of a transition report.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "digest-excludes-operations"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "digest-excludes-operations",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Filter prerequisites by owner",
+      "action": "Drop a foreign prerequisite without naming it.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "repair-order-leaks-foreign-rule"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "hidden-rule-order"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "repair-order-leaks-foreign-rule",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "hidden-rule-order",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "Name the report input",
+      "action": "Take the JSON document and refuse a missing digest.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "unbound-check-report"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "unbound-check-report",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "title": "Define the interrupted session",
+      "action": "State null disposition and best attempt, and refuse a session stopped during an attempt.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "interrupted-mid-attempt-refused"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "interrupted-disposition"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "interrupted-mid-attempt-refused",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "interrupted-disposition",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F5",
+      "rank": 5,
+      "title": "Repeat the exit code",
+      "action": "Keep an empty candidate document from looking like a pass.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "empty-candidate-hints-look-clean"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "empty-candidate-hints-look-clean",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F6",
+      "rank": 6,
+      "title": "Check directories first",
+      "action": "Refuse an unknown run before opening the store.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "store-constructor-writes"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "store-constructor-writes",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F7",
+      "rank": 7,
+      "title": "Extend the exit command",
+      "action": "Add the tests of both phases.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "exit-command-cannot-fail-for-c1-c2"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "exit-command-cannot-fail-for-c1-c2",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F8",
+      "rank": 8,
+      "title": "Correct the code description",
+      "action": "Mention the band and unmet walk floors.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "transition-feedback-also-has-floors"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "transition-feedback-also-has-floors",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

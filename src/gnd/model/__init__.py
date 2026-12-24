@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from gnd.documents import TRACE_LOADER
 from gnd.model._documents import ModelValueError as ModelValueError
 from gnd.model._documents import json_document as json_document
 from gnd.model._includes import include_attribution as include_attribution
@@ -337,7 +338,7 @@ def _model_warnings(doc, origins, *, flat_root=False):
 
 def _finish_model(doc, origins=(), included=(), *, _warnings=None, _references_validated=False) -> Model:
     warnings = _model_warnings(doc, origins) if _warnings is None else _warnings
-    model = Model.model_validate({**untraced_fields(doc), "warnings": warnings})
+    model = Model.model_validate({**untraced_fields(doc), "warnings": warnings}, context={TRACE_LOADER: True})
 
     from gnd.model._authoring import default_origins
     model._constraint_defaults = default_origins(doc)

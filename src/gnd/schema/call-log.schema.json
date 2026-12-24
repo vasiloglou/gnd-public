@@ -30,19 +30,23 @@
     },
     "model_digest": {
       "type": "string",
-      "pattern": "^sha256:[0-9a-f]{64}$"
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "maxLength": 71
     },
     "operations_digest": {
       "type": "string",
-      "pattern": "^sha256:[0-9a-f]{64}$"
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "maxLength": 71
     },
     "trace_rules_digest": {
       "type": "string",
-      "pattern": "^sha256:[0-9a-f]{64}$"
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "maxLength": 71
     },
     "pre_digest": {
       "type": "string",
-      "pattern": "^sha256:[0-9a-f]{64}$"
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "maxLength": 71
     },
     "history": {
       "description": "complete: every call of the session so far is listed. partial: calls may be missing anywhere.",

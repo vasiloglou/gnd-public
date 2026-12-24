@@ -21,7 +21,7 @@ REFERENCE = REPO / "tests/fixtures/rof4-accept-identities/models/reference"
 
 
 def unknown_top_level_key(model):
-    model["trace_rules"] = [{"id": "read_before_cancel"}]
+    model["no_such_section"] = [{"id": "read_before_cancel"}]
 
 
 def unknown_operation_key(model):

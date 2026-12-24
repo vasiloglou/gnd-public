@@ -27,12 +27,14 @@ from gnd.errors import TraceIssue, TraceLogError, ValidationIssue
 from gnd.model import derivation_dependency_closure, structured_derivation_ids
 from gnd.model._trace import result_fields, trace_rules_digest
 from gnd.model_index import ModelIndex
+from gnd.model_queries import named_fact_types
 from gnd.population import Population
 from gnd.popvalidate import accepts_population_scalar
 from gnd.universe import resolve_primitive
 from gnd.values import canonical
 
 LOG_SCHEMA = 2
+DIGEST_LENGTH = len("sha256:") + 64
 _SCHEMA_PATH = Path(__file__).parent / "schema" / "call-log.schema.json"
 
 
@@ -75,7 +77,7 @@ def _shape_message(error: Any) -> str:
         return "expected one of " + ", ".join(repr(value) for value in wanted)
     if keyword == "const":
         return f"expected {wanted!r}"
-    if keyword == "pattern":
+    if keyword == "pattern" or (keyword, wanted) == ("maxLength", DIGEST_LENGTH):
         return "expected sha256: and 64 lowercase hexadecimal digits"
     return f"does not satisfy {keyword} {wanted!r}"
 
@@ -102,9 +104,33 @@ def _call_id(event: Any) -> str | None:
     return found if isinstance(found, str) else None
 
 
-def _json_copy(value: Any, path: str) -> Any:
+def _broken_text(value: Any, path: str) -> str | None:
+    """Where a key or a value cannot be written as UTF-8. JSON can escape such a text, and no report could show it."""
+    if isinstance(value, str):
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            return path
+    elif isinstance(value, Mapping):
+        for key, child in value.items():
+            found = _broken_text(key, path) or _broken_text(child, f"{path}.{key}")
+            if found is not None:
+                return found
+    elif isinstance(value, (list, tuple)):
+        for number, child in enumerate(value, start=1):
+            found = _broken_text(child, f"{path}[{number}]" if path == "$.events" else path)
+            if found is not None:
+                return found
+    return None
+
+
+def json_copy(value: Any, path: str) -> Any:
     """A private copy made of plain JSON values, so later changes by the caller do not reach it."""
     try:
+        broken = _broken_text(value, path)
+        if broken is not None:
+            raise TraceLogError([TraceIssue(path=broken, rule_id="transition:steps-shape",
+                                            message="a text holds half of a surrogate pair, which is no character")])
         return _rf7_input.loads(json.dumps(
             dict(value) if isinstance(value, Mapping) else value,
             allow_nan=False, ensure_ascii=False, separators=(",", ":")))
@@ -271,7 +297,7 @@ class CallLog:
 
     def propose(self, proposed: Mapping[str, Any]) -> Call:
         """The call this would be if it were sent now. The log does not change."""
-        proposed = _json_copy(proposed, "$.proposed")
+        proposed = json_copy(proposed, "$.proposed")
         path = "$.proposed"
         issues = _shape(_validators()[2], proposed, path, _call_id(proposed))
         if not issues:
@@ -285,7 +311,7 @@ class CallLog:
 
     def record(self, event: Mapping[str, Any]) -> Call | None:
         """Check and take one event. A refused event leaves the log unchanged."""
-        event, path = _json_copy(event, "$.event"), f"$.events[{self.events + 1}]"
+        event, path = json_copy(event, "$.event"), f"$.events[{self.events + 1}]"
         issues = _shape(_validators()[1], event, path, _call_id(event))
         for check in (self.check_order, self.check_arguments, self.check_result):
             if not issues:
@@ -318,7 +344,9 @@ class CallLog:
 
 
 def read_log(document: Any, model: Model, rules: list[dict[str, Any]], pre_path: str | None) -> CallLog:
-    """A legal log, or ``TraceLogError`` with the first group of issues in full."""
+    """A legal log, or ``TraceLogError`` with the first group of issues in full.
+
+    ``document`` comes from ``json_copy``."""
     supplied = transition._supplied_digests(document)
 
     def stop(issues: list[Any]) -> None:
@@ -327,7 +355,6 @@ def read_log(document: Any, model: Model, rules: list[dict[str, Any]], pre_path:
                 [issue if isinstance(issue, TraceIssue) else TraceIssue(**issue.model_dump()) for issue in issues],
                 supplied=supplied)
 
-    document = _json_copy(document, "$")
     stop(_shape(_validators()[0], document, "$"))
     digests: list[ValidationIssue] = list(transition.digest_issues(document, model, pre_path))
     expected = trace_rules_digest(rules)
@@ -357,21 +384,9 @@ def read_log(document: Any, model: Model, rules: list[dict[str, Any]], pre_path:
 # --- coverage --------------------------------------------------------------------- #
 
 
-def _fact_types_read(value: Any) -> Iterator[str]:
-    """Every ``fact_type`` a rule names. The model schema uses no other key for one."""
-    if isinstance(value, dict):
-        if isinstance(value.get("fact_type"), str):
-            yield value["fact_type"]
-        for child in value.values():
-            yield from _fact_types_read(child)
-    elif isinstance(value, list):
-        for child in value:
-            yield from _fact_types_read(child)
-
-
-def coverage_issues(model: Model, pre: Population, operations: list[dict[str, Any]]) -> list[TraceIssue]:
+def coverage_issues(model: Model, populations: Mapping[str, Population],
+                    operations: list[dict[str, Any]]) -> list[TraceIssue]:
     """Inputs that the state checks would read as absent although nobody claimed so."""
-    covered = set(pre.covers or [])
     fact_types = list(ModelIndex.for_model(model).iter_fact_types())
     document = model.model_dump()
     computed = structured_derivation_ids(model)
@@ -385,16 +400,18 @@ def coverage_issues(model: Model, pre: Population, operations: list[dict[str, An
 
     issues = []
     rules = [[constraint for ft in fact_types for constraint in ft.get("constraints") or []], model.constraints]
-    read = set(_fact_types_read(rules)) | {str(ft["id"]) for ft in fact_types if ft.get("constraints")}
-    gaps = sorted({leaf for fact_type in read & set(computed) for leaf in inputs(fact_type)} - covered)
-    if gaps:
-        issues.append(TraceIssue(
-            path="$.pre.covers", rule_id="trace:helper-inputs-uncovered",
-            message=f"a snapshot rule reads a computed relation, and the population does not cover {gaps}, "
-                    "which it is computed from"))
-    needed = {leaf for operation in operations for fact_type in _fact_types_read(operation.get("preconditions"))
+    read = named_fact_types(rules) | {str(ft["id"]) for ft in fact_types if ft.get("constraints")}
+    helpers = {leaf for fact_type in read & set(computed) for leaf in inputs(fact_type)}
+    for name, population in populations.items():
+        gaps = sorted(helpers - set(population.covers or []))
+        if gaps:
+            issues.append(TraceIssue(
+                path=f"$.{name}.covers", rule_id="trace:helper-inputs-uncovered",
+                message=f"a snapshot rule reads a computed relation, and the population does not cover {gaps}, "
+                        "which it is computed from"))
+    needed = {leaf for operation in operations for fact_type in named_fact_types(operation.get("preconditions"))
               for leaf in inputs(fact_type)}
-    gaps = sorted(needed - covered)
+    gaps = sorted(needed - set(populations["pre"].covers or []))
     if gaps:
         issues.append(TraceIssue(
             path="$.pre.covers", rule_id="trace:precondition-inputs-uncovered",

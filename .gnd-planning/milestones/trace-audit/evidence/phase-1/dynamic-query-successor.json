@@ -36,6 +36,12 @@
    1
   ],
   [
+   "src/gnd/documents.py",
+   "_refuse_trace_model",
+   "(info.context or {}).get(TRACE_LOADER)",
+   1
+  ],
+  [
    "src/gnd/output.py",
    "_print_trace",
    "Sequence[Any]",
@@ -69,12 +75,6 @@
    "src/gnd/trace_log.py",
    "CallLog",
    "set[str]",
-   1
-  ],
-  [
-   "src/gnd/trace_log.py",
-   "_fact_types_read",
-   "Iterator[str]",
    1
   ],
   [
@@ -207,6 +207,12 @@
    "src/gnd/trace_log.py",
    "check_result",
    "self.calls[call_id]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "coverage_issues",
+   "Mapping[str, Population]",
    1
   ],
   [
@@ -492,6 +498,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10410,
- "result_occurrences": 12884
+ "result_distinct_rows": 10411,
+ "result_occurrences": 12885
 }

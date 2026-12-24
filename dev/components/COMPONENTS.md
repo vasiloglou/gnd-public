@@ -1970,7 +1970,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_model_validation.py, tests/test_model_v2.py, tests/test_induced_provenance.py, tests/test_derivation_rule.py, tests/test_go1_evolve_parse_once.py, tests/test_validation_hints.py, tests/test_structural_scope.py
 - checked: partial
 - notes: The parsing module's parse scope (GO1, #228) keys a parsed document by the sha256 of its bytes and the strict-JSON reader bit and shares it, uncopied, for one `gnd evolve` command; tests switch on its write check (`set_parse_scope_verify`) through an autouse fixture. The unattended module holds the MG5 rule family and the `--document` span walk, which also counts the spans it re-hashed (UG3). The induction module supplies registered provenance rules, sharing a provenance walker injected by validation to avoid a reverse import. The validation module also owns derivation graph and aggregate analyses exposed through gnd.model; these are potential separate homes, not separately assignable modules today.
-- reread: 2026-12-15. Successful structural checks for unchanged ordered plain JSON and schema content last one parse scope. Input and semantic checks still run. Aliases, YAML metadata and failures never qualify.
+- reread: 2026-12-23, trace-audit phase 1: version 7 allows the temporal syntax that versions 3 to 6 allow; nothing else changed.
 
 
 ### model.json_document
@@ -2453,7 +2453,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: check.admission, check.catalogue, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, … +22 more (graph.md)
 - tests: tests/test_rf3_core.py, tests/test_rf3_review_regressions.py, tests/test_v51_phase2_extraction_scope.py
 - notes: IncludedFile privately retains exact raw bytes for authenticated evolution snapshots, with a default preserving six-positional construction and unchanged public serialization. Defining home for types and the structured-rule predicate exposed historically through gnd.model; attribute freezing does not freeze nested collections.
-- reread: 2026-11-26, beside the diff of its modules since c7fc66d (code at a223ac7); still accurate.
+- reread: 2026-12-23, trace-audit phase 1: Model refuses a version 7 document unless the model loader builds it.
 
 
 ### infra.errors
@@ -2708,7 +2708,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_queries.py
 - uses: (none)
-- used_by: api.graph_paths, check.admission, check.applicability, check.branches, check.catalogue, check.decisions, check.derivation_souffle, check.needs_round_trip, check.population_structure, check.question_rules, check.run_record, check.universe, … +31 more (graph.md)
+- used_by: api.graph_paths, check.admission, check.applicability, check.branches, check.catalogue, check.decisions, check.derivation_souffle, check.needs_round_trip, check.population_structure, check.question_rules, check.run_record, check.universe, … +32 more (graph.md)
 - tests: tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py
 - notes: Both accepted variant names currently use strict inheritance semantics; callers still select their variant explicitly.
 
@@ -3263,7 +3263,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Report 18 with the walk report inside
 - status: canonical
 - modules: src/gnd/trace.py, src/gnd/trace_log.py, src/gnd/trace_service.py
-- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.scalar_identity, model.trace_rules, semantics.transitions
+- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.transitions
 - used_by: cli.api, cli.checking_command
 - tests: tests/test_trace_audit.py
 - notes: Reuses semantics.transitions for every state check; a call that failed or is unsettled is judged without its effects. gnd.trace is the public module.
@@ -3866,6 +3866,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: (none)
 - tests: tests/test_plan_apps.py
 - notes: All eleven Python modules in this folder belong to this group: shared core plus five launchers and five deterministic domain bots. Publishing means writing a synthetic after-state file; the applications do not perform domain service actions.
+- reread: 2026-12-23, trace-audit phase 1: check_gnd takes the exit code of a call log from the outer report and lists an undecided state.
 
 
 ### examples.refund_learning

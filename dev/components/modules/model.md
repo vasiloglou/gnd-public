@@ -8,22 +8,22 @@ Model loading with two-layer validation.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `load_model_bytes(data, *, source) -> Model` | function | 294 | Validate one immutable bounded buffer; source is diagnostic metadata. |
-| `load_model_bytes_composed(data, *, source, root, bind_references) -> Model` | function | 385 | Resolve the authored model and bind references under one retained root. |
-| `load_model(path) -> Model` | function | 457 | Read model and reference bytes beneath a single retained directory. |
-| `ReferenceOrigin` | class | 517 | (no docstring) |
-| `OccurrenceOrigin` | class | 523 | (no docstring) |
-| `BoundReferenceContext` | class | 529 | (no docstring) |
-| `BoundPopulationView` | class | 539 | (no docstring) |
-| `validate_reference_structure(document) -> None` | function | 546 | (no docstring) |
-| `validate_declarations(model) -> dict[str, str]` | function | 561 | (no docstring) |
-| `bind_references(model, *, root) -> BoundReferenceContext` | function | 675 | (no docstring) |
-| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 681 | Bind a model's declared reference populations at ``root``, or return None |
-| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 696 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
-| `resolve_context(model, references) -> BoundReferenceContext` | function | 705 | (no docstring) |
-| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 737 | (no docstring) |
-| `candidate_fact_count(view) -> int` | function | 813 | (no docstring) |
-| `is_bound_population(model, population, context) -> bool` | function | 817 | Recognize only a current combined population created by this binder. |
+| `load_model_bytes(data, *, source) -> Model` | function | 295 | Validate one immutable bounded buffer; source is diagnostic metadata. |
+| `load_model_bytes_composed(data, *, source, root, bind_references) -> Model` | function | 386 | Resolve the authored model and bind references under one retained root. |
+| `load_model(path) -> Model` | function | 458 | Read model and reference bytes beneath a single retained directory. |
+| `ReferenceOrigin` | class | 518 | (no docstring) |
+| `OccurrenceOrigin` | class | 524 | (no docstring) |
+| `BoundReferenceContext` | class | 530 | (no docstring) |
+| `BoundPopulationView` | class | 540 | (no docstring) |
+| `validate_reference_structure(document) -> None` | function | 547 | (no docstring) |
+| `validate_declarations(model) -> dict[str, str]` | function | 562 | (no docstring) |
+| `bind_references(model, *, root) -> BoundReferenceContext` | function | 676 | (no docstring) |
+| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 682 | Bind a model's declared reference populations at ``root``, or return None |
+| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 697 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
+| `resolve_context(model, references) -> BoundReferenceContext` | function | 706 | (no docstring) |
+| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 738 | (no docstring) |
+| `candidate_fact_count(view) -> int` | function | 814 | (no docstring) |
+| `is_bound_population(model, population, context) -> bool` | function | 818 | Recognize only a current combined population created by this binder. |
 
 ## gnd.model._authoring — `src/gnd/model/_authoring.py`
 Components: model.loading
@@ -135,7 +135,7 @@ Operation results and trace rules, model version 7.
 | `refuse_traced(document, model) -> Any` | function | 88 | ``model``, unless the document needs trace support. |
 | `result_fields(operation) -> dict[str, dict[str, Any]]` | function | 99 | (no docstring) |
 | `variable(term) -> tuple[str, str] \| None` | function | 103 | ``("result", name)`` for ``$result.name``, ``("parameter", name)`` for |
-| `trace_issues(doc) -> list[ValidationIssue]` | function | 291 | Semantic issues of the version 7 sections; empty for any other document. |
+| `trace_issues(doc) -> list[ValidationIssue]` | function | 293 | Semantic issues of the version 7 sections; empty for any other document. |
 
 ## gnd.model._unattended — `src/gnd/model/_unattended.py`
 Components: model.validation

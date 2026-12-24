@@ -33,7 +33,15 @@ from gnd.model import load_model, structured_derivation_ids
 from gnd.model._trace import TraceModel, trace_rules_digest
 from gnd.population import Population, load_population
 from gnd.semantic_registry import capture_branches
-from gnd.trace_log import LOG_SCHEMA, Call, CallLog, coverage_issues, log_digest, read_log
+from gnd.trace_log import (
+    LOG_SCHEMA,
+    Call,
+    CallLog,
+    coverage_issues,
+    json_copy,
+    log_digest,
+    read_log,
+)
 
 REPORT_SCHEMA = 18
 
@@ -204,6 +212,7 @@ def run_call_log(
             populations["post"] = _resolve_population(post_input, model=model, name="post")
         document = steps_input if isinstance(steps_input, Mapping) else (
             transition_module.parse_steps_file(_path(steps_input, name="steps")))
+        document = json_copy(document, "$")
         run.supplied = transition_module._supplied_digests(document)
         if isinstance(document, Mapping) and document.get("steps_schema") == 1:
             raise _refusal("$.steps_schema", "trace:call-log-required",
@@ -273,7 +282,7 @@ def _refuse_uncovered(log: CallLog, planned: Call | None, steps: list[dict[str, 
             except TransitionLoadError as error:
                 issues.extend(error.issues)
     operations = [call.operation for call in (*log.calls.values(), *([planned] if planned else []))]
-    issues.extend(coverage_issues(log.model, populations["pre"], operations))
+    issues.extend(coverage_issues(log.model, populations, operations))
     if issues:
         raise TransitionLoadError(issues)
 

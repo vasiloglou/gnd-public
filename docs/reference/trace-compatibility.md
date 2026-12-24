@@ -136,7 +136,8 @@ gnd validate unknown.orm.json
 ```
 
 ```text
-ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]
+...
+ERROR at $.version: 2 is not one of [7] [jsonschema:enum]
 ```
 
 ### One command to watch

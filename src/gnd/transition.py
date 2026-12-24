@@ -2066,7 +2066,10 @@ def _evaluate_to_state(
         elif population is not None:
             result.intermediate = _without_derivation_claims(check(model, population))
         report.steps.append(result)
-    report.frame_grading = _frame_grading(model, steps)
+    # A call that changed nothing buys no leniency for the calls that did.
+    report.frame_grading = _frame_grading(
+        model, [step for index, step in enumerate(steps, start=1) if index not in without_effects]
+    )
     final_asserted = None
     if population is not None:
         try:

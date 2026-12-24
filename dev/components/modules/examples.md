@@ -404,16 +404,16 @@ The shared core of the plan apps: ask a bot for a plan, check it, feed back, exe
 | `pyrel_rules(example) -> list[dict]` | function | 69 | The model's rules as the PyRel program GND generates states them, read from that program. |
 | `print_rules(example) -> None` | function | 128 | (no docstring) |
 | `check_gnd(example, pre, steps) -> dict` | function | 156 | GND's plan walk, as {exit, failures, post}. |
-| `check_pyrel(example, pre, steps, interpreter) -> dict` | function | 214 | The PyRel program GND generates for the model, run on the plan, as {exit, failures, post}. |
-| `parse_pyrel_output(stdout) -> list[dict]` | function | 240 | The PyRel program's report lines as failures: "WHERE  CHECK  STATUS[  WITNESS-OR-MESSAGE]". |
-| `check(example, pre, steps, backend, interpreter) -> dict` | function | 265 | (no docstring) |
-| `publish(document, output) -> None` | function | 280 | Write the after-state to a fresh file, atomically; an existing file is never replaced. |
-| `out_problem(output) -> str` | function | 295 | Why --out cannot take the new state, checked before any bot is asked; empty when it can. |
-| `ask_bot(bot, prompt) -> tuple[list[dict] \| None, str]` | function | 308 | One bot answer: a list of {op, bindings} with the bot's note, if any; an empty list with the bot's |
-| `parse_answer(text) -> tuple[list[dict] \| None, str]` | function | 321 | A bot's stdout as ask_bot returns it: (steps, note), ([], reason) for a decline, or (None, why not). |
-| `ask(example, question, bot, backend, interpreter, output, attempts, state) -> int` | function | 341 | (no docstring) |
-| `grouped(failures) -> list[tuple[str, dict]]` | function | 394 | Each distinct failure once, in order of first appearance, with every state it holds in ("states 1-3"). |
-| `main(folder, argv) -> int` | function | 450 | (no docstring) |
+| `check_pyrel(example, pre, steps, interpreter) -> dict` | function | 218 | The PyRel program GND generates for the model, run on the plan, as {exit, failures, post}. |
+| `parse_pyrel_output(stdout) -> list[dict]` | function | 244 | The PyRel program's report lines as failures: "WHERE  CHECK  STATUS[  WITNESS-OR-MESSAGE]". |
+| `check(example, pre, steps, backend, interpreter) -> dict` | function | 269 | (no docstring) |
+| `publish(document, output) -> None` | function | 284 | Write the after-state to a fresh file, atomically; an existing file is never replaced. |
+| `out_problem(output) -> str` | function | 299 | Why --out cannot take the new state, checked before any bot is asked; empty when it can. |
+| `ask_bot(bot, prompt) -> tuple[list[dict] \| None, str]` | function | 312 | One bot answer: a list of {op, bindings} with the bot's note, if any; an empty list with the bot's |
+| `parse_answer(text) -> tuple[list[dict] \| None, str]` | function | 325 | A bot's stdout as ask_bot returns it: (steps, note), ([], reason) for a decline, or (None, why not). |
+| `ask(example, question, bot, backend, interpreter, output, attempts, state) -> int` | function | 345 | (no docstring) |
+| `grouped(failures) -> list[tuple[str, dict]]` | function | 398 | Each distinct failure once, in order of first appearance, with every state it holds in ("states 1-3"). |
+| `main(folder, argv) -> int` | function | 454 | (no docstring) |
 
 ## gnd.examples.plan_apps.course.app — `src/gnd/examples/plan_apps/course/app.py`
 Components: examples.plan_apps

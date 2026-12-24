@@ -156,16 +156,16 @@ def _constraint_ids(model: Path) -> dict:
 def check_gnd(example: Example, pre: Path, steps: Path) -> dict:
     """GND's plan walk, as {exit, failures, post}."""
     from gnd import api
-    report = api.transition(str(example.model), str(pre), str(steps), unredacted=True)
-    report = report.get("report", report)
+    outer = api.transition(str(example.model), str(pre), str(steps), unredacted=True)
+    report = outer.get("report") or outer  # a call log's report wraps the walk's, whose exit code is not the verdict
     transition = report.get("transition") or {}
-    if not transition or transition.get("evaluated") is False or report["exit_code"] == 3:
+    if not transition or transition.get("evaluated") is False or outer["exit_code"] == 3:
         # refused before any state was judged (unknown operation, bindings, types): each issue is the reason
         failures = [{"where": "plan", "check": issue.get("path") or "refused", "status": "refused", "witness": None,
                      "message": issue.get("message")} for issue in report.get("issues") or []]
-        return {"exit": report["exit_code"], "post": None, "failures": failures or [
+        return {"exit": outer["exit_code"], "post": None, "failures": failures or [
             {"where": "plan", "check": "refused", "status": "refused", "witness": None,
-             "message": f"GND refused the plan (exit {report['exit_code']})"}]}
+             "message": f"GND refused the plan (exit {outer['exit_code']})"}]}
     ids = _constraint_ids(example.model)
     failures = []
 
@@ -186,8 +186,12 @@ def check_gnd(example: Example, pre: Path, steps: Path) -> dict:
                 failures.append({"where": f"step {step['index']}", "check": v["locator"], "status": _status(v["verdict"]),
                                  "witness": v.get("offending_facts") or None, "message": v.get("message")})
         snapshot(f"state {step['index']}", (step.get("intermediate") or {}).get("verdicts"))
+    state = (outer.get("trace") or {}).get("state") or {"complete": True}
+    if not state["complete"]:
+        failures.append({"where": f"call {state['about']}" if state["about"] else "log", "check": "state",
+                         "status": _status("unchecked"), "witness": None, "message": state["reason_code"]})
     post = transition.get("computed_post")
-    return {"exit": report["exit_code"], "failures": failures, "post": _with_derived(example, post) if post else None}
+    return {"exit": outer["exit_code"], "failures": failures, "post": _with_derived(example, post) if post else None}
 
 
 def _with_derived(example: Example, post: dict) -> dict:

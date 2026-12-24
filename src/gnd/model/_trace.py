@@ -280,12 +280,14 @@ def _shared_rules(doc: Mapping[str, Any]) -> Iterator[ValidationIssue]:
                                (shared._rule_imported_confirmed_reviewed, rules),
                                (shared._rule_modality_policy, rules)):
         offset = len(constraints) - len(rules)
-        by_path = {f"$.constraints[{offset + index}]": rule for index, rule in enumerate(rules)}
+        places = [(f"$.constraints[{offset + index}]", f"$.trace_rules[id={rule['id']}]")
+                  for index, rule in enumerate(rules)]
         document = dict(doc) if check is shared._rule_id_unique else {}
         for issue in check({**document, "constraints": constraints}):
-            rule = by_path.get(issue.path.removesuffix(".id"))
-            if rule is not None:
-                yield issue.model_copy(update={"path": f"$.trace_rules[id={rule['id']}]"})
+            for borrowed, own_path in places:
+                if issue.path.startswith(borrowed):
+                    rest = issue.path[len(borrowed):].removesuffix(".id")
+                    yield issue.model_copy(update={"path": own_path + rest})
 
 
 def trace_issues(doc: Mapping[str, Any]) -> list[ValidationIssue]:

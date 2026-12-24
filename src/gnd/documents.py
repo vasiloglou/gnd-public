@@ -4,9 +4,20 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_serializer
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PrivateAttr,
+    ValidationInfo,
+    model_serializer,
+    model_validator,
+)
 
-from gnd.errors import ValidationIssue
+from gnd.errors import TraceModelUnsupportedError, ValidationIssue
+
+#: The validation context with which the model loader builds a version 7 ``Model``.
+TRACE_LOADER = "gnd.model loader"
 
 
 class DeonticNote(BaseModel):
@@ -72,6 +83,16 @@ class Model(BaseModel):
     includes: list[dict[str, Any]] = Field(default_factory=list)
     fact_type_constraints: list[dict[str, Any]] = Field(default_factory=list)
     _constraint_defaults: tuple = PrivateAttr(default=())
+
+    @model_validator(mode="after")
+    def _refuse_trace_model(self, info: ValidationInfo) -> Model:
+        """A ``Model`` cannot hold trace rules, so nobody gets one for a version 7 document."""
+        if self.version == 7 and (info.context or {}).get(TRACE_LOADER) is not True:
+            raise TraceModelUnsupportedError(ValidationIssue(
+                path="$.version", rule_id="trace:unsupported-reader",
+                message="a Model cannot hold trace rules and would drop them; "
+                        "load a version 7 model with gnd.trace.load_trace_model"))
+        return self
 
     @property
     def constraint_default_origins(self) -> tuple:

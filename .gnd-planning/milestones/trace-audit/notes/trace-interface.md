@@ -1,6 +1,6 @@
 # Trace interface contract
 
-Milestone 21 · December 23, 2026 · contract r4, written while phase 1 was implemented. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
+Milestone 21 · December 23, 2026 · contract r5. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
 
 This page is the one home of the call log format, the rule format, the verdict rules and the Python interface. The plan and the specs cite it.
 
@@ -149,7 +149,7 @@ Checked in this order: shape, digests, order and identity of events, operations 
 | `trace:end-conflict` | A different end, or a call after the end |
 | `trace:inconsistent-status` | A result on an outcome that is not `succeeded` |
 | `trace:unknown-result-field`, `trace:result-type`, `trace:result-null` | The result does not fit the declaration |
-| `trace:helper-inputs-uncovered` | A snapshot rule reads a computed relation whose inputs the population does not cover. Judging it could pass or fail wrongly. |
+| `trace:helper-inputs-uncovered` | A snapshot rule reads a computed relation whose inputs the starting population, or a declared post-state, does not cover. Judging it could pass or fail wrongly. |
 | `trace:precondition-inputs-uncovered` | A listed or proposed call has a precondition on a fact type the population does not cover. Schema 1 walks report `fail` there and keep doing so. |
 | `trace:post-not-comparable` | A declared post-state although the final state is not known: a call with effects is unsettled or overlaps another, a call is only proposed, or the history is partial |
 | `trace:call-log-required` | A trace model with a schema 1 walk |
@@ -166,7 +166,7 @@ Rules use three values, so unknown information never becomes a pass or a failure
 - Otherwise, one that might be a witness: `unchecked`.
 - Otherwise: `fail` in a complete history, `unchecked` in a partial one.
 
-**`result-matches-state`** judges succeeded triggers when their outcome arrives, against the state before they were sent. If a call that could change the fact overlapped the trigger, the read may have seen either value, so the verdict is `unchecked`. The same holds for a missing result field and for every partial history. While the trigger is unsettled the rule is `pending`; at an end it becomes `unchecked`. A failed trigger gives no finding. On a pass, `evidence` names the call that last wrote the matching fact, if a call in this log did.
+**`result-matches-state`** judges succeeded triggers when their outcome arrives, against the state before they were sent. If a call that could change the fact overlapped the trigger, the read may have seen either value, so the verdict is `unchecked`, unless the recorded value fits neither. The same holds for a missing result field and for every partial history. While the trigger is unsettled the rule is `pending`; at an end it becomes `unchecked`. A failed trigger gives no finding. On a pass, `evidence` names the call that last wrote the matching fact, if a call in this log did.
 
 **`requires-later`** creates one obligation per trigger that succeeded or might have. A later matching call with the right result discharges it, if it was sent after the trigger was settled. A `released_by` call ends it. One read can discharge several writes. A repeated write releases nothing unless the rule says so. A failed call neither discharges nor releases; an unsettled or overlapping one leaves both unknown. Both ways of ending an obligation give `pass`, and `resolved_by` says which one: `discharged` or `released`. While the session is open, an outstanding obligation is `pending`, which is not a verdict.
 
@@ -195,7 +195,39 @@ What makes information unknown: a missing result field, an unsettled or overlapp
 | `trace:awaiting-result` | The judged call has no settled outcome yet |
 | `trace:awaiting-later-call` | An obligation is open and the session has not ended |
 
-A deontic rule gives `warning` in place of `fail`.
+A deontic rule gives `warning` in place of `fail`, with the same cause. A warning of a trace rule leaves the exit code alone.
+
+### One reason per finding
+
+Several things can be wrong at once. A finding names one, chosen like this. `evidence` lists the calls it rests on, in log order.
+
+**Is a fact known?** A fact is unknown when the order or the outcome of the calls that touch it could change whether it holds, or when its fact type is not covered and no call in the log settles it. Two overlapping writes that agree leave it known. A write that certainly happened and was sent after all others were settled makes it known again. A recorded `null` matches no fact.
+
+**`requires-earlier`** looks at each earlier call of the named operation on its own. A failed call does not count. The others are tested in this order: arguments, result, invalidation, `current`. One test that certainly fails rules the call out, whatever else is unknown.
+
+| Verdict | What is named |
+|---|---|
+| `pass` | `evidence`: the latest full witness |
+| `unchecked` | The latest call that might be a witness. Reason, from the first that applies: `trace:unsettled-call` for that call itself; `trace:missing-result`; for a possible invalidation, `trace:unsettled-call` or `trace:overlapping-calls`; `trace:state-unknown`. `evidence`: that call, and the calls that make its invalidation or its facts uncertain. |
+| `fail` | The call that passed the most tests, then the latest. Cause by the test that ruled it out: `other-object`, `result-differs`, `stale`, `not-current`. `evidence`: that call, and for `stale` the latest call that ended it. No call at all: `absent`, no evidence. |
+
+If two calls might each be a witness and one of them must be, the verdict is still `unchecked`.
+
+**`result-matches-state`**: one fact that is certainly absent gives `fail` with `not-current` and no evidence. Otherwise the reason is `trace:missing-result`, without evidence, then `trace:state-unknown` with the uncertain writes as evidence. A trigger without an outcome at the end gives `trace:unsettled-call`. On a `pass`, `evidence` names the latest writes of the matching facts, if the log has any.
+
+**`requires-later`** at a `completed` end:
+
+| Situation | Finding |
+|---|---|
+| The trigger is unsettled | `trace:unsettled-call`, no evidence |
+| A call might have discharged or released it | The latest such call as evidence. Reason: `trace:unsettled-call` if it is unsettled, `trace:overlapping-calls` if it overlapped the trigger, else `trace:missing-result`. |
+| None might have | `fail`. The later call of the named operation that came closest, then the latest: `result-differs` or `other-object`. None that succeeded: `absent`. |
+
+An `aborted` or `budget-exhausted` end gives its own reason for every outstanding obligation, without evidence. On a `pass`, `evidence` names the call that discharged or released the obligation. If one call does both, it is `discharged`.
+
+**Partial history.** Where a rule would `fail`, or where a full witness could have been undone by a missing call, the reason is `trace:partial-history`. The witness is then the evidence; without one there is none. If a listed call could still decide the rule, its own reason is given instead, because looking that up would help. A `requires-earlier` rule with `invalidated_by: []` and no `current`, and every `requires-later` rule, can pass in a partial history.
+
+`missing` lists everything to look up: each missing field and each unsettled call named in the evidence, the trigger itself if it is unsettled, and each fact type that is not covered. It is sorted by fact type, call and field. It lists what was missing when the finding was fixed, also if a later event supplied it.
 
 ### Replay gives the same answer
 
@@ -321,6 +353,7 @@ Request: `interface-from-trace-audit.md` at a6bdc2c9 on `claude/trace-runtime-ga
 
 ## Changes
 
+- r5, December 23, 2026, before phase 2. No verdict changed. New: *One reason per finding*, which fixes the choice of `reason_code`, `cause`, `evidence` and `missing`. A second reader labelled 79 cases from this text without seeing the first labels; all verdicts and reasons agreed. From the phase 1 review: `trace:helper-inputs-uncovered` also covers a declared post-state; a text with half of a surrogate pair is refused as a shape error; `gnd.model.Model` refuses a version 7 document.
 - r4, December 23, 2026, from implementing phase 1. No verdict rule changed. New: `trace:duplicate-field`, `trace:unknown-type`, `issues_total`, the warning `trace:not-judged`, the exact choice of `state.about`, the meaning of `computed_post`. Made exact: which readers return only a reason code, which calls the coverage gates look at, when a post-state is not comparable, `effects` for a proposed read and for overlapping writes. The inner report may be version 11, for models with dates.
 - r3, December 23, 2026, after the plan panel. From its findings: a partial history gives no `pass` that a missing call could undo; a read that overlaps a write is `unchecked`; `end` closes every pending entry; an outcome after `end` revises nothing; pending work gives exit 4; `resolved_by`; rule IDs for wrongly written rules; `trace:precondition-inputs-uncovered`; `step`. From milestone 22 and the phase 1 spec, not read by the panel: state checks resume after settlement; `start_state` and `effects` for each call, `state.complete` for the log; `effects: []`; `load_trace_population`.
 - r2, December 23, 2026: separate call, outcome and end events; overlap; `proposed` as a parameter; `check_trace`, digests and `max_work`; `about`, `missing`, `pending` reasons and `not_applicable`; refusal of uncovered helper inputs. Replaces the one-record-per-call format of r1.

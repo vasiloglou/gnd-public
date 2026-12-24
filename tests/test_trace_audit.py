@@ -13,13 +13,14 @@ import random
 import pytest
 import test_trace_tool_compatibility as compat
 from jsonschema import Draft202012Validator
+from ruamel.yaml import YAMLError
 from support.repository import REPO_ROOT
 
 from gnd import api, cli
 from gnd.errors import ModelValidationError, TraceModelUnsupportedError
-from gnd.trace import load_trace_model
 from gnd.model._trace import trace_rules_digest
 from gnd.report_schema import load_report_schema
+from gnd.trace import load_trace_model
 from gnd.trace_service import load_trace_population
 from gnd.transition import operations_digest, transition_model_identity
 
@@ -468,17 +469,188 @@ def test_uncovered_helper_inputs(tmp_path):
            "model_digest": transition_model_identity(policy._model),
            "operations_digest": operations_digest(policy._model.operations), "trace_rules_digest": trace_rules_digest([])}
     from gnd.model import derivation_dependency_closure, structured_derivation_ids
-    from gnd.trace_log import _fact_types_read
+    from gnd.model_queries import named_fact_types
 
     heads = set(structured_derivation_ids(policy._model))
-    read = {name for name in _fact_types_read([document["constraints"], [ft.get("constraints") for ft in document["fact_types"]]])}
+    read = named_fact_types([document["constraints"], [ft.get("constraints") for ft in document["fact_types"]]])
     leaf = min(derivation_dependency_closure(document, min(heads & read))[0])
     ok = api.transition(model, write(tmp_path / "full.json", pop), log)
     assert "trace:helper-inputs-uncovered" not in {row["rule_id"] for row in ok["issues"]}
     pop["population"]["covers"] = [name for name in pop["population"]["covers"] if name != leaf]
     pop["facts"].pop(leaf, None)
-    refused = api.transition(model, write(tmp_path / "less.json", pop), log)
-    assert (refused["exit_code"], "trace:helper-inputs-uncovered" in {row["rule_id"] for row in refused["issues"]}) == (3, True)
+    less = write(tmp_path / "less.json", pop)
+    full = tmp_path / "full.json"
+    for pre, post, where in ((less, None, ["pre"]), (full, less, ["post"]), (less, less, ["pre", "post"])):
+        refused = api.transition(model, pre, log, post)
+        found = [row["path"] for row in refused["issues"] if row["rule_id"] == "trace:helper-inputs-uncovered"]
+        assert (refused["exit_code"], found) == (3, [f"$.{name}.covers" for name in where])
+
+
+def test_a_quote_is_not_a_read(tmp_path):
+    """The provenance of a rule may hold any key, also ``fact_type``."""
+    from gnd.model import structured_derivation_ids
+
+    document = json.loads(json.dumps(compat._base("derived")[0]))
+    head = structured_derivation_ids(load_trace_model(write(tmp_path / "m.orm.json", document))._model)[0]
+    for part in (document, *document["fact_types"]):
+        part.pop("constraints", None)
+    base = next(ft for ft in document["fact_types"] if not isinstance(ft.get("derivation_rule"), dict))
+    base["constraints"] = [{"type": "uniqueness", "roles": [role["role_name"] for role in base["roles"]],
+                            "modality": "alethic", "source": "explicit", "status": "confirmed",
+                            "provenance": {"csdp_step": 4, "user_quote": "Once.", "fact_type": head}}]
+    model = write(tmp_path / "m.orm.json", document)
+    policy = load_trace_model(model)
+    log = {"steps_schema": 2, "model": "m", "session_id": "s", "history": "complete", "events": [],
+           "model_digest": transition_model_identity(policy._model),
+           "operations_digest": operations_digest(policy._model.operations), "trace_rules_digest": trace_rules_digest([])}
+    pop = write(tmp_path / "p.json", {"population": {"model": "m", "model_id": document.get("model_id"), "source": "fixture",
+                                                     "covers": []}, "facts": {}})
+    report = api.transition(model, pop, log)
+    assert report["exit_code"] != 3, report["issues"]
+
+
+def test_a_call_without_effects_buys_no_leniency(tmp_path):
+    """The frame of a failed call says nothing about a change that another call must explain."""
+    document = copy.deepcopy(CASES["model"])
+    soft = copy.deepcopy(next(op for op in document["operations"] if op["id"] == "move"))
+    document["operations"].append({**soft, "id": "soft_move", "frame": {"modality": "deontic"}})
+    model = write(tmp_path / "m.orm.json", document)
+    policy = load_trace_model(model)
+    pre, post = CASES["populations"]["booked"], copy.deepcopy(CASES["populations"]["booked"])
+    post["facts"]["reservation_has_flight"] = [{"reservation": "R01", "flight": "F09"}, {"reservation": "R02", "flight": "F07"}]
+    pre, post = write(tmp_path / "pre.json", pre), write(tmp_path / "post.json", post)
+
+    def exit_code(*calls):
+        events = []
+        for number, (op, status) in enumerate(calls):
+            events += [{"event": "call", "call_id": f"c{number}", "op": op, "bindings": {"reservation": "R01", "flight": "F09"}},
+                       {"event": "outcome", "call_id": f"c{number}", "status": status}]
+        log = {"steps_schema": 2, "model": "m", "session_id": "s", "history": "complete", "events": events,
+               "model_digest": transition_model_identity(policy._model), "trace_rules_digest": trace_rules_digest([]),
+               "operations_digest": operations_digest(policy._model.operations)}
+        return api.transition(model, pre, log, post)["exit_code"]
+
+    assert exit_code(("move", "succeeded")) == 1
+    assert exit_code(("move", "succeeded"), ("soft_move", "failed")) == 1
+    assert exit_code(("move", "succeeded"), ("soft_move", "succeeded")) in (0, 2)
+
+
+def test_earlier_models_mean_the_same_as_version_7(tmp_path):
+    """Every fixture model of an earlier version that uses only sections version 7 has."""
+    names = sorted(path for suffix in ("yaml", "json") for path in (REPO_ROOT / "tests/fixtures").rglob(f"*.orm.{suffix}"))
+    compared = 0
+    for name in names:
+        try:
+            document = compat.YAML(typ="safe").load(name.read_text(encoding="utf-8"))
+        except (YAMLError, UnicodeDecodeError):  # some fixtures are unreadable on purpose
+            continue
+        if (not isinstance(document, dict) or document.get("version") not in range(1, 7)
+                or {"includes", "reference_populations", "fact_type_constraints"} & set(document)):
+            continue
+        answers = []
+        for version in (document["version"], 7):
+            path = tmp_path / "m.orm.json"
+            path.write_text(json.dumps({**document, "version": version}, default=str))
+            report = api.validate(path)
+            answers.append([report["exit_code"], *([(row["path"], row["rule_id"]) for row in report[key]]
+                                                   for key in ("issues", "warnings"))])
+        assert answers[0] == answers[1], name
+        compared += 1
+    assert compared > 300
+
+
+@pytest.mark.parametrize("field", ["anchor", "reviewed_in"])
+def test_an_imported_rule_needs_real_evidence(tmp_path, field):
+    provenance = {"framework": "f", "artifact": "a", "commit": "c", "sha256": "0" * 64, "anchor": "text",
+                  "reviewed_in": "r"}
+    issues = []
+    for value in (provenance, {**provenance, field: " \t\n "}):
+        rule = {**CASES["rules"]["clean_check"], "source": "imported", "provenance": value}
+        model = write(tmp_path / "m.orm.json", {**CASES["model"], "trace_rules": [rule]})
+        issues.append([(row["rule_id"], row["path"]) for row in api.validate(model)["issues"]
+                       if row["path"].endswith(field)])
+    assert issues[0] == []
+    assert issues[1] and issues[1][0][1] == f"$.trace_rules[id=clean_check].provenance.{field}"
+
+
+HALF = "\ud800"
+
+
+@pytest.mark.parametrize("place", ["session_id", "model_digest", "call_id", "argument", "field", "value", "in a list", "key"])
+def test_half_a_surrogate_pair_is_refused(desk, tmp_path, capsys, place):
+    call = {"event": "call", "call_id": "c1", "op": "look_up", "bindings": {"reservation": "R01"}}
+    outcome = {"event": "outcome", "call_id": "c1", "status": "succeeded", "result": {}}
+    log = {**desk["header"], "events": [call, outcome]}
+    where = f"$.{place}"
+    if place in log:
+        log[place] = HALF
+    elif place == "call_id":
+        call["call_id"], where = HALF, "$.events[1].call_id"
+    elif place == "argument":
+        call["bindings"]["reservation"], where = HALF, "$.events[1].bindings.reservation"
+    elif place == "field":
+        outcome["result"][HALF], where = "x", "$.events[2].result"
+    elif place == "key":
+        log[HALF], where = 1, "$"
+    else:
+        name, value = ("flight", HALF) if place == "value" else ("flown_flights", ["F01", HALF])
+        outcome["result"][name], where = value, f"$.events[2].result.{name}"
+    report = valid(api.transition(desk["model"], desk["populations"]["booked"], log))
+    assert (report["exit_code"], [row["path"] for row in report["issues"]]) == (3, [where])
+    steps = write(tmp_path / "log.json", log)
+    for flags in ([], ["--format", "json"]):
+        assert cli.main(["check", str(desk["model"]), "--pre", str(desk["populations"]["booked"]),
+                         "--steps", str(steps), *flags]) == 3
+        capsys.readouterr().out.encode("utf-8")
+
+
+@pytest.mark.parametrize("name", ["model_digest", "operations_digest", "trace_rules_digest"])
+def test_a_digest_ends_where_it_ends(desk, name):
+    log = {**desk["header"], "events": [], name: desk["header"][name] + "\n"}
+    report = api.transition(desk["model"], desk["populations"]["booked"], log)
+    assert [(row["path"], row["rule_id"]) for row in report["issues"]] == [(f"$.{name}", "transition:steps-shape")]
+
+
+def test_nobody_gets_a_model_for_a_version_7_document():
+    from gnd.model import Model
+
+    for document in (CASES["model"], {**CASES["model"], "operations": []}):
+        with pytest.raises(TraceModelUnsupportedError, match="load_trace_model"):
+            Model.model_validate(document)
+        with pytest.raises(TraceModelUnsupportedError):
+            Model(**document)
+    Model.model_validate({**compat.TABLE["small_model"]})
+
+
+def test_the_plan_app_reports_the_verdict_of_a_call_log(tmp_path):
+    import shutil
+
+    from gnd.examples.plan_apps.core import Example, check_gnd
+    from gnd.model import load_model
+
+    folder = tmp_path / "course"
+    shutil.copytree(REPO_ROOT / "src/gnd/examples/plan_apps/course", folder)
+    example = Example(folder)
+    operation = next(op for op in load_model(example.model).operations if op.get("effects"))
+    state = json.loads(example.state.read_text())
+    values = {}
+    for parameter in operation["parameters"]:
+        values[parameter["name"]] = next(
+            (fact[role["role_name"]] for ft in example.document["fact_types"] for role in ft["roles"]
+             if role["object_type"] == parameter["object_type"] for fact in state["facts"].get(ft["id"], [])), "x")
+    log = {"steps_schema": 2, "model": "m", "session_id": "s", "history": "complete", **example.digests(),
+           "trace_rules_digest": trace_rules_digest([]),
+           "events": [{"event": "call", "call_id": "c1", "op": operation["id"], "bindings": values}]}
+    steps = write(tmp_path / "log.json", log)
+    wanted = api.transition(str(example.model), str(example.state), str(steps))
+    answer = check_gnd(example, example.state, steps)
+    assert wanted["exit_code"] == answer["exit"] != 0
+    assert {"where": "call c1", "check": "state", "status": "not checked", "witness": None,
+            "message": "trace:awaiting-result"} in answer["failures"]
+    write(folder / "model.orm.json", traced(example.document, "results"))
+    walk = write(tmp_path / "walk.json", {"steps_schema": 1, "steps": []})
+    refused = check_gnd(Example(folder), example.state, walk)
+    assert refused["exit"] == 3 and refused["failures"]
 
 
 def noise(rng, depth=0):

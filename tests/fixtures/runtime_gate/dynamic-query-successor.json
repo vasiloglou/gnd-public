@@ -2,7 +2,7 @@
  "schema_version": 1,
  "reason": "The runtime gate reads the fields of a checker report, a journal entry and its own settings. None of these is a model document.",
  "predecessor": ".gnd-planning/milestones/trace-audit/evidence/phase-2/dynamic-query-successor.json",
- "predecessor_sha256": "4e8e4a67c61ae26076463f4d80e1e8ffd18daff15d7706938f6a404523a05d6c",
+ "predecessor_sha256": "87701cd0ed6bfb674928b898d7dbde50c117e1a2b14ce973b4dd1cd079d47ca2",
  "removed": [],
  "added": [
   [
@@ -241,6 +241,24 @@
   ],
   [
    "src/gnd/gate.py",
+   "_named",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_named",
+   "self._state_rules.get(rule, rule)",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
+   "_named",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
    "_parse",
    "dict[str, Any]",
    1
@@ -319,6 +337,12 @@
   ],
   [
    "src/gnd/gate.py",
+   "answer",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
    "dispatch",
    "Callable[[dict[str, Any]], Any]",
    1
@@ -373,6 +397,12 @@
   ],
   [
    "src/gnd/gate.py",
+   "head",
+   "self.digests[-1]",
+   1
+  ],
+  [
+   "src/gnd/gate.py",
    "log",
    "dict[str, Any]",
    1
@@ -381,12 +411,6 @@
    "src/gnd/gate.py",
    "names",
    "frozenset[str]",
-   1
-  ],
-  [
-   "src/gnd/gate.py",
-   "no",
-   "list[str]",
    1
   ],
   [
@@ -421,14 +445,14 @@
   ],
   [
    "src/gnd/gate.py",
-   "reconcile",
-   "self._journal.statuses().get(call_id)",
+   "refresh",
+   "self.digests[position + 1]",
    1
   ],
   [
    "src/gnd/gate.py",
-   "recover",
-   "self._journal.statuses().get(call_id)",
+   "status_of",
+   "self.statuses().get(call_id)",
    1
   ],
   [
@@ -496,8 +520,20 @@
    "roster",
    "tuple[dict[str, Rule], dict[str, Operation]]",
    1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "state_rules",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "uncovered",
+   "list[str]",
+   1
   ]
  ],
- "result_distinct_rows": 10636,
- "result_occurrences": 13142
+ "result_distinct_rows": 10676,
+ "result_occurrences": 13194
 }

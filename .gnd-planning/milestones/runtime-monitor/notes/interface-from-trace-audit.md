@@ -58,7 +58,7 @@ check_trace(model, log, *, proposed=None, max_work=...) -> dict
 | ID | Need | Why |
 |---|---|---|
 | X1 must | Keep today's meaning: 1 fail, 4 unchecked, 2 vacuous only, 0 clean, 3 refused input; 1 wins over 4 | Existing consumers |
-| X2 must | The Python result has the per-rule verdicts. The gate reads those and **never the exit code** | A compliant history with a helper rule exits 4 today |
+| X2 must | The Python result has the per-rule verdicts. The gate reads those and **never the exit code** | A compliant history can exit 4: when a state rule reads a computed relation that `covers` leaves out and no tool can change its inputs. With the relation covered it exits 0 (corrected December 24, 2026) |
 | X3 must | Refused input is a returned `exit_code: 3` with issues, as in `gnd.api.transition`, not a partial report | We turn it into a block |
 | X4 should | A compliant history with a helper rule stops exiting 4 | Milestone 19's `helper-exit-code` |
 

@@ -2,7 +2,7 @@
 
 December 24, 2026 · One record for the milestone, after the owner cut the scope on December 23, 2026. It replaces the two status notes. Milestones 23 and 25 will not start, so the follow-on criteria are dropped. That `gnd codegen` and `gnd conformance` do not name operations (G3) is a limit stated in the guide.
 
-- The evaluator is milestone 21 at 114ce5b9. It is run again on the commit that the coordinating session sends.
+- The evaluator is milestone 21 at 5fea58b3 (contract r9). All numbers below are from that version. No expected decision changed with it.
 - Component admission was not passed (`ambiguous_scope`); the owner's exception applies.
 - Contract changes and the measurement of the limits: [amendment](phase-1b-amendment.md).
 
@@ -19,6 +19,8 @@ December 24, 2026 · One record for the milestone, after the owner cut the scope
 All 86 scenarios (88 runs) give the decisions that were committed before any checker ran. In the first run 7 differed: one was a fault of the gate, the others came from the test policy or the test harness. Each is named in the [amendment](phase-1b-amendment.md). No expected decision was changed.
 
 The gate's fault: a refusal can list several causes, and the gate read only the first. It said "check failed" where it should have named the missing facts. It stopped the call either way.
+
+The independent review found a second one that no scenario covered: a rule about facts that nobody supplied was allowed. The gate now refuses to open.
 
 ## Airline policy
 
@@ -63,14 +65,28 @@ Let through although wrong: a cancellation without any ground (71) and two repea
 
 ## Time
 
-167 calls of the recorded sessions: `preview` p50 24 ms, p99 78 ms; `dispatch` without the tool p50 27 ms, p99 72 ms.
+167 calls of the recorded sessions, one Mac.
+
+| | `preview` p50 / p99 | `dispatch` without the tool, p50 / p99 |
+|---|---|---|
+| Other work running (load 10), 78b8a89d | 24 / 78 ms | 27 / 72 ms |
+| Much other work running (load 40), final code | 47 / 155 ms | 52 / 158 ms |
+| The same minute (load 40), 78b8a89d | 49 / 163 ms | 54 / 171 ms |
+
+So the repairs and contract r9 did not make it slower; the load did.
 
 ## Review
 
-A fresh Claude session is reviewing 78b8a89d. It is the same model family as the author, so it is weaker than the planned Codex review. That one is still owed: one run after the weekly limit resets, without paid credits.
+- A fresh Claude session reviewed 78b8a89d: two blocking findings and seven smaller ones, all judged and the real faults fixed ([findings](reviews/gate-r1/FINDINGS.md)). It is the same model family as the author.
+- The evaluator's last repairs (0fd57477) were read by no reviewer.
+- A Codex review of the gate is still owed: one run after the weekly limit resets, without paid credits. An earlier attempt was stopped by the provider's filter and returned nothing.
 
-## Next
+## Checks
 
-1. Reproduce and fix the review's findings.
-2. Merge `claude/trace-audit-393092` at 5fea58b3 (contract r9). Its last repairs (0fd57477) were read by no reviewer. Replace the separate `max_work` check in `gate_checker.py`, then run everything again.
-3. Close with one light panel.
+On the merged code, December 24, 2026:
+
+- Gate tests: 494 passed (179 with the double, 315 with the real evaluator, including the 13 recorded sessions).
+- Tests of every other component touched since e92b44f2, the source guards, the layer map, the packaged skills and the guide pages: 1,625 passed, 5 skipped.
+- 31 safety checks were removed one at a time. Each removal made at least one test fail.
+- `ruff`: 116 findings, the same number as on main. None in a gate file.
+- The full default test suite was not run. `tests/test_rf1_session_pins.py` has 4 failures on main and was not run here.

@@ -301,7 +301,7 @@ Time on one Mac, over the same 167 calls. A session had at most 34 calls:
 | `preview` | 24 ms | 78 ms |
 | `dispatch`, with the tool's own time left out | 27 ms | 72 ms |
 
-A check replays the whole session, so its time grows with calls times starting
+With the machine four times as busy, both took about twice as long. A check replays the whole session, so its time grows with calls times starting
 facts. At both default limits one check took about 4 seconds, and more than 10
 on a busy machine.
 

@@ -6,12 +6,15 @@ December 23, 2026 · Changes [spec r6](phase-1-spec.md) for part 1b. Where the t
 
 | Point | Spec r6 | Now |
 |---|---|---|
-| Contract | r4 | [r7](inputs/trace-interface-r7.md), SHA-256 `6c69d7e1…3770680e`. The reason codes that the gate reads are the same. `trace:session-aborted` and `trace:budget-exhausted` occur only after a session has ended, when the gate judges no call |
-| Place of the connection | A private class in `gate.py` | `src/gnd/gate_checker.py`, so that `gate.py` does not grow. It shrank from 841 to 784 lines |
+| Contract | r4 | [r9](../../trace-audit/notes/trace-interface.md), SHA-256 `ce713b17…7ffa1738` (first built on r7). The reason codes that the gate reads are the same. `trace:session-aborted` and `trace:budget-exhausted` occur only after a session has ended, when the gate judges no call |
+| Place of the connection | A private class in `gate.py` | `src/gnd/gate_checker.py`, so that `gate.py` does not grow |
 | Digest of the starting facts | In the exported log | In journal entry 0 only. The log's `pre_digest` names the bytes of a file, and the evaluator refuses it for facts that are already loaded. Consequence: a log alone does not prove which facts it started from |
-| `max_work` | Always passed | `api.transition` does not accept it. For a proposed call the trace rules run once alone with the limit; above it the answer is `undecided`. State checks have no work limit. They are bounded by `max_calls`, `max_facts` and the deadline |
+| `max_work` | Always passed | Passed to `api.transition`, which accepts it since r9. State checks have no work limit. They are bounded by `max_calls`, `max_facts` and the deadline |
 | Name of the policy in the log | Model name | The model's ID. Models have no name |
 | A refusal with several causes | The first is named | Uncovered starting facts are named first, because the host can repair those |
+| A session that follows the policy and has a rule over a computed relation | The plan (section 2) says it exits 4 | It exits 0 when `covers` lists the relation and its inputs. It can exit 4 when the relation is left out and no tool can change its inputs. The gate reads verdicts either way |
+| Facts that a rule reads and nobody supplied | Not stated for plain rules | `Gate.open` refuses (`facts-uncovered`). The evaluator reads such facts as absent |
+| A journal changed while the gate is open | Checked when opening | Every answer reads the whole folder again |
 
 | Default limits | "Set from the first measurement" | 100 calls, 1,000 starting facts, a deadline of 30 s, `max_work` 1,000,000. Before: 200, 5,000, 5 s |
 
@@ -28,7 +31,7 @@ The measurement: one check costs about 4.5 ms for each call in the history plus 
 
 One Mac, best of three runs, made-up histories. While other work kept the machine busy, the same check at both limits took 7 s and once more than 10 s. A first choice of 10 s for the deadline therefore failed its own test once; the gate answered `undecided`. The deadline is compared after the check and cuts nothing short. Almost all of it is the replay of the state checks. The trace rules alone need 0.02 s and 105 units of `max_work` for 100 calls. A dispatched call is checked twice: before it runs and when its result is recorded.
 
-**Size.** The limit of 650 lines becomes 800 for `gate.py`, counted with `wc -l`. It has 784 after trimming, and every remaining part serves a completion criterion: the journal, the reading of the report, the decision table and crash recovery. The owner said yes to raising it on December 23, 2026. Removed: the folder of blocked requests, the answers for a checker that does not state rule types, and journal fields that nothing read. The three scenario rows about missing rule types went with them.
+**Size.** The limit of 650 lines becomes 800 for `gate.py`, counted with `wc -l`. It has 800 after trimming and the repairs of the independent review, and every remaining part serves a completion criterion: the journal, the reading of the report, the decision table and crash recovery. The owner said yes to raising it on December 23, 2026. Removed: the folder of blocked requests, the answers for a checker that does not state rule types, and journal fields that nothing read. The three scenario rows about missing rule types went with them.
 
 ## What the first full run showed
 

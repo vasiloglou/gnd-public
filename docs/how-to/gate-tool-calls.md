@@ -233,9 +233,10 @@ starting facts. If a rule about facts reads one that is not listed, `Gate.open`
 refuses. A rule about all instances of an object type, and an operation that
 creates one, read every fact type where such an instance can appear. A computed
 fact type needs its inputs listed too. If only a precondition reads it, the
-answer is `undecided`. Do not list instances under `instances`: `Gate.open`
-refuses, because the checker forgets them after the first call. State a fact
-about each one.
+answer is `undecided`.
+
+Do not list instances under `instances`: `Gate.open` refuses, because the
+checker forgets them after the first call. State a fact about each one.
 
 ### Write the tool function
 

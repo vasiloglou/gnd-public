@@ -1,0 +1,497 @@
+{
+ "schema_version": 1,
+ "reason": "trace-audit phase-1: call logs, trace rules and the refusal of trace models",
+ "predecessor": "tests/fixtures/ontology-from-questions/successors/consolidation-history-dynamic-query-successor.json",
+ "predecessor_sha256": "0c5deeb63b9a8070ebe0878a01aefe211e4c7b4040028c8a34d147f72d1fc6af",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/api.py",
+   "_run_transition",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/api.py",
+   "transition",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/checking_service.py",
+   "_RunResult",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/checking_service.py",
+   "_RunResult",
+   "tuple[dict[str, Any], ...]",
+   1
+  ],
+  [
+   "src/gnd/commands/checking.py",
+   "_cmd_transition",
+   "row[key]",
+   1
+  ],
+  [
+   "src/gnd/output.py",
+   "_print_trace",
+   "Sequence[Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "Call",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "CallLog",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "CallLog",
+   "dict[str, Call]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "CallLog",
+   "dict[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "CallLog",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "_fact_types_read",
+   "Iterator[str]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "_open",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "_open",
+   "self._operations.get(event['op'], {})",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "_result_defect",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "_result_defect",
+   "tuple[str, str]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "_shape",
+   "list[TraceIssue]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "_shape",
+   "parts[2:]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "_shape",
+   "parts[:1]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "_shape",
+   "value['events'][parts[1]]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "_validators",
+   "tuple[Draft202012Validator, Draft202012Validator, Draft202012Validator]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "apply",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "apply",
+   "self.calls[event['call_id']]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "call_digest",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "check_arguments",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "check_arguments",
+   "list[TraceIssue]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "check_order",
+   "Iterator[TraceIssue]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "check_order",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "check_order",
+   "self.calls[call_id]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "check_result",
+   "Iterator[TraceIssue]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "check_result",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "check_result",
+   "event['result'][name]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "check_result",
+   "fields.get(name)",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "check_result",
+   "self.calls[call_id]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "coverage_issues",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "coverage_issues",
+   "list[TraceIssue]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "coverage_issues",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "incomplete",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "inputs",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "log_digest",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "propose",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "propose",
+   "self._operations[proposed['op']]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "read_log",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "read_log",
+   "list[TraceIssue]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "read_log",
+   "list[ValidationIssue]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "read_log",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "record",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "state_summary",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "stop",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "__init__",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_call_row",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_envelope",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_envelope",
+   "payloads._OUTCOMES[exit_code]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_exit_code",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_refuse_uncovered",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_refuse_uncovered",
+   "dict[str, Population]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_refuse_uncovered",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_refuse_uncovered",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_replay_plan",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_replay_plan",
+   "dict[str, int]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_replay_plan",
+   "frozenset[int]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_replay_plan",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_replay_plan",
+   "tuple[dict[str, int], list[dict[str, Any]], frozenset[int]]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_trace_block",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_trace_block",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_trace_block",
+   "dict[str, int]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_trace_block",
+   "judged.get(call.call_id)",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_trace_block",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "accepting",
+   "Callable[[Any], _RunResult]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "inner",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "load_trace_model",
+   "os.PathLike[str]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "load_trace_population",
+   "os.PathLike[str]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "refused",
+   "list[Any]",
+   2
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "run_call_log",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "trace_lines",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "trace_lines",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "_evaluate_to_state",
+   "Collection[int]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "digest_issues",
+   "Iterator[ValidationIssue]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "digest_issues",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "evaluate",
+   "Collection[int]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "evaluate_plan",
+   "Collection[int]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10410,
+ "result_occurrences": 12884
+}

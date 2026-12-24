@@ -1,11 +1,11 @@
 {
- "_comment": "What later milestones owe. Nothing here has run. Names of tests are proposals; the owner updates them in the same change.",
+ "_comment": "What later milestones owe, and what they delivered. done: the named test exists and passes. Names of pending tests are proposals; the owner updates them in the same change. names_the_rule false: the refusal is one reason code, which names the cause and not the rule.",
  "refusals": [
   {
    "consumer": "coverage",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[coverage]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -13,7 +13,7 @@
    "consumer": "verbalize-model",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[verbalize-model]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -21,7 +21,7 @@
    "consumer": "extract",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[extract]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -29,7 +29,7 @@
    "consumer": "compose",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[compose]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -37,7 +37,7 @@
    "consumer": "verify",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[verify]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -45,7 +45,7 @@
    "consumer": "verbalize-population",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[verbalize-population]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -53,15 +53,15 @@
    "consumer": "why-not",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[why-not]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
-   "names_the_rule": true
+   "names_the_rule": false
   },
   {
    "consumer": "diff",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[diff]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -69,7 +69,7 @@
    "consumer": "export-pyrel",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[export-pyrel]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -77,7 +77,7 @@
    "consumer": "export-pyrel-rules-duckdb",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[export-pyrel-rules-duckdb]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -85,7 +85,7 @@
    "consumer": "export-pyrel-rules-lqp",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[export-pyrel-rules-lqp]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -93,31 +93,31 @@
    "consumer": "export-souffle",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[export-souffle]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
-   "names_the_rule": true
+   "names_the_rule": false
   },
   {
    "consumer": "export-lean",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[export-lean]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
-   "names_the_rule": true
+   "names_the_rule": false
   },
   {
    "consumer": "export-lean-operation-free",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[export-lean-operation-free]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
-   "names_the_rule": true
+   "names_the_rule": false
   },
   {
    "consumer": "export-ossie",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[export-ossie]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -125,7 +125,7 @@
    "consumer": "export-ilp",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[export-ilp]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -133,7 +133,7 @@
    "consumer": "codegen",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[codegen]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -141,7 +141,7 @@
    "consumer": "conformance",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[conformance]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
@@ -149,23 +149,23 @@
    "consumer": "synth",
    "owner": "trace-audit",
    "target_test": "tests/test_trace_audit.py::test_refusal[synth]",
-   "status": "pending",
+   "status": "done",
    "exit": 3,
    "names_the_rule": true
   },
   {
    "consumer": "coverage-transition",
    "owner": "trace-audit",
-   "target_test": "tests/test_trace_audit.py::test_refusal[coverage-transition]",
-   "status": "pending",
+   "target_test": "tests/test_trace_audit.py::test_refusal_in_process[coverage-transition]",
+   "status": "done",
    "how": "exit 3",
    "names_the_rule": true
   },
   {
    "consumer": "evolve-preview",
    "owner": "trace-audit",
-   "target_test": "tests/test_trace_audit.py::test_refusal[evolve-preview]",
-   "status": "pending",
+   "target_test": "tests/test_trace_audit.py::test_refusal_in_process[evolve-preview]",
+   "status": "done",
    "how": "a refused proposal",
    "names_the_rule": true
   },
@@ -180,24 +180,24 @@
   {
    "consumer": "session-replay",
    "owner": "trace-audit",
-   "target_test": "tests/test_trace_audit.py::test_refusal[session-replay]",
-   "status": "pending",
+   "target_test": "tests/test_trace_audit.py::test_refusal_in_process[session-replay]",
+   "status": "done",
    "how": "ValueError",
    "names_the_rule": true
   },
   {
    "consumer": "check-operations-result",
    "owner": "trace-audit",
-   "target_test": "tests/test_trace_audit.py::test_refusal[check-operations-result]",
-   "status": "pending",
+   "target_test": "tests/test_trace_audit.py::test_refusal_in_process[check-operations-result]",
+   "status": "done",
    "how": "status refused",
    "names_the_rule": true
   },
   {
    "consumer": "plan-apps",
    "owner": "trace-audit",
-   "target_test": "tests/test_trace_audit.py::test_refusal[plan-apps]",
-   "status": "pending",
+   "target_test": "tests/test_trace_audit.py::test_refusal_in_process[plan-apps]",
+   "status": "done",
    "how": "ModelValidationError or a refused plan",
    "names_the_rule": true
   }
@@ -210,7 +210,7 @@
    "needed_before": "trace-audit extends the model schema",
    "expect": "gnd export pyrel exits 3 on a model that gnd validate rejects",
    "target_test": "tests/test_trace_tool_compatibility.py::test_consumer_on_control_and_unknown_rule[export-pyrel-A]",
-   "status": "pending"
+   "status": "done"
   },
   {
    "gap": "G2",
@@ -251,7 +251,7 @@
    "needed_before": "errors are mapped to events",
    "expect": "a shape error and a binding error on one step map to the same event",
    "target_test": "tests/test_trace_audit.py::test_errors_map_to_events",
-   "status": "pending"
+   "status": "done"
   }
  ]
 }

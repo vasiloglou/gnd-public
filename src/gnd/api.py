@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import functools
 import json  # noqa: F401 -- historical compatibility binding
 import os
 from collections.abc import Callable, Mapping  # noqa: F401 -- historical compatibility binding
@@ -19,6 +20,7 @@ from gnd import input_policy as _rf7_input
 from gnd import model as model_module
 from gnd import redaction as redaction_module
 from gnd import report as report_module
+from gnd import trace_service
 from gnd import transition as transition_module
 from gnd.assurance import (
     AssuranceBlockV1,  # noqa: F401 -- historical compatibility binding
@@ -69,6 +71,7 @@ from gnd.checking_service import (
 )
 from gnd.disclosure import DisclosureRefused
 from gnd.disclosure import values_allowed as _values_allowed
+from gnd.errors import TraceModelUnsupportedError
 from gnd.exits import EXIT_INTERNAL
 from gnd.export.service import (
     compile_lean as compile_lean,  # noqa: PLC0414 -- compatibility surface
@@ -95,6 +98,7 @@ from gnd.extension_preparation import calculation_scope
 from gnd.model import (
     Model,
     ModelValidationError,
+    TraceModel,
     ValidationIssue,
     load_model,  # noqa: F401 -- historical compatibility binding
     structured_derivation_ids,
@@ -252,8 +256,9 @@ def _validate_pre_receipt(receipt, model, pre, references) -> None:
         raise ReceiptRefused("population-changed")
 
 
-def _check_model_input(value: object) -> None:
-    if not isinstance(value, Model):
+def _check_model_input(value: object, *, traced: bool = False) -> None:
+    """``traced`` for the calls that support a model with trace rules."""
+    if not isinstance(value, (Model, TraceModel) if traced else Model):
         _path(value, name="model")
 
 
@@ -665,20 +670,32 @@ def _run_transition(
     unredacted: bool = False,
     references: BoundReferenceContext | None = None,
     pre_receipt: CheckReceipt | None = None,
+    proposed: Mapping[str, Any] | None = None,
 ) -> _RunResult:
     if pre_receipt is not None:
         _validate_pre_receipt(pre_receipt, model_input, pre_input, references)
+
+    def call_log(steps: Any) -> _RunResult:
+        return trace_service.run_call_log(
+            model_input, pre_input, steps, post_input, proposed=proposed,
+            unredacted=unredacted, pre_receipt=pre_receipt)
+
+    document = steps_input
+    if not isinstance(document, Mapping):
+        try:
+            document = transition_module.parse_steps_file(_path(steps_input, name="steps"))
+        except transition_module.TransitionLoadError:
+            document = None  # the walk below reports it, after the model and the populations
+    if isinstance(model_input, TraceModel) or trace_service.is_call_log(document):
+        return call_log(steps_input if document is None else document)
+    if proposed is not None:
+        raise ValueError("proposed applies to a call log, a steps document with steps_schema 2")
+    raw = _run_transition_raw(
+        model_input, pre_input, steps_input, post_input, references=references, pre_receipt=pre_receipt)
+    if isinstance(raw.error, TraceModelUnsupportedError):
+        return call_log(steps_input if document is None else document)
     kind: redaction_module.OutputKind = "plan" if post_input is None else "transition"
-    return _reference_wrap(
-        _project_result(
-            _run_transition_raw(
-                model_input, pre_input, steps_input, post_input, references=references,
-                pre_receipt=pre_receipt
-            ),
-            kind,
-            unredacted=unredacted,
-        )
-    )
+    return _reference_wrap(_project_result(raw, kind, unredacted=unredacted))
 
 
 def validate(
@@ -689,8 +706,10 @@ def validate(
 ) -> dict[str, Any]:
     """Validate a model path or reuse a loaded model, returning its report."""
     unredacted = _values_allowed(unredacted, "unredacted=True")
-    _check_model_input(model)
-    return _run_validate(model, unredacted=unredacted, references=references).payload
+    _check_model_input(model, traced=True)
+    return trace_service.accepting(
+        lambda selected: _run_validate(selected, unredacted=unredacted, references=references), model
+    ).payload
 
 
 def check(
@@ -720,13 +739,14 @@ def check(
         unredacted=_values_allowed(unredacted, "unredacted=True"), anchors=anchors,
         document=document, population_bytes=population_bytes, admission=admission,
         references=references, composition=composition, sources=sources, allow_vacuous=allow_vacuous,
+        traced=True,
     )
 
 
 def _check_unresolved(
     model, population, *, compiled_operations=False, unredacted=False, anchors=None,
     document=None, population_bytes=None, admission=False, references=None,
-    composition=None, sources=None, allow_vacuous=False,
+    composition=None, sources=None, allow_vacuous=False, traced=False,
 ) -> dict[str, Any]:
     """``check`` with ``unredacted`` taken as given; for internal callers whose
     output the disclosure mode does not govern."""
@@ -739,7 +759,7 @@ def _check_unresolved(
         raise TypeError('compiled_operations must be a boolean')
     if compiled_operations and admission:
         raise ValueError('compiled_operations cannot be combined with admission')
-    _check_model_input(model)
+    _check_model_input(model, traced=traced)
     _check_population_input(population, name="population")
     if (composition is None) != (sources is None):
         raise ValueError("composition and sources must be supplied together")
@@ -751,9 +771,9 @@ def _check_unresolved(
             "composition cannot be combined with anchors, document, references, compiled_operations, "
             "admission or population_bytes"
         )
-    return _run_check(
-        model,
-        population,
+    run = functools.partial(
+        _run_check,
+        population_input=population,
         report_only=True,
         compiled_operations=compiled_operations,
         unredacted=unredacted,
@@ -764,7 +784,10 @@ def _check_unresolved(
         references=references,
         **({"allow_vacuous": True} if allow_vacuous else {}),
         **({"composition": composition, "sources": sources} if composition is not None else {}),
-    ).payload
+    )
+    if traced and composition is None:
+        return trace_service.accepting(run, model, judges=False).payload
+    return run(model).payload
 
 
 def graph_paths(model, population, source, target, *, edges, terminal=None, max_hops=16, max_work=100_000):
@@ -909,7 +932,7 @@ def diff(
         for bound_model, context in ((left, references), (right, references_b)):
             if bound_model.reference_populations:
                 bound_model._references = resolve_context(bound_model, context)
-    except OSError:
+    except (OSError, TraceModelUnsupportedError):
         raise
     except ArtifactError as error:
         # Artifact subclasses carry internal detail. The diff API exposes the family.
@@ -1051,6 +1074,8 @@ def _run_verbalize(
         return failure(3, "unsupported", "population verbalization does not support named record values")
     except RedactionProjectionError:
         return failure(70, "projection", "projection failed")
+    except TraceModelUnsupportedError as error:
+        return failure(3, "input", str(error))
     except (
         AnchorError, ModelValidationError, model_module.ModelLoadError,
         PopulationLoadError, PopulationVerbalizationError,
@@ -1127,6 +1152,8 @@ def _compose_with_inputs(model, directory):
         else:
             selected = model_module.load_model_bytes(raw, source=model)
             model_module.bind_declared_references(selected, root=Path(model).parent, attach=True)
+    except TraceModelUnsupportedError as error:
+        return {"schema": "gnd-compose/1", "exit_code": 3, "error": {"kind": "input", "message": str(error)}}, ()
     except ModelValidationError as error:
         return {"schema": "gnd-compose/1", "exit_code": 3,
                 "error": {"kind": "input", "message": include_reason(error) or "invalid model"}}, ()
@@ -1189,6 +1216,8 @@ def verbalize_rules(
     model_verbalization.check_fact_type_selection(fact_types)
     try:
         selected, _ = _resolve_model(model)
+    except TraceModelUnsupportedError as error:
+        return _rule_verbalization_refusal(str(error))
     except (ModelValidationError, model_module.ModelLoadError, OSError):
         return _rule_verbalization_refusal("invalid model")
     try:
@@ -1224,17 +1253,22 @@ def transition(
     unredacted: bool = False,
     references: BoundReferenceContext | None = None,
     pre_receipt: CheckReceipt | None = None,
+    proposed: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Audit a declared post, or compute it when ``post`` is omitted."""
+    """Audit a declared post, or compute it when ``post`` is omitted.
+
+    A steps document with ``steps_schema: 2`` is a call log and gives report 18.
+    ``proposed`` is one more call, judged against that log and not recorded.
+    """
     unredacted = _values_allowed(unredacted, "unredacted=True")
-    _check_model_input(model)
+    _check_model_input(model, traced=True)
     _check_population_input(pre, name="pre")
     _check_steps_input(steps)
     if post is not None:
         _check_population_input(post, name="post")
     return _run_transition(
         model, pre, steps, post, unredacted=unredacted, references=references,
-        pre_receipt=pre_receipt
+        pre_receipt=pre_receipt, proposed=proposed
     ).payload
 
 

@@ -322,9 +322,514 @@
     },
     {
       "$ref": "#/$defs/rule_edition_comparison"
+    },
+    {
+      "$ref": "#/$defs/call_log_report"
     }
   ],
   "$defs": {
+    "call_log_report": {
+      "type": "object",
+      "description": "A call log (steps_schema 2). report is the walk report that schema 1 walks have, trace is what is known about the calls and the verdicts of the trace rules. Both are null when the log was refused. No argument or result value appears in trace.",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "command",
+        "outcome",
+        "exit_code",
+        "model",
+        "issues",
+        "issues_total",
+        "warnings",
+        "error",
+        "report",
+        "trace"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 18
+        },
+        "command": {
+          "const": "check"
+        },
+        "outcome": {
+          "enum": [
+            "accepted",
+            "violated",
+            "inadequate",
+            "ill_formed",
+            "indeterminate",
+            "internal_error"
+          ]
+        },
+        "exit_code": {
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            70
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "message",
+              "rule_id",
+              "severity"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "rule_id": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "error",
+                  "warning"
+                ]
+              },
+              "call_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "issues_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "message",
+              "rule_id",
+              "severity"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "rule_id": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "error",
+                  "warning"
+                ]
+              },
+              "call_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "error": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/error"
+            }
+          ]
+        },
+        "report": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/legacy_reference_report"
+                },
+                {
+                  "properties": {
+                    "schema_version": {
+                      "enum": [
+                        7,
+                        8,
+                        9,
+                        11
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "trace": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "steps_schema",
+                "session_id",
+                "session",
+                "history",
+                "model_digest",
+                "operations_digest",
+                "trace_rules_digest",
+                "log_digest",
+                "calls",
+                "state",
+                "findings",
+                "pending",
+                "not_applicable"
+              ],
+              "properties": {
+                "steps_schema": {
+                  "const": 2
+                },
+                "session_id": {
+                  "type": "string"
+                },
+                "session": {
+                  "enum": [
+                    "open",
+                    "completed",
+                    "aborted",
+                    "budget-exhausted"
+                  ]
+                },
+                "history": {
+                  "enum": [
+                    "complete",
+                    "partial"
+                  ]
+                },
+                "model_digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "operations_digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "trace_rules_digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "log_digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "calls": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "call_id",
+                      "event",
+                      "operation",
+                      "status",
+                      "start_state",
+                      "effects",
+                      "step"
+                    ],
+                    "properties": {
+                      "call_id": {
+                        "type": "string"
+                      },
+                      "event": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1
+                      },
+                      "operation": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "enum": [
+                          "succeeded",
+                          "failed",
+                          "unknown",
+                          "running",
+                          "proposed"
+                        ]
+                      },
+                      "start_state": {
+                        "enum": [
+                          "known",
+                          "unknown"
+                        ]
+                      },
+                      "effects": {
+                        "enum": [
+                          "applied",
+                          "none",
+                          "assumed",
+                          "unknown",
+                          "not-applied"
+                        ]
+                      },
+                      "step": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1
+                      }
+                    }
+                  }
+                },
+                "state": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "complete",
+                    "reason_code",
+                    "about"
+                  ],
+                  "properties": {
+                    "complete": {
+                      "type": "boolean"
+                    },
+                    "reason_code": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^trace:"
+                    },
+                    "about": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "findings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rule",
+                      "type",
+                      "modality",
+                      "about",
+                      "judged_at",
+                      "verdict",
+                      "reason_code",
+                      "cause",
+                      "resolved_by",
+                      "evidence",
+                      "missing",
+                      "message"
+                    ],
+                    "properties": {
+                      "rule": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "enum": [
+                          "requires-earlier",
+                          "result-matches-state",
+                          "requires-later"
+                        ]
+                      },
+                      "modality": {
+                        "enum": [
+                          "alethic",
+                          "deontic"
+                        ]
+                      },
+                      "about": {
+                        "type": "string"
+                      },
+                      "judged_at": {
+                        "enum": [
+                          "call",
+                          "outcome",
+                          "end"
+                        ]
+                      },
+                      "verdict": {
+                        "enum": [
+                          "pass",
+                          "fail",
+                          "warning",
+                          "unchecked"
+                        ]
+                      },
+                      "reason_code": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^trace:"
+                      },
+                      "cause": {
+                        "enum": [
+                          "absent",
+                          "other-object",
+                          "result-differs",
+                          "stale",
+                          "not-current",
+                          null
+                        ]
+                      },
+                      "resolved_by": {
+                        "enum": [
+                          "discharged",
+                          "released",
+                          null
+                        ]
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "missing": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "minProperties": 1,
+                          "properties": {
+                            "call_id": {
+                              "type": "string"
+                            },
+                            "field": {
+                              "type": "string"
+                            },
+                            "fact_type": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "pending": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rule",
+                      "about",
+                      "reason"
+                    ],
+                    "properties": {
+                      "rule": {
+                        "type": "string"
+                      },
+                      "about": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "not_applicable": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "about",
+                      "rules"
+                    ],
+                    "properties": {
+                      "about": {
+                        "type": "string"
+                      },
+                      "rules": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "exit_code": {
+            "enum": [
+              3,
+              70
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "report": {
+            "type": "null"
+          },
+          "trace": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "report": {
+            "type": "object"
+          },
+          "trace": {
+            "type": "object"
+          }
+        }
+      }
+    },
     "redacted_marker": {
       "type": "object",
       "additionalProperties": false,

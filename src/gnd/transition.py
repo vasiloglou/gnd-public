@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import copy
 import json
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -159,7 +159,12 @@ def _json_pointer(error: Any) -> str:
 
 
 def read_steps_document(path: str | Path) -> dict[str, Any]:
-    """Read and layer-1 validate a walk. TOTAL over arbitrary bytes.
+    """Read and layer-1 validate a walk. TOTAL over arbitrary bytes."""
+    return _validate_steps_shape(parse_steps_file(path))
+
+
+def parse_steps_file(path: str | Path) -> Any:
+    """The JSON value in a steps file, bounded and strict, before any layer 1.
 
     The caller supplies these bytes and no layer 1 has run over them anywhere
     else in the process, so every malformed shape -- a top-level array, a string
@@ -201,7 +206,7 @@ def read_steps_document(path: str | Path) -> dict[str, Any]:
         # sort of input this loader exists to refuse rather than crash on.
         _refuse(str(source), f"steps file is not valid JSON: {error}", "transition:steps-shape")
 
-    return _validate_steps_shape(document)
+    return document
 
 
 def validate_steps_document(document: Mapping[str, Any]) -> dict[str, Any]:
@@ -247,48 +252,56 @@ def _supplied_digests(document: Any) -> dict[str, Any]:
     }
 
 
-def verify_digests(document: dict[str, Any], model: Model, pre_path: str | Path | None) -> None:
-    """Stage 2. Each mismatch has its own rule id, so a caller is never left
-    guessing WHICH claim about the world stopped being true. The walk's
-    ``model_digest`` may name either identity of the model; a refusal names
-    the legacy one, and the payload keeps echoing what the steps supplied."""
+def digest_issues(
+    document: Mapping[str, Any], model: Model, pre_path: str | Path | None
+) -> Iterator[ValidationIssue]:
+    """Stage 2, one issue per digest that does not match. The walk's
+    ``model_digest`` may name either identity of the model; an issue names the
+    legacy one, and the payload keeps echoing what the steps supplied."""
     supplied = _supplied_digests(document)
+
+    def issue(key: str, message: str, reason: str = "mismatch") -> ValidationIssue:
+        return ValidationIssue(
+            path=f"$.{key}", message=message,
+            rule_id=f"transition:{key.replace('_', '-')}-{reason}",
+        )
+
     if model_identity_matches(supplied["model_digest"], model) is None:
-        expected_model = transition_model_identity(model)
-        _refuse(
-            "$.model_digest",
+        yield issue(
+            "model_digest",
             f"model_digest does not match this model: steps say "
-            f"{supplied['model_digest']}, model is {expected_model}",
-            "transition:model-digest-mismatch",
-            supplied,
+            f"{supplied['model_digest']}, model is {transition_model_identity(model)}",
         )
     expected_ops = operations_digest(model.operations)
     if supplied["operations_digest"] != expected_ops:
-        _refuse(
-            "$.operations_digest",
+        yield issue(
+            "operations_digest",
             f"operations_digest does not match this model's operations: steps say "
             f"{supplied['operations_digest']}, model is {expected_ops}. model_digest "
             f"excludes operations, so it cannot carry this claim",
-            "transition:operations-digest-mismatch",
-            supplied,
         )
     if supplied["pre_digest"] is not None:
         if pre_path is None:
-            _refuse(
-                "$.pre_digest",
+            yield issue(
+                "pre_digest",
                 "pre_digest cannot be verified for an already-loaded pre-population",
-                "transition:pre-digest-unverifiable",
-                supplied,
+                "unverifiable",
             )
+            return
         expected_pre = population_file_digest(pre_path)
         if supplied["pre_digest"] != expected_pre:
-            _refuse(
-                "$.pre_digest",
+            yield issue(
+                "pre_digest",
                 f"pre_digest does not match the supplied pre-population: steps say "
                 f"{supplied['pre_digest']}, file is {expected_pre}",
-                "transition:pre-digest-mismatch",
-                supplied,
             )
+
+
+def verify_digests(document: dict[str, Any], model: Model, pre_path: str | Path | None) -> None:
+    """Refuse a walk at its first digest mismatch. Each has its own rule id, so
+    a caller is never left guessing WHICH claim about the world stopped being true."""
+    for issue in digest_issues(document, model, pre_path):
+        raise TransitionLoadError([issue], supplied=_supplied_digests(document))
 
 
 # --------------------------------------------------------------------------- #
@@ -310,6 +323,7 @@ def operation_binding_issues(
     bindings_path: str,
     subject: str,
     require_exact: bool,
+    show_values: bool = True,
 ) -> list[ValidationIssue]:
     """Validate one operation plus either exact bindings or a binding subset.
 
@@ -364,7 +378,7 @@ def operation_binding_issues(
                 ValidationIssue(
                     path=f"{bindings_path}.{name}",
                     message=(
-                        f"{subject} binds {value!r} to parameter '{name}' of "
+                        f"{subject} binds {repr(value) if show_values else 'a value'} to parameter '{name}' of "
                         f"'{operation_id}', declared '{parameters[name]}' whose values "
                         f"are {primitive}"
                     ),
@@ -1918,8 +1932,14 @@ def _evaluate_to_state(
     *,
     pre_receipt: Any = None,
     state_observer: Any = None,
+    without_effects: Collection[int] = (),
 ) -> tuple[TransitionReport, State, Population | None]:
-    """Evaluate the shared pre/step spine and return its admitted final state."""
+    """Evaluate the shared pre/step spine and return its admitted final state.
+
+    ``without_effects`` holds the 1-based positions of steps that are judged on
+    their preconditions only and leave the state as it was: a call that failed,
+    or one whose outcome is not known.
+    """
     fixed_facts = {}
     if model.reference_populations:
         from gnd.model import bind_population, resolve_context
@@ -1964,6 +1984,8 @@ def _evaluate_to_state(
     )
     for index, step in enumerate(steps, start=1):
         operation = declared[str(step["op"])]
+        if index in without_effects:
+            operation = {**operation, "effects": [], "dynamic_rules": []}
         effective_state = _effective_extension_state(model, state, extensions, unavailable)
         effective_state.update(fixed_facts)
         pinned_operation, unavailable_verdicts = _unavailable_precondition_verdicts(
@@ -2061,9 +2083,12 @@ def evaluate(
     steps: list[dict[str, Any]],
     *,
     pre_receipt: Any = None,
+    without_effects: Collection[int] = (),
 ) -> TransitionReport:
     """The whole declared-post walk, in the normative evaluation order."""
-    report, state, computed_final = _evaluate_to_state(model, pre, steps, pre_receipt=pre_receipt)
+    report, state, computed_final = _evaluate_to_state(
+        model, pre, steps, pre_receipt=pre_receipt, without_effects=without_effects
+    )
     report.frame_verdicts = _frame_verdicts(report.frame_grading, state, post)
     # The declared POST snapshot is deliberately last. A walk first establishes
     # its PRE obligations, each complete intermediate state, and the frame delta
@@ -2102,9 +2127,12 @@ def evaluate_plan(
     steps: list[dict[str, Any]],
     *,
     pre_receipt: Any = None,
+    without_effects: Collection[int] = (),
 ) -> ComputedTransition:
     """Apply a walk and return its computed post without a frame comparison."""
-    report, state, _ = _evaluate_to_state(model, pre, steps, pre_receipt=pre_receipt)
+    report, state, _ = _evaluate_to_state(
+        model, pre, steps, pre_receipt=pre_receipt, without_effects=without_effects
+    )
     loadable_document = {
         "population": {
             "model": pre.model,

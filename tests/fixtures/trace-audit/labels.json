@@ -1072,7 +1072,7 @@
   ]
  },
  "precondition-not-covered-and-unused": {
-  "exit": 0,
+  "exit": 2,
   "session": "completed",
   "calls": [
    {

@@ -174,6 +174,8 @@ def split_homes():
     return {ROOT / 'src/gnd' / name for name in (
         'model/__init__.py', 'model/_validation.py', 'model/_operations.py',
         'model/_includes.py', 'model/_paths.py',
+        # Trace audit (2026-12-23): version 7, results and trace rules, and their refusal.
+        'model/_trace.py',
         # IK2 (2026-10-24): induced-provenance rules, split out at the size ceiling.
         'model/_induction.py',
         # Evolve-loading follow-up r2 (2026-10-27): the shared JSON-value walk.

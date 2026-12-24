@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gnd.dev/schema/call-log.schema.json",
+  "title": "GND call log",
+  "description": "A steps document with steps_schema 2: the ordered record of one session of tool calls. Shape only. Whether operations, arguments and results fit the model is decided by gnd.trace_log. representation-format.md gives the meaning of each field. Schema 1 walks have their own file, steps.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "steps_schema",
+    "model",
+    "session_id",
+    "model_digest",
+    "operations_digest",
+    "trace_rules_digest",
+    "history",
+    "events"
+  ],
+  "properties": {
+    "steps_schema": {
+      "const": 2
+    },
+    "model": {
+      "description": "For a human reader. Never opened and never compared.",
+      "type": "string"
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "model_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "operations_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "trace_rules_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "pre_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "history": {
+      "description": "complete: every call of the session so far is listed. partial: calls may be missing anywhere.",
+      "enum": [
+        "complete",
+        "partial"
+      ]
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    }
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "required": [
+        "event"
+      ],
+      "properties": {
+        "event": {
+          "enum": [
+            "call",
+            "outcome",
+            "end"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "call"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "required": [
+              "call_id",
+              "op",
+              "bindings"
+            ],
+            "properties": {
+              "event": true,
+              "call_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bindings": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "outcome"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "required": [
+              "call_id",
+              "status"
+            ],
+            "properties": {
+              "event": true,
+              "call_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "status": {
+                "enum": [
+                  "succeeded",
+                  "failed",
+                  "unknown"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "end"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "required": [
+              "session"
+            ],
+            "properties": {
+              "event": true,
+              "session": {
+                "enum": [
+                  "completed",
+                  "aborted",
+                  "budget-exhausted"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "proposed": {
+      "description": "A call that is judged and never recorded.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "call_id",
+        "op",
+        "bindings"
+      ],
+      "properties": {
+        "call_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "op": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bindings": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -343,7 +343,7 @@ def test_t5_the_binding_comparison_itself_keeps_the_key_set_and_other_fields_exa
 # --------------------------------------------------------------------------- #
 
 SITES = {
-    ("transition.py", "verify_digests"),
+    ("transition.py", "digest_issues"),  # split out of verify_digests for call logs (trace-audit)
     ("admission_validation.py", "validate_reference_transport"),
     ("admission_validation.py", "_validate"),
     ("coverage.py", "_report_binding"),

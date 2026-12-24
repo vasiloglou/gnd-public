@@ -184,3 +184,25 @@ ReferenceInputError.__module__ = "gnd.model"
 
 class ReferenceHashMismatch(ReferenceInputError):
     """The loaded catalog bytes differ from their declared digest."""
+
+
+class TraceModelUnsupportedError(ModelValidationError):
+    """A valid model whose operation results or trace rules this reader would drop.
+
+    ``traced`` holds the loaded ``TraceModel`` for the callers that support it.
+    """
+
+    def __init__(self, issue: ValidationIssue, traced: Any = None):
+        super().__init__([issue])
+        self.args = (f"{issue.message} [{issue.rule_id}]",)
+        self.traced = traced
+
+
+class TraceIssue(ValidationIssue):
+    """An issue about a call log. ``call_id`` names the call it is about, if any."""
+
+    call_id: str | None = None
+
+
+class TraceLogError(TransitionLoadError):
+    """A call log, one event of it or a proposed call was refused."""

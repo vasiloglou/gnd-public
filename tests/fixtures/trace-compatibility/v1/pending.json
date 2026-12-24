@@ -204,15 +204,6 @@
  ],
  "gaps": [
   {
-   "gap": "G1",
-   "owner": "vasiloglou/gnd-public#489",
-   "also": "fixed on its own branch, outside milestone 21",
-   "needed_before": "trace-audit extends the model schema",
-   "expect": "gnd export pyrel exits 3 on a model that gnd validate rejects",
-   "target_test": "tests/test_trace_tool_compatibility.py::test_consumer_on_control_and_unknown_rule[export-pyrel-A]",
-   "status": "pending"
-  },
-  {
    "gap": "G2",
    "owner": "trace-audit",
    "needed_before": "walk evidence is cited in coverage",

@@ -5,6 +5,8 @@ credited. ``UNSUPPORTED`` says for every other mandatory rule why it is missing.
 """
 from __future__ import annotations
 
+import json
+
 from gate_model import MODEL_ID, atom, operation, relation, replaces, said
 
 R = {"reservation": "$reservation"}
@@ -95,3 +97,53 @@ def history(facts):
     calls += [(row[0], "certificate", "send_certificate", {"user": row[1]}, note) for row in facts["certificate"]]
     calls += [(row[0], "transfer", "transfer_to_human_agents", {"summary": "please help"}, note) for row in facts["transfer"]]
     return sorted(calls, key=lambda call: call[0]), {name: rows[0][1] for name, rows in seen.items()}
+
+
+# --- recorded sessions of τ²-bench --------------------------------------------- #
+
+TODAY = "2024-05-15"  # the policy's "current time" is May 15, 2024
+WRITES = {"book_reservation", "update_reservation_flights", "update_reservation_baggages", "update_reservation_passengers",
+          "cancel_reservation", "send_certificate"}
+OTHER_TOOLS = ("search_direct_flight", "search_onestop_flight", "calculate", "list_all_airports")
+
+
+def recorded_documents(itineraries):
+    """The same policy for the tools of the recordings. There a reservation lookup also shows whether a flight has flown."""
+    model, population = documents(itineraries)
+    tools = {row["id"]: row for row in model["operations"]}
+    tools["get_reservation_details"]["results"].append({"name": "unflown", "object_type": "yes_or_no"})
+    del tools["check_no_flown"]
+    model["operations"] = [*tools.values(), *(operation(name, {"request": "word"}) for name in OTHER_TOOLS)]
+    model["trace_rules"] = [
+        *({**rule, "earlier": {**rule["earlier"], "op": "get_reservation_details"}} if rule["id"] == "keyed_unflown" else rule
+          for rule in RULES),
+        looked_up("a15_user", "send_certificate", "get_user_details", {"user": "$user"})]
+    return model, population
+
+
+def itinerary(flights):
+    return " ".join(f"{leg['flight_number']}/{leg['date']}" for leg in flights)
+
+
+def recorded_calls(simulation):
+    """The calls of one recording: (operation, arguments, answer), where the answer is None if the tool refused."""
+    answers = {message["id"]: message for message in simulation["messages"] if message["role"] == "tool"}
+    for message in simulation["messages"]:
+        for call in (message.get("tool_calls") or []) if message["role"] == "assistant" else []:
+            op, given, answer = call["name"], call["arguments"], answers[call["id"]]
+            if "reservation_id" in given:
+                arguments = {"reservation": given["reservation_id"]}
+                if op == "update_reservation_flights":
+                    arguments["itinerary"] = itinerary(given["flights"])
+            elif op in ("get_user_details", "book_reservation", "send_certificate"):
+                arguments = {"user": given["user_id"]}
+            elif op == "get_flight_status":
+                arguments = {"flight": given["flight_number"]}
+            else:
+                arguments = {"summary" if op == "transfer_to_human_agents" else "request": json.dumps(given, sort_keys=True)}
+            result = {}
+            if op == "get_reservation_details" and not answer["error"]:
+                flights = json.loads(answer["content"])["flights"]
+                first = min(leg["date"] for leg in flights)
+                result = {"itinerary": itinerary(flights), **({} if first == TODAY else {"unflown": first > TODAY})}
+            yield op, arguments, None if answer["error"] else result

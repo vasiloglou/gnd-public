@@ -5,6 +5,7 @@ The expected decisions were committed before any checker ran on them.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 
@@ -223,3 +224,52 @@ def test_a_check_at_the_default_limits_is_in_time(tmp_path, monkeypatch):
     rows.append({"reservation": "one more", "bags": 1})
     with pytest.raises(gate.GateError, match="max_facts"):
         gate.Gate.open(tmp_path / "S2", *gate_model.load(tmp_path / "files", model, population), session="S2")
+
+
+RECORDED = json.loads((FIXTURES / "runtime_gate/recorded.json").read_text(encoding="utf-8"))
+RECORDING = Path.home() / ".cache/gnd-public/tau2-results" / RECORDED["source"]["file"]
+
+
+@pytest.fixture(scope="module")
+def simulations():
+    if not RECORDING.is_file():
+        pytest.skip(f"the recorded τ²-bench sessions are not on this machine: {RECORDING.name}")
+    data = RECORDING.read_bytes()
+    assert hashlib.sha256(data).hexdigest() == RECORDED["source"]["sha256"]
+    return json.loads(data)["simulations"]
+
+
+def replay(simulation, folder):
+    """Send every recorded call through the gate. A tool gives its recorded answer. Returns (operation, decision) pairs."""
+    calls, itineraries = list(gate_airline.recorded_calls(simulation)), {}
+    for op, arguments, result in calls:
+        if op == "get_reservation_details" and result:
+            itineraries.setdefault(arguments["reservation"], result["itinerary"])
+    policy, facts = gate_model.load(folder / "files", *gate_airline.recorded_documents(itineraries))
+    opened, found, ran = gate.Gate.open(folder / "S1", policy, facts, session="S1"), [], []
+    for number, (op, arguments, result) in enumerate(calls):
+        def tool(_call, op=op, result=result):
+            ran.append(op)
+            if result is None:
+                raise gate.ToolRefused("the recording says so")
+            return result or None
+        call = {"call_id": f"c{number}", "op": op, "bindings": arguments}
+        decision = opened.preview(call)
+        found.append((op, decision))
+        if decision.permit is not None:
+            outcome = opened.dispatch(decision.permit, call, tool)
+            assert outcome.recorded and not outcome.fails, outcome
+    assert ran == [op for op, decision in found if decision.decision == "allow"]
+    return found
+
+
+@pytest.mark.parametrize("row", RECORDED["sessions"], ids=lambda row: f"{row['index']}-task-{row['task']}")
+def test_recorded_session(simulations, tmp_path, row):
+    simulation = simulations[row["index"]]
+    assert (simulation["task_id"], simulation["trial"]) == (row["task"], row["trial"])
+    found = replay(simulation, tmp_path)
+    assert len(found) == row["calls"]
+    writes = [{"decision": answer.decision, "rules": sorted(answer.rules) if answer.decision != "allow" else []}
+              for op, answer in found if op in gate_airline.WRITES]
+    assert writes == row["writes"]
+    assert {answer.decision for op, answer in found if op not in gate_airline.WRITES} <= {"allow"}

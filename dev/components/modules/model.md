@@ -129,13 +129,14 @@ Operation results and trace rules, model version 7.
 | `TraceModel.model_id(self) -> str \| None` | method | 32 | (no docstring) |
 | `TraceModel.version(self) -> int` | method | 36 | (no docstring) |
 | `TraceModel.trace_rules(self) -> list[dict[str, Any]]` | method | 40 | A copy of the rules, as authored. |
-| `trace_rules_digest(rules) -> str` | function | 48 | The digest of exactly the ``trace_rules`` section, like ``operations_digest``. |
-| `refuse_trace_document(document) -> None` | function | 76 | Refuse a parsed model document that needs trace support. For tools that |
-| `untraced_fields(document) -> dict[str, Any]` | function | 84 | (no docstring) |
-| `refuse_traced(document, model) -> Any` | function | 88 | ``model``, unless the document needs trace support. |
-| `result_fields(operation) -> dict[str, dict[str, Any]]` | function | 99 | (no docstring) |
-| `variable(term) -> tuple[str, str] \| None` | function | 103 | ``("result", name)`` for ``$result.name``, ``("parameter", name)`` for |
-| `trace_issues(doc) -> list[ValidationIssue]` | function | 293 | Semantic issues of the version 7 sections; empty for any other document. |
+| `TraceModel.operations(self) -> list[dict[str, Any]]` | method | 45 | ``id`` of every operation, and whether it declares ``effects`` and ``preconditions``. |
+| `trace_rules_digest(rules) -> str` | function | 56 | The digest of exactly the ``trace_rules`` section, like ``operations_digest``. |
+| `refuse_trace_document(document) -> None` | function | 84 | Refuse a parsed model document that needs trace support. For tools that |
+| `untraced_fields(document) -> dict[str, Any]` | function | 92 | (no docstring) |
+| `refuse_traced(document, model) -> Any` | function | 96 | ``model``, unless the document needs trace support. |
+| `result_fields(operation) -> dict[str, dict[str, Any]]` | function | 107 | (no docstring) |
+| `variable(term) -> tuple[str, str] \| None` | function | 111 | ``("result", name)`` for ``$result.name``, ``("parameter", name)`` for |
+| `trace_issues(doc) -> list[ValidationIssue]` | function | 301 | Semantic issues of the version 7 sections; empty for any other document. |
 
 ## gnd.model._unattended — `src/gnd/model/_unattended.py`
 Components: model.validation

@@ -755,12 +755,19 @@
                     "additionalProperties": false,
                     "required": [
                       "rule",
+                      "type",
                       "about",
                       "reason"
                     ],
                     "properties": {
                       "rule": {
                         "type": "string"
+                      },
+                      "type": {
+                        "enum": [
+                          "result-matches-state",
+                          "requires-later"
+                        ]
                       },
                       "about": {
                         "type": "string"

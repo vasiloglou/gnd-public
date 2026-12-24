@@ -19,3 +19,7 @@ Two differences from the spec: the semantic checks live in `src/gnd/model/_trace
 ## Second amendment, December 23, 2026
 
 Delegated (auto=true) approved contract r6, sha256 8696c66e76381de7c2f4b2942c4f965cf6c55a256542d2c245e1e98c67bb6d32. r5 and r6 add which reason, cause and evidence a finding names, and what the two phase 1 reviews made exact. No verdict changed.
+
+## Third amendment, December 23, 2026
+
+Delegated (auto=true) approved contract r7, sha256 3b71ac13aab9cd25796c3fb6f49d1bdf69d93d31d487d07a9b248850aa68a5bd. Milestone 22 asked for `type` on `pending` entries and for a public list of rules and operations. The properties and the report schema are in the code; `pending` entries themselves come with phase 2.

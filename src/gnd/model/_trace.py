@@ -41,6 +41,14 @@ class TraceModel:
         """A copy of the rules, as authored."""
         return deepcopy(self._rules)
 
+    @property
+    def operations(self) -> list[dict[str, Any]]:
+        """``id`` of every operation, and whether it declares ``effects`` and ``preconditions``."""
+        return [{"id": str(operation["id"]),
+                 "effects": bool(operation.get("effects")),
+                 "preconditions": bool(operation.get("preconditions"))}
+                for operation in self._model.operations]
+
     def __repr__(self) -> str:
         return f"TraceModel(model_id={self.model_id!r}, version={self.version}, trace_rules={len(self._rules)})"
 

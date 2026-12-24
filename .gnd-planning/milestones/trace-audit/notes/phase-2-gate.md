@@ -18,3 +18,7 @@ Delegated (auto=true) approved the spec and estimates on these bytes.
     5470a747552b902f0fde73cfa7cf30684749f794d6f5482f8add5fc01fb4a371  rule-cases.json
     1c1cdf031e15fd7273f4787400d6d4baf4b497446bdbce6a6f50c925c12265a1  rule-labels.json
     38ee0c196c5c9dd4064d74a383d1e1b2873d8fdd0bbeaa9fe0e34277c6966ab4  second-labels.json
+
+## Amendment, December 23, 2026
+
+Delegated (auto=true) approved contract r7, sha256 3b71ac13aab9cd25796c3fb6f49d1bdf69d93d31d487d07a9b248850aa68a5bd, as an input of this phase. Every `pending` entry also has the rule's `type`. The labels compare rule, call and reason, so they do not change.

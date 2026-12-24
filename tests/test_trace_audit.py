@@ -573,6 +573,20 @@ def test_an_imported_rule_needs_real_evidence(tmp_path, field):
     assert issues[1] and issues[1][0][1] == f"$.trace_rules[id=clean_check].provenance.{field}"
 
 
+def test_a_trace_model_lists_its_rules_and_operations(tmp_path):
+    """A caller can tell which trace rules a report must account for, and which operations change facts."""
+    document = {**CASES["model"], "trace_rules": [CASES["rules"]["clean_check"]]}
+    policy = load_trace_model(write(tmp_path / "m.orm.json", document))
+    assert [(rule["id"], rule["type"], rule["modality"]) for rule in policy.trace_rules] == [
+        ("clean_check", "requires-earlier", "alethic")]
+    assert policy.operations == [
+        {"id": op["id"], "effects": bool(op["effects"]), "preconditions": bool(op.get("preconditions"))}
+        for op in document["operations"]]
+    assert {(row["effects"], row["preconditions"]) for row in policy.operations} >= {(False, False), (True, True)}
+    policy.operations[0]["effects"] = policy.trace_rules[0]["id"] = "changed"
+    assert policy.operations[0]["effects"] != "changed" and policy.trace_rules[0]["id"] == "clean_check"
+
+
 HALF = "\ud800"
 
 

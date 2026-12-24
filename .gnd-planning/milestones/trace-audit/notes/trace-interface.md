@@ -1,6 +1,6 @@
 # Trace interface contract
 
-Milestone 21 · December 23, 2026 · contract r6. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
+Milestone 21 · December 23, 2026 · contract r7. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
 
 This page is the one home of the call log format, the rule format, the verdict rules and the Python interface. The plan and the specs cite it.
 
@@ -267,7 +267,7 @@ The existing preconditions, effects and snapshot rules still run and appear in t
   "findings": [{"rule": "cancel_needs_clean_check", "type": "requires-earlier", "modality": "alethic",
     "about": "c2", "judged_at": "call", "verdict": "unchecked", "reason_code": "trace:missing-result",
     "cause": null, "resolved_by": null, "evidence": ["c1"], "missing": [{"call_id": "c1", "field": "flown"}], "message": "..."}],
-  "pending": [{"rule": "...", "about": "c2", "reason": "trace:awaiting-result"}],
+  "pending": [{"rule": "...", "type": "requires-later", "about": "c2", "reason": "trace:awaiting-result"}],
   "not_applicable": [{"about": "c1", "rules": ["read_returns_current_value"]}]}}
 ```
 
@@ -320,6 +320,8 @@ session.pending            # what is outstanding now
 - `log_digest(events)` and `call_digest(op, bindings)` are `sha256:` over canonical JSON. `log_digest([])` is defined. Equal numbers spelled differently, `1` and `1.0`, give different digests.
 - `api.validate(policy)` and `api.check(policy, pre)` accept a trace model. A snapshot check says in `warnings` that trace rules were not judged (`trace:not-judged`).
 - `TraceModel` is not a `Model`. Passing it to another tool is a type error, so a rule cannot be dropped by accident. The model inside it is private.
+- `TraceModel` lists what a report must account for. `policy.trace_rules` is a copy of the trace rules as authored, with `id`, `type` and `modality`. `policy.operations` has one entry per operation: `{"id": "cancel", "effects": true, "preconditions": true}`. Both follow the order of the model, and changing them changes nothing. For every call, each trace rule is in exactly one of `findings`, `pending` and `not_applicable`.
+- These lists do not cover the snapshot rules and the change rules (`dynamic_rules`) of the model. Those appear only in the inner report, and no public list of them exists. A caller that must notice a missing one has no way to do so in this release.
 - `TraceSession` is not a permission, does not dispatch, and is not thread-safe. Those belong to milestone 22.
 
 ## 6. Not supported
@@ -353,6 +355,7 @@ Request: `interface-from-trace-audit.md` at a6bdc2c9 on `claude/trace-runtime-ga
 
 ## Changes
 
+- r7, December 23, 2026, for milestone 22. Callers see two additions: `TraceModel.operations`, and `type` on every `pending` entry in the report and in `TraceSession`. New statement: these lists do not cover snapshot rules and change rules. No verdict changed.
 - r6, December 23, 2026, after the second phase 1 review. No verdict changed. Two reason choices made exact: an unsettled call comes before an overlapping one, and an outcome `unknown` counts as unsettled at the end. The coverage gates leave out the effects of failed and unsettled calls. The inner report keeps the messages of walks.
 - r5, December 23, 2026, before phase 2. No verdict changed. New: *One reason per finding*, which fixes the choice of `reason_code`, `cause`, `evidence` and `missing`. A second reader labelled 79 cases from this text without seeing the first labels; all verdicts and reasons agreed. From the phase 1 review: `trace:helper-inputs-uncovered` also covers a declared post-state; a text with half of a surrogate pair is refused as a shape error; `gnd.model.Model` refuses a version 7 document.
 - r4, December 23, 2026, from implementing phase 1. No verdict rule changed. New: `trace:duplicate-field`, `trace:unknown-type`, `issues_total`, the warning `trace:not-judged`, the exact choice of `state.about`, the meaning of `computed_post`. Made exact: which readers return only a reason code, which calls the coverage gates look at, when a post-state is not comparable, `effects` for a proposed read and for overlapping writes. The inner report may be version 11, for models with dates.

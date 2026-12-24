@@ -91,7 +91,7 @@ Plan question Q1, with its cautious answer. Q2 to Q4 likewise.
 
 ## 8. Tests and acceptance
 
-The fake tool counts attempts and effects separately and can raise, time out, return a bad result or stop the process before or after its effect. Expected decisions are in [`scenarios.json`](../../../../tests/fixtures/runtime_gate/scenarios.json), committed before any checker ran on them. Before the first run a second reader labels them without seeing ours; differences are recorded, not voted on. A label may change later only with a written reason.
+The fake tool counts attempts and effects separately and can raise, time out, return a bad result or stop the process before or after its effect. Expected decisions are in [`scenarios.json`](../../../../tests/fixtures/runtime_gate/scenarios.json), committed before any checker ran on them. A second reader labelled the 63 lifecycle scenarios from the contract alone, before any run: [reading](second-reading.md). The 33 policy rows rest on milestone 19's frozen labels and have had one reader as gate decisions. A label may change later only with a written reason.
 
 | Test | Shows |
 |---|---|

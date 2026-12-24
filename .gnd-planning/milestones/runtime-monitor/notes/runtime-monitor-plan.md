@@ -35,7 +35,7 @@ Owner decisions of December 23, 2026: plan, spec and close approvals are delegat
 
 | # | Situation | Decision | Reason code |
 |---|---|---|---|
-| 1 | The journal is damaged, or belongs to another model or session | block | `journal-refused` |
+| 1 | The journal is damaged, cannot be written, or belongs to another model or session | block | `journal-refused` |
 | 2 | The session has ended | block | `session-ended` |
 | 3 | An earlier call is still open | block | `call-open` |
 | 4 | Unknown tool, wrong or missing arguments, or a call ID already used | block | `invalid-request` |
@@ -44,9 +44,11 @@ Owner decisions of December 23, 2026: plan, spec and close approvals are delegat
 | 7 | The checker raised an error, exceeded its limit, took too long, or its answer is incomplete or not understood | undecided | `check-failed` |
 | 8 | A mandatory rule fails for this call | block | `rule-failed` |
 | 9 | A mandatory rule is `unchecked` for this call | undecided | `missing-evidence`, or `needs-result` when only this call's own result is missing |
-| 10 | Otherwise | allow | `rules-hold`, or `no-rule-applies` when every rule is known not to apply |
+| 10 | Otherwise | allow | `rules-hold`, `audit-after` when a named rule waits for the result, or `no-rule-applies` when every mandatory rule is known not to apply |
 
-- A **mandatory** rule is alethic. A deontic rule that fails gives a warning beside the decision. This keeps GND's existing meaning.
+- A **mandatory** rule is alethic. A deontic rule that fails gives a warning beside the decision and never changes the reason code. This keeps GND's existing meaning.
+- A duty that must be met by the end of the session is `pending` until `finish`. It never affects a decision.
+- A blocked or undecided request does not use up its call ID.
 - A tool counts as writing unless the host program lists it as `read_only`. Forgetting to list one costs a block, never a silent write.
 - Row 6 applies to writes only, so the agent can still look things up. Judging every call by the whole history would have flagged 281 recorded calls instead of 134.
 - `no-rule-applies` is reported and counted apart from `rules-hold`. In the recorded runs, 41,974 of 44,399 rule verdicts did not apply.
@@ -56,10 +58,12 @@ Owner decisions of December 23, 2026: plan, spec and close approvals are delegat
 
 An `allow` carries a permit for one call. It is tied to the model, the gate settings, the session, the exact history, the call ID, the tool and the typed arguments. `dispatch(permit, call, tool)` then:
 
-1. refuses (block) a permit that is foreign, for changed arguments (`altered`), for an older history (`stale`) or already used (`used`);
-2. creates the next journal entry. The file system lets only one caller create it, so of two racing callers one wins and the other gets `stale` or `used`;
+1. blocks, checking in this order: a permit from another gate or session (`foreign`), a call that differs from the one previewed (`altered`), a permit already used (`used`), an older history (`stale`). `preview` freezes its own copy of the call, and `dispatch` compares the call it is given with that copy;
+2. creates the next journal entry. The file system lets only one caller create it, so of two racing callers one wins. The loser gets `used` for the same permit and `stale` for another one. If the entry cannot be written, nothing runs (`journal-refused`), the permit is spent and the caller previews again;
 3. passes the tool the gate's own frozen copy of the arguments, never the caller's object;
-4. records the outcome.
+4. records the outcome. If that fails, the caller still gets the result, marked as not recorded. The call stays open until `recover`.
+
+The reason codes in the table, plus `foreign`, `altered`, `used` and `stale`, are the whole list. Refused host actions (`open`, `reconcile`, `recover`, `finish`) raise an error that names the cause. Opening a damaged journal is refused as a whole, so no preview takes place.
 
 A permit lives in one process and cannot be saved or sent. GND's `CheckReceipt` can be reused and stays evidence, never a permission.
 
@@ -67,9 +71,9 @@ A permit lives in one process and cannot be saved or sent. GND's `CheckReceipt` 
 
 | What the tool wrapper reports | Recorded | Next writes |
 |---|---|---|
-| A result that fits the model | `succeeded`; rules about the result are judged now | allowed, unless a rule now fails |
-| "Refused, nothing happened" | `failed` | allowed; a retry needs a new call ID and a new preview |
-| Timeout, any other exception, or a result that does not fit | `unknown` | a write: blocked until settled. A read: allowed, but rules that need the answer are `undecided` |
+| A result that fits the model. A declared field may be absent and is recorded as missing | `succeeded`; rules about the result are judged now | allowed, unless a rule now fails |
+| "Refused, nothing happened" | `failed`; the state is as before the call | allowed; a retry needs a new call ID and a new preview |
+| Timeout, any other exception, or a result with a wrong type or an undeclared field | `unknown` | a write: blocked until settled. A read: allowed, but rules that need the answer are `undecided` |
 
 A failed check after the call never means the effect was undone. The record keeps the effect and later writes stop.
 
@@ -83,9 +87,9 @@ A failed check after the call never means the effect was undone. The record keep
 | Settling an unknown | The host calls `reconcile(call_id, outcome, source)` once. A different second answer is refused. The agent has no way to call it, and text in arguments or results is never an instruction |
 | Two calls at once | One runs. The other must preview again and is judged with the first one in the history |
 | Retry after a block | Always a new preview |
-| Crash before or during the tool | On reopening, the call is open and everything is blocked. The host calls `recover`, which records `unknown` |
+| Crash before or during the tool | On reopening, the call is open and everything is blocked. The host calls `recover`, which records `unknown`. That does not settle the call; `reconcile` still can |
 | Late result after a timeout | Settles the unknown, once |
-| End of session | `finish` with `completed`, `aborted` or `budget_exhausted`. `completed` is refused while a write is unresolved, and reports duties that were never met. The same call again returns the same report; a different one is refused |
+| End of session | `finish` with `completed`, `aborted` or `budget_exhausted`. `completed` is refused while a write is unresolved, and otherwise accepted with a report of duties that were never met. The same call again returns the same report; a different one is refused |
 
 ### What the gate cannot see
 

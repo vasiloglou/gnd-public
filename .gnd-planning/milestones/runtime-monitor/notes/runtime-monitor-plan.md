@@ -1,6 +1,6 @@
 # Runtime gate and replay parity
 
-Draft r3 · December 23, 2026 · [Milestone 22](https://github.com/vasiloglou/gnd-public/milestone/22) · [Issue 477](https://github.com/vasiloglou/gnd-public/issues/477) · [First phase](phase-1-spec.md). **Not reviewed and not approved.** The plan gate waits until milestone 21's gate is recorded. r1 is in Git at e7549599, r2 at a56c9184.
+Draft r4 · December 23, 2026 · [Milestone 22](https://github.com/vasiloglou/gnd-public/milestone/22) · [Issue 477](https://github.com/vasiloglou/gnd-public/issues/477) · [First phase](phase-1-spec.md). **Not reviewed and not approved.** The plan gate waits for the coordinating session. Earlier drafts are in Git: r1 at e7549599, r2 at a56c9184, r3 at 535f3a3a.
 
 A gate asks GND before each tool call and lets the call run only on a clear yes. After the call it records what really happened. Replaying the record offline gives the same answers.
 
@@ -49,6 +49,8 @@ Owner decisions of December 23, 2026: plan, spec and close approvals are delegat
 - A **mandatory** rule is alethic. A deontic rule that fails gives a warning beside the decision and never changes the reason code. This keeps GND's existing meaning.
 - A duty that must be met by the end of the session (a `requires-later` rule) is `pending` until `finish`. It never affects a decision.
 - **Two checks, one decision.** Trace rules, preconditions and state rules all come from one `api.transition(policy, pre, log, proposed=...)` call. If either half fails or cannot decide, the call does not run.
+- **Unknown starting state.** After an unresolved write GND does not know the state. A call with preconditions or effects is then `undecided` (row 9). Once the write is settled, judging resumes.
+- **Starting facts that do not cover a precondition** are refused by the checker when such a call is proposed. That is not the agent's mistake, so the answer is `undecided` with `missing-evidence` and the fact type named, and not `invalid-request`.
 - **State rules** speak about the whole state, not about one call. For a call whose operation declares no effects they are left out, because it cannot change the state. For any other call, a state rule that holds before and fails after blocks it (row 8). One that failed already is row 6. One that is `unchecked` after the call makes it `undecided`.
 - The gate reads verdicts and never the exit code. A session that follows the policy exits 4 when a state rule uses a computed relation, and must still be allowed.
 - Row 7's size limits exist because `max_work` bounds trace rules only. Calls in the log and facts in the population are counted **before** the check starts. The default limits are set from phase 1's time test.
@@ -88,7 +90,7 @@ A failed check after the call never means the effect was undone. The record keep
 | Missing answer | Only calls whose rules need it become `undecided`. The reason names the call and field to look up |
 | Slow check | Judged late means not judged: even a passing answer after the deadline is `undecided` |
 | Tool timeout | The outcome is `unknown`. The gate does not call again |
-| Settling an unknown | The host calls `reconcile(call_id, outcome, source)` once. A different second answer is refused. The agent has no way to call it, and text in arguments or results is never an instruction |
+| Settling an unknown | The host calls `reconcile(call_id, outcome, source)` once. A different second answer is refused. After `finish` it still records what happened but changes no finding. The agent has no way to call it, and text in arguments or results is never an instruction |
 | Two calls at once | One runs. The other must preview again and is judged with the first one in the history |
 | Retry after a block | Always a new preview |
 | Crash before or during the tool | On reopening, the call is open and everything is blocked. The host calls `recover`, which records `unknown`. That does not settle the call; `reconcile` still can |
@@ -97,15 +99,13 @@ A failed check after the call never means the effect was undone. The record keep
 
 ### What the gate cannot see
 
-- Calls the agent makes without the gate.
+- Calls the agent makes without the gate. The gate writes its log as a complete history, so such a call makes that statement false.
 - Changes other people or other sessions make in the real system. Two sessions acting on one reservation do not see each other.
-- Whether a tool's result, a `read_only` entry or a reconciliation is true. The host program is trusted.
+- Whether a tool's result, a `read_only` entry or a reconciliation is true. The host program is trusted. Above all, "nothing happened" must be certain: a call recorded as `failed` that takes effect later makes the record wrong, and GND cannot notice.
 
 ## 3. Dependencies and artifact homes
 
-**Written against milestone 21's contract r2** (`trace-interface.md` at 1f559986 on `claude/trace-audit-393092`), a draft. The plan gate waits until milestone 21's own gate is recorded, and this plan is then checked against the approved bytes. r2 answers every item of the [request](interface-from-trace-audit.md); our [reading of it](contract-r2-check.md) lists one open objection.
-
-**Open objection N1.** In r2 the state checks stop for the rest of the session once a new call is sent while an earlier one is unsettled. The lookup that settles a timeout does exactly that. If r2 stays as it is, the gate remains safe but no write can run after a write timeout that was settled by a lookup, and the guide must say "end the session". Scenarios `lookup_times_out` and `lookup_then_settle` then change to `undecided` with that reason.
+**Written against milestone 21's contract r3**, ruled at its plan gate: `trace-interface.md` at e6522ec6 on `claude/trace-audit-393092`, SHA-256 `b99370d4…e80f9ec`. No reviewer has read r3 yet; the panel read r2. It answers every item of the [request](interface-from-trace-audit.md), and our [reading of it](contract-check.md) lists what it changed here. Nothing in it is implemented. A later contract revision sends sections 2 and 3 back for a check.
 
 What exists already (component index and source, at e7549599):
 
@@ -187,7 +187,7 @@ A network proxy or MCP server, several tools running at once in a session, locks
 
 ## 8. Execution, approval and review
 
-1. Milestone 21's gate is recorded. Compare the approved contract with r2 and amend sections 2 and 3, the first spec and the scenarios where it differs.
+1. Done: milestone 21's gate is recorded, and this plan follows contract r3. Still to do: the coordinating session's go, and the `dvt-prerequisites` line.
 2. Commit, then one light panel. Three valid reviews are enough; below three, stop and ask.
 3. Record the delegated ruling. Then phases 1 to 3 in order, each with a spec ruling, token capture, one read-only Codex review of the diff (one more after a blocking fix), a refactoring review and a record.
 4. A light panel at the close.
@@ -208,7 +208,7 @@ dvt-plan-review {"driver":"claude"}
 
 The two `test_runtime_monitor` files do not exist yet. Every phase also runs the guard list in the project rules, `uv run python scripts/test_affected.py` and `python3.13 scripts/components_index.py changed --strict`. `uv run ruff check` has 116 known findings on main; a phase may add none.
 
-The `dvt-prerequisites` line is **missing on purpose**: its one real edge is milestone 21's contract, which is still a draft. It is added in step 1 of section 8.
+The `dvt-prerequisites` line is **missing on purpose**: its one real edge is milestone 21's contract, and the proof must be a file on this branch. The contract is on milestone 21's branch only. It is added when that branch, or an integration branch holding it, is the base here.
 
 dvt-close {"phases":["phase-1","phase-2","phase-3"],"questions":["Which result-dependent calls may run under explicit post-execution audit?"],"requirements":{"first":"uv run pytest -q tests/test_runtime_monitor.py -k first_result","exit":"uv run pytest -q tests/test_runtime_monitor.py tests/test_runtime_monitor_consumers.py tests/test_public_api.py tests/test_public_transition_api_guards.py tests/test_documentation_tutorials.py tests/test_release_docs.py"},"slow":{"command":"uv run pytest","trigger":"Integrated main CI or separately requested suite diagnosis","reason":"Use affected checks and focused regressions during development"}}
 

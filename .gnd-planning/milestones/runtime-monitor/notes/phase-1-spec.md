@@ -1,10 +1,10 @@
 # Phase 1 · Gate one tool call
 
-Draft r3 · December 23, 2026 · **Not reviewed and not approved.** Written against milestone 21's draft contract r2. No code may be written from it until milestone 21's evaluator exists and the plan and spec rulings are recorded.
+Draft r4 · December 23, 2026 · **Not reviewed and not approved.** Written against milestone 21's contract r3. No code may be written from it until milestone 21's evaluator exists and the plan and spec rulings are recorded.
 
 ## 2. Provenance
 
-[Plan r3](runtime-monitor-plan.md), whose section 2 is the only home of the decision rules. [Request to milestone 21](interface-from-trace-audit.md) and [our reading of its contract r2](contract-r2-check.md). Base e7549599. No earlier phase in this milestone.
+[Plan r4](runtime-monitor-plan.md), whose section 2 is the only home of the decision rules. [Request to milestone 21](interface-from-trace-audit.md) and [our reading of its contract r3](contract-check.md). Base e7549599. No earlier phase in this milestone.
 
 ## 3. Obligations
 
@@ -30,9 +30,10 @@ A Python program can put GND between an agent and its tools. The smallest comple
 
 ```python
 from gnd.gate import Gate, GateSettings
-from gnd.trace import load_trace_model
+from gnd.trace import load_trace_model, load_trace_population
 
 policy = load_trace_model("model.orm.yaml")
+population = load_trace_population(policy, "start.pop.yaml")
 gate = Gate.open("sessions/S1", policy, population, session="S1",
                  settings=GateSettings(read_only={"check_no_flown"}))
 call = {"call_id": "c1", "op": "cancel_reservation", "bindings": {"reservation": "R01"}}
@@ -80,9 +81,9 @@ One folder per session, readable by its owner only. Each entry is one file, name
 One call to `api.transition` with `proposed` returns both halves. An `allow` is built in one place and needs all of these:
 
 1. The size limits hold before the check, and the deadline after it.
-2. The input was not refused (exit 3). No other exit code is read.
-3. Trace half: every trace rule appears exactly once for the proposed call, in `findings`, `pending` or `not_applicable`. Each finding is `pass` or a deontic `warning`. A `pending` rule is an end-of-session duty, or is named in `audit_after`.
-4. State half: every precondition of the proposed call holds. For an operation with effects, every mandatory state rule after the call is `pass` or `vacuous`.
+2. The input was not refused (exit 3). No other exit code is read. `trace:precondition-inputs-uncovered` becomes `missing-evidence`; a refusal about the proposed call itself becomes `invalid-request`; any other refusal becomes `check-failed`.
+3. Trace half: every trace rule appears exactly once for the proposed call, in `findings`, `pending` or `not_applicable`. Each finding is `pass` or a deontic `warning`. A `pending` rule is an end-of-session duty (`requires-later`), or is a `result-matches-state` rule named in `audit_after`. The two are told apart by rule type, not by the pending reason, which may be the same for both.
+4. State half: `start_state` of the proposed call is `known`, unless the operation has neither preconditions nor effects. `state.complete` is not read; it is about the whole log. Every precondition of the proposed call holds. For an operation with effects, every mandatory state rule after the call is `pass` or `vacuous`.
 5. Every verdict and reason is one the gate knows.
 
 A missing half counts as `check-failed`. Findings about earlier calls feed only row 6 of the decision table. For state rules the gate compares the state before the call with the state after it, from the same report.
@@ -113,8 +114,8 @@ The fake tool counts attempts and effects separately and can raise, time out, re
 | T6 crash points | Process killed before the entry, between entry and tool, between tool and outcome. Reopen: never a second effect |
 | T7 checker faults | A stub checker that raises, is late, drops a rule, repeats a rule, returns an unknown word, exit 3, or exit 0 with an `unchecked` rule, in each half alone. Never `allow`. The reverse: a compliant session with a computed relation exits 4 and is allowed |
 | T8 hostile calls | Generated JSON values as calls, and values that change type but look alike. No exception, no effect |
-| T9 parity | For each prefix of each scenario history: the recorded decision equals a fresh offline check |
-| T10 size and time | `preview` at the limits for calls and facts finishes inside a bound fixed after the first measurement, which also sets the default limits. One call or fact above a limit is `undecided`, and the checker is never started |
+| T9 parity | For each prefix of each scenario history: the recorded decision equals a fresh offline check of the proposed call. In the full log, `requires-earlier` and precondition findings about that call are the same. The two rule types that wait for a result are compared once they are decided |
+| T10 size and time | `preview` at the limits for calls and facts finishes inside a bound fixed after the first measurement, which also sets the default limits. The step of the proposed call is found through `step` in its `calls` entry. One call or fact above a limit is `undecided`, and the checker is never started |
 
 T7 and one test in T3 must fail when the row-9 check is removed; the record shows that run.
 

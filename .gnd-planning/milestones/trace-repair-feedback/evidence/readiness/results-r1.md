@@ -41,12 +41,16 @@ Milestone 24 did not edit these files. Each entry is ready to paste.
 
 **Release note**, under `Unreleased:`:
 
-> When an agent fails a policy check, you can now give it a repair hint: the rule it broke, the policy sentence behind that rule, and its remedy. You can also find a rule that keeps failing across attempts, and read a `gnd exp run` session that ended without success. See [Tell an agent which policy rule it broke](how-to/repair-agent-policy-failures.md).
->
-> These functions are experimental. Nobody has measured whether hints help an agent, and they change no verdict, ranking or session feedback. The idea of returning the failed check to the planner comes from [Soteria](https://arxiv.org/abs/2611.17880) (He, Desai, Malik and Gupta). The hints, the repeat count and the session reader are GND's own.
+```markdown
+When an agent fails a policy check, you can now give it a repair hint: the rule it broke, the policy sentence behind that rule, and its remedy. You can also find a rule that keeps failing across attempts, and read a `gnd exp run` session that ended without success. See [Tell an agent which policy rule it broke](how-to/repair-agent-policy-failures.md).
+
+These functions are experimental. Nobody has measured whether hints help an agent, and they change no verdict, ranking or session feedback. The idea of returning the failed check to the planner comes from [Soteria](https://arxiv.org/abs/2611.17880) (He, Desai, Malik and Gupta). The hints, the repeat count and the session reader are GND's own.
+```
 
 **Tutorial**, where a failed policy check is explained:
 
-> To send the agent back with a reason, see [Tell an agent which policy rule it broke](how-to/repair-agent-policy-failures.md).
+```markdown
+To send the agent back with a reason, see [Tell an agent which policy rule it broke](how-to/repair-agent-policy-failures.md).
+```
 
 **`PROJECT.md`**: milestone 24 `trace-repair-feedback`: C1 and C2 met, C3 open. No trial was run and no benefit was measured.

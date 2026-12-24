@@ -28,9 +28,9 @@ The panel read spec r5 beside the plan, not r6.
 
 ## Amendment for part 1b
 
-December 23, 2026. Delegated (auto=true) approved the [part 1b amendment](phase-1b-amendment.md) on the bytes below, after the connection was already committed. That order broke this ruling and is recorded there. The size limit and the independent review are not covered and wait for the owner.
+December 23, 2026. Delegated (auto=true) approved the [part 1b amendment](phase-1b-amendment.md) on the bytes below, after the connection was already committed. That order broke this ruling and is recorded there. The owner approved the new size limit, and a review by a fresh Claude session, on December 23, 2026.
 
-    fdf897e3e723c2c1aaf473d4a0604f1c57216ffddafae1464986eb1d13a36a2c  phase-1b-amendment.md
+    a49fcf1dd5ffb979dce8113dad1cc4b71719a76ae867a74ec1844026606bf946  phase-1b-amendment.md
     6c69d7e168f4fdbb621bbb75e97447a7410fbe0549fc97ea4b43a7ec3770680e  inputs/trace-interface-r7.md
 
 Ruled a second time the same day, when the measured default limits were added to the amendment. The hash is that of the later bytes.

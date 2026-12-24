@@ -115,7 +115,7 @@ class Desk:
     """The model, the tools and one folder for a scenario. Tool runs are counted in a file, so that
     a run in another process counts too."""
 
-    def __init__(self, scenario, folder: Path, backend, *, rule_types: bool = True, crash: str | None = None) -> None:
+    def __init__(self, scenario, folder: Path, backend, *, crash: str | None = None) -> None:
         self.scenario, self.folder, self.backend, self.crash = scenario, folder, backend, crash
         self.counter = folder / "tool-runs.txt"
         extra, settings = scenario.get("extra_rules", []), scenario.get("settings", {})
@@ -128,8 +128,6 @@ class Desk:
                    "effects": name in EFFECTS, "preconditions": booked and name == "cancel_reservation"}
             for name, tool in DOCUMENT["tools"].items()}
         rules = {name: TRACE_RULES[name] for name in ("check_first", *extra) if name in TRACE_RULES}
-        if not rule_types:
-            rules = {name: row if name == "check_first" else (None, None) for name, row in rules.items()}
         says = {"cancel_reservation": {"check_first": "pass"}, **SAYS.get(scenario["id"], {})}
         self.policy = double.Policy(operations, rules, {name: STATE_RULES[name] for name in extra if name in STATE_RULES},
                                     says)
@@ -253,24 +251,18 @@ def process(target, *arguments):
 class Run:
     """Play one scenario and compare every step."""
 
-    def __init__(self, scenario, folder, backend="double", *, rule_types=True, mode="threads"):
-        self.scenario, self.mode, self.rule_types = scenario, mode, rule_types
-        self.desk = Desk(scenario, folder, backend, rule_types=rule_types)
-        self.replaced = {} if rule_types else scenario["without_rule_types"]
+    def __init__(self, scenario, folder, backend="double", *, mode="threads"):
+        self.scenario, self.mode = scenario, mode
+        self.desk = Desk(scenario, folder, backend)
         self.gate, self.permits = None, {}
 
     def play(self):
         steps = self.scenario["steps"]
         if steps[0].get("host") != "open":
             self.gate = self.desk.open()
-        for number, step in enumerate(steps, start=1):
-            if number in self.replaced.get("steps", ()):
-                step = {**step, "expect": {"decision": self.replaced["decision"], "reason": self.replaced["reason"],
-                                           "rules": self.replaced["rules"], "runs": 0}, "warnings": [], "after": {}}
-            elif self.replaced and step.get("host") == "finish":
-                step = {**step, "report": self.replaced["finish_report"]}
+        for step in steps:
             self.step(step)
-        end = self.replaced.get("end", self.scenario["end"])
+        end = self.scenario["end"]
         assert self.desk.count() == (end["attempts"], end["effects"])
         history = [] if self.gate is None else [e for e in self.gate.log()["events"] if e["event"] == "call"]
         assert len(history) == end["calls_in_history"]

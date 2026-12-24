@@ -7,7 +7,7 @@ December 23, 2026 · Changes [spec r6](phase-1-spec.md) for part 1b. Where the t
 | Point | Spec r6 | Now |
 |---|---|---|
 | Contract | r4 | [r7](inputs/trace-interface-r7.md), SHA-256 `6c69d7e1…3770680e`. The reason codes that the gate reads are the same. `trace:session-aborted` and `trace:budget-exhausted` occur only after a session has ended, when the gate judges no call |
-| Place of the connection | A private class in `gate.py` | `src/gnd/gate_checker.py`, so that `gate.py` does not grow. It shrank from 841 to 804 lines |
+| Place of the connection | A private class in `gate.py` | `src/gnd/gate_checker.py`, so that `gate.py` does not grow. It shrank from 841 to 784 lines |
 | Digest of the starting facts | In the exported log | In journal entry 0 only. The log's `pre_digest` names the bytes of a file, and the evaluator refuses it for facts that are already loaded. Consequence: a log alone does not prove which facts it started from |
 | `max_work` | Always passed | `api.transition` does not accept it. For a proposed call the trace rules run once alone with the limit; above it the answer is `undecided`. State checks have no work limit. They are bounded by `max_calls`, `max_facts` and the deadline |
 | Name of the policy in the log | Model name | The model's ID. Models have no name |
@@ -28,7 +28,7 @@ The measurement: one check costs about 4.5 ms for each call in the history plus 
 
 One Mac, best of three runs, made-up histories. While other work kept the machine busy, the same check at both limits took 7 s and once more than 10 s. A first choice of 10 s for the deadline therefore failed its own test once; the gate answered `undecided`. The deadline is compared after the check and cuts nothing short. Almost all of it is the replay of the state checks. The trace rules alone need 0.02 s and 105 units of `max_work` for 100 calls. A dispatched call is checked twice: before it runs and when its result is recorded.
 
-**Not settled here.** The 650-line limit of section 10 is exceeded and waits for the owner. So does the independent review. This amendment approves neither.
+**Size.** The limit of 650 lines becomes 800 for `gate.py`, counted with `wc -l`. It has 784 after trimming, and every remaining part serves a completion criterion: the journal, the reading of the report, the decision table and crash recovery. The owner said yes to raising it on December 23, 2026. Removed: the folder of blocked requests, the answers for a checker that does not state rule types, and journal fields that nothing read. The three scenario rows about missing rule types went with them.
 
 ## What the first full run showed
 

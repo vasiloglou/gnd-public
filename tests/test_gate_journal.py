@@ -33,13 +33,12 @@ def double():
         yield gate_double
 
 
-CASES = [(name, True, mode) for name, row in SCENARIOS.items() for mode in row.get("modes", ["threads"])]
-CASES += [(name, False, "threads") for name, row in SCENARIOS.items() if "without_rule_types" in row]
+CASES = [(name, mode) for name, row in SCENARIOS.items() for mode in row.get("modes", ["threads"])]
 
 
-@pytest.mark.parametrize(("name", "rule_types", "mode"), CASES)
-def test_scenario(double, tmp_path, name, rule_types, mode):
-    Run(SCENARIOS[name], tmp_path, rule_types=rule_types, mode=mode).play()
+@pytest.mark.parametrize(("name", "mode"), CASES)
+def test_scenario(double, tmp_path, name, mode):
+    Run(SCENARIOS[name], tmp_path, mode=mode).play()
 
 
 # --- beyond the scenarios -------------------------------------------------------- #

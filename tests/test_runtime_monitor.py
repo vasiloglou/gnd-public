@@ -204,7 +204,7 @@ def test_a_check_at_the_default_limits_is_in_time(tmp_path, monkeypatch):
     for number in range(limits.max_calls - 1):  # written without the gate, which would check every one of them
         flight = {"flight": "F01"}
         read = number == limits.max_calls - 2
-        opened._journal.append("call", reason="rules-hold", holds=[], warnings=[], audit_after=[], event={
+        opened._journal.append("call", event={
             "event": "call", "call_id": f"c{number}", "op": "check_no_flown" if read else "replace_flight",
             "bindings": {"reservation": "R01", **({} if read else flight)}})
         opened._journal.append("outcome", event={"event": "outcome", "call_id": f"c{number}", "status": "succeeded",

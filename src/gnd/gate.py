@@ -82,8 +82,7 @@ class GateSettings:
         for name in ("max_work", "max_calls", "max_facts"):
             if type(getattr(self, name)) is not int or getattr(self, name) < 1:
                 raise ValueError(f"{name} must be a positive whole number")
-        if type(self.check_deadline) not in (int, float) or not (
-                math.isfinite(self.check_deadline) and self.check_deadline > 0):
+        if type(self.check_deadline) not in (int, float) or not 0 < self.check_deadline < math.inf:
             raise ValueError("check_deadline must be a positive number of seconds")
 
     def _document(self) -> dict[str, Any]:
@@ -148,7 +147,7 @@ class Outcome(_NoTruthValue):
 
 _ENTRY = re.compile(r"[0-9]{6}\.json")
 _STAGED = re.compile(r"\.gnd-staging-[0-9]{6}\.json-[0-9a-f]{16}")
-_LOCK, _ATTEMPTS = "lock", "attempts"
+_LOCK = "lock"
 _OWNER_ONLY = 0o600
 _MAX_ENTRY_BYTES = 16 * 1024 * 1024
 
@@ -193,7 +192,7 @@ class _Journal:
                 positions.append(int(entry.name[:6]))
             elif regular and (entry.name == _LOCK or _STAGED.fullmatch(entry.name)):
                 continue  # a staged file was left by a crash; nobody reads it
-            elif not (entry.name == _ATTEMPTS and entry.is_dir(follow_symlinks=False)):
+            else:
                 raise GateError("journal-refused", "the session folder holds something the gate did not write")
         if sorted(positions) != list(range(len(positions))):
             raise GateError("journal-refused", "an entry is missing from the journal")
@@ -230,8 +229,6 @@ class _Journal:
         position = len(self.entries)
         data = artifacts.canonical_json_bytes(
             {"position": position, "previous": self.head, "kind": kind, **content})
-        if position > 999_999:
-            raise OSError("the journal is full")
         entry = self._parse(position, data)  # before writing: an entry nobody can read would end the session
         try:
             artifacts.publish_leaf_atomic(self.folder, self.name(position), data, mode=_OWNER_ONLY)
@@ -257,18 +254,6 @@ class _Journal:
                 yield True
         finally:
             os.close(handle)
-
-    def note_attempt(self, answer: Decision, op: str | None) -> None:
-        """Keep a blocked request, without its values. The decision stands if this fails."""
-        document = {"revision": answer.revision, "op": op, "decision": answer.decision, "reason": answer.reason,
-                    "rules": list(answer.rules), "cause": answer.cause}
-        try:
-            (self.folder / _ATTEMPTS).mkdir(mode=0o700, exist_ok=True)
-            artifacts.publish_leaf_atomic(
-                self.folder, f"{_ATTEMPTS}/{len(self.entries):06d}-{os.urandom(8).hex()}.json",
-                artifacts.canonical_json_bytes(document), mode=_OWNER_ONLY)
-        except (OSError, artifacts.ArtifactError):
-            pass
 
     # what the entries say
 
@@ -394,7 +379,7 @@ def _read(trace: Mapping[str, Any], walk: Mapping[str, Any], call: Mapping[str, 
         if row["about"] != call_id:
             continue
         rule = rules[row["rule"]]
-        if row["modality"] != rule.modality and rule.modality is not None:
+        if row["modality"] != rule.modality:
             raise _NotUnderstood
         reading.take(row["rule"], row["modality"], row["verdict"])
         if row["modality"] == "alethic" and row["verdict"] == "unchecked":
@@ -411,7 +396,7 @@ def _read(trace: Mapping[str, Any], walk: Mapping[str, Any], call: Mapping[str, 
         reading.applied = True
         if call["op"] in audit.get(name, ()):
             reading.audited.append(name)
-        elif rule.type != "requires-later" or rule.modality != "alethic":
+        elif rule.type != "requires-later":
             reading.waiting.append(name)
     if sorted(seen) != sorted(rules):
         raise _NotUnderstood
@@ -574,9 +559,6 @@ class Gate:
                 permit = object.__new__(Permit)
                 self._grants[permit] = _Grant(frozen, answer)
                 return Decision(**{**vars(answer), "permit": permit})
-            known = proposed is not None and proposed["op"] in self._operations
-            if answer.reason != "journal-refused":
-                self._journal.note_attempt(answer, proposed["op"] if known else None)
             return answer
 
     def _decide(self, call: dict[str, Any] | None) -> Decision:
@@ -662,9 +644,7 @@ class Gate:
                     journal.refresh()
                     if journal.head != grant.answer.revision:
                         return Outcome(False, "stale")
-                    journal.append("call", event={"event": "call", **frozen}, reason=grant.answer.reason,
-                                   holds=list(grant.answer.rules), warnings=list(grant.answer.warnings),
-                                   audit_after=list(grant.answer.audit_after))
+                    journal.append("call", event={"event": "call", **frozen})
                 return self._run(frozen, tool)
         except _Taken:
             return Outcome(False, "stale")
@@ -695,7 +675,7 @@ class Gate:
                     event = {"event": "outcome", "call_id": call["call_id"], "status": status}
             recorded = True
             try:
-                self._journal.append("outcome", event=event, source="tool", fails=list(fails))
+                self._journal.append("outcome", event=event, source="tool")
             except (_Taken, GateError, OSError):
                 recorded = False
         if fatal is not None:

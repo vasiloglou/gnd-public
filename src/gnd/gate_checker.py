@@ -23,8 +23,8 @@ class WorkLimit(Exception):
 
 @dataclass(frozen=True, slots=True)
 class Rule:
-    type: str | None
-    modality: str | None
+    type: str
+    modality: str
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,0 +1,59 @@
+# Phase 2 · Trial protocol and dry run
+
+Draft r1 · December 23, 2026 · awaiting the ruling that follows phase 1.
+
+## 1. Goal
+
+If the owner later funds a trial, someone can run it without inventing a rule after seeing a result. Discharges C1 of [the plan](trace-repair-feedback-plan.md) and prepares C3. It measures nothing about agents.
+
+## 2. Provenance
+
+Plan r2 sections 4 to 6. The world is the shipped example `src/gnd/examples/tool_policy/model.orm.yaml`: three rules, each with a quote and a remedy. Phase 1 supplies `build_hints` and `repeated_failures`.
+
+## 3. Files
+
+| File | Content |
+|---|---|
+| `tools/repair_trial.json` | The protocol and the development tasks |
+| `tools/repair_trial.py` | Validation, sample size, cost and the runner. Not in the wheel |
+| `tests/test_repair_trial.py` | Tests |
+| `docs/how-to/repair-agent-policy-failures.md` | The public guide |
+
+## 4. Design
+
+**Task.** A user request, a table of tool results, the required end state and a family name. The agent returns a list of calls. The runner looks each result up in the table; the agent never supplies one. The calls and results become a population, and `gnd.api.check` judges it.
+
+**Success.** Every rule passes and the end state equals the task's goal. A rule that does not apply is fine. An empty session fails every task, because every goal requires an action.
+
+**Arms.** A receives the current open fields of each failed rule: address, message and offending facts. B adds the candidate hints. C adds one notice when a rule has failed in two attempts in a row. The arms differ in nothing else, which a test checks byte by byte.
+
+**Pools.** Six development tasks ship. The evaluation pool is empty on purpose: 153 independent tasks are needed and none exist. The runner refuses the evaluation split until the pool meets the protocol's number, and refuses a family that appears in both splits.
+
+**Model calls.** The runner takes an adapter: `(prompt, max_output_tokens) -> (text, usage)`. Only the scripted adapter ships. A live run also needs an approval file that names the protocol digest, model, split and spend cap. The protocol's approved spend is 0, so no approval file exists and the refusal is tested. No network code is included.
+
+**Budgets.** The reservation before each call is the output cap plus an upper bound for the prompt. A call that could pass the run or spend limit is not made, and the run counts as a failure.
+
+**Result file.** Kind, protocol digest, per-run rows and `evidence_of_benefit: false` for a dry run. A dry run prints no rate and no comparison.
+
+**Cost.** Computed from the protocol: tasks × arms × attempts × token caps × list price, with the price date. It is an upper bound, not a forecast.
+
+## 5. Tests
+
+| ID | Case |
+|---|---|
+| P1 | Sample sizes equal the plan's table; the exact test's size stays at or below 0.025 |
+| P2 | A changed protocol, a shared family, a duplicate task or too small a pool is refused |
+| P3 | Every task can be solved, and an empty or refusing session fails every task |
+| P4 | Arms differ only by the added fields. No hint carries a table value |
+| P5 | Exhausted, invalid, over-budget and undecided runs are failures and stay in the count |
+| P6 | A live run without approval, with approval for another digest or above its cap makes no call |
+| P7 | A dry run prints no rate and says it is not evidence |
+| P8 | Every command in the guide runs |
+
+## 6. Documentation
+
+The guide answers: what a hint contains, how to handle a rule that keeps failing, how to read a session that did not finish, and that the benefit is unmeasured. Entries for navigation, release notes and the tutorial go to the coordinating session.
+
+## 7. Stops
+
+No model is called. Stop if the runner would need a change in `src/gnd/exp`.

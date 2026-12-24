@@ -1,6 +1,6 @@
 # Close review: three valid responses
 
-December 24, 2026. Light panel at 879ced3d, effort `high`, exit 0. The owner's bar of three valid reviews is met. All three ask for a revision. The panel was asked to read 0fd57477 and 7afdfe70 first. By the owner's ruling, the raw logs are not committed.
+December 24, 2026. Light panel at 879ced3d, effort `high`, exit 0. The owner's bar of three valid reviews is met. All three ask for a revision. The panel was asked to read 0fd57477 and 7afdfe70 first; its packet also held the source change of 879ced3d. An earlier launch at 813304dc was stopped before any review came back; this is still round one. By the owner's ruling, the raw logs are not committed.
 
 | Seat | Status |
 |---|---|

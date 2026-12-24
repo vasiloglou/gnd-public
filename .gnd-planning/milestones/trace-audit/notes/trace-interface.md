@@ -350,7 +350,7 @@ Request: `interface-from-trace-audit.md` at a6bdc2c9 on `claude/trace-runtime-ga
 | F5 | Yes, stricter: the log is refused with `trace:helper-inputs-uncovered` |
 | F6, F7, F8, F9 | Yes |
 | X1, X2, X3 | Yes |
-| X4 | Not needed for call logs: a compliant session exits 0 if `covers` lists the computed relation and its inputs, with their rows at the start. Plain `gnd check` on one population still exits 4 for a computed relation that `covers` leaves out. That is documented behaviour; changing it waits for the owner. |
+| X4 | Not needed for call logs: a compliant session exits 0 if `covers` lists the computed relation and its inputs, with their rows at the start. Plain `gnd check` on one population still exits 4 for a computed relation that `covers` leaves out. That is documented behaviour. The owner ruled on December 24, 2026: "Yes, leave it". |
 | Section 5 | Yes. The shared refusal ships with version 7 in phase 1 and covers `gnd exp run`. You keep its test and documentation. |
 
 ## Changes

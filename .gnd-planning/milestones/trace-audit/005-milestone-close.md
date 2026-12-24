@@ -40,7 +40,7 @@ evidence:
   - path: .gnd-planning/milestones/trace-audit/notes/trace-audit-plan.md
     sha256: 4729228c69225df60ada4208edbbc244bd7b08aeafcff3f476ea0072ddc81b09
   - path: .gnd-planning/milestones/trace-audit/notes/trace-interface.md
-    sha256: 9f755030233760af183dd7e9cf7c67362411dd0e504e0c5d5cd787b02f7f2a78
+    sha256: 6c49ce81e353e5786d89b836941c8399b4d1ca498edcc2322e8189b9291ef310
   - path: .gnd-planning/milestones/trace-audit/001-plan-gate.md
     sha256: e5096887bb6d985a113719a0457fc413e0b160df2798aaaecc5557f5a9d9c73f
   - path: .gnd-planning/milestones/trace-audit/002-phase-1.md
@@ -48,9 +48,9 @@ evidence:
   - path: .gnd-planning/milestones/trace-audit/003-phase-2.md
     sha256: e4585993153faffc640e8526c1d696949bbc35e55ae86a3dcbf5b543c9c4defa
   - path: .gnd-planning/milestones/trace-audit/004-phase-3.md
-    sha256: 84958f28b4074faef346c7d3a3212ec3394e9d43ad7d3d3230f6608036048d7a
+    sha256: 5abb6db7341a9f9c21410f615deb0146d72a0f2524fc4226c56cd0b6a1083ceb
   - path: .gnd-planning/milestones/trace-audit/notes/reviews/close-r1/FINDINGS.md
-    sha256: db53aba27779d24142fb987f6dc47358c7b0944cfdce2644fceae749916bfe2b
+    sha256: a95e28f2f06e459e02720bbaa09550bcfb896719f5204a81d402bca7084cc80f
   - path: src/gnd/trace_rules.py
     sha256: 0079793f9ac80aefdad6b642dfe14687f2c2476e1e4f425ead44ac168ac35a41
   - path: src/gnd/trace_log.py
@@ -113,7 +113,7 @@ Milestone 21 is closed locally. GND reads a log of an agent's tool calls, replay
 
 ## Close review
 
-Three valid reviews. [Findings](notes/reviews/close-r1/FINDINGS.md). No reviewer showed a wrong verdict. Kimi found a red test that the milestone's list had missed since phase 1. Running the 717 files outside the list then found two more red guards from phase 1. All three are repaired (fc44d0d8, b6486a1e): two pins, and one direct read that now goes through the shared reader.
+One round, three valid reviews. A first launch, at 813304dc, was stopped before any review came back, because the exit code question changed the guide. [Findings](notes/reviews/close-r1/FINDINGS.md). No reviewer showed a wrong verdict. Kimi found a red test that the milestone's list had missed since phase 1. Running the 717 files outside the list then found two more red guards from phase 1. All three are repaired (fc44d0d8, b6486a1e): two pins, and one direct read that now goes through the shared reader.
 
 ## Boundary -- what this result did NOT establish
 
@@ -127,17 +127,20 @@ Three valid reviews. [Findings](notes/reviews/close-r1/FINDINGS.md). No reviewer
 
 | Point | State |
 |---|---|
-| Plain `gnd check` on one population exits 4 when a computed relation is not under `covers` | Documented behaviour, unchanged. B: an opt-in flag like `--allow-vacuous`. C: change the shared exit rule, the experiment session reader, the pinned case P2-027 and the format reference. Neither is done. With C, milestone 19's compliant session would exit 2, because three counting rules have nothing to judge |
 | Older walks (`steps_schema: 1`) compare a decimal argument by its text | Same on main. The guide states it |
 | The dynamic coverage gate reads a `fact_type` inside provenance as a use and refuses the walk | Same on main |
 | The report schema does not know redacted facts in `computed_post` | Same on main. Coverage refuses such a report |
+
+## Decided by the owner
+
+Plain `gnd check` on one population exits 4 when a computed relation is not under `covers`. This is documented behaviour and it stays. The owner ruled on December 24, 2026: "Yes, leave it". An opt-in flag (option B) and a change to the shared exit rule (option C) are not wanted.
 
 ## Question sweep
 
 | Question | Result |
 |---|---|
 | Which later calls end the evidence? | Resolved: the rule lists them under `invalidated_by`, and an empty list must be written out |
-| Should a compliant session exit 0 when a state rule uses a computed relation? | Resolved for call logs: yes, if the relation and its inputs are covered at the start. Plain checks: the owner, above |
+| Should a compliant session exit 0 when a state rule uses a computed relation? | Resolved for call logs: yes, if the relation and its inputs are covered at the start. Plain checks: no change, decided by the owner |
 | Decimals by text, provenance as a use, redacted `computed_post` | Deferred to the owner, above |
 | Size over the estimate in phases 1 and 2 | Accepted. The reviews account for most of it |
 

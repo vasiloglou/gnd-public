@@ -31,7 +31,7 @@ evidence:
   - path: .gnd-planning/milestones/trace-audit/notes/trace-audit-plan.md
     sha256: 4729228c69225df60ada4208edbbc244bd7b08aeafcff3f476ea0072ddc81b09
   - path: .gnd-planning/milestones/trace-audit/notes/trace-interface.md
-    sha256: 9f755030233760af183dd7e9cf7c67362411dd0e504e0c5d5cd787b02f7f2a78
+    sha256: 6c49ce81e353e5786d89b836941c8399b4d1ca498edcc2322e8189b9291ef310
   - path: .gnd-planning/milestones/trace-audit/003-phase-2.md
     sha256: e4585993153faffc640e8526c1d696949bbc35e55ae86a3dcbf5b543c9c4defa
   - path: docs/how-to/audit-tool-calls.md
@@ -86,7 +86,7 @@ C6: `gnd coverage --transition` reads the walk reports that `gnd check` writes (
 - No written phase spec was committed and approved. The owner cut the process on December 23, 2026; the plan's sections 4 and 5 served as the spec.
 - No reader outside this project has tried the guide.
 - Coverage indexes what it indexed before: step, frame and grading verdicts. It does not index the verdicts of intermediate states.
-- Exit code 4 for a compliant session: checked on the coordinator's request. A call log exits 0 if `covers` lists the computed relation and its inputs, with their rows at the start (7afdfe70). Plain `gnd check` on one population still exits 4; see the close record.
+- Exit code 4 for a compliant session: checked on the coordinator's request. A call log exits 0 if `covers` lists the computed relation and its inputs, with their rows at the start (7afdfe70). Plain `gnd check` on one population still exits 4, and the owner decided to keep that.
 - A plan report with redacted facts is refused by coverage, because the report schema does not know redacted facts in `computed_post`.
 - Dropped, because no criterion or reader needs them: a page for the message texts, a separate upgrade page, and a second table of exit codes.
 

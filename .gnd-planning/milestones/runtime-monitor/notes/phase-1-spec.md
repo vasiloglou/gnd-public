@@ -1,17 +1,18 @@
 # Phase 1 · Gate one tool call
 
-Draft r4 · December 23, 2026 · **Not reviewed and not approved.** Written against milestone 21's contract r3. No code may be written from it until milestone 21's evaluator exists and the plan and spec rulings are recorded.
+Draft r5 · December 23, 2026 · **Not reviewed and not approved.** Written against milestone 21's [contract r4](inputs/trace-interface-r4.md). Two parts: **1a** needs no evaluator and starts after the plan and spec rulings. **1b** starts when milestone 21's evaluator is on this branch.
 
 ## 2. Provenance
 
-[Plan r4](runtime-monitor-plan.md), whose section 2 is the only home of the decision rules. [Request to milestone 21](interface-from-trace-audit.md) and [our reading of its contract r3](contract-check.md). Base e7549599. No earlier phase in this milestone.
+[Plan r5](runtime-monitor-plan.md), whose section 2 is the only home of the decision rules. [Request to milestone 21](interface-from-trace-audit.md) and [our reading of its contract r4](contract-check.md). Base 95b2a945. No earlier phase in this milestone.
 
 ## 3. Obligations
 
 | ID | Obligation | Shown by |
 |---|---|---|
-| C1 | Zero calls unless allowed; one call per permit; history unchanged on denial | Tests T1 to T8 |
-| C2a | Offline replay gives the same decision for every prefix | Test T9 |
+| C1 | Zero calls unless allowed; one call per permit; history unchanged on denial | 1b: tests T1 to T8 with the real checker |
+| C2a | Offline replay gives the same decision for every prefix | 1b: test T9 |
+| none yet | The mechanics behind C1 | 1a: tests T4 to T8, T10 (counts only) and T11 with the test double |
 
 ## 4. Standing rules applied
 
@@ -66,6 +67,18 @@ Names inside `call` are milestone 21's. The scenario file uses `id` and `argumen
 
 `Decision` holds `decision`, `reason`, `rules`, `missing` (call ID and field), `warnings`, `audit_after`, `revision` and `permit`. The permit is `None` unless the decision is `allow`. Values never appear in it. `bool(decision)` raises an error, because `if decision:` would treat a block as true.
 
+### The two parts
+
+| | 1a | 1b |
+|---|---|---|
+| Product code | All of `gate.py`, except the calls into milestone 21's modules | Those calls |
+| Checker in tests | `tests/gate_double.py`, a test double written from the pinned contract | The real one |
+| Tests | `tests/test_gate_journal.py` | `tests/test_runtime_monitor.py`, and the 1a tests again |
+
+`gate.py` reaches milestone 21 in one place: a private class with four methods (load digests of the model and facts, digest a call, digest a log, judge). In 1a its methods raise `CheckerUnavailable`. So the shipped module opens no session, and a test proves that. The double replaces that class by a test patch. `Gate` has no argument, setting or environment variable that selects another checker.
+
+The double answers from a table of prepared reports in the shape of contract section 4. It does not evaluate rules. In 1b every prepared report is compared with the real checker's report for the same log. A difference is a finding, not a label to update.
+
 ### Journal
 
 One folder per session, readable by its owner only. Each entry is one file, named by its position. It holds the digest of the entries before it and is created with the existing create-once function.
@@ -82,7 +95,7 @@ One call to `api.transition` with `proposed` returns both halves. An `allow` is 
 
 1. The size limits hold before the check, and the deadline after it.
 2. The input was not refused (exit 3). No other exit code is read. `trace:precondition-inputs-uncovered` becomes `missing-evidence`; a refusal about the proposed call itself becomes `invalid-request`; any other refusal becomes `check-failed`.
-3. Trace half: every trace rule appears exactly once for the proposed call, in `findings`, `pending` or `not_applicable`. Each finding is `pass` or a deontic `warning`. A `pending` rule is an end-of-session duty (`requires-later`), or is a `result-matches-state` rule named in `audit_after`. The two are told apart by rule type, not by the pending reason, which may be the same for both.
+3. Trace half: every trace rule appears exactly once for the proposed call, in `findings`, `pending` or `not_applicable`. Each finding is `pass` or a deontic `warning`. A `pending` rule stops the call with `needs-result`, except in two cases: its entry has `type` with the exact value `requires-later`, or the host named the rule in `audit_after` for this tool. Contract r4 sends no `type`, so today only the second case can occur. The pending reason is never used, because both kinds may share it.
 4. State half: `start_state` of the proposed call is `known`, unless the operation has neither preconditions nor effects. `state.complete` is not read; it is about the whole log. Every precondition of the proposed call holds. For an operation with effects, every mandatory state rule after the call is `pass` or `vacuous`.
 5. Every verdict and reason is one the gate knows.
 
@@ -102,10 +115,11 @@ Plan question Q1, with its cautious answer. Q2 to Q4 likewise.
 
 ## 8. Tests and acceptance
 
-The fake tool counts attempts and effects separately and can raise, time out, return a bad result or stop the process before or after its effect. Expected decisions are in [`scenarios.json`](../../../../tests/fixtures/runtime_gate/scenarios.json), committed before any checker ran on them. A second reader labelled the 63 lifecycle scenarios from the contract alone, before any run: [reading](second-reading.md). The 33 policy rows rest on milestone 19's frozen labels and have had one reader as gate decisions. A label may change later only with a written reason.
+The fake tool counts attempts and effects separately and can raise, time out, return a bad result or stop the process before or after its effect. Expected decisions are in [`scenarios.json`](../../../../tests/fixtures/runtime_gate/scenarios.json), committed before any checker ran on them. A second reader labelled 63 of the 73 lifecycle scenarios from the contract alone, before any run: [reading](second-reading.md). Two rows have `without_pending_type`: that answer holds while pending entries carry no type, and the row's own answer afterwards. The 33 policy rows rest on milestone 19's frozen labels and have had one reader as gate decisions. A label may change later only with a written reason.
 
 | Test | Shows |
 |---|---|
+| T11 no checker (1a) | The shipped module without the double: `Gate.open` is refused, no session folder is left, no tool runs |
 | T1 first result | Block with the rule name and zero calls, then one call |
 | T2 policy cases | Every row under `policy_calls` that the contract can express. The test lists the others by name with the reason, and fails if that list changes |
 | T3 lifecycle | Every row under `lifecycle`: decision, reason, attempts, effects, history growth |
@@ -119,7 +133,7 @@ The fake tool counts attempts and effects separately and can raise, time out, re
 
 T7 and one test in T3 must fail when the row-9 check is removed; the record shows that run.
 
-Gates: the phase 1 command in plan section 9, the guard list, affected tests, component index, and `ruff` on the new files.
+Gates: the 1a or 1b command in plan section 9, the guard list, affected tests, component index, and `ruff` on the new files.
 
 ## 9. Out of scope
 
@@ -131,4 +145,4 @@ About 450 lines of product code and 600 of tests. Above 650 product lines, stop 
 
 ## 11. Approval
 
-A spec ruling is recorded separately after the plan ruling. Before coding: bind the exact revision, and check that token capture is armed.
+One spec ruling, recorded after the plan ruling, covers 1a and 1b. If the evaluator differs from contract r4 where the gate reads it, 1b waits for an amended ruling. Before coding: bind the exact revision, and check that token capture is armed.

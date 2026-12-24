@@ -39,6 +39,10 @@ Every command and Python block runs under the tutorial test, with a fake tool.
 | gnd-build, gnd-experiment and gnd-orm-core skill texts | One sentence each, if the shipped behaviour needs it |
 | `docs/release-notes.md`, `zensical.toml`, `PROJECT.md` | Entries listed in the close record for the coordinating session |
 
+## Credits
+
+The guide, the tutorial, the packaged example and the release note name the sources of the airline policy: τ²-bench by Sierra Research (MIT), Soteria's adapted copy (Apache-2.0) and the [Soteria paper](https://arxiv.org/abs/2611.17880) (CC BY 4.0). They use the wording of [`NOTICE`](../../../../NOTICE) and of the "Sources" section in `docs/how-to/check-tool-call-policies.md`. Soteria also enforces policies at run time, so the guide says how the two differ without claiming to be first. The new example's folder is added to `NOTICE`.
+
 ## Tutorial outline: audit and gate an agent's tool calls
 
 One story: an airline agent, reservation R1, and a customer who wants to cancel. About 30 minutes. No API key: the agent is a short script, so every reader sees the same output.

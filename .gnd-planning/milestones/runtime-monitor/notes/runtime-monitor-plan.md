@@ -1,6 +1,6 @@
 # Runtime gate and replay parity
 
-Draft r4 · December 23, 2026 · [Milestone 22](https://github.com/vasiloglou/gnd-public/milestone/22) · [Issue 477](https://github.com/vasiloglou/gnd-public/issues/477) · [First phase](phase-1-spec.md). **Not reviewed and not approved.** The plan gate waits for the coordinating session. Earlier drafts are in Git: r1 at e7549599, r2 at a56c9184, r3 at 535f3a3a.
+Draft r5 · December 23, 2026 · [Milestone 22](https://github.com/vasiloglou/gnd-public/milestone/22) · [Issue 477](https://github.com/vasiloglou/gnd-public/issues/477) · [First phase](phase-1-spec.md). **Not reviewed and not approved.** Earlier drafts are in Git: r1 at e7549599, r2 at a56c9184, r3 at 535f3a3a, r4 at 22fb8902.
 
 A gate asks GND before each tool call and lets the call run only on a clear yes. After the call it records what really happened. Replaying the record offline gives the same answers.
 
@@ -20,7 +20,8 @@ A gate asks GND before each tool call and lets the call run only on a clear yes.
 | Source | What it gives |
 |---|---|
 | [Issue 477](https://github.com/vasiloglou/gnd-public/issues/477) | The three completion criteria, C1 to C3 in section 4 |
-| [Milestone 19 close](../../trace-policy-coverage/005-milestone-close.md), [cabin ruling](../../trace-policy-coverage/006-cabin-ruling.md) | 66 cases plus 12 history rows, and the gaps for missing answers |
+| [Milestone 19 close](../../trace-policy-coverage/005-milestone-close.md), [cabin ruling](../../trace-policy-coverage/006-cabin-ruling.md), [flown ruling](../../trace-policy-coverage/007-flown-ruling.md) | 66 cases plus 12 history rows, and the gaps for missing answers. Both policy questions are decided |
+| τ²-bench (Sierra Research, MIT), Soteria (Apache-2.0) and the [Soteria paper](https://arxiv.org/abs/2611.17880) | The airline policy: its source, an adapted copy, and the 24 specifications. Credits: [fixture README](../../../../tests/fixtures/runtime_gate/README.md) and [`NOTICE`](../../../../NOTICE) |
 | [Milestone 20 contract](../../trace-tool-integration/notes/tool-compatibility.md) | G3 (generated projects hold no operation rules) and the refusal `gnd exp run` owes |
 | [Request to milestone 21](interface-from-trace-audit.md) | Every fact this plan assumes about the checker |
 | [Recorded airline runs](https://github.com/vasiloglou/gnd-public/blob/6ebb5a2dbb60e19b0fefcbcb5a51850cbe72a04d/reports/airline-425-452/airline-200/findings.md) | 200 sessions and 1,531 calls. The whole history has a failure at 281 calls; only 134 calls fail on their own account |
@@ -47,7 +48,7 @@ Owner decisions of December 23, 2026: plan, spec and close approvals are delegat
 | 10 | Otherwise | allow | `rules-hold`, `audit-after` when a named rule waits for the result, or `no-rule-applies` when every mandatory rule is known not to apply |
 
 - A **mandatory** rule is alethic. A deontic rule that fails gives a warning beside the decision and never changes the reason code. This keeps GND's existing meaning.
-- A duty that must be met by the end of the session (a `requires-later` rule) is `pending` until `finish`. It never affects a decision.
+- A duty that must be met by the end of the session (a `requires-later` rule) is `pending` until it is met or the session ends. It does not affect a decision, **once the checker says that the pending rule is such a duty**. Contract r4 does not say it: its pending entries carry no rule type. Until they do, every pending rule counts as `needs-result`, so a call that starts a duty is `undecided` and does not run. The request is repeated to milestone 21. No other source is used to guess the type.
 - **Two checks, one decision.** Trace rules, preconditions and state rules all come from one `api.transition(policy, pre, log, proposed=...)` call. If either half fails or cannot decide, the call does not run.
 - **Unknown starting state.** After an unresolved write GND does not know the state. A call with preconditions or effects is then `undecided` (row 9). Once the write is settled, judging resumes.
 - **Starting facts that do not cover a precondition** are refused by the checker when such a call is proposed. That is not the agent's mistake, so the answer is `undecided` with `missing-evidence` and the fact type named, and not `invalid-request`.
@@ -105,7 +106,7 @@ A failed check after the call never means the effect was undone. The record keep
 
 ## 3. Dependencies and artifact homes
 
-**Written against milestone 21's contract r3**, ruled at its plan gate: `trace-interface.md` at e6522ec6 on `claude/trace-audit-393092`, SHA-256 `b99370d4…e80f9ec`. No reviewer has read r3 yet; the panel read r2. It answers every item of the [request](interface-from-trace-audit.md), and our [reading of it](contract-check.md) lists what it changed here. Nothing in it is implemented. A later contract revision sends sections 2 and 3 back for a check.
+**Written against milestone 21's contract r4**, kept here as a [pinned copy](inputs/trace-interface-r4.md) with its commit and digest. Our [reading of it](contract-check.md) lists its effects. Milestone 21 has built the loaders, the call log and the state checks. The evaluator for trace rules, `check_trace` and `TraceSession` come in its phase 2. None of that code is on this branch; it arrives when the coordinating session merges milestone 21. A later contract revision sends sections 2 and 3 back for a check.
 
 What exists already (component index and source, at e7549599):
 
@@ -124,7 +125,14 @@ Phase 1 alone delivers the first result. Phases 2 and 3 are additions the issue 
 
 ### Phase 1 · Gate one tool call
 
-Starts after milestone 21's phase 2, which delivers the evaluator. `src/gnd/gate.py` with preview, permit, dispatch, outcome, reconcile, recover and finish. A fake tool with a call counter, failure injection and crash points.
+`src/gnd/gate.py` with preview, permit, dispatch, outcome, reconcile, recover and finish. A fake tool with a call counter, failure injection and crash points. Built in two parts:
+
+| Part | Holds | Starts | Ends with |
+|---|---|---|---|
+| 1a | Journal, locking, permits, size limits, refusals, and the reading of a report into a decision | After the spec ruling | Tests against a **test double** of the checker, marked as such. Without a checker the shipped module refuses to open a session, so it runs nothing |
+| 1b | The connection to the real checker | When milestone 21's evaluator is on this branch | C1 and C2a, and the first result |
+
+Part 1a proves nothing about policy. No page, record or message may say that the gate works, or count C1 or C2a as met, before part 1b has run with the real evaluator. Phase 1 has one record, written after 1b.
 
 **C1.** Zero tool calls for denied, stale, altered, duplicate and undecided requests. Two callers racing for one permit, in threads and in processes, cause exactly one call. History bytes are unchanged after a denial. **C2a.** Every prefix of every scenario gives the same decision offline.
 
@@ -179,6 +187,7 @@ The [documentation plan](documentation-plan.md) covers the gate guide, the refer
 | Full replay is slow on long sessions | Measured in phase 3 before any optimisation. No target until then |
 | Milestone 19's policy cases use counting and alternatives, which trace rules do not have | Phase 1 runs the rows that operations, preconditions and state rules can express, and lists the others as unsupported with the reason. None is dropped in silence |
 | The journal holds customer data | Owner-only file access, stated in the guide. Decisions and blocked attempts carry no values |
+| A test double hides a mismatch with the real checker | It lives under `tests/`, is written from the pinned contract, and its reports are checked again against the real checker in 1b. The shipped module cannot select it |
 | Tests fitted to our examples | The diff review must run one legal session absent from the scenarios |
 
 ## 7. Out of scope
@@ -187,30 +196,33 @@ A network proxy or MCP server, several tools running at once in a session, locks
 
 ## 8. Execution, approval and review
 
-1. Done: milestone 21's gate is recorded, and this plan follows contract r3. Still to do: the coordinating session's go, and the `dvt-prerequisites` line.
+1. Done: milestone 21's gate is recorded, the coordinating session gave its go, and this plan follows contract r4.
 2. Commit, then one light panel. Three valid reviews are enough; below three, stop and ask.
-3. Record the delegated ruling. Then phases 1 to 3 in order, each with a spec ruling, token capture, one read-only Codex review of the diff (one more after a blocking fix), a refactoring review and a record.
+3. Record the delegated ruling. Then phase 1a, and after milestone 21 is merged 1b, 2 and 3. Each phase has a spec ruling, token capture, one read-only Codex review of the diff (one more after a blocking fix), a refactoring review and a record.
 4. A light panel at the close.
 
-Phase 2 shares no files with phase 1 and may run beside it, except for `tests/test_runtime_monitor.py`; it uses `tests/test_runtime_monitor_consumers.py` instead and updates the pending test names. The component admission check (`ontology_admission.py`) is expected to exit 2 with `ambiguous_scope`; every record says it was not passed.
+Phase 2 shares no files with phase 1. It uses `tests/test_runtime_monitor_consumers.py`, updates the pending test names, and also waits for milestone 21's branch. The component admission check (`ontology_admission.py`) is expected to exit 2 with `ambiguous_scope`; every record says it was not passed.
 
-dvt-mvp {"version":1,"outcome":"A blocked cancellation makes zero tool calls, and the same call runs once after its check","core":["phase-1"],"requirement":"first","command":"uv run pytest -q tests/test_runtime_monitor.py -k first_result","expected":"Zero calls and the rule name on the block, then exactly one call","checkpoint":"first focused run of phase 1"}
+dvt-mvp {"version":1,"outcome":"A blocked cancellation makes zero tool calls, and the same call runs once after its check","core":["phase-1"],"requirement":"first","command":"uv run pytest -q tests/test_runtime_monitor.py -k first_result","expected":"Zero calls and the rule name on the block, then exactly one call","checkpoint":"first focused run of phase 1b, with the real evaluator"}
 
-dvt-plan-review {"driver":"claude"}
+dvt-plan-review {"driver":"claude","decision":"owner selected","rounds":[1],"budget":1,"stop":"Stop after round 1; below three valid responses ask the owner"}
 
 ## 9. Verification
 
 | Phase | Command | Expected |
 |---|---|---|
-| 1 | `uv run pytest -q tests/test_runtime_monitor.py tests/test_public_api.py tests/test_public_transition_api_guards.py` | C1 and C2a |
+| 1a | `uv run pytest -q tests/test_gate_journal.py tests/test_public_api.py tests/test_public_transition_api_guards.py` | Mechanics with the test double; no criterion is met |
+| 1b | `uv run pytest -q tests/test_runtime_monitor.py tests/test_gate_journal.py tests/test_public_api.py tests/test_public_transition_api_guards.py` | C1 and C2a |
 | 2 | `uv run pytest -q tests/test_runtime_monitor_consumers.py tests/test_trace_tool_compatibility.py tests/test_trace_vectors.py` | G3, R1, M1 |
 | 3 | the measurement command, fixed in its spec, and `uv run pytest -q tests/test_documentation_tutorials.py tests/test_release_docs.py` | C2, C3, D1 |
 
-The two `test_runtime_monitor` files do not exist yet. Every phase also runs the guard list in the project rules, `uv run python scripts/test_affected.py` and `python3.13 scripts/components_index.py changed --strict`. `uv run ruff check` has 116 known findings on main; a phase may add none.
+`test_gate_journal.py` and the two `test_runtime_monitor` files do not exist yet. Only `test_gate_journal.py` may use the test double. Every phase also runs the guard list in the project rules, `uv run python scripts/test_affected.py` and `python3.13 scripts/components_index.py changed --strict`. `uv run ruff check` has 116 known findings on main; a phase may add none.
 
-The `dvt-prerequisites` line is **missing on purpose**: its one real edge is milestone 21's contract, and the proof must be a file on this branch. The contract is on milestone 21's branch only. It is added when that branch, or an integration branch holding it, is the base here.
+The line below covers part 1a, the first work to start. It needs the pinned contract and nothing else, so it lists no edges. Part 1b needs milestone 21's evaluator. That edge is real but cannot be shown yet, because the evaluator does not exist here. It is checked when 1b starts, before any code of 1b.
 
-dvt-close {"phases":["phase-1","phase-2","phase-3"],"questions":["Which result-dependent calls may run under explicit post-execution audit?"],"requirements":{"first":"uv run pytest -q tests/test_runtime_monitor.py -k first_result","exit":"uv run pytest -q tests/test_runtime_monitor.py tests/test_runtime_monitor_consumers.py tests/test_public_api.py tests/test_public_transition_api_guards.py tests/test_documentation_tutorials.py tests/test_release_docs.py"},"slow":{"command":"uv run pytest","trigger":"Integrated main CI or separately requested suite diagnosis","reason":"Use affected checks and focused regressions during development"}}
+dvt-prerequisites {"version":1,"outcome":"Gate mechanics against a test double of contract r4","input":{"revision":"26918a0e96bc53efba8a20d11266473c993b0ade","path":".gnd-planning/milestones/runtime-monitor/notes/inputs","sha256":"6b3bfc5dca9e5663a7014543096509e7da0aab75a2e0a4395df1c665df61f172"},"command":"uv run pytest -q tests/test_gate_journal.py","edges":[],"adoption":{"mode":"incremental","decisions":[],"consumer":"gnd.gate (new)","application":"none"}}
+
+dvt-close {"phases":["phase-1","phase-2","phase-3"],"questions":["Which result-dependent calls may run under explicit post-execution audit?"],"requirements":{"first":"uv run pytest -q tests/test_runtime_monitor.py -k first_result","exit":"uv run pytest -q tests/test_runtime_monitor.py tests/test_gate_journal.py tests/test_runtime_monitor_consumers.py tests/test_public_api.py tests/test_public_transition_api_guards.py tests/test_documentation_tutorials.py tests/test_release_docs.py"},"slow":{"command":"uv run pytest","trigger":"Integrated main CI or separately requested suite diagnosis","reason":"Use affected checks and focused regressions during development"}}
 
 ## 10. Open questions
 
@@ -222,5 +234,5 @@ Each has a cautious answer that the plan uses until the owner says otherwise.
 | Q2 | After a broken rule in the past, may the session write again? | No. It can look things up and end. A later version could let a person clear it |
 | Q3 | Does an unresolved write block all later writes, or only those on the same object? | All |
 | Q4 | Do deontic ("should") rules block? | No, they warn, as everywhere in GND |
-| Q5 | May the public τ² airline results file be downloaded for phase 3? It is `gpt-4.1-2025-04-14_airline_default_gpt-4.1-2025-04-14_4trials.json` from `AD1024/tau2-bench` at 11f4d1d9 | Not downloaded without a yes |
+| Q5 | With the owner now. May the public τ² airline results file be downloaded for phase 3? It is `gpt-4.1-2025-04-14_airline_default_gpt-4.1-2025-04-14_4trials.json` from `AD1024/tau2-bench` at 11f4d1d9 | Not downloaded without a yes |
 | Q6 | Is a Python module enough, without a command or server? | Yes. The gate has to sit inside the program that calls the tools |

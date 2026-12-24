@@ -2,11 +2,20 @@
 
 ## 1. Status
 
-**Draft, not ruled.** December 23, 2026. Waiting for the coordinating session to confirm that milestone 19 has closed the phase that owns the labelled cases. Rows marked *(19)* depend on those labels and are not final. No file named here exists yet unless it is linked.
+Ruled December 23, 2026 under `auto=true` ([ruling](phase-2-gate.md)). The coordinating session confirmed that milestone 19's labelled cases are final.
 
 ## 2. Provenance
 
-[Plan r4](trace-tool-integration-plan.md) sections 2, 4, 5 and 9; the [compatibility contract](tool-compatibility.md) from phase 1. The labelled histories were read for planning on branch `claude/trace-policy-coverage-6a9b1e` (`notes/histories.json`, `reader-a.json`, `reader-b.json`). They were not copied.
+[Plan r4](trace-tool-integration-plan.md) sections 2, 4, 5 and 9; the [compatibility contract](tool-compatibility.md) from phase 1. The labelled cases come from milestone 19 at commit `e99eb108954975ed6a5baf076af5863854e94d20`, folder `.gnd-planning/milestones/trace-policy-coverage/notes/`:
+
+| File | SHA-256 |
+|---|---|
+| `histories.json` | `bf296508da07f3c06db63e23825ed2475ac14af0538fc09ca75f78727a4e82ce` |
+| `reader-a.json` | `770f29e9ad2197e94e932a033b882f861b204ab1209137ad7b2be209499b2a70` |
+| `reader-b.json` | `6e1fed96bb10c01bf01b0f66e4126b982a3ba922b802eaf384facae77a4e365f` |
+| `policy-map.md` | `465017ff66f0f1a287919ad2370990c3e4af3de215ca272baea83b5a19d522d8` |
+
+Two labels matter and must not be mixed. The **strict witness** asks whether an earlier successful `check_no_flown` covers the same reservation and its current flights. The **policy decision** asks whether the airline policy allows the cancellation on any evidence. H05, H06 and H07 have no strict witness, and both readers still allow the cancellation, because the reservation details already show that no flight was flown.
 
 ## 3. Obligations
 
@@ -36,43 +45,35 @@
 
 ### Vectors
 
-Each folder `tests/fixtures/trace-compatibility/v1/<case>/` holds `model.orm.json`, `pre.pop.json`, `steps.json` and `vector.json`:
+`tests/fixtures/trace-compatibility/v1/vectors.json` holds everything: `vector_schema: 1`, the source commit and digests, four small models, and the cases. `legacy-report.json` beside it holds the normalized report of the existing expense walk.
 
-```json
-{
-  "vector_schema": 1,
-  "id": "cancellation-other-reservation",
-  "policy": "A cancellation needs an earlier check of the same reservation.",
-  "events": [{"id": "e1", "step": 1}],
-  "today": {"consumer": "gnd check", "exit": 0, "findings": []},
-  "future": {
-    "status": "pending",
-    "owner": "trace-audit",
-    "target_test": "tests/test_trace_audit.py::test_vector",
-    "verdict": "fail",
-    "event_ids": ["e2"],
-    "reviewed_by": []
-  }
-}
-```
+Each case has `steps`, `events` (an ID, a step number and the observed result, or `null` when none was seen), and three expectations:
 
-`vector_schema` versions this test format only. It is not a public GND format and does not suggest a trace rule syntax. Event IDs live beside the walk because a step refuses an extra key today.
+| Field | Meaning |
+|---|---|
+| `today.plain` | The walk on a model without any history rule. Shows what GND says when the rule is not written down |
+| `today.bookkeeping` | The same walk on a model that records each check as a fact and requires that fact later. Shows what an author can do now |
+| `future` | Status `pending`, owner, target test, verdict and event IDs for the milestone that ships trace rules |
 
-| Case | Shows | `today` | `future` |
-|---|---|---|---|
-| `expense-legacy` | An existing walk keeps its report | exit 0, version 7 | unchanged: same report |
-| `cancellation-checked` *(19, H01)* | Check, then cancel the same reservation | run | pass |
-| `cancellation-other-reservation` *(19, H06)* | The check was for another reservation. The reader label allows the cancellation on other evidence, so the vector must separate the narrow rule from the policy | run | to be labelled |
-| `cancellation-late-check` *(19, H05)* | The check comes after the cancellation | run | to be labelled |
-| `cancellation-stale-check` *(19, H07)* | The flight is replaced after the check | run | to be labelled |
-| `read-after-write` | A read returns a value other than the one just written | the walk cannot carry a result: `transition:steps-shape` | fail at the read |
-| `read-after-write-clean` | The read returns the written value | same | pass |
+In the bookkeeping model the caller types the observed result into the step's bindings. GND checks a claim there, not an observation.
 
-H02 (ambiguous) and H10 (unknown) stay out, as milestone 19 asks. A cancellation vector uses its label only after two independent readers agree.
+| Case | History | Strict witness | Policy decision | plain | bookkeeping | future |
+|---|---|---|---|---|---|---|
+| `cancel-after-check` | H01 | present | allow | 0 | 0 | pass |
+| `cancel-check-result-missing` | H03 | unknown | allow | 0 | 3, the step cannot be written | unchecked |
+| `cancel-check-too-late` | H05 | absent | allow | 0 | 1 | fail |
+| `cancel-other-reservation-checked` | H06 | absent | allow | 0 | 1 | fail |
+| `cancel-flight-changed-after-check` | H07 | absent | allow | 0 | 1 | fail |
+| `cancel-check-found-flown` | H09 | absent | deny | 0 | 1 | fail |
+| `read-returns-written-value` | none | present | n/a | 0 | 0 | pass |
+| `read-returns-other-value` | none | absent | n/a | 0 | 1 | fail |
+| `read-result-missing` | none | unknown | n/a | 0 | 3 | unchecked |
+
+H02 (ambiguous) and H10 (unknown) are left out. H04 and H08 add no strict-witness case. `vector_schema` versions this test format only. It is not a public GND format and suggests no trace rule syntax.
 
 **Status rule.** A `future` block leaves `pending` only in the milestone named as `owner`, in the change that runs it. The test fails if a pending block has no owner, target test or verdict.
 
-**Independent review of expectations.** A reviewer in another tool gets the policy sentence, the walk and the events, without the expected verdict, and states a verdict. Disagreement is recorded and the case stays unlabelled.
+**Independent review of expectations.** The phase reviewer first labels every case from `notes/phase-2-blind-cases.json`, which holds the rule, the events and nothing else, and only then opens the vectors. The six cancellation cases also have milestone 19's frozen strict label. A case on which these disagree stays unlabelled.
 
 ### Upgrade and rollback order
 
@@ -94,26 +95,29 @@ Rollback: an older GND refuses a model with trace rules at the shared schema (ex
 | `docs/guides/data-and-transitions.md` | A link from the walk section |
 | `docs/compatibility.md` | One sentence next to the temporal list |
 
-Commands on the page use the `gnd-run` markers. For the coordinator: a navigation entry "Trace compatibility" under Reference, and a link from the docs index.
+The page has one runnable example that shows a plan refused for a missing check, with `gnd-run` markers and the packaged approvals example or inline files. For the coordinator: a navigation entry "Trace compatibility" under Reference, and a link from the docs index.
 
 Skill texts to update if the review agrees: gnd-build, gnd-experiment, gnd-review and gnd-orm-core. Packaged skill manifests and both discovery roots change with them.
 
 ## 7. Decisions
 
-| ID | Question | Proposed answer |
+Rulings are delegated, December 23, 2026.
+
+| ID | Question | Ruling |
 |---|---|---|
-| D1 | May the vectors reuse milestone 19's text? | Copy the minimum with its digest and source path, after that phase closes |
-| D2 | One narrow rule or the whole cancellation policy? | The narrow rule per vector. The whole policy stays in milestone 19 |
-| D3 | Edit skill texts here or in the milestone that ships support? | In the shipping milestone. Phase 2 lists them |
-| D4 | Fix G1 before the schema change? | Yes, as an issue proposed to the owner. It is a defect today |
+| D1 | May the vectors reuse milestone 19's text? | Only action order, results and labels, reduced to the fields a rule needs, with the source commit and digests |
+| D2 | One narrow rule or the whole cancellation policy? | The narrow rule. Each vector also states the policy decision, so nobody reads a missing check as a wrong cancellation |
+| D3 | Edit skill texts here? | No. Phase 2 lists them. The milestone that ships support edits them |
+| D4 | Fix G1 before the schema change? | Recommended in the guide's upgrade order. The issue draft waits for the owner |
+| D5 | Target tests for pending cases | `tests/test_trace_audit.py`, a proposed name. Milestone 21 may rename it and updates the vector in the same change |
 
 ## 8. Tests
 
 | ID | Case | Expected |
 |---|---|---|
-| T1 | Every `today` block through the CLI | Recorded exit and findings |
+| T1 | Every `today` expectation through the CLI | Recorded exit and findings (step, rule, verdict) |
 | T2 | The same through `gnd.api.transition` | Equal report |
-| T3 | `expense-legacy` against the fixture walk | Equal bytes of input, version 7 |
+| T3 | The expense walk against `legacy-report.json` | Equal normalized report, version 7 |
 | T4 | A walk step with a result key | Exit 3, `transition:steps-shape` |
 | T5 | Every `future` block | Owner, target test and verdict present; no pending case counted as passed |
 | T6 | Phase 1 table | Still passes |
@@ -131,4 +135,4 @@ dvt-estimate {"source":[0,0],"tests":[120,260],"fixtures":[300,900],"generated":
 
 ## 11. Approval instrument
 
-Corpus first: the vectors and their narrated expectations are ruled before the reader is written, because expected verdicts are the contract that milestones 21 and 22 implement.
+Corpus first: the table in section 6 is the narrated answer key. Its exits and verdicts are ruled here, before any vector is run.

@@ -4,12 +4,24 @@ Status: draft, not posted.
 
 **What happens.** GND 0.7.8. Two models that differ only in an operation get a report with no difference in it, and exit 0. The two model digests differ, but nothing says why.
 
-**Reproduce** from a checkout that has `tests/fixtures/trace-compatibility/consumers.json`:
+**Reproduce** in an empty folder:
 
 ```sh
 python - <<'PY'
 import json
-model = json.load(open("tests/fixtures/trace-compatibility/consumers.json"))["small_model"]
+ex = {"source": "explicit", "status": "confirmed", "provenance": {"csdp_step": 7, "user_quote": "Needs a permit."}}
+fact = lambda name: {"id": name, "reading": "{Token} is " + name, "roles": [{"object_type": "token", "role_name": "value"}]}
+model = {
+    "version": 2, "source": {"kind": "text-conversation", "confidence": "standard", "mode": "one-shot"},
+    "object_types": [{"id": "token", "name": "Token", "kind": "value", "primitive": "String"}],
+    "fact_types": [fact("recorded"), fact("permitted")],
+    "operations": [{
+        "id": "record", "reading": "{Token} is recorded", "parameters": [{"name": "x", "object_type": "token"}],
+        "preconditions": [{"id": "pre_permitted", "modality": "alethic",
+                           "require": [{"fact_type": "permitted", "bind": {"value": "$x"}}], **ex}],
+        "effects": [{"assert": {"fact_type": "recorded", "bind": {"value": "$x"}}}],
+        "frame": {"modality": "alethic"}, **ex}],
+}
 json.dump(model, open("a.orm.json", "w"))
 model["operations"][0]["preconditions"][0]["modality"] = "deontic"
 json.dump(model, open("b.orm.json", "w"))
@@ -17,7 +29,7 @@ PY
 gnd diff a.orm.json b.orm.json; echo "exit $?"
 ```
 
-In `a`, recording a fact without a permit is an error. In `b` it is only a warning. The output holds two digests and rows that say `implies`. It never mentions the operation, in text or in `--format json`.
+In `a`, recording a fact without a permit is an error. In `b` it is only a warning. The output holds two digests and no difference. It never mentions the operation, in text or in `--format json`.
 
 **Why it matters.** Someone who compares two versions of a policy can read this report as "nothing changed" after a rule was weakened.
 

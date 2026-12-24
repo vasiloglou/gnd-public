@@ -1505,8 +1505,8 @@
    "exit": 0,
    "stdout": [
     "OK: wrote 1 conforming population(s) under <tmp>/out",
-    "  seed 7773585917007699454: <tmp>/out/conforming/model.orm.conforming.seed7773585917007699454.json (band 0, conforming)",
-    "  pool: conforming/pool.1a513cc1066e3dc6.pool.json (1a513cc1066e3dc6)"
+    "  seed 14028906928643706660: <tmp>/out/conforming/model.orm.conforming.seed14028906928643706660.json (band 0, conforming)",
+    "  pool: conforming/pool.24c1d0a3ee7a7261.pool.json (24c1d0a3ee7a7261)"
    ],
    "stderr": []
   },
@@ -1862,7 +1862,7 @@
    ],
    "attempt_count": 2,
    "best_attempt": 2,
-   "best_attempt_manifest_sha256": "3617433378df20d87ba620de654296326b0062d91b25423ec7e6a9c493d40c0d",
+   "best_attempt_manifest_sha256": "930d56eb31dc7d3ae7e524beae177318eddb57605c0c83652eabe6321517fc93",
    "best_candidate_sha256": "e1c9c3bcd9cd170d2ee9078895fa4390685ce5926d8e105cf674c3aac7599013",
    "best_ranking": [],
    "contract_sha256": "7c859307aec3fd023f00038345f6254f06ce30b4aaa11d920e2f3d5e663138a2",
@@ -1870,7 +1870,7 @@
    "ranking_policy": null,
    "redaction": null,
    "referenced_evidence_digests": {
-    "attempt_manifest_sha256": "3617433378df20d87ba620de654296326b0062d91b25423ec7e6a9c493d40c0d"
+    "attempt_manifest_sha256": "930d56eb31dc7d3ae7e524beae177318eddb57605c0c83652eabe6321517fc93"
    },
    "run_id": "run-0001",
    "schema_version": 6,

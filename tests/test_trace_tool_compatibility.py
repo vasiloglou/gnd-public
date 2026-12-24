@@ -164,7 +164,8 @@ def test_consumer_on_control_and_unknown_rule(row: dict, variant: str, tmp_path:
         assert [quote for quote in quotes if quote not in output] == []
         assert _verbalized_operations(output) == {
             op["id"]: (reading_text(op["reading"]), op["parameters"],
-                       [rule["id"] for rule in op.get("preconditions", [])], op["effects"]) for op in operations}
+                       {"precondition": op.get("preconditions", []), "dynamic-rule": op.get("dynamic_rules", []),
+                        "effect": op["effects"], "frame": [op["frame"]]}) for op in operations}
     if row.get("drops_rules"):
         verbalization = next(out.rglob("*.verbalization.txt")).read_text(encoding="utf-8")
         lines = verbalization.splitlines()
@@ -176,20 +177,32 @@ def test_consumer_on_control_and_unknown_rule(row: dict, variant: str, tmp_path:
         assert [op["id"] for op in operations if op["id"] in output] == []
 
 
+def _canonical(line: str) -> tuple[str, Any]:
+    """The sentence of a review line and the JSON behind it. A reading may itself contain the marker."""
+    for found in re.finditer(r" canonical=", line):
+        try:
+            return line[:found.start()], json.loads(line[found.end():])
+        except json.JSONDecodeError:
+            continue
+    raise AssertionError(f"no canonical JSON in {line!r}")
+
+
 def _verbalized_operations(text: str) -> dict[str, tuple]:
-    """Reading, parameters, preconditions and effects per operation, read back from the review text."""
+    """Each operation as the review text states it: sentence and parameters in words, rules from their own lines."""
     found: dict[str, tuple] = {}
     for line in text.splitlines():
-        head = re.match(r"\[(operation|operation-precondition|operation-effect):([^:\]]+)[^\]]*\] ", line)
+        head = re.match(r"\[operation(?:-(precondition|dynamic-rule|effect|frame))?:([^:\]]+)[^\]]*\] ", line)
         if head is None:
             continue
-        canonical = json.loads(line.split(" canonical=", 1)[1])
-        if head[1] == "operation":
-            found[head[2]] = (line[head.end():].split(". Parameters: ")[0], canonical["parameters"], [], [])
-        elif head[1] == "operation-precondition":
-            found[head[2]][2].append(canonical["id"])
+        sentence, document = _canonical(line[head.end():])
+        assert sentence.strip()
+        if head[1] is None:
+            reading, named = sentence.split(". Parameters: ")
+            words = [part.split(": ") for part in named.split(". source=")[0].split(", ")]
+            found[head[2]] = (reading, [{"name": name, "object_type": kind} for name, kind in words],
+                              {"precondition": [], "dynamic-rule": [], "effect": [], "frame": []})
         else:
-            found[head[2]][3].append(canonical)
+            found[head[2]][2][head[1]].append(document)
     return found
 
 
@@ -289,6 +302,8 @@ def test_rules_programs_hold_every_step_rule(target: str, takes_a_walk: bool, tm
             answers.append((ran.stdout + ran.stderr).decode())
         assert "refused: [transition:binding-type] step 1.expense" in answers[0]
         assert "refused" not in answers[1]
+        # Without PyRel the first thing that can fail after the walk was read is its import.
+        assert "relationalai" in answers[1] or ran.returncode == 0, answers[1]
 
 
 def test_exported_pyrel_program_never_reads_the_operations_it_carries(tmp_path: Path) -> None:
@@ -700,14 +715,17 @@ def test_public_table_agrees_with_the_observed_rows() -> None:
 def test_every_excluded_consumer_and_gap_has_a_pending_expectation() -> None:
     pending = _read(FIXTURES / "trace-compatibility/v1/pending.json")
     must_support = {"validate", "validate-trace", "check-snapshot", "check-audit", "check-plan"}
+    in_process = ["coverage-transition", "evolve-preview", "exp-run", "session-replay", "check-operations-result", "plan-apps"]
     assert [row["consumer"] for row in pending["refusals"]] == [
-        row["id"] for row in CONSUMERS if row["id"] not in must_support]
+        row["id"] for row in CONSUMERS if row["id"] not in must_support] + in_process
+    contract = (REPO_ROOT / "docs/reference/trace-compatibility.md").read_text(encoding="utf-8")
+    assert all(name in contract for name in ("gnd coverage --transition", "gnd evolve", "gnd exp run", "check_operations_result"))
     assert [row["gap"] for row in pending["gaps"]] == ["G1", "G2", "G3", "G4", "G5", "G6"]
     for row in pending["refusals"] + pending["gaps"]:
         assert row["status"] == "pending"
         assert row["owner"]
         assert re.fullmatch(r"tests/test_\w+\.py::test_\w+(\[[\w-]+\])?", row["target_test"])
-    assert all(row["exit"] == 3 and row["names_the_rule"] for row in pending["refusals"])
+    assert all(row["names_the_rule"] is True for row in pending["refusals"])
 
 
 def test_pyrel_export_of_an_include_root_does_refuse(request: pytest.FixtureRequest, tmp_path: Path) -> None:
@@ -716,5 +734,15 @@ def test_pyrel_export_of_an_include_root_does_refuse(request: pytest.FixtureRequ
     assert run_main(["export", "pyrel", str(root), "--out", str(tmp_path / "clean.py")]).returncode == 0
     _write(root, _probe(_read(root), "A"))
     refused = run_main(["export", "pyrel", str(root), "--out", str(tmp_path / "unknown.py")])
+    assert refused.returncode == 3
+    assert b"trace_rules" in refused.stdout + refused.stderr
+
+
+def test_pyrel_export_of_an_unattended_model_does_refuse(tmp_path: Path) -> None:
+    """The second exception to the gap: a model that an unattended run wrote also gets the full check."""
+    document, _ = _base("small")
+    document["source"]["mode"] = "unattended"
+    refused = run_main(["export", "pyrel", str(_write(tmp_path / "model.orm.json", _probe(document, "A"))),
+                        "--out", str(tmp_path / "out.py")])
     assert refused.returncode == 3
     assert b"trace_rules" in refused.stdout + refused.stderr

@@ -152,6 +152,54 @@
    "status": "pending",
    "exit": 3,
    "names_the_rule": true
+  },
+  {
+   "consumer": "coverage-transition",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[coverage-transition]",
+   "status": "pending",
+   "how": "exit 3",
+   "names_the_rule": true
+  },
+  {
+   "consumer": "evolve-preview",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[evolve-preview]",
+   "status": "pending",
+   "how": "a refused proposal",
+   "names_the_rule": true
+  },
+  {
+   "consumer": "exp-run",
+   "owner": "runtime-monitor",
+   "target_test": "tests/test_runtime_monitor.py::test_refusal[exp-run]",
+   "status": "pending",
+   "how": "a refused contract",
+   "names_the_rule": true
+  },
+  {
+   "consumer": "session-replay",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[session-replay]",
+   "status": "pending",
+   "how": "ValueError",
+   "names_the_rule": true
+  },
+  {
+   "consumer": "check-operations-result",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[check-operations-result]",
+   "status": "pending",
+   "how": "status refused",
+   "names_the_rule": true
+  },
+  {
+   "consumer": "plan-apps",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[plan-apps]",
+   "status": "pending",
+   "how": "ModelValidationError or a refused plan",
+   "names_the_rule": true
   }
  ],
  "gaps": [

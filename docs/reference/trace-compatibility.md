@@ -143,7 +143,8 @@ ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected)
 
 `gnd export pyrel` does not run the full model check on an ordinary model. It
 accepts an unknown rule, and the program it writes says nothing about the rule
-either. A model that uses `includes` does get the full check.
+either. Two kinds of model do get the full check: a model that uses `includes`,
+and one that an unattended run wrote.
 Run `gnd validate` first and stop if it fails:
 
 ```sh
@@ -162,14 +163,16 @@ until it supports them. This is a plan and can change.
 2. Upgrade GND. Models and walks without trace rules need no change.
 3. Run the same checks again and compare the reports.
 4. Read which commands the release notes list as supporting trace rules.
-5. Add trace rules to one model. Run `gnd validate`, then every GND command
-   your project uses on that model. Each command that is not on the list must
-   refuse the model.
-6. **Stop if a command that is not on the list succeeds.** It ignored your rule.
-   Do not use its output, and roll back.
-7. Create your walk files again for the changed model. A walk names the exact
-   operations it was written for and is refused after they change.
-8. Keep the recorded-fact version of a rule until the trace rule gives the same
+5. Add trace rules to one model and run `gnd validate`.
+6. Make everything that depends on the model again: walk files, generated
+   projects and exports. Old files are refused because the model changed, which
+   tells you nothing about trace rules.
+7. Run every GND command your project uses on the new files. Each command that is
+   not on the list must refuse, and its message must name the trace rule.
+8. **Stop if such a command succeeds, or refuses for another reason.** Do not use
+   its output. It may have ignored your rule. Roll back, or stop using that command
+   for this model.
+9. Keep the recorded-fact version of a rule until the trace rule gives the same
    answer on your own walks.
 
 ### Roll back

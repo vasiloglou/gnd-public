@@ -8,7 +8,7 @@ This page says what each GND tool does today with an operation walk, and what it
 
 1. **Walks work the same in the CLI and Python.** `gnd check` and `gnd.api.transition` return equal reports, equal refusals and equal error locations.
 2. **No tool supports trace rules.** Almost every tool refuses an unknown rule, but only because one shared schema refuses unknown keys. None has a check of its own. Once the schema accepts a trace rule, that protection disappears everywhere at the same moment.
-3. **`gnd export pyrel` already lacks the protection.** It exits 0 on a model that `gnd validate` rejects, and the exported program admits the model too.
+3. **`gnd export pyrel` already lacks the protection.** It exits 0 on a model that `gnd validate` rejects, and the exported program admits the model too. Two kinds of model are protected, because they go through the shared loader: include roots and models written by an unattended run.
 4. **Eight rows never mention operations, two more drop the rules inside them, and one carries them unused.** `codegen` and `extract` list each operation's reading and parameters but not its preconditions, effects or dynamic rules. `export-pyrel` embeds the whole model and never reads its operations. These eleven will drop trace rules silently unless they get an explicit refusal first.
 5. **`gnd coverage --transition` cannot read the walk reports that `gnd check` writes.**
 

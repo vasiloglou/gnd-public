@@ -47,7 +47,7 @@ def _observed(code: int, report: dict, operations: list[str]) -> dict:
     steps = (report.get("transition") or {}).get("steps") or []
     if code != 3:
         # A passing walk must still show every step it judged, with the state after it.
-        assert [step["operation"] for step in steps] == operations
+        assert [(step["index"], step["operation"]) for step in steps] == list(enumerate(operations, 1))
         assert all(step["intermediate"]["verdicts"] for step in steps)
     else:
         assert steps == []
@@ -65,6 +65,31 @@ def test_vector_today(case: dict, variant: str, tmp_path: Path) -> None:
     report = json.loads(result.stdout)
     assert _observed(result.returncode, report, [step["op"] for step in case["steps"][variant]]) == case["today"][variant]
     assert api.transition(str(model), str(pre), str(steps)) == report
+    if result.returncode != 3:
+        family = VECTORS["families"][case["family"]]
+        assert _rows(report["transition"]["computed_post"]["facts"]) == _rows(
+            _replayed(family["models"][variant], family["facts"], case["steps"][variant]))
+
+
+def _rows(facts: dict) -> set[tuple]:
+    return {(name, *sorted(row.items())) for name, rows in facts.items() for row in rows}
+
+
+def _replayed(model: dict, facts: dict, steps: list[dict]) -> dict:
+    """The state the declared effects lead to, worked out without GND's evaluator."""
+    state = {name: list(rows) for name, rows in facts.items()}
+    operations = {operation["id"]: operation for operation in model["operations"]}
+    for step in steps:
+        for effect in operations[step["op"]]["effects"]:
+            (kind, body), = effect.items()
+            bound = {role: step["bindings"][value[1:]] if str(value).startswith("$") else value
+                     for role, value in body["bind"].items()}
+            rows = state.setdefault(body["fact_type"], [])
+            if kind == "assert":
+                rows.append(bound)
+            else:
+                rows[:] = [row for row in rows if not bound.items() <= row.items()]
+    return state
 
 
 def _judge_cancellation(calls: list[tuple], facts: dict) -> tuple[str, list[str]]:

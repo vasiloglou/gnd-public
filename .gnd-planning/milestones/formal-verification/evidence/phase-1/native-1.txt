@@ -1,0 +1,4 @@
+$ uv run pytest -q -m proof tests/test_decision_proof.py -k planted and (statement or extra or control) --tb=short
+.....                                                                    [100%]
+5 passed, 51 deselected in 23.26s
+exit 0

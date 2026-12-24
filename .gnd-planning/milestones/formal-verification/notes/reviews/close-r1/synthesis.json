@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "run_sha256": "4736aa8ae8cb7b258279bab173131027e6d7f536032a050cc4d9609f556b4557",
+  "summary": "Four valid responses. Codex and GLM approve. Claude reports one blocking gap in the independence audit and three smaller points. Qwen reports one record correction. No concern was raised by two reviewers.",
+  "agreed_concerns": [],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "independence-bypass-population-mk"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "gnd-replay-import-shadowing"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "site-check-output-not-retained"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "delta-test-group-count"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "codex-finding-tally-unreconciled"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "independence-bypass-population-mk",
+      "action": "Refuse direct use of the population constructor in the candidate and plant the case.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "independence-bypass-population-mk"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "independence-bypass-population-mk",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "gnd-replay-import-shadowing",
+      "action": "Run the GND replay without the private folder on the import path.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gnd-replay-import-shadowing"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gnd-replay-import-shadowing",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "site-check-output-not-retained",
+      "action": "Retain and bind the output of the site build and link check.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "site-check-output-not-retained"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "site-check-output-not-retained",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "title": "delta-test-group-count",
+      "action": "Correct the test group count to ten.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "delta-test-group-count"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "delta-test-group-count",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "F5",
+      "rank": 5,
+      "title": "codex-finding-tally-unreconciled",
+      "action": "State the Codex tally as eight findings in round 1 and one in round 3.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "codex-finding-tally-unreconciled"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "codex-finding-tally-unreconciled",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    }
+  ]
+}

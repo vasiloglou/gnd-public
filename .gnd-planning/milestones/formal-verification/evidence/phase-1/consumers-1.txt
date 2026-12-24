@@ -1,0 +1,4 @@
+$ uv run pytest -q tests/test_external_runtime_tutorials.py tests/test_release_docs.py --tb=short
+............................                                             [100%]
+28 passed in 1.69s
+exit 0

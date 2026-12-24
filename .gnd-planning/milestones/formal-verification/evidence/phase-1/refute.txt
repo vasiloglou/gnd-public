@@ -1,0 +1,25 @@
+$ uv run python src/gnd/examples/release_governance/check_decision.py refute <scratch>/base/b --out <scratch>/evidence-close/disagreement.json --witness-out <scratch>/evidence-close/witness.pop.json
+{
+  "outcome": "disagreement",
+  "theorem": {
+    "name": "Decision.always_accept_disagrees",
+    "statement": "And (Eq (GND.wellTyped Decision.witness) Bool.true) (And (Eq (Decision.alwaysAccept Decision.witness) Bool.true) (Eq (GND.holds (Decision.policy Decision.witness)) Bool.false))",
+    "axioms": [
+      "propext"
+    ]
+  },
+  "observations": {
+    "removed_request": "REL-103",
+    "lean": {
+      "approved_reviewed": "satisfied",
+      "reviewed_requested": "violated",
+      "approved_requested": "violated"
+    },
+    "gnd": {
+      "approved_reviewed": "pass",
+      "reviewed_requested": "fail",
+      "approved_requested": "fail"
+    }
+  }
+}
+exit 1

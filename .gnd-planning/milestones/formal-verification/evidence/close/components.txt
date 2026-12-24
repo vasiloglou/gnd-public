@@ -1,0 +1,15 @@
+$ <repo>/.venv/bin/python scripts/components_index.py changed --base c9d6507e --strict
+capability: src/gnd/examples/release_governance/check_decision.py:select matches model.address / src/gnd/address.py:derivation_address (addres, id, two). Record reuse/adapt/reject.
+capability: src/gnd/examples/release_governance/check_decision.py:expected_witness matches synth.prediction / src/gnd/synth/oracle/state.py:predict_violations (expected, population, witnes). Record reuse/adapt/reject.
+capability: src/gnd/examples/release_governance/check_decision.py:Lean.check_built matches check.element_coverage / src/gnd/coverage.py:read_evidence_document (built, check, look, source). Record reuse/adapt/reject.
+capability: src/gnd/examples/release_governance/check_decision.py:audit matches codegen.manifest / src/gnd/codegen/manifest.py:render_manifest (allow, compare, statement). Record reuse/adapt/reject.
+capability: src/gnd/examples/release_governance/check_decision.py:read_witness matches model.population_loading / src/gnd/population.py:load_population (document, gnd, population, read). Record reuse/adapt/reject.
+capability: src/gnd/examples/release_governance/check_decision.py:replay matches cli.api / src/gnd/api.py:verbalize_rules (gnd, id, rule). Record reuse/adapt/reject.
+capability: src/gnd/examples/release_governance/check_decision.py:compare matches model.scalar_identity / src/gnd/values.py:model_identity_matches (cannot, compare, rule). Record reuse/adapt/reject.
+capability: src/gnd/examples/release_governance/check_decision.py:bind matches model.architecture / src/gnd/architecture.py:read_architecture_contract_bytes (bind, read, without). Record reuse/adapt/reject.
+capability: src/gnd/examples/release_governance/check_decision.py:run matches check.element_coverage / src/gnd/coverage.py:read_evidence_document (claim, document, evidence). Record reuse/adapt/reject.
+capability: src/gnd/examples/release_governance/check_decision.py:load_evidence matches exp.conclusions / src/gnd/exp/conclusions.py:read_conclusions (load, read, untrusted). Record reuse/adapt/reject.
+capability: src/gnd/examples/release_governance/check_decision.py:confirm matches evolve.service / src/gnd/evolve/service.py:EvolutionService.preview (evidence, refuse, stale, without). Record reuse/adapt/reject.
+capability: src/gnd/examples/release_governance/check_decision.py:check_output matches extract.bundle / src/gnd/extract/bundle.py:bundle_stem (bundle, output, write). Record reuse/adapt/reject.
+changed against c9d6507e (c9d6507): 86 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+exit 0

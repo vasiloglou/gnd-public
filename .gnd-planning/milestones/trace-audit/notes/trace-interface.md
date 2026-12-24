@@ -1,6 +1,6 @@
 # Trace interface contract
 
-Milestone 21 · December 23, 2026 · contract r9. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
+Milestone 21 · December 23, 2026 · contract r10. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
 
 This page is the one home of the call log format, the rule format, the verdict rules and the Python interface. The plan and the specs cite it.
 
@@ -328,7 +328,7 @@ session.pending            # what is outstanding now
 
 Counting or rate rules; conditions on time; disjunction between witnesses; "for every element" over a `many` field other than `empty`; conditions on the trigger's own result in `requires-later`; derived fact types in `current`; includes and reference populations. Each is refused by the schema or by a named rule ID. None is ignored.
 
-Snapshot rules that use computed relations keep today's exit 4 for a compliant session, because the relation has no claimed rows. A trace rule needs no such relation.
+A compliant session with a snapshot rule over a computed relation exits 0 if `covers` lists that relation and its inputs, with their rows at the start. A trace rule needs no such relation.
 
 ## Answers to milestone 22
 
@@ -350,7 +350,7 @@ Request: `interface-from-trace-audit.md` at a6bdc2c9 on `claude/trace-runtime-ga
 | F5 | Yes, stricter: the log is refused with `trace:helper-inputs-uncovered` |
 | F6, F7, F8, F9 | Yes |
 | X1, X2, X3 | Yes |
-| X4 | Deferred. Changing the exit code of snapshot rules with computed relations would change existing reports. |
+| X4 | Not needed for call logs: a compliant session exits 0 if `covers` lists the computed relation and its inputs, with their rows at the start. Plain `gnd check` on one population still exits 4 for a computed relation that `covers` leaves out. That is documented behaviour; changing it waits for the owner. |
 | Section 5 | Yes. The shared refusal ships with version 7 in phase 1 and covers `gnd exp run`. You keep its test and documentation. |
 
 ## Changes
@@ -364,3 +364,4 @@ Request: `interface-from-trace-audit.md` at a6bdc2c9 on `claude/trace-runtime-ga
 - r3, December 23, 2026, after the plan panel. From its findings: a partial history gives no `pass` that a missing call could undo; a read that overlaps a write is `unchecked`; `end` closes every pending entry; an outcome after `end` revises nothing; pending work gives exit 4; `resolved_by`; rule IDs for wrongly written rules; `trace:precondition-inputs-uncovered`; `step`. From milestone 22 and the phase 1 spec, not read by the panel: state checks resume after settlement; `start_state` and `effects` for each call, `state.complete` for the log; `effects: []`; `load_trace_population`.
 - r2, December 23, 2026: separate call, outcome and end events; overlap; `proposed` as a parameter; `check_trace`, digests and `max_work`; `about`, `missing`, `pending` reasons and `not_applicable`; refusal of uncovered helper inputs. Replaces the one-record-per-call format of r1.
 - r1, December 23, 2026 (a05c08e1): first version. Never reviewed.
+- r10, December 24, 2026, before the close. No verdict and no exit code changed. X4 and the sentence about computed relations were wrong for call logs and are corrected. A refusal for an uncovered relation now says to add it to `covers` with its starting rows.

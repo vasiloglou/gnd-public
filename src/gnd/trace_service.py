@@ -34,6 +34,7 @@ from gnd.model._trace import TraceModel, trace_rules_digest
 from gnd.population import Population, load_population
 from gnd.semantic_registry import capture_branches
 from gnd.trace_log import (
+    COVER_ADVICE,
     LOG_SCHEMA,
     Call,
     CallLog,
@@ -280,7 +281,9 @@ def _refuse_uncovered(log: CallLog, planned: Call | None, steps: list[dict[str, 
             try:
                 gate()
             except TransitionLoadError as error:
-                issues.extend(error.issues)
+                # The walk gates name the gap. A log's author also needs to know what to do about it.
+                issues.extend(issue.model_copy(update={"message": f"{issue.message}; {COVER_ADVICE}"})
+                              for issue in error.issues)
     operations = [call.operation for call in (*log.calls.values(), *([planned] if planned else []))]
     issues.extend(coverage_issues(log.model, populations, operations))
     if issues:

@@ -419,6 +419,10 @@ def read_log(document: Any, model: Model, rules: list[dict[str, Any]], pre_path:
 # --- coverage --------------------------------------------------------------------- #
 
 
+#: What to do about a relation that a computed relation or a rule needs.
+COVER_ADVICE = "add each of these to `covers`, with its rows at the start under `facts`"
+
+
 def coverage_issues(model: Model, populations: Mapping[str, Population],
                     operations: list[dict[str, Any]]) -> list[TraceIssue]:
     """Inputs that the state checks would read as absent although nobody claimed so."""
@@ -436,14 +440,15 @@ def coverage_issues(model: Model, populations: Mapping[str, Population],
     issues = []
     rules = [[constraint for ft in fact_types for constraint in ft.get("constraints") or []], model.constraints]
     read = named_fact_types(rules) | {str(ft["id"]) for ft in fact_types if ft.get("constraints")}
-    helpers = {leaf for fact_type in read & set(computed) for leaf in inputs(fact_type)}
+    heads = sorted(read & set(computed))
+    helpers = {leaf for fact_type in heads for leaf in inputs(fact_type)}
     for name, population in populations.items():
         gaps = sorted(helpers - set(population.covers or []))
         if gaps:
             issues.append(TraceIssue(
                 path=f"$.{name}.covers", rule_id="trace:helper-inputs-uncovered",
-                message=f"a snapshot rule reads a computed relation, and the population does not cover {gaps}, "
-                        "which it is computed from"))
+                message=f"a state rule reads {[head for head in heads if set(gaps) & inputs(head)]}, which GND computes, "
+                        f"and the population does not cover {gaps}; {COVER_ADVICE}"))
     needed = {leaf for operation in operations for fact_type in named_fact_types(operation.get("preconditions"))
               for leaf in inputs(fact_type)}
     gaps = sorted(needed - set(populations["pre"].covers or []))

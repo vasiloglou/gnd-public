@@ -1792,7 +1792,7 @@ The call log: a steps document with ``steps_schema: 2``.
 | `CallLog.state_summary(self) -> dict[str, Any]` | method | 357 | Whether every logged call was judged and every effect is known. |
 | `refuse_unsupported(model) -> None` | function | 374 | (no docstring) |
 | `read_log(document, model, rules, pre_path) -> CallLog` | function | 381 | A legal log, or ``TraceLogError`` with the first group of issues in full. |
-| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 422 | Inputs that the state checks would read as absent although nobody claimed so. |
+| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 426 | Inputs that the state checks would read as absent although nobody claimed so. |
 
 ## gnd.trace_rules — `src/gnd/trace_rules.py`
 Components: semantics.trace
@@ -1812,13 +1812,13 @@ Check a call log: read it, replay the state checks and build report 18.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `load_trace_model(path) -> TraceModel` | function | 56 | Load a model of any version for a caller that evaluates trace rules. |
-| `load_trace_population(policy, path) -> Population` | function | 66 | Load a population for a trace model. |
-| `is_call_log(document) -> bool` | function | 71 | (no docstring) |
-| `accepting(run, model_input, *, judges) -> _RunResult` | function | 75 | ``run(model)`` for a command that supports trace models. |
-| `run_call_log(model_input, pre_input, steps_input, post_input, *, proposed, unredacted, pre_receipt,…` | function | 188 | Check one call log. ``steps_input`` is a path or a parsed document. |
-| `check_trace(policy, pre, log, *, proposed, max_work) -> dict[str, Any]` | function | 311 | Judge the trace rules of one call log and nothing else: no precondition, no snapshot rule, and so no |
-| `trace_lines(trace) -> list[str]` | function | 330 | The text form of the ``trace`` block. |
+| `load_trace_model(path) -> TraceModel` | function | 57 | Load a model of any version for a caller that evaluates trace rules. |
+| `load_trace_population(policy, path) -> Population` | function | 67 | Load a population for a trace model. |
+| `is_call_log(document) -> bool` | function | 72 | (no docstring) |
+| `accepting(run, model_input, *, judges) -> _RunResult` | function | 76 | ``run(model)`` for a command that supports trace models. |
+| `run_call_log(model_input, pre_input, steps_input, post_input, *, proposed, unredacted, pre_receipt,…` | function | 189 | Check one call log. ``steps_input`` is a path or a parsed document. |
+| `check_trace(policy, pre, log, *, proposed, max_work) -> dict[str, Any]` | function | 314 | Judge the trace rules of one call log and nothing else: no precondition, no snapshot rule, and so no |
+| `trace_lines(trace) -> list[str]` | function | 333 | The text form of the ``trace`` block. |
 
 ## gnd.transition — `src/gnd/transition.py`
 Components: semantics.transitions

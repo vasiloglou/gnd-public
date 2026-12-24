@@ -515,7 +515,13 @@ def test_exit_code_with_a_state_rule_over_a_helper(tmp_path, kind, flight, cover
            "events": [{"event": "call", "call_id": "c1", "op": "rebook", "bindings": {"reservation": "R", "flight": flight}},
                       {"event": "outcome", "call_id": "c1", "status": "succeeded"},
                       {"event": "end", "session": "completed"}]}
-    assert valid(api.transition(model, pre, log))["exit_code"] == exit_code
+    report = valid(api.transition(model, pre, log))
+    assert report["exit_code"] == exit_code
+    missing = ({"has_flight", "active_flight"} - set(covers)) if exit_code == 3 else set()
+    for row in report["issues"]:
+        assert all(f"'{name}'" in row["message"] for name in missing)
+        assert "add each of these to `covers`, with its rows at the start" in row["message"]
+    assert bool(report["issues"]) == bool(missing)
 
 
 def test_a_quote_is_not_a_read(tmp_path):

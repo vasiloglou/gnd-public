@@ -18,7 +18,7 @@ Every command and Python block runs under the tutorial test, with a fake tool.
 1. **What you get, and what you do not.** The gate stops a call only if your program sends it through the gate. It cannot see calls made elsewhere or changes by other people.
 2. **First gated call.** Copy the packaged example. A cancellation is blocked, the check is made, the same request runs once. Print the tool's counter each time.
 3. **The three answers.** `allow`, `block`, `undecided`. The decision table moves here from the plan. A warning box: treat `undecided` as no.
-4. **Tell the gate which tools only read.** What happens when you forget one.
+4. **Set up a session.** The starting facts, which tools only read, and the size limits. What happens when you forget one.
 5. **Tell the agent what to do next.** Turn the rule name and the missing field into a message. No values are included.
 6. **When a tool times out.** Unknown, blocked, look up, `reconcile`. Why the gate never retries.
 7. **When your program crashes.** Reopen, `recover`, `reconcile`.
@@ -59,4 +59,4 @@ One story: an airline agent, reservation R1, and a customer who wants to cancel.
 
 Rules for the tutorial: show the failure before the fix; print the tool counter at each step; state in step 6 that a block is about the recorded evidence and does not prove that a flight was flown. Do not claim an accuracy figure that phase 3 did not measure.
 
-**Can start now:** steps 1, 2 and 10. **After milestone 21:** 3 to 5. **After phase 1:** 6 to 9.
+**Can start now:** steps 1, 2 and 10. **After milestone 21:** 3 to 5. **After phase 1:** 6 to 9. Step 8 depends on objection N1 in the [contract check](contract-r2-check.md): without that change the reader has to end the session after a write timeout.

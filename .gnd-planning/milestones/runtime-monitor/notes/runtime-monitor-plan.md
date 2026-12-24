@@ -1,6 +1,6 @@
 # Runtime gate and replay parity
 
-Draft r2 · December 23, 2026 · [Milestone 22](https://github.com/vasiloglou/gnd-public/milestone/22) · [Issue 477](https://github.com/vasiloglou/gnd-public/issues/477) · [First phase](phase-1-spec.md). **Not reviewed and not approved.** The plan gate waits until milestone 21 commits its contract. r1 is in Git at e7549599.
+Draft r3 · December 23, 2026 · [Milestone 22](https://github.com/vasiloglou/gnd-public/milestone/22) · [Issue 477](https://github.com/vasiloglou/gnd-public/issues/477) · [First phase](phase-1-spec.md). **Not reviewed and not approved.** The plan gate waits until milestone 21's gate is recorded. r1 is in Git at e7549599, r2 at a56c9184.
 
 A gate asks GND before each tool call and lets the call run only on a clear yes. After the call it records what really happened. Replaying the record offline gives the same answers.
 
@@ -41,15 +41,19 @@ Owner decisions of December 23, 2026: plan, spec and close approvals are delegat
 | 4 | Unknown tool, wrong or missing arguments, or a call ID already used | block | `invalid-request` |
 | 5 | The call may write, and an earlier write has an unknown outcome | block | `unresolved-write` |
 | 6 | The call may write, and an earlier call already broke a rule | block | `earlier-violation` |
-| 7 | The checker raised an error, exceeded its limit, took too long, or its answer is incomplete or not understood | undecided | `check-failed` |
-| 8 | A mandatory rule fails for this call | block | `rule-failed` |
-| 9 | A mandatory rule is `unchecked` for this call | undecided | `missing-evidence`, or `needs-result` when only this call's own result is missing |
+| 7 | The session is larger than the gate's size limits, or either check raised an error, reached its limit, took too long, or gave an answer that is incomplete or not understood | undecided | `check-failed`, with the cause |
+| 8 | A mandatory rule, precondition or state rule fails for this call | block | `rule-failed` |
+| 9 | Any of these is `unchecked` for this call, or a rule about its own result is `pending` | undecided | `missing-evidence`, or `needs-result` for the pending one |
 | 10 | Otherwise | allow | `rules-hold`, `audit-after` when a named rule waits for the result, or `no-rule-applies` when every mandatory rule is known not to apply |
 
 - A **mandatory** rule is alethic. A deontic rule that fails gives a warning beside the decision and never changes the reason code. This keeps GND's existing meaning.
-- A duty that must be met by the end of the session is `pending` until `finish`. It never affects a decision.
+- A duty that must be met by the end of the session (a `requires-later` rule) is `pending` until `finish`. It never affects a decision.
+- **Two checks, one decision.** Trace rules, preconditions and state rules all come from one `api.transition(policy, pre, log, proposed=...)` call. If either half fails or cannot decide, the call does not run.
+- **State rules** speak about the whole state, not about one call. For a call whose operation declares no effects they are left out, because it cannot change the state. For any other call, a state rule that holds before and fails after blocks it (row 8). One that failed already is row 6. One that is `unchecked` after the call makes it `undecided`.
+- The gate reads verdicts and never the exit code. A session that follows the policy exits 4 when a state rule uses a computed relation, and must still be allowed.
+- Row 7's size limits exist because `max_work` bounds trace rules only. Calls in the log and facts in the population are counted **before** the check starts. The default limits are set from phase 1's time test.
 - A blocked or undecided request does not use up its call ID.
-- A tool counts as writing unless the host program lists it as `read_only`. Forgetting to list one costs a block, never a silent write.
+- A tool counts as writing unless the host program lists it as `read_only`. Forgetting to list one costs a block, never a silent write. Listing an operation that declares effects is refused when the session opens.
 - Row 6 applies to writes only, so the agent can still look things up. Judging every call by the whole history would have flagged 281 recorded calls instead of 134.
 - `no-rule-applies` is reported and counted apart from `rules-hold`. In the recorded runs, 41,974 of 44,399 rule verdicts did not apply.
 - `needs-result` has one exception. The host may name a rule and a `read_only` tool in `audit_after`. The call may then run, and the rule is judged when the result arrives. Naming a writing tool there is refused.
@@ -63,7 +67,7 @@ An `allow` carries a permit for one call. It is tied to the model, the gate sett
 3. passes the tool the gate's own frozen copy of the arguments, never the caller's object;
 4. records the outcome. If that fails, the caller still gets the result, marked as not recorded. The call stays open until `recover`.
 
-The reason codes in the table, plus `foreign`, `altered`, `used` and `stale`, are the whole list. Refused host actions (`open`, `reconcile`, `recover`, `finish`) raise an error that names the cause. Opening a damaged journal is refused as a whole, so no preview takes place.
+The reason codes in the table, plus `foreign`, `altered`, `used` and `stale`, are the whole list. Refused host actions (`open`, `reconcile`, `recover`, `finish`) raise an error that names the cause. Opening a damaged journal is refused as a whole, so no preview takes place. Opening also checks the empty log once, so a starting population that does not cover the facts a computed relation reads is refused then, with those fact types named, and not at the first call.
 
 A permit lives in one process and cannot be saved or sent. GND's `CheckReceipt` can be reused and stays evidence, never a permission.
 
@@ -89,7 +93,7 @@ A failed check after the call never means the effect was undone. The record keep
 | Retry after a block | Always a new preview |
 | Crash before or during the tool | On reopening, the call is open and everything is blocked. The host calls `recover`, which records `unknown`. That does not settle the call; `reconcile` still can |
 | Late result after a timeout | Settles the unknown, once |
-| End of session | `finish` with `completed`, `aborted` or `budget_exhausted`. `completed` is refused while a write is unresolved, and otherwise accepted with a report of duties that were never met. The same call again returns the same report; a different one is refused |
+| End of session | `finish` with `completed`, `aborted` or `budget-exhausted`. `completed` is refused while a write is unresolved, and otherwise accepted with a report of duties that were never met. The same call again returns the same report; a different one is refused |
 
 ### What the gate cannot see
 
@@ -99,15 +103,9 @@ A failed check after the call never means the effect was undone. The record keep
 
 ## 3. Dependencies and artifact homes
 
-**Blocked on milestone 21.** Phase 1 needs items E1 to E10, A1 to A5, F1 to F8 and X1 to X3 of the [request](interface-from-trace-audit.md). For each item milestone 21 declines, this plan is amended before its gate:
+**Written against milestone 21's contract r2** (`trace-interface.md` at 1f559986 on `claude/trace-audit-393092`), a draft. The plan gate waits until milestone 21's own gate is recorded, and this plan is then checked against the approved bytes. r2 answers every item of the [request](interface-from-trace-audit.md); our [reading of it](contract-r2-check.md) lists one open objection.
 
-| If declined | Fallback | Cost |
-|---|---|---|
-| E2, separate outcomes | The gate keeps its own call and outcome entries and builds milestone 21's log from them | A second format to keep in step |
-| E5, one missing answer | Every rule that reads that kind of answer is `undecided` | More false blocks, no wrong allow |
-| F1, call named in a finding | None. **Stop and return to milestone 21** | |
-| F3, reasons kept apart | `audit_after` is removed | More `undecided` |
-| F4, not-applicable versus unknown | None. **Stop and return to milestone 21** | |
+**Open objection N1.** In r2 the state checks stop for the rest of the session once a new call is sent while an earlier one is unsettled. The lookup that settles a timeout does exactly that. If r2 stays as it is, the gate remains safe but no write can run after a write timeout that was settled by a lookup, and the guide must say "end the session". Scenarios `lookup_times_out` and `lookup_then_settle` then change to `undecided` with that reason.
 
 What exists already (component index and source, at e7549599):
 
@@ -116,7 +114,7 @@ What exists already (component index and source, at e7549599):
 | Judging | Milestone 21's checker, over `semantics.transitions` in `src/gnd/transition.py` |
 | Create a file exactly once | `publish_new_files` in `src/gnd/safefs.py`: a hard link that fails when the name exists. `src/gnd/artifacts.py` has an owner-only variant to compare first |
 | A token callers cannot forge or save | The `CheckReceipt` pattern in `src/gnd/api.py` |
-| A named refusal for an unsupported model | The `require_non_temporal` pattern in `src/gnd/terms.py` |
+| A named refusal for a trace model | Milestone 21's `TraceModelUnsupportedError`, which it also calls in `gnd exp run` |
 
 New: `src/gnd/gate.py`, a Python module above the checker in `tools/gnd_layers.json`. No new command: `gnd check` replays the exported log. Scenarios live in [`tests/fixtures/runtime_gate/scenarios.json`](../../../../tests/fixtures/runtime_gate/scenarios.json).
 
@@ -126,7 +124,7 @@ Phase 1 alone delivers the first result. Phases 2 and 3 are additions the issue 
 
 ### Phase 1 · Gate one tool call
 
-`src/gnd/gate.py` with preview, permit, dispatch, outcome, reconcile, recover and finish. A fake tool with a call counter, failure injection and crash points.
+Starts after milestone 21's phase 2, which delivers the evaluator. `src/gnd/gate.py` with preview, permit, dispatch, outcome, reconcile, recover and finish. A fake tool with a call counter, failure injection and crash points.
 
 **C1.** Zero tool calls for denied, stale, altered, duplicate and undecided requests. Two callers racing for one permit, in threads and in processes, cause exactly one call. History bytes are unchanged after a denial. **C2a.** Every prefix of every scenario gives the same decision offline.
 
@@ -138,14 +136,14 @@ dvt-obligation {"id":"C2a","producer":"phase-1","consumer":"phase-3"}
 | ID | Deliverable | Exit evidence |
 |---|---|---|
 | G3 | `gnd codegen` and `gnd conformance` name the operations whose rules the generated project does not hold | Both print the list for a model with operations and nothing for one without. Generated files, digests and exit codes stay the same |
-| R1 | `gnd exp run` refuses a model with trace rules before any agent starts, and the message names the rule | `test_refusal[exp-run]`: exit 3 and no agent process. If milestone 21 adds no trace rule syntax, the entry closes with that reason |
+| R1 | Test and documentation of the refusal in `gnd exp run`. Milestone 21 ships the refusal itself in its phase 1 | `test_refusal[exp-run]`: exit 3, `trace:unsupported-reader`, the rule named, and no agent process |
 | M1 | Milestone 20's pending entries, compatibility page and contract page follow | Its tests pass with the updated entries |
 
 dvt-obligation {"id":"G3","producer":"phase-2","consumer":"phase-2"}
 dvt-obligation {"id":"R1","producer":"phase-2","consumer":"phase-2"}
 dvt-obligation {"id":"M1","producer":"phase-2","consumer":"phase-2"}
 
-R1 must not land after milestone 21's schema change. If milestone 21 does not make the change itself, both milestones are merged together.
+If milestone 21's phase 1 lands without that refusal, both milestones are merged together.
 
 ### Phase 3 · Measure and document
 
@@ -177,7 +175,9 @@ The [documentation plan](documentation-plan.md) covers the gate guide, the refer
 | The gate and the checker drift apart | The gate has no rule logic. Every prefix is replayed |
 | Users believe more than is true | "What the gate cannot see" is in the guide, before the first command |
 | Blocks everything, so people switch it off | False blocks and `undecided` are reported per rule. There is no switch that turns `undecided` into allow |
+| A slow state check cannot be stopped once it runs | Size limits before the check, and the deadline after it. Tested at the limit. If the time at a useful size is too long, run the check in a process that can be killed, as a plan change |
 | Full replay is slow on long sessions | Measured in phase 3 before any optimisation. No target until then |
+| Milestone 19's policy cases use counting and alternatives, which trace rules do not have | Phase 1 runs the rows that operations, preconditions and state rules can express, and lists the others as unsupported with the reason. None is dropped in silence |
 | The journal holds customer data | Owner-only file access, stated in the guide. Decisions and blocked attempts carry no values |
 | Tests fitted to our examples | The diff review must run one legal session absent from the scenarios |
 
@@ -187,7 +187,7 @@ A network proxy or MCP server, several tools running at once in a session, locks
 
 ## 8. Execution, approval and review
 
-1. Milestone 21 commits its contract. Amend sections 2 and 3 and the first spec to its names.
+1. Milestone 21's gate is recorded. Compare the approved contract with r2 and amend sections 2 and 3, the first spec and the scenarios where it differs.
 2. Commit, then one light panel. Three valid reviews are enough; below three, stop and ask.
 3. Record the delegated ruling. Then phases 1 to 3 in order, each with a spec ruling, token capture, one read-only Codex review of the diff (one more after a blocking fix), a refactoring review and a record.
 4. A light panel at the close.
@@ -208,7 +208,7 @@ dvt-plan-review {"driver":"claude"}
 
 The two `test_runtime_monitor` files do not exist yet. Every phase also runs the guard list in the project rules, `uv run python scripts/test_affected.py` and `python3.13 scripts/components_index.py changed --strict`. `uv run ruff check` has 116 known findings on main; a phase may add none.
 
-The `dvt-prerequisites` line is **missing on purpose**: its one real edge is milestone 21's contract, which has no committed evidence yet. It is added in step 1 of section 8.
+The `dvt-prerequisites` line is **missing on purpose**: its one real edge is milestone 21's contract, which is still a draft. It is added in step 1 of section 8.
 
 dvt-close {"phases":["phase-1","phase-2","phase-3"],"questions":["Which result-dependent calls may run under explicit post-execution audit?"],"requirements":{"first":"uv run pytest -q tests/test_runtime_monitor.py -k first_result","exit":"uv run pytest -q tests/test_runtime_monitor.py tests/test_runtime_monitor_consumers.py tests/test_public_api.py tests/test_public_transition_api_guards.py tests/test_documentation_tutorials.py tests/test_release_docs.py"},"slow":{"command":"uv run pytest","trigger":"Integrated main CI or separately requested suite diagnosis","reason":"Use affected checks and focused regressions during development"}}
 

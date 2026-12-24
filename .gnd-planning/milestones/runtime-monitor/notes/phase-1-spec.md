@@ -1,10 +1,10 @@
 # Phase 1 · Gate one tool call
 
-Draft r2 · December 23, 2026 · **Not reviewed and not approved.** No code may be written from it until milestone 21's contract is committed, this text is amended to that contract, and the plan and spec rulings are recorded.
+Draft r3 · December 23, 2026 · **Not reviewed and not approved.** Written against milestone 21's draft contract r2. No code may be written from it until milestone 21's evaluator exists and the plan and spec rulings are recorded.
 
 ## 2. Provenance
 
-[Plan r2](runtime-monitor-plan.md), whose section 2 is the only home of the decision rules. [Request to milestone 21](interface-from-trace-audit.md). Base e7549599. No earlier phase in this milestone.
+[Plan r3](runtime-monitor-plan.md), whose section 2 is the only home of the decision rules. [Request to milestone 21](interface-from-trace-audit.md) and [our reading of its contract r2](contract-r2-check.md). Base e7549599. No earlier phase in this milestone.
 
 ## 3. Obligations
 
@@ -18,7 +18,7 @@ Draft r2 · December 23, 2026 · **Not reviewed and not approved.** No code may 
 | Rule | Here |
 |---|---|
 | Total over any input | `preview` returns a decision for any JSON value as a call: wrong types, huge integers, `NaN`, deep nesting. It never raises for bad agent input |
-| A cap bounds the document, not the work | A time-bound test on `preview` with a long history, and the checker's work limit is always passed |
+| A cap bounds the document, not the work | `max_work` is always passed and bounds trace rules. Calls and facts are counted before a check starts. A time-bound test runs `preview` at both limits |
 | Stated order of checks | The table in plan section 2, tested where two rows apply at once |
 | One walk over all kinds | One function turns a report into a decision. It walks every rule once |
 | One home for prose | The decision table stays in the plan until the guide ships, then the guide owns it |
@@ -30,10 +30,12 @@ A Python program can put GND between an agent and its tools. The smallest comple
 
 ```python
 from gnd.gate import Gate, GateSettings
+from gnd.trace import load_trace_model
 
-gate = Gate.open("sessions/S1", model, session="S1",
+policy = load_trace_model("model.orm.yaml")
+gate = Gate.open("sessions/S1", policy, population, session="S1",
                  settings=GateSettings(read_only={"check_no_flown"}))
-call = {"id": "c1", "op": "cancel_reservation", "arguments": {"reservation": "R01"}}
+call = {"call_id": "c1", "op": "cancel_reservation", "bindings": {"reservation": "R01"}}
 decision = gate.preview(call)
 if decision.permit:
     outcome = gate.dispatch(decision.permit, call, tool)
@@ -41,7 +43,7 @@ else:
     print(decision.reason, decision.rules)
 ```
 
-Names inside `call` follow milestone 21's event format.
+Names inside `call` are milestone 21's. The scenario file uses `id` and `arguments`; one small test adapter renames them.
 
 ## 6. Design
 
@@ -51,8 +53,8 @@ Names inside `call` follow milestone 21's event format.
 
 | Name | Does |
 |---|---|
-| `GateSettings` | `read_only`, `audit_after`, `max_work`, `check_deadline`. Refuses tools and rules the model does not have, and `audit_after` on a writing tool |
-| `Gate.open` | Creates a session, or reopens one and verifies every entry |
+| `GateSettings` | `read_only`, `audit_after`, `max_work`, `max_calls`, `max_facts`, `check_deadline`. Refuses tools and rules the model does not have, a `read_only` operation with effects, and `audit_after` on a writing tool |
+| `Gate.open` | Creates a session, or reopens one and verifies every entry. Checks the log once and refuses what the checker refuses, such as `trace:helper-inputs-uncovered` |
 | `preview(call)` | Returns a `Decision`. No history change |
 | `dispatch(permit, call, tool)` | Uses the permit, runs the tool once, records the outcome |
 | `reconcile(call_id, outcome, result=None, source=...)` | Settles one unknown outcome |
@@ -75,7 +77,15 @@ One folder per session, readable by its owner only. Each entry is one file, name
 
 ### From report to decision
 
-An `allow` is built in one place and needs all of these: exit code not 3; every rule of the model present once for this call or listed as not evaluated for a reason we know; every verdict one of the five known words; the deadline met. Anything else is `undecided` with `check-failed`. Findings about earlier calls feed only row 6 of the decision table.
+One call to `api.transition` with `proposed` returns both halves. An `allow` is built in one place and needs all of these:
+
+1. The size limits hold before the check, and the deadline after it.
+2. The input was not refused (exit 3). No other exit code is read.
+3. Trace half: every trace rule appears exactly once for the proposed call, in `findings`, `pending` or `not_applicable`. Each finding is `pass` or a deontic `warning`. A `pending` rule is an end-of-session duty, or is named in `audit_after`.
+4. State half: every precondition of the proposed call holds. For an operation with effects, every mandatory state rule after the call is `pass` or `vacuous`.
+5. Every verdict and reason is one the gate knows.
+
+A missing half counts as `check-failed`. Findings about earlier calls feed only row 6 of the decision table. For state rules the gate compares the state before the call with the state after it, from the same report.
 
 ### Threads and processes
 
@@ -96,15 +106,15 @@ The fake tool counts attempts and effects separately and can raise, time out, re
 | Test | Shows |
 |---|---|
 | T1 first result | Block with the rule name and zero calls, then one call |
-| T2 policy cases | Every row under `policy_calls` |
+| T2 policy cases | Every row under `policy_calls` that the contract can express. The test lists the others by name with the reason, and fails if that list changes |
 | T3 lifecycle | Every row under `lifecycle`: decision, reason, attempts, effects, history growth |
 | T4 thread race | 100 rounds of two threads on one permit, and of two permits for one history: one effect each round |
 | T5 process race | The same with two processes, 20 rounds |
 | T6 crash points | Process killed before the entry, between entry and tool, between tool and outcome. Reopen: never a second effect |
-| T7 checker faults | A stub checker that raises, is late, drops a rule, repeats a rule, returns an unknown word, exit 3, exit 4 or exit 0 with an `unchecked` rule. Never `allow` |
+| T7 checker faults | A stub checker that raises, is late, drops a rule, repeats a rule, returns an unknown word, exit 3, or exit 0 with an `unchecked` rule, in each half alone. Never `allow`. The reverse: a compliant session with a computed relation exits 4 and is allowed |
 | T8 hostile calls | Generated JSON values as calls, and values that change type but look alike. No exception, no effect |
 | T9 parity | For each prefix of each scenario history: the recorded decision equals a fresh offline check |
-| T10 time | `preview` on a history of 1,000 entries finishes inside a bound fixed after the first measurement |
+| T10 size and time | `preview` at the limits for calls and facts finishes inside a bound fixed after the first measurement, which also sets the default limits. One call or fact above a limit is `undecided`, and the checker is never started |
 
 T7 and one test in T3 must fail when the row-9 check is removed; the record shows that run.
 

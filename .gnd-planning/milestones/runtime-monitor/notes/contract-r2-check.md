@@ -1,6 +1,6 @@
 # Milestone 21's contract r2, read for the gate
 
-December 23, 2026 · contract at 1f559986 on `claude/trace-audit-393092`, `trace-interface.md`. Read only; nothing was run. The plan is not yet amended: the contract is still under review.
+December 23, 2026 · contract at 1f559986 on `claude/trace-audit-393092`, `trace-interface.md`. Read only; nothing was run. Plan r3 and spec r3 follow it.
 
 **Result.** Every "must" is answered yes, some under another name. One rule must change before the gate can recover from a timeout.
 
@@ -15,16 +15,17 @@ December 23, 2026 · contract at 1f559986 on `claude/trace-audit-393092`, `trace
 
 Looking up what happened is exactly how a timeout gets settled, so the second row is the normal path. The gate would stay safe, but each timeout would end the useful session. Findings already made need not change.
 
-## Changes to our plan, at the plan gate
+## Changes to our plan, made in r3
 
 | Contract | Effect here |
 |---|---|
 | Models with trace rules load with `load_trace_model`; the check needs a starting population | `Gate.open` takes a policy and a population |
 | `awaiting-result` is a `pending` entry | Our `needs-result` reads `pending`, not `unchecked`. An open `requires-later` duty is also `pending` and must not block |
 | `not_applicable` replaces `vacuous` for trace rules | `no-rule-applies` needs every trace rule there **and** no precondition or snapshot rule that applied |
-| `max_work` does not bound the state checks | Only the deadline catches a slow state check, after it has finished. The gate stays safe but can be slow. Limit the population size and measure |
+| `max_work` does not bound the state checks | Size limits on calls and facts before the check starts, set from a time test. The deadline afterwards. Reaching either means no call |
 | A snapshot rule over a computed relation keeps exit 4 (X4 deferred) | Read rule verdicts and never the exit code, as planned |
 | Trace rules cannot count, or offer alternatives | The 33 policy rows use snapshot rules over facts. Those reports do not name the call they are about. Phase 1 runs the rows it can express with operations and lists the others as unsupported |
+| Uncovered inputs of a computed relation are refused | `Gate.open` checks the empty log, so the host learns at the start |
 | `budget-exhausted`, `call_id`, `bindings` | Spelling in the spec and in the test adapter |
 | The refusal in `gnd exp run` ships with milestone 21 | R1 becomes a test and documentation |
 

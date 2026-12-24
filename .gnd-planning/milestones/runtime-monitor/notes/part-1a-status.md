@@ -7,11 +7,11 @@ December 23, 2026 · Not a phase record. C1 and C2a are open. The gate is not sh
 | Check | Result |
 |---|---|
 | `tests/test_gate_journal.py` | 167 passed: the 86 lifecycle scenarios, the 3 answers without rule types, and races, crashes, checker faults and hostile calls |
-| Phase 1a command in plan section 9 | 186 passed before the last fix; `test_gate_journal.py` again after it |
-| `scripts/test_affected.py --base 884fe7ae` | 377 passed before the last fix |
+| Phase 1a command in plan section 9 | 187 passed at aea69982 |
+| `scripts/test_affected.py --base 884fe7ae` | 378 passed at aea69982 |
 | Safety checks removed one at a time, 24 in all | Each makes a test fail. The row-9 check (T7) fails 15. Two were not covered at first; tests were added |
 | `ruff` on the new files, component index `--check --strict` and `changed --strict` | Nothing to fix |
-| Guard list | See the last entry of [permissions](auto-intake.md) |
+| Guard list | 940 passed at aea69982 |
 | Component admission | Not passed (`ambiguous_scope`); the owner's exception applies |
 | Codex review of the diff | **Did not happen**, see below |
 

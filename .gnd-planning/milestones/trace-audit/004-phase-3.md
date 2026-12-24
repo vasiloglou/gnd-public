@@ -7,7 +7,7 @@ date: 2026-12-24
 gates:
   - command: "one pytest process per file, 9 at a time, over 136 files: the phase 2 list, the coverage, documentation and packaged skill tests, and `scripts/test_affected.py --base 5fea58b3 --list`"
     exit: 1
-    output: "At 879ced3d: 7754 passed, 4 failed. Two in tests/test_rf1_session_pins.py and one in tests/test_rf2_instrument.py are known on main. The fourth, in tests/test_public_v71_witness_corpus.py, missed a 10 second limit on a busy machine; see the close record."
+    output: "At 879ced3d: 7754 passed, 4 failed. Two in tests/test_rf1_session_pins.py and one in tests/test_rf2_instrument.py are known on main. The fourth, in tests/test_public_v71_witness_corpus.py, missed a 10 second limit on a busy machine; the file passes alone (263 passed)."
   - command: "uv run python tools/run_tutorials.py --group tool-audit; the same for trace-compatibility and tool-policy"
     exit: 0
     output: "6, 4 and 8 tutorial blocks passed"
@@ -57,7 +57,7 @@ C6: `gnd coverage --transition` reads the walk reports that `gnd check` writes (
 ## Gate output
 
     $ one pytest process per file, 9 at a time, over 136 files: the phase 2 list, the coverage, documentation and packaged skill tests, and `scripts/test_affected.py --base 5fea58b3 --list`
-    At 879ced3d: 7754 passed, 4 failed. Two in tests/test_rf1_session_pins.py and one in tests/test_rf2_instrument.py are known on main. The fourth, in tests/test_public_v71_witness_corpus.py, missed a 10 second limit on a busy machine; see the close record.
+    At 879ced3d: 7754 passed, 4 failed. Two in tests/test_rf1_session_pins.py and one in tests/test_rf2_instrument.py are known on main. The fourth, in tests/test_public_v71_witness_corpus.py, missed a 10 second limit on a busy machine; the file passes alone (263 passed).
     exit 1
 
     $ uv run python tools/run_tutorials.py --group tool-audit; the same for trace-compatibility and tool-policy

@@ -260,6 +260,26 @@ does not say. Our cases use the original cabin, so an upgrade does not make a
 booking cancellable. The printed rule looks at the current one and allows it.
 Record the cabin as booked in a fact of its own, and ask before you choose.
 
+## Credits
+
+This page builds on **Soteria**: Mike He, Ankush Desai, Sharad Malik and Aarti
+Gupta, [Soteria: Formally Verified Planning with Runtime Enforcement for Safe
+LLM Agents](https://arxiv.org/abs/2611.17880), arXiv:2611.17880, 2026
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), and its
+[code](https://github.com/TrustedAgents/Soteria) (Apache-2.0).
+
+- **From Soteria:** the idea of stating an agent's policy as rules over its tool
+  calls, the 24 printed airline rules, and the separate flown check before a
+  cancellation. Soteria also plans the calls and blocks unsafe ones. GND does
+  neither here.
+- **From τ²-bench:** the airline policy, by Sierra Research
+  ([τ²-bench](https://github.com/sierra-research/tau2-bench), MIT). We read
+  Soteria's copy of it.
+- **From GND:** the rule language, the rules on this page, the split into 128
+  clauses, the recorded sessions, and any mistakes in reading the sources.
+
+The authors of Soteria and τ²-bench have not reviewed or endorsed this page.
+
 ## Next
 
 - [Guarded rules](../bookrec/08-guarded-rules.md) builds up the rule language step by step.

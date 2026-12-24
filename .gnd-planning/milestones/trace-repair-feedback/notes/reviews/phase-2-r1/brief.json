@@ -1,0 +1,71 @@
+{
+  "base": "d44db9b8",
+  "base_commit": "d44db9b82fa96e9e39e02938e24c769c7dfc0577",
+  "claims": [
+    "A task counts as completed only when every rule passes or has nothing to judge and the end state equals the goal; no failed, invalid, undecided or unstarted run leaves the count",
+    "No adapter call can happen without a matching approval, and no call can take a run above its token budget or the trial above its approved cap",
+    "The three arms differ only by whole added sections, and no hint carries a value of the task",
+    "The sample size, power, exact test, planned comparison and cost ceiling are correct",
+    "Nothing the runner or the guide prints can be read as evidence that hints help, and the credit to Soteria is accurate"
+  ],
+  "created": "2026-12-24T03:04:11.047185+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "f287600dd745bbc68f1736c4194b5c905b947d104041802be59c2128406fc95c"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/phase-2-gate.md",
+      "sha256": "fff0c5bbd434dfb04d293e9c9d859a3ff02a41f6153e1e50a196f5e6c494b2a2"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/phase-2-spec.md",
+      "sha256": "041f1a0071be60f79a16fd51476dedc1cbfdaf880f7aeb05accf55c4beaa8fdb"
+    },
+    {
+      "path": "dev/components/modules/tools.md",
+      "sha256": "7d57b846a085dfe8c21807ccbabe4b05d186f928b4e62003c3a97f7a0b272ddd"
+    },
+    {
+      "path": "docs/how-to/repair-agent-policy-failures.md",
+      "sha256": "9600734a78c1cfed656d43d465972ffcd8f669668f37b9537525ded0e73dee6c"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "590cda3e31ff4990dbb78ccd5bb27ca9ac69e884a1ed373cad62caad279dc0fe"
+    },
+    {
+      "path": "tests/test_documentation_tutorials.py",
+      "sha256": "866631d5520d57a4560bfd4329c61c3bd897f07ccdfc8cafe5b6cfd25f544524"
+    },
+    {
+      "path": "tests/test_repair_trial.py",
+      "sha256": "4ed88abb44c787a0566930e5f79467bebcb3a54258bda22b92ead6b158e633e9"
+    },
+    {
+      "path": "tools/repair_trial.json",
+      "sha256": "b25bfa5bce0aef0862e50e0f60e211e86506c6e97e4b79fd535c8fe9731d99f5"
+    },
+    {
+      "path": "tools/repair_trial.py",
+      "sha256": "daf02cdcba97091a1172cde5930d7fa97da23526a7f6c40b1c682117bffb03b9"
+    },
+    {
+      "path": "tools/run_tutorials.py",
+      "sha256": "bf64b807ab98092051063a89ac6d0373d05022714375d1b7bdce556519bd2d2b"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/trace-repair-feedback-plan.md",
+      "sha256": "67e3e7028bf1a8c39b1676bb20888edc7e92b5849db69ad5df31f0b72bf84386"
+    }
+  ],
+  "head": "19820bb86771f498a8be7d071f38bd86db943b93",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the prepared trial fix its protocol, score sessions correctly, and refuse every run nobody approved, and does the guide say only what is true? Focused tests may run locally with .venv/bin/python -m pytest on one file.",
+  "subject": "phase",
+  "version": 1
+}

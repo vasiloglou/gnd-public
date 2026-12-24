@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/trace-repair-feedback/notes/trace-repair-feedback-plan.md",
+    "sha256": "67e3e7028bf1a8c39b1676bb20888edc7e92b5849db69ad5df31f0b72bf84386",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/trace-repair-feedback/evidence/readiness/results-r1.md",
+    "sha256": "c0286227971152077cf3e5105af8ae80c4ff176563c3a8d4ae384032d7ea3dd0",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/trace-repair-feedback/evidence/readiness/delta-r1.md",
+    "sha256": "9c56a4ed80e0ee1ae735472d8af0e625605eae057292c9b4d4f6e1295d685017",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Repair feedback readiness",
+    "criteria": [
+      "MVP first: distinguish blocking, hardening and completeness. A blocking concern shows that criterion C1 or C2 is unmet or that a delivered statement is false. No concerns is a valid answer.",
+      "Check src/gnd/exp/repair_hints.py and src/gnd/exp/incomplete_attempt.py: look for a legal report, model or retained session where a hint shows a population value, another owner's rule or closed transition feedback to a candidate, where a finding is lost, or where a rejected session reads as accepted.",
+      "Check tools/repair_trial.py and tools/repair_trial.json: look for a wrong score, a call without a matching approval, a cost above the stated ceiling, or a protocol decision left open until after a result.",
+      "Check docs/how-to/repair-agent-policy-failures.md and the repair section of docs/reference/python-api.md against the source. Cite a concrete false or misleading statement, especially one that suggests a measured benefit.",
+      "C3 is openly unmet and its trial has zero approved spend. Do not ask for the trial to be run. Say whether the package presents C3 and the recommendation honestly.",
+      "Restrict concerns to this milestone. Return the required JSON Lines schema exactly; one head line with no concern_id field, then one object per concern. No prose outside JSON objects."
+    ]
+  }
+}

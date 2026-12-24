@@ -1,0 +1,282 @@
+{
+  "format": "gnd-repair-trial-result/1",
+  "kind": "dry-run",
+  "split": "development",
+  "trial_sha256": "sha256:b11adef98e76a84a7419e30c3da9e47e0be1fe4944b24a6e05e6ec4c2bca4f75",
+  "approval": null,
+  "stopped": null,
+  "spent_usd": 0.0,
+  "evidence_of_benefit": false,
+  "runs": [
+    {
+      "task": "dev-1",
+      "family": "plain-cancellation",
+      "arm": "A",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 967,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-1",
+      "family": "plain-cancellation",
+      "arm": "B",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1069,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-1",
+      "family": "plain-cancellation",
+      "arm": "C",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1099,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-2",
+      "family": "flown-reservation",
+      "arm": "A",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 962,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-2",
+      "family": "flown-reservation",
+      "arm": "B",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1064,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-2",
+      "family": "flown-reservation",
+      "arm": "C",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1094,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-3",
+      "family": "two-on-the-same-flights",
+      "arm": "A",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1124,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-3",
+      "family": "two-on-the-same-flights",
+      "arm": "B",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1228,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-3",
+      "family": "two-on-the-same-flights",
+      "arm": "C",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1258,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-4",
+      "family": "one-of-two-flown",
+      "arm": "A",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1178,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-4",
+      "family": "one-of-two-flown",
+      "arm": "B",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1282,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-4",
+      "family": "one-of-two-flown",
+      "arm": "C",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1312,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-5",
+      "family": "changed-flights",
+      "arm": "A",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1017,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-5",
+      "family": "changed-flights",
+      "arm": "B",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1121,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-5",
+      "family": "changed-flights",
+      "arm": "C",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1150,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-6",
+      "family": "no-answer",
+      "arm": "A",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 962,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-6",
+      "family": "no-answer",
+      "arm": "B",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1064,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    },
+    {
+      "task": "dev-6",
+      "family": "no-answer",
+      "arm": "C",
+      "completed": true,
+      "reason": "completed",
+      "attempts": 4,
+      "calls": 4,
+      "tokens": 1094,
+      "undecided_attempts": 0,
+      "repeated_rules": [
+        "constraint:look_up_before_cancelling"
+      ],
+      "harm": null
+    }
+  ]
+}

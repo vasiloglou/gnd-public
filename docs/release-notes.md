@@ -12,6 +12,21 @@ tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
+## Unreleased: PyRel export validates the model first
+
+`gnd export pyrel` in its default mode now refuses every model that
+`gnd validate` rejects, with exit 3, the same message and no output file. It
+used to export such a model with exit 0. A misspelled or unknown key, for
+example, was ignored without a warning, at the top level or inside an
+operation. The `--rules duckdb` and `--rules lqp` modes already refused these
+models. Programs exported from valid models are byte-identical to before.
+
+**A flat model moved away from its reference files used to export and is now
+refused.** If the model declares `reference_populations`, keep those files
+beside it, at the relative paths it declares. The error names the missing file
+or folder. A reference file that changed since the model recorded its SHA-256
+is refused too.
+
 ## 0.7.8 (tagged 2026-12-22, not published on PyPI)
 
 When you run `gnd extract --guidelines`, each Decimal role now shows how

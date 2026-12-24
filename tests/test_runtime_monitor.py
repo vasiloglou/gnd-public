@@ -4,15 +4,18 @@ The expected decisions were committed before any checker ran on them.
 """
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 
 import gate_airline
+import gate_double
 import gate_model
 import pytest
 from gate_scenarios import SCENARIOS, Run
+from gate_scenarios import checker as checker_of
 
-from gnd import gate
+from gnd import cli, gate, gate_checker
 
 FIXTURES = Path(__file__).parent / "fixtures"
 POLICY_CALLS = json.loads((FIXTURES / "runtime_gate/scenarios.json").read_text(encoding="utf-8"))["policy_calls"]["rows"]
@@ -81,3 +84,108 @@ def test_airline_call(tmp_path, name):
     assert (name in NO_EXPRESSED_RULE) == (decision.reason == "no-rule-applies")
     if row["decision"] != "allow":
         assert set(decision.rules) == expressed & set(row["rules"])
+
+
+def recorded(monkeypatch, checker):
+    """Every report that ``checker`` gives from now on in this process: (log, proposed call, report)."""
+    rows, real = [], checker.judge
+
+    def judge(self, log, proposed, max_work):
+        report = real(self, log, proposed, max_work)
+        rows.append(copy.deepcopy((log, proposed, report)))
+        return report
+    monkeypatch.setattr(checker, "judge", judge)
+    return rows
+
+
+def about(report, call_id):
+    """What a report says about one call that is fixed when the call is sent."""
+    row = next(row for row in report["trace"]["calls"] if row["call_id"] == call_id)
+    found = [finding for finding in report["trace"]["findings"]
+             if finding["about"] == call_id and finding["type"] == "requires-earlier"]
+    step = row["step"] and report["report"]["transition"]["steps"][row["step"] - 1]["verdicts"]
+    return found, step
+
+
+# In each of these another process judged one call. Its report is not seen here.
+JUDGED_ELSEWHERE = {
+    "race_for_one_permit-processes", "race_between_two_calls-processes", "crash_before_tool-threads",
+    "crash_after_tool-threads", "crash_after_naming_the_call-threads", "crash_while_writing_the_outcome-threads",
+    "crash_after_naming_the_outcome-threads"}
+
+
+@pytest.mark.parametrize(("name", "mode"), CASES)
+def test_gnd_check_on_the_exported_log_finds_the_same(tmp_path, monkeypatch, capsys, name, mode):
+    """``gnd check`` on every prefix of the log agrees with what the gate acted on."""
+    rows = recorded(monkeypatch, gate_checker.Checker)
+    run = Run(SCENARIOS[name], tmp_path, "real", mode=mode)
+    run.play()
+    if run.gate is None:
+        return
+    model, facts = gate_model.documents(run.scenario.get("extra_rules", []), covered=run.desk.covered)
+    paths = [tmp_path / part for part in ("model.orm.json", "pre.pop.json", "log.json")]
+    paths[0].write_text(json.dumps(model), encoding="utf-8")
+    paths[1].write_text(json.dumps(facts), encoding="utf-8")
+    log, offline = run.gate.log(), []
+    for length in range(len(log["events"]) + 1):
+        paths[2].write_text(json.dumps({**log, "events": log["events"][:length]}), encoding="utf-8")
+        code = cli.main(["check", str(paths[0]), "--pre", str(paths[1]), "--steps", str(paths[2]), "--format", "json"])
+        report = json.loads(capsys.readouterr().out)
+        assert code == report["exit_code"] != 3, report["issues"]
+        offline.append(report)
+    judged = {}
+    for given, proposed, report in rows:
+        length = len(given["events"])
+        if given != {**log, "events": log["events"][:length]}:
+            continue  # another session, or a session with other facts
+        if proposed is None:
+            assert json.loads(json.dumps(report["trace"])) == offline[length]["trace"]
+        elif report["trace"] is not None:
+            judged[proposed["call_id"], json.dumps(proposed, sort_keys=True), length] = json.loads(json.dumps(report))
+    compared = set()
+    for position, event in enumerate(log["events"]):
+        key = event["event"] == "call" and (event["call_id"], json.dumps(
+            {part: event[part] for part in ("call_id", "op", "bindings")}, sort_keys=True), position)
+        if not key or key not in judged:
+            continue
+        found, step = about(judged[key], event["call_id"])
+        for report in offline[position + 1:]:
+            later, replayed = about(report, event["call_id"])
+            assert later == found
+            assert replayed in (None, step)
+            compared.add(event["call_id"])
+    sent = {event["call_id"] for event in log["events"] if event["event"] == "call"}
+    assert len(sent - compared) == (f"{name}-{mode}" in JUDGED_ELSEWHERE)
+
+
+def summary(report, call_id):
+    """What the gate reads from a report about one call: refusals, and every rule or step entry that is not quiet."""
+    if report["trace"] is None:
+        return "refused"
+    trace = report["trace"]
+    rows = {(row["rule"], row["verdict"]) for row in trace["findings"] if row["about"] == call_id}
+    rows |= {(row["rule"], "pending") for row in trace["pending"] if row["about"] == call_id}
+    row = next(row for row in trace["calls"] if row["call_id"] == call_id)
+    entries = report["report"]["transition"]["steps"][row["step"] - 1]["verdicts"] if row["step"] else []
+    rows |= {(entry["kind"], entry["verdict"]) for entry in entries
+             if entry["verdict"] not in ("pass", "vacuous") and entry["kind"] != "assert-redundant"}
+    return rows, row["start_state"]
+
+
+@pytest.mark.parametrize("name", SCENARIOS)
+def test_the_double_reports_what_the_real_checker_reports(tmp_path, monkeypatch, name):
+    """The prepared answers of part 1a, against the real reports for the same proposed calls."""
+    found = {}
+    for backend, checker in (("double", gate_double.CheckerDouble), ("real", gate_checker.Checker)):
+        with monkeypatch.context() as patch, checker_of(backend):
+            rows = recorded(patch, checker)
+            Run(SCENARIOS[name], tmp_path / backend, backend).play()
+        found[backend] = [(proposed, summary(report, proposed["call_id"])) for _, proposed, report in rows if proposed]
+    if any("race" in step for step in SCENARIOS[name]["steps"]):
+        found = {backend: sorted(rows, key=str) for backend, rows in found.items()}
+    if name == "precondition_fails":
+        # The double assumed that cancelling removes the status "booked". The policy removes any status,
+        # so only the precondition fails. The decision is the same.
+        prepared, _ = found["double"][-1][1]
+        prepared.remove(("retract-target", "fail"))
+    assert found["double"] == found["real"]

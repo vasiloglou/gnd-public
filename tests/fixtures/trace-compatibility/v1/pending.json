@@ -209,7 +209,7 @@
    "needed_before": "walk evidence is cited in coverage",
    "expect": "gnd coverage --transition accepts the report that gnd check writes, and keeps its rule IDs",
    "target_test": "tests/test_trace_audit.py::test_coverage_reads_walk_reports",
-   "status": "pending"
+   "status": "done"
   },
   {
    "gap": "G3",

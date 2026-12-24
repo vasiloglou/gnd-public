@@ -92,7 +92,7 @@ inside an operation. "Refused" means exit 3.
 | `gnd validate`, `gnd validate --trace` | Checks operations; `--trace` prints the digests a walk needs | Refused |
 | `gnd check` on one population | Ignores operations without saying so, unless you add `--compiled-operations` | Refused |
 | `gnd coverage` | Lists operations | Refused |
-| `gnd coverage --transition` | Refuses the walk reports that `gnd check` writes today | Refused |
+| `gnd coverage --transition` | Reads the walk reports that `gnd check` writes; refuses the report of a call log | Refused |
 | `gnd verbalize model` | Describes every operation, with its quote if it has one | Refused |
 | `gnd verbalize population`, `gnd why-not`, `gnd verify`, `gnd synth` | Ignore operations without saying so | Refused |
 | `gnd diff` | Does not report a changed operation | Refused |

@@ -486,13 +486,13 @@ def test_diff_and_evolve_treat_a_changed_operation_differently(tmp_path: Path) -
 
 
 @pytest.mark.parametrize("post", [WALK / "post.pop.yaml", None], ids=["audit", "plan"])
-def test_coverage_refuses_the_walk_reports_check_writes(post: Path | None, tmp_path: Path) -> None:
+def test_coverage_reads_the_walk_reports_check_writes(post: Path | None, tmp_path: Path) -> None:
     model = EXPENSE / "v2_expense.orm.yaml"
     _, printed = _cli_walk(model, WALK / "steps.json", *(() if post is None else ("--post", str(post))))
     report = _write(tmp_path / "report.json", printed)
     result = run_main(["coverage", str(model), "--transition", str(report)])
-    assert result.returncode == 3
-    assert b"transition evidence requires 3" in result.stdout
+    assert result.returncode == 0
+    assert b"approve_expense" in result.stdout
 
 
 def _expense() -> tuple[Any, Any]:

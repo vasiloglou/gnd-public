@@ -13,11 +13,12 @@ import random
 import pytest
 import test_trace_tool_compatibility as compat
 from jsonschema import Draft202012Validator
-from ruamel.yaml import YAMLError
+from ruamel.yaml import YAML, YAMLError
 from support.repository import REPO_ROOT
 
 from gnd import api, cli
 from gnd.errors import ModelValidationError, TraceModelUnsupportedError
+from gnd.model import load_model
 from gnd.model._trace import trace_rules_digest
 from gnd.report_schema import load_report_schema
 from gnd.trace import load_trace_model
@@ -832,3 +833,42 @@ def test_vector(case, tmp_path):
     assert (finding["verdict"], finding["about"]) == (case["future"]["verdict"], named[-1])
     if finding["verdict"] != "fail":
         assert [*finding["evidence"], finding["about"]] == named
+
+
+# --- coverage reads walk reports (gap G2) --------------------------------------------------- #
+
+
+def covered_by(tmp_path, model, report):
+    """The exit code and the output of ``gnd coverage --transition``."""
+    result = compat.run_main(["coverage", str(model), "--transition", str(write(tmp_path / "walk.json", report)),
+                              "--format", "json"])
+    return result.returncode, result.stdout.decode()
+
+
+@pytest.mark.parametrize(("post", "hidden", "version"), [(None, False, 8), ("claimed-post", False, 7), ("claimed-post", True, 9)])
+def test_coverage_reads_walk_reports(tmp_path, post, hidden, version):
+    """Every report version that a walk can have is accepted, and its rule IDs stay."""
+    root = REPO_ROOT / "src/gnd/examples/approvals"
+    document = YAML(typ="safe").load((root / "model.orm.yaml").read_text(encoding="utf-8"))
+    if hidden:
+        document["fact_types"][0]["redact"] = True
+    model = write(tmp_path / "model.orm.json", json.loads(json.dumps(document, default=str)))
+    loaded = load_model(model)
+    steps = {**compat._read(root / "plan-draft-1.steps.json"), "model_digest": transition_model_identity(loaded),
+             "operations_digest": operations_digest(loaded.operations)}
+    report = api.transition(model, root / "state.pop.yaml", steps, root / f"{post}.pop.yaml" if post else None)
+    assert (report["exit_code"], report["schema_version"]) == (1, version)
+    code, text = covered_by(tmp_path, model, report)
+    assert code == 0, text
+    row = next(row for row in json.loads(text)["elements"] if row["address"].endswith("reimburse_expense"))
+    failed = [v["locator"] for item in row["evidence"] for v in item["quote"]["verdicts"] if v["verdict"] == "fail"]
+    assert "$.steps[1].preconditions[id=pre_submitted]" in failed
+    code, text = covered_by(tmp_path, model, {**report, "model_digest": "sha256:" + "0" * 64})
+    assert code == 3 and "coverage:model-digest-mismatch" in text
+
+
+def test_coverage_names_a_call_log_report(tmp_path, desk):
+    """Its findings are about rules that coverage has no element for."""
+    case = CASES["logs"][0]
+    code, text = covered_by(tmp_path, compat.EXPENSE / "v2_expense.orm.yaml", run(desk, case))
+    assert code == 3 and "report of a call log" in text

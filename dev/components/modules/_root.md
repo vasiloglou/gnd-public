@@ -447,9 +447,9 @@ Read-only element coverage over models and previously emitted evidence.
 | `CoverageMissingError` | class(Exception) | 364 | A path explicitly named by the caller does not exist. |
 | `CoveragePathError` | class(Exception) | 368 | A source path crossed a symlink or had a refused file type. |
 | `guard_named_source(path, *, directory) -> None` | function | 389 | Apply existence before the path guard for one argv-named source. |
-| `read_json_document(path, *, kind, payload_version) -> dict[str, Any]` | function | 460 | Read one evidence object, or raise :class:`CoverageInputError`. |
-| `read_evidence_document(path, *, kind, payload_version, census_model_digest, census_model) -> tuple[…` | function | 628 | Read and validate one document as exactly the evidence kind declared. |
-| `build_coverage(model, *, model_path, experiments, check, verify, conformance, transition) -> Covera…` | function | 961 | Build one coverage view by indexing sources, then walking elements once. |
+| `read_json_document(path, *, kind, payload_version) -> dict[str, Any]` | function | 466 | Read one evidence object, or raise :class:`CoverageInputError`. |
+| `read_evidence_document(path, *, kind, payload_version, census_model_digest, census_model) -> tuple[…` | function | 644 | Read and validate one document as exactly the evidence kind declared. |
+| `build_coverage(model, *, model_path, experiments, check, verify, conformance, transition) -> Covera…` | function | 982 | Build one coverage view by indexing sources, then walking elements once. |
 
 ## gnd.datafile — `src/gnd/datafile.py`
 Components: infra.data_file

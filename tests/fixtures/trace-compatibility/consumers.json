@@ -164,7 +164,7 @@
   ],
   [
    "`gnd coverage --transition`",
-   "Refuses the walk reports that `gnd check` writes today",
+   "Reads the walk reports that `gnd check` writes; refuses the report of a call log",
    "Refused"
   ],
   [

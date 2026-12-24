@@ -2643,8 +2643,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_coverage_cli.py, tests/test_coverage_payload.py, tests/test_coverage_scaling.py, tests/test_public_coverage_goldens.py, tests/test_coverage_derivation.py, tests/test_v62_phase6_coverage.py
 - checked: partial
 - notes: This reports existing evidence and does not execute checks or establish truth; it preserves explicit legacy-unbound source gaps.
-- reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
-
+- reread: 2026-12-24, trace-audit phase 3: --transition reads walk reports 7, 8 and 9 and compares the model they name; it refuses report 18 by name.
 
 ### agent.declared_adapter
 - does: Invoke caller-selected command or one-turn HTTP adapters and apply validated candidate file bundles.

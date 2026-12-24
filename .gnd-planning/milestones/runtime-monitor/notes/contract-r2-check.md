@@ -30,3 +30,11 @@ Looking up what happened is exactly how a timeout gets settled, so the second ro
 | The refusal in `gnd exp run` ships with milestone 21 | R1 becomes a test and documentation |
 
 E2, E5, F1, F3 and F4 are all yes, so no fallback in plan section 3 is needed.
+
+## Answer from milestone 21
+
+December 23, 2026, by message; **not committed yet**. N1 is accepted for contract r3: only an unsettled call that declares effects makes the state unknown, and checks resume for calls sent after it is settled. Two overlapping calls with effects still stop the checks for good. The gate never produces that case, because it blocks a write while another is open or unresolved.
+
+Also announced for r3: `effects: []` becomes legal, `load_trace_population(policy, path)`, and `state` as `{complete, reason_code, about}`. Our scenarios need no change. The plan keeps its N1 paragraph until r3 is committed and checked.
+
+Asked back: does `state.complete` describe the state the proposed call starts from, or the whole history? The gate needs the first. Otherwise one old undecided call would make every later call undecided.

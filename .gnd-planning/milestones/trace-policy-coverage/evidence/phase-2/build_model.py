@@ -34,7 +34,7 @@ def rule(name, quote, when, then, where=()):
 for name, columns in {
     "lookup": "step reservation flights cabin insurance created origin destination bags nonfree passengers",
     "itinerary_seen": "step reservation flights", "seen_unflown": "step reservation flights result",
-    "asked_to_cancel": "reservation", "flight_in": "flights flight",
+    "asked_to_cancel": "reservation", "booked_cabin": "reservation cabin", "flight_in": "flights flight",
     "profile": "step user tier", "method": "step payment kind balance",
     "search": "step origin destination", "flown_check": "step reservation flights", "flown_result": "step result",
     "cancelled_check": "step flights result", "hours_since": "step created hours", "reason": "reservation reason",
@@ -164,7 +164,8 @@ rule("never_seen_flown", "If any portion of the flight has already been flown, t
      [*cancel, atom("seen_unflown", "$k", "$r", "$f", "$is")], {"comparison": cmp("$is", "!=", "no")}, where=[K])
 rule("covered_eligibility", "The user has travel insurance and the reason for cancellation is covered by insurance.",
      [*cancel, look, atom("itinerary_seen", "$s", "$r", "$g")],
-     {"any_of": [{"comparison": business},
+     # Owner ruling, December 23, 2026: the cabin as booked decides, not the cabin after an upgrade.
+     {"any_of": [exists(atom("booked_cabin", "$r", "business")),
                  exists(atom("hours_since", "$k", "$made", "$h"), where=[K, cmp("$h", "<=", 24)]),
                  exists(atom("cancelled_check", "$k", "$g", "no"), where=[K]),
                  exists(atom("reason", "$r", "$why"), where=[insured, cmp("$why", "in", ["health", "weather"])]),

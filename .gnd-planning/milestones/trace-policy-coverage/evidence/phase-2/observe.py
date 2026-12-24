@@ -7,7 +7,7 @@ rows = []
 with tempfile.TemporaryDirectory() as folder:
     for case in [*t.CASES["cases"], *t.CASES["histories"]]:
         facts = ({**t.CASES["base"], **case["facts"]} if "facts" in case else
-                 t.history_rows(t.HISTORIES[case["history"]], case.get("cabin") == "original"))
+                 t.history_rows(t.HISTORIES[case["history"]], case.get("cabin") == "current"))
         seen = t.run(pathlib.Path(folder), facts, case.get("uncovered", ()))
         rows.append({"id": case["id"], "expected": {"fail": case["fails"], "unchecked": case.get("unchecked", [])},
                      "actual": {kind: t.grouped(seen, kind) for kind in ("fail", "unchecked", "vacuous")},

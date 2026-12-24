@@ -255,8 +255,9 @@ comparison once the passenger count is recorded. They concern:
 
 One more question belongs to the policy's owner. If a customer upgrades to business
 and then cancels, does the original cabin count or the current one? The text
-does not say. Your adapter decides by recording one or the other, so ask
-before you choose.
+does not say. Our cases use the original cabin, so an upgrade does not make a
+booking cancellable. The printed rule looks at the current one and allows it.
+Record the cabin as booked in a fact of its own, and ask before you choose.
 
 ## Next
 

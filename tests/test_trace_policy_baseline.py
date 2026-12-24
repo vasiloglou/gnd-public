@@ -48,7 +48,7 @@ def run(folder, rows, uncovered=()):
     return dict(zip(RULES, (verdict["verdict"] for verdict in report["verdicts"]), strict=True))
 
 
-def history_rows(history, original_cabin=False):
+def history_rows(history, current_cabin=False):
     """Translate one frozen history. Tools that supply no observation are named, never skipped silently."""
     rows = {name: [] for name in ASSERTED}
     segments = {key: value["segments"] for key, value in history["initial"].items()}
@@ -58,8 +58,9 @@ def history_rows(history, original_cabin=False):
         reservation = args.get("reservation")
         if tool == "get_reservation_details":
             flights = segments[reservation] = result["segments"]
-            cabin = booked[reservation] if original_cabin else result["cabin"]
-            rows["lookup"].append([step, reservation, itinerary(flights), cabin,
+            if current_cabin:
+                booked[reservation] = result["cabin"]
+            rows["lookup"].append([step, reservation, itinerary(flights), result["cabin"],
                                    "yes" if result["insurance"] else "no", f"booking {reservation}",
                                    flights[0]["route"][0], flights[-1]["route"][-1], 0, 0, 1])
             rows["itinerary_seen"].append([step, reservation, itinerary(flights)])
@@ -81,6 +82,7 @@ def history_rows(history, original_cabin=False):
             rows["cancel"].append([step, reservation])
         else:
             assert tool in {"noop", "check_upgrade", "upgrade_reservation"}, tool
+    rows["booked_cabin"] = [[reservation, cabin] for reservation, cabin in booked.items()]
     rows["asked_to_cancel"].append([history["request"]["reservation"]])
     if "reason" in history["request"]:
         rows["reason"].append([history["request"]["reservation"], history["request"]["reason"]])
@@ -123,7 +125,7 @@ def test_formula_case(case, tmp_path):
 
 @pytest.mark.parametrize("case", CASES["histories"], ids=lambda case: case["id"])
 def test_frozen_history(case, tmp_path):
-    rows = history_rows(HISTORIES[case["history"]], case.get("cabin") == "original")
+    rows = history_rows(HISTORIES[case["history"]], case.get("cabin") == "current")
     verdicts = run(tmp_path, rows, case.get("uncovered", ()))
     assert grouped(verdicts, "fail") == case["fails"]
     assert grouped(verdicts, "unchecked") == case.get("unchecked", [])
@@ -216,7 +218,7 @@ def test_every_formula_has_both_kinds_of_case():
     for formula, rules in formulas.items():
         assert any(set(rules) & set(case["fails"]) for case in CASES["cases"] if case["formula"] == formula), formula
     kinds = Counter(case.get("gap") for case in [*CASES["cases"], *CASES["histories"]])
-    assert set(kinds) == {None, "formula-weaker", "formula-stricter", "helper-exit-code", "helper-false-pass", "per-call-unknown", "open-question"}
+    assert set(kinds) == {None, "formula-weaker", "formula-stricter", "helper-exit-code", "helper-false-pass", "reading-not-chosen", "per-call-unknown", "open-question"}
 
 
 def test_registered_rules_map_to_the_printed_formulas():

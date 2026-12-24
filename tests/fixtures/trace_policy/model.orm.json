@@ -136,6 +136,24 @@
    ]
   },
   {
+   "id": "booked_cabin",
+   "reading": "booked cabin {Text} {Text} {Text}",
+   "roles": [
+    {
+     "role_name": "trace",
+     "object_type": "text"
+    },
+    {
+     "role_name": "reservation",
+     "object_type": "text"
+    },
+    {
+     "role_name": "cabin",
+     "object_type": "text"
+    }
+   ]
+  },
+  {
    "id": "flight_in",
    "reading": "flight in {Text} {Text} {Text}",
    "roles": [
@@ -3453,10 +3471,17 @@
    "consequent": {
     "any_of": [
      {
-      "comparison": {
-       "left": "$cab",
-       "operator": "=",
-       "right": "business"
+      "exists": {
+       "atoms": [
+        {
+         "fact_type": "booked_cabin",
+         "bind": {
+          "trace": "$t",
+          "reservation": "$r",
+          "cabin": "business"
+         }
+        }
+       ]
       }
      },
      {

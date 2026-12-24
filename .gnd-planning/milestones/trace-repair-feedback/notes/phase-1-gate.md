@@ -2,7 +2,7 @@
 
 December 23, 2026. Authority: the owner's `auto=true` for this milestone ([intake](auto-intake.md)). No spec review was selected. The implementability sweep found no requirement that cannot be met: T1 uses `tests/fixtures/trace_policy/cases.json`, T2 and T3 use `tests/fixtures/v62-phase2`, and T8 uses the session builders in `tests/test_rf1_session_pins.py`.
 
-Component admission exited 2 (`ambiguous_scope`) and was not passed. The token-capture check has not passed yet; it runs again in the next prompt, before any code.
+Component admission exited 2 (`ambiguous_scope`) and was not passed. The token-capture check for phase 1 exited 0 after the gate was committed at 89357975 and before any code was written.
 
 Delegated (auto=true) approved the spec on these bytes.
 

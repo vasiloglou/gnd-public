@@ -586,18 +586,18 @@ def _bound(root: Path, relative: str) -> dict[str, Any]:
             "sha256": hashlib.sha256(data).hexdigest(), "size_bytes": len(data)}
 
 
-def test_session_keeps_a_denied_walk_and_replays_the_accepted_retry(tmp_path: Path) -> None:
-    from gnd.exp.session_contract import DataDrivenContract
-    from gnd.exp.session_replay import reconstruct
-    from gnd.exp.session_store import SessionStore
-
+def _walk_session(tmp_path: Path, variant: str = "control") -> tuple[Path, Path, dict, Path]:
+    """An experiment whose fake agent first leaves out the approval and then supplies it."""
     experiment = "EXP-920-trace-walk"
     assert run_main(["exp", "init", experiment, "--out", str(tmp_path), "--kind", "data-driven",
                      "--question", "Q1=Is a denied walk retained?"]).returncode == 0
     root, agent = tmp_path / experiment, tmp_path / "agent"
     for directory in (root / "input", root / "candidate", agent):
         directory.mkdir()
-    (root / "model.orm.yaml").write_bytes((SESSION / "model.orm.yaml").read_bytes())
+    if variant == "control":
+        (root / "model.orm.yaml").write_bytes((SESSION / "model.orm.yaml").read_bytes())
+    else:
+        _write(root / "model.orm.yaml", _probe(YAML(typ="safe").load(SESSION / "model.orm.yaml"), variant))
     (root / "input/pre.pop.yaml").write_bytes((SESSION / "input/pre.pop.yaml").read_bytes())
     accepted = _read(SESSION / "candidate/steps.json")
     # The first proposal submits without the approval that the walk floor requires.
@@ -617,6 +617,15 @@ def test_session_keeps_a_denied_walk_and_replays_the_accepted_retry(tmp_path: Pa
         "schema_version": 1, "policy_id": "walk-agent", "kind": "command", "executable": sys.executable,
         "argv": [str(agent / "agent.py")], "version_argv": [str(agent / "agent.py"), "--version"],
         "prompt_transport": "stdin", "environment_allowlist": sorted({"PATH", "HOME"} & set(os.environ))})
+    return root, policy, accepted, agent
+
+
+def test_session_keeps_a_denied_walk_and_replays_the_accepted_retry(tmp_path: Path) -> None:
+    from gnd.exp.session_contract import DataDrivenContract, SessionContractError
+    from gnd.exp.session_replay import reconstruct
+    from gnd.exp.session_store import SessionStore
+
+    root, policy, _, agent = _walk_session(tmp_path)
     ran = run_main(["exp", "run", str(root), "--adapter-policy", str(policy)])
     assert ran.returncode == 0, (ran.stdout + ran.stderr).decode()
 
@@ -631,6 +640,16 @@ def test_session_keeps_a_denied_walk_and_replays_the_accepted_retry(tmp_path: Pa
     contract = DataDrivenContract.model_validate_json((root / "session.contract.json").read_bytes())
     state = reconstruct(SessionStore(run, run_id=run.name), contract, allow_terminal=True)
     assert state.next_attempt_index == 3
+
+    # Replay binds the model by digest, so a changed model is refused before its rules are read.
+    model = root / "model.orm.yaml"
+    original = model.read_bytes()
+    _write(model, _probe(YAML(typ="safe").load(original), "A"))
+    with pytest.raises(SessionContractError, match="integrity") as refused:
+        reconstruct(SessionStore(run, run_id=run.name), contract, allow_terminal=True)
+    assert "trace_rules" not in str(refused.value)
+    model.write_bytes(original)
+
     denied = run / "attempts/0001/candidate/steps.json"
     denied.write_bytes((agent / "attempt-2.json").read_bytes())
     with pytest.raises(ValueError):
@@ -723,7 +742,7 @@ def test_every_excluded_consumer_and_gap_has_a_pending_expectation() -> None:
     assert [row["gap"] for row in pending["gaps"]] == ["G1", "G2", "G3", "G4", "G5", "G6"]
     for row in pending["refusals"] + pending["gaps"]:
         assert row["status"] == "pending"
-        assert row["owner"]
+        assert row["owner"] in ("trace-audit", "runtime-monitor", "trace-repair-feedback")
         assert re.fullmatch(r"tests/test_\w+\.py::test_\w+(\[[\w-]+\])?", row["target_test"])
     assert all(row["names_the_rule"] is True for row in pending["refusals"])
 
@@ -746,3 +765,69 @@ def test_pyrel_export_of_an_unattended_model_does_refuse(tmp_path: Path) -> None
                         "--out", str(tmp_path / "out.py")])
     assert refused.returncode == 3
     assert b"trace_rules" in refused.stdout + refused.stderr
+
+
+@pytest.mark.parametrize("variant", ["A", "B"])
+def test_exp_run_refuses_an_unknown_rule_before_any_agent_starts(variant: str, tmp_path: Path) -> None:
+    root, policy, _, agent = _walk_session(tmp_path, variant)
+    ran = run_main(["exp", "run", str(root), "--adapter-policy", str(policy)])
+    assert ran.returncode == 3
+    assert b"trace_rules" in ran.stdout + ran.stderr
+    assert not (agent / "attempts").exists()
+
+
+@pytest.mark.parametrize("variant", ["control", "A", "B"])
+def test_evolve_preview_on_an_unknown_rule(variant: str, tmp_path: Path) -> None:
+    """Adding an operation is allowed. On a model with an unknown rule the preview is refused."""
+    import test_model_v2 as v2
+
+    from gnd.evolve import ElementLocator, EvolutionOperation, EvolutionOperationKind
+
+    document = json.loads(json.dumps(v2._operations_doc(), default=str))
+    before = json.dumps(_probe(document, variant))
+    candidate = _probe(document, variant)
+    candidate["operations"].append(copy.deepcopy(v2.NEW_OPERATION))
+    proposal, _ = v2._proposal(before, candidate, (EvolutionOperation(
+        operation_id="add", kind=EvolutionOperationKind.ADD, before=None, after=copy.deepcopy(v2.NEW_OPERATION),
+        locator=ElementLocator(collection="operations", element_id="close_work_item")),))
+    (tmp_path / "records").mkdir()
+    (tmp_path / "model.orm.yaml").write_text(before, encoding="utf-8")
+    _write(tmp_path / "proposal.json", proposal.model_dump(mode="json"))
+    result = run_main(["evolve", "preview", str(tmp_path / "model.orm.yaml"), str(tmp_path / "proposal.json"),
+                       "--workspace", str(tmp_path), "--records", str(tmp_path / "records"),
+                       "--out", str(tmp_path / "preview.json")])
+    printed = (result.stdout + result.stderr).decode()
+    assert (result.returncode == 0) is (variant == "control"), printed
+    assert (tmp_path / "preview.json").exists() is (variant == "control")
+    assert ("trace_rules" in printed) is (variant != "control"), printed
+
+
+@pytest.mark.parametrize("variant", ["control", "A", "B"])
+def test_coverage_with_an_accepted_walk_report_on_an_unknown_rule(variant: str, tmp_path: Path) -> None:
+    """Run with a version 3 report, which coverage accepts, so the refusal is about the rule."""
+    folder = FIXTURES / "coverage/refused"
+    document = json.loads(json.dumps(YAML(typ="safe").load(folder / "v2_worked_example.orm.yaml"), default=str))
+    model = _write(tmp_path / "model.orm.json", _probe(document, variant))
+    result = run_main(["coverage", str(model), "--transition", str(folder / "evidence/transition-refused.json")])
+    assert result.returncode == (0 if variant == "control" else 3), result.stdout
+    assert (b"trace_rules" in result.stdout) is (variant != "control")
+
+
+def test_receipts_and_sessions_take_only_a_loaded_model() -> None:
+    """They cannot be handed a document, so an unknown rule never reaches them."""
+    document, _ = _base("expense")
+    _, pre = _expense()
+    with pytest.raises(TypeError):
+        api.check_with_receipt(_probe(document, "A"), pre)
+    with pytest.raises((TypeError, AttributeError)):
+        api.EvaluationSession(_probe(document, "A")).transition(pre, _read(WALK / "steps.json"))
+
+
+def test_an_exported_program_does_not_notice_a_newer_model(tmp_path: Path) -> None:
+    """The guide tells readers to replace old exports: the program holds its own model and asks for no other."""
+    result, out = _run_row("export-pyrel", "control", tmp_path)
+    assert result.returncode == 0
+    usage = run_process([sys.executable, "-I", str(out), "--help"]).stdout.decode()
+    assert "population" in usage
+    assert "--model" not in usage
+    assert "digest" not in usage

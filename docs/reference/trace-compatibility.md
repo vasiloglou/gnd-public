@@ -96,7 +96,7 @@ inside an operation. "Refused" means exit 3.
 | `gnd verbalize population`, `gnd why-not`, `gnd verify`, `gnd synth` | Ignore operations without saying so | Refused |
 | `gnd diff` | Does not report a changed operation | Refused |
 | `gnd compose` | Works on facts only | Refused |
-| `gnd evolve` | Adds operations; refuses to change one (exit 18) | Not tested |
+| `gnd evolve` | Adds operations; refuses to change one (exit 18) | Refused |
 | `gnd extract`, `gnd codegen` | List operations and parameters; leave out their preconditions and effects without saying so | Refused |
 | `gnd conformance` | Reports "no drift" for a project that has no operation rules | Refused |
 | `gnd export pyrel` | Carries the operations and never uses them | **Accepted, exit 0** |
@@ -107,7 +107,7 @@ inside an operation. "Refused" means exit 3.
 | `gnd export ossie` | Leaves operations out; the loss report says so | Refused |
 | `gnd export ilp` | Leaves operations out without saying so | Refused |
 | `check_operations_result` | Judges on Python; refuses on DuckDB and Soufflé; PyRel needs its own setup and was not tested here | Refused |
-| `gnd exp run` | Keeps a rejected walk and an accepted retry; replays them offline | Not tested |
+| `gnd exp run` | Keeps a rejected walk and an accepted retry; replays them offline | Refused |
 
 The Lean, Soufflé and PyRel engines were not run for this table. It describes
 what GND writes for them.
@@ -159,14 +159,19 @@ until it supports them. This is a plan and can change.
 
 ### Upgrade
 
-1. Run `gnd validate` and your checks on the current version. Keep the reports.
+1. Run `gnd validate` and your checks on the current version. Keep the reports,
+   and a copy of the model, population and walk files and generated projects.
 2. Upgrade GND. Models and walks without trace rules need no change.
 3. Run the same checks again and compare the reports.
 4. Read which commands the release notes list as supporting trace rules.
 5. Add trace rules to one model and run `gnd validate`.
 6. Make everything that depends on the model again: walk files, generated
-   projects and exports. Old files are refused because the model changed, which
-   tells you nothing about trace rules.
+   projects and exports.
+     - `gnd check` refuses an old walk file and `gnd conformance` reports drift for
+       an old project. Both only say that the model changed. They tell you nothing
+       about trace rules.
+     - **An exported program does not notice.** It holds its own copy of the old
+       model and keeps running with the old rules. Delete it.
 7. Run every GND command your project uses on the new files. Each command that is
    not on the list must refuse, and its message must name the trace rule.
 8. **Stop if such a command succeeds, or refuses for another reason.** Do not use
@@ -180,10 +185,11 @@ until it supports them. This is a plan and can change.
 1. Remove the trace rules from the model, or restore the version without them.
 2. Install the earlier GND version.
 3. Run `gnd validate`. If you missed a trace rule, it refuses the model.
-4. Run your walk checks again with the walk files from before the upgrade, and
+4. Run your walk checks again with the walk files you kept in step 1, and
    compare the reports with the ones you kept. `gnd validate` does not look at
    walks, so it cannot tell you that a walk belongs to another model version.
-5. Export again anything you exported while the trace rules were in the model.
+5. Restore the generated projects you kept, and export again anything you
+   exported while the trace rules were in the model.
    Do not rely on `gnd export pyrel` to notice a leftover rule.
 
 Walks, reports and session evidence made without trace rules stay valid in both

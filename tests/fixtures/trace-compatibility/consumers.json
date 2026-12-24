@@ -190,7 +190,7 @@
   [
    "`gnd evolve`",
    "Adds operations; refuses to change one (exit 18)",
-   "Not tested"
+   "Refused"
   ],
   [
    "`gnd extract`, `gnd codegen`",
@@ -245,7 +245,7 @@
   [
    "`gnd exp run`",
    "Keeps a rejected walk and an accepted retry; replays them offline",
-   "Not tested"
+   "Refused"
   ]
  ],
  "consumers": [

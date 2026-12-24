@@ -1,6 +1,6 @@
 # Findings ledger: phase-2-r1
 
-One reviewer, Codex, fresh session. Links to this machine's folders were shortened in `review.md`; nothing else was edited. The reviewer labelled the nine cases before reading the vectors, and **all nine verdicts agree**. For K9 it points at the missing result (e1) and names e2 as the affected event; the vector lists both.
+One reviewer, Codex, fresh session. Links to this machine's folders became plain repository paths in `review.md`; nothing else was edited. The reviewer labelled the nine cases before reading the vectors, and **all nine verdicts agree**. For K9 it points at the missing result (e1) and names e2 as the affected event; the vector lists both.
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|

@@ -30,7 +30,7 @@ Consequently, phase 2 can pass while a required future consumer refusal has no a
 
 ### F2 — High · The upgrade instructions omit the required refusal gate
 
-[trace-compatibility.md:136](docs/reference/trace-compatibility.md:136), `notes/phase-2-spec.md:78`
+`docs/reference/trace-compatibility.md:136`, `notes/phase-2-spec.md:78`
 
 The approved upgrade order requires explicit consumer refusals before the schema begins accepting trace rules, with G1 addressed before that change.
 
@@ -40,7 +40,7 @@ Once validation accepts trace rules, the existing PyRel workaround can succeed w
 
 ### F3 — High · The required runnable missing-check example is absent
 
-[trace-compatibility.md:90](docs/reference/trace-compatibility.md:90), `notes/phase-2-spec.md:98`
+`docs/reference/trace-compatibility.md:90`, `notes/phase-2-spec.md:98`
 
 The approved example demonstrates a plan rejected because a prerequisite check is missing. The delivered example demonstrates rejection of an unknown schema key.
 
@@ -50,7 +50,7 @@ The tutorial therefore cannot demonstrate the advertised order-rule workaround o
 
 ### F4 — Medium · The public PyRel exception is too broad
 
-[trace-compatibility.md:77](docs/reference/trace-compatibility.md:77), `src/gnd/export/emit.py:29–42`
+`docs/reference/trace-compatibility.md:77`, `src/gnd/export/emit.py:29–42`
 
 Plain PyRel uses the shared model loader for include roots and unattended models. The documented acceptance of unknown keys applies to the ordinary model used in the compatibility probe.
 
@@ -60,7 +60,7 @@ This counterexample was established by source inspection.
 
 ### F5 — High · Future expectation checks accept contradictory evidence
 
-[test_trace_vectors.py:65](tests/test_trace_vectors.py:65)
+`tests/test_trace_vectors.py:65`
 
 I evaluated the actual assertion function with these in-memory mutations.
 
@@ -78,7 +78,7 @@ The committed verdicts agree with my independent labels. Their regression checks
 
 ### F6 — Medium · Successful walks can disappear from reports without failing the vector test
 
-[test_trace_vectors.py:46](tests/test_trace_vectors.py:46)
+`tests/test_trace_vectors.py:46`
 
 I supplied both CLI and Python substitutes returning a successful report with an empty step list:
 
@@ -92,7 +92,7 @@ The test checks only non-passing findings, issues and exit status. A regression 
 
 ### F7 — High · The public matrix test checks only the unknown-rule column
 
-[test_trace_tool_compatibility.py:633](tests/test_trace_tool_compatibility.py:633)
+`tests/test_trace_tool_compatibility.py:633`
 
 I evaluated the actual test against modified Markdown.
 
@@ -106,7 +106,7 @@ The test leaves the current-behaviour column unchecked, silently overwrites dupl
 
 ### F8 — Medium · The extract/codegen repair introduces a second reading renderer
 
-[test_trace_tool_compatibility.py:163](tests/test_trace_tool_compatibility.py:163), `src/gnd/vocabulary.py:20`
+`tests/test_trace_tool_compatibility.py:163`, `src/gnd/vocabulary.py:20`
 
 I compared the new `_operation_list` matcher with the existing reading renderer.
 
@@ -118,7 +118,7 @@ Both inputs produce false test failures against correctly rendered output. This 
 
 ### F9 — Medium · Compact JSON still defeats the silence check
 
-[test_trace_tool_compatibility.py:154](tests/test_trace_tool_compatibility.py:154)
+`tests/test_trace_tool_compatibility.py:154`
 
 I supplied this valid JSON artifact to the ILP control predicate:
 
@@ -132,7 +132,7 @@ The matcher requires a literal space after the colon. This reproduces the second
 
 ### F10 — Medium · The verbalization checks still accept missing readings
 
-[test_trace_tool_compatibility.py:156](tests/test_trace_tool_compatibility.py:156)
+`tests/test_trace_tool_compatibility.py:156`
 
 I supplied all thirteen operation headers and the six expected quotes, with the readings, parameters and obligations removed.
 
@@ -154,7 +154,7 @@ The previously reported quoted-value cases are repaired. Normalization of struct
 
 ### F12 — Medium · The generated-program test proves only an incomplete invocation
 
-[test_trace_tool_compatibility.py:251](tests/test_trace_tool_compatibility.py:251)
+`tests/test_trace_tool_compatibility.py:251`
 
 I retained the expected operation constants and supplied a process result from a substitute that always prints the expected usage message and returns 64.
 

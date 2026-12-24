@@ -4,18 +4,18 @@ One reviewer, Codex, fresh session. Links to this machine's folders were shorten
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | No pending refusal expectation per gap or excluded consumer | yes | blocking | open | | Plan C2 asks for it |
-| F2 | Upgrade steps lack a stop condition; rollback does not repeat walk checks | yes | blocking | open | | |
-| F3 | No runnable example of a missing earlier step | yes | blocking | open | | |
-| F4 | The PyRel exception does not apply to include roots | yes | hardening | open | | |
-| F5 | Future expectations are not bound to their events | yes | hardening | open | | |
-| F6 | A report without steps passes | yes | hardening | open | | |
-| F7 | The public table is checked in one column only | yes | blocking | open | | Spec T7 |
-| F8 | The test has its own reading renderer | yes | hardening | open | | |
-| F9 | Compact JSON defeats the silence check | yes | hardening | open | | |
-| F10 | Verbalization check accepts missing readings | yes | hardening | open | | |
-| F11 | Structured bindings are not masked | yes | hardening | open | | No such value is in the samples today |
-| F12 | The rules program check proves a usage message only | yes | hardening | open | | |
+| F1 | No pending refusal expectation per gap or excluded consumer | yes | blocking | fixed | c53f7f4a | Plan C2 asks for it |
+| F2 | Upgrade steps lack a stop condition; rollback does not repeat walk checks | yes | blocking | fixed | c53f7f4a | |
+| F3 | No runnable example of a missing earlier step | yes | blocking | fixed | c53f7f4a | |
+| F4 | The PyRel exception does not apply to include roots | yes | hardening | fixed | c53f7f4a | |
+| F5 | Future expectations are not bound to their events | yes | hardening | fixed | c53f7f4a | |
+| F6 | A report without steps passes | yes | hardening | fixed | c53f7f4a | |
+| F7 | The public table is checked in one column only | yes | blocking | fixed | c53f7f4a | Spec T7 |
+| F8 | The test has its own reading renderer | yes | hardening | fixed | c53f7f4a | |
+| F9 | Compact JSON defeats the silence check | yes | hardening | fixed | c53f7f4a | |
+| F10 | Verbalization check accepts missing readings | yes | hardening | fixed | c53f7f4a | |
+| F11 | Structured bindings are not masked | yes | hardening | fixed | c53f7f4a | No such value is in the samples today |
+| F12 | The rules program check proves a usage message only | yes | hardening | fixed | c53f7f4a | |
 
 | Round | Findings | Blocking | Caused by a previous repair |
 |---|---|---|---|

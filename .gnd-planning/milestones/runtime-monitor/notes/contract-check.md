@@ -28,6 +28,10 @@ December 23, 2026 · [pinned copy](inputs/trace-interface-r4.md) of `trace-inter
 | Trace rules cannot count, or offer alternatives | Phase 1 runs the policy rows it can express and lists the others as unsupported |
 | The refusal in `gnd exp run` ships with milestone 21 | R1 is a test and documentation |
 
+## Seen in milestone 21's branch
+
+December 23, 2026, in a scratch copy, not a promise of its contract. The contract is now r6; r5 and r6 change reasons and no verdict. Part 1a stays on the pinned r4. `TraceModel.trace_rules` is a public property there and gives each rule's `id`, `type` and `modality`. That would answer request 2 and half of request 1. **Still missing: each operation's `id` and whether it declares effects or preconditions.**
+
 ## Open requests
 
 **1. A public list of rules and operations.** Found by the plan panel. The gate must know which trace rules exist to notice that a report misses one, and which operations declare effects to refuse a false `read_only` entry. Contract r4 keeps the model inside `TraceModel` private. Requested: read-only access to each trace rule's `id`, `type` and `modality`, and each operation's `id` and whether it declares effects or preconditions. Part 1b cannot start without it. It would also settle request 2.

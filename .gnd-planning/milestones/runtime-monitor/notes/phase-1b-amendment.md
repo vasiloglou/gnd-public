@@ -7,13 +7,13 @@ December 23, 2026 · Changes [spec r6](phase-1-spec.md) for part 1b. Where the t
 | Point | Spec r6 | Now |
 |---|---|---|
 | Contract | r4 | [r7](inputs/trace-interface-r7.md), SHA-256 `6c69d7e1…3770680e`. The reason codes that the gate reads are the same. `trace:session-aborted` and `trace:budget-exhausted` occur only after a session has ended, when the gate judges no call |
-| Place of the connection | A private class in `gate.py` | `src/gnd/gate_checker.py`, so that `gate.py` does not grow. It shrank from 841 to 803 lines |
+| Place of the connection | A private class in `gate.py` | `src/gnd/gate_checker.py`, so that `gate.py` does not grow. It shrank from 841 to 804 lines |
 | Digest of the starting facts | In the exported log | In journal entry 0 only. The log's `pre_digest` names the bytes of a file, and the evaluator refuses it for facts that are already loaded. Consequence: a log alone does not prove which facts it started from |
 | `max_work` | Always passed | `api.transition` does not accept it. For a proposed call the trace rules run once alone with the limit; above it the answer is `undecided`. State checks have no work limit. They are bounded by `max_calls`, `max_facts` and the deadline |
 | Name of the policy in the log | Model name | The model's ID. Models have no name |
 | A refusal with several causes | The first is named | Uncovered starting facts are named first, because the host can repair those |
 
-| Default limits | "Set from the first measurement" | 100 calls, 1,000 starting facts, a deadline of 10 s, `max_work` 1,000,000. Before: 200, 5,000, 5 s |
+| Default limits | "Set from the first measurement" | 100 calls, 1,000 starting facts, a deadline of 30 s, `max_work` 1,000,000. Before: 200, 5,000, 5 s |
 
 The measurement: one check costs about 4.5 ms for each call in the history plus 0.036 ms for each call and starting fact. The old limits together would need about 37 s.
 
@@ -26,7 +26,7 @@ The measurement: one check costs about 4.5 ms for each call in the history plus 
 | 200 | 1,019 | 7.4 |
 | 35 | 5,018 | 6.5 |
 
-One Mac, best of three runs, made-up histories. Almost all of it is the replay of the state checks. The trace rules alone need 0.02 s and 105 units of `max_work` for 100 calls. A dispatched call is checked twice: before it runs and when its result is recorded.
+One Mac, best of three runs, made-up histories. While other work kept the machine busy, the same check at both limits took 7 s and once more than 10 s. A first choice of 10 s for the deadline therefore failed its own test once; the gate answered `undecided`. The deadline is compared after the check and cuts nothing short. Almost all of it is the replay of the state checks. The trace rules alone need 0.02 s and 105 units of `max_work` for 100 calls. A dispatched call is checked twice: before it runs and when its result is recorded.
 
 **Not settled here.** The 650-line limit of section 10 is exceeded and waits for the owner. So does the independent review. This amendment approves neither.
 

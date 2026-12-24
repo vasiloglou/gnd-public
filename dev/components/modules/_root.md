@@ -806,17 +806,17 @@ Ask GND before each tool call, and run the tool only on a clear yes.
 | `GateError` | class(Exception) | 35 | The host asked for something the gate refuses. ``cause`` is one word or a rule ID. |
 | `ToolRefused` | class(Exception) | 43 | Raise this in a tool to say: nothing happened, and nothing will happen later. |
 | `GateSettings` | class | 51 | What the host program states about its tools, and the limits of a check. |
-| `Permit` | class | 95 | Permission for one call, once. Only ``Gate.preview`` makes one that works. |
-| `Decision` | class(_NoTruthValue) | 114 | The answer to one proposed call. It names rules, calls and fields, never values. |
-| `Outcome` | class(_NoTruthValue) | 130 | What ``dispatch`` did. ``started`` says whether the tool ran. |
-| `Gate` | class | 494 | One session. Open it with ``Gate.open``; several objects and processes may share a folder. |
-| `Gate.open(cls, folder, policy, population, *, session, settings) -> Gate` | method | 505 | Start a session, or continue one with the same model, facts and settings. |
-| `Gate.preview(self, call) -> Decision` | method | 566 | Judge one call ``{call_id, op, bindings}``. Changes nothing in the history. |
-| `Gate.dispatch(self, permit, call, tool) -> Outcome` | method | 643 | Use the permit: write the call down, run ``tool(bindings)`` once, record the outcome. |
-| `Gate.recover(self, call_id, *, source) -> None` | method | 729 | Record ``unknown`` for a call that a crash left open. This does not settle it. |
-| `Gate.reconcile(self, call_id, outcome, result, *, source) -> None` | method | 737 | Settle an unknown outcome, once. ``source`` says how the host knows. |
-| `Gate.finish(self, status) -> dict[str, Any]` | method | 761 | End the session and report what was broken or left open. |
-| `Gate.log(self) -> dict[str, Any]` | method | 799 | The history as a call log for ``gnd check``. |
+| `Permit` | class | 96 | Permission for one call, once. Only ``Gate.preview`` makes one that works. |
+| `Decision` | class(_NoTruthValue) | 115 | The answer to one proposed call. It names rules, calls and fields, never values. |
+| `Outcome` | class(_NoTruthValue) | 131 | What ``dispatch`` did. ``started`` says whether the tool ran. |
+| `Gate` | class | 495 | One session. Open it with ``Gate.open``; several objects and processes may share a folder. |
+| `Gate.open(cls, folder, policy, population, *, session, settings) -> Gate` | method | 506 | Start a session, or continue one with the same model, facts and settings. |
+| `Gate.preview(self, call) -> Decision` | method | 567 | Judge one call ``{call_id, op, bindings}``. Changes nothing in the history. |
+| `Gate.dispatch(self, permit, call, tool) -> Outcome` | method | 644 | Use the permit: write the call down, run ``tool(bindings)`` once, record the outcome. |
+| `Gate.recover(self, call_id, *, source) -> None` | method | 730 | Record ``unknown`` for a call that a crash left open. This does not settle it. |
+| `Gate.reconcile(self, call_id, outcome, result, *, source) -> None` | method | 738 | Settle an unknown outcome, once. ``source`` says how the host knows. |
+| `Gate.finish(self, status) -> dict[str, Any]` | method | 762 | End the session and report what was broken or left open. |
+| `Gate.log(self) -> dict[str, Any]` | method | 800 | The history as a call log for ``gnd check``. |
 
 ## gnd.gate_checker — `src/gnd/gate_checker.py`
 Components: agent.tool_gate

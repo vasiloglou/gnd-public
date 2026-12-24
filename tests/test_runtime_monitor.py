@@ -273,3 +273,13 @@ def test_recorded_session(simulations, tmp_path, row):
               for op, answer in found if op in gate_airline.WRITES]
     assert writes == row["writes"]
     assert {answer.decision for op, answer in found if op not in gate_airline.WRITES} <= {"allow"}
+
+
+def test_the_work_limit_reaches_the_real_checker(tmp_path):
+    policy, facts = gate_model.load(tmp_path / "files", *gate_model.documents())
+    opened = gate.Gate.open(tmp_path / "S1", policy, facts, session="S1", settings=gate.GateSettings(max_work=1))
+    call = {"call_id": "c1", "op": "check_no_flown", "bindings": {"reservation": "R01"}}
+    decision = opened.preview(call)
+    assert opened.dispatch(decision.permit, call, lambda _call: {"flight": "F01", "flown": False}).recorded
+    answer = opened.preview({"call_id": "c2", "op": "cancel_reservation", "bindings": {"reservation": "R01"}})
+    assert (answer.decision, answer.reason, answer.cause) == ("undecided", "check-failed", "work-limit")

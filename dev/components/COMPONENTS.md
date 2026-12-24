@@ -4303,6 +4303,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - witness projection: check.snapshot_decision, semantics.phase1_slice
 - witness view: cli.witness_command, subsystem.witness, witness.command
 - work budget: discover.service, synth.guarded, witness.why_not
+- work limit: agent.tool_gate, check.compiled_obligations
 - yaml depth cap: model.population_loading, model.validation
 <!-- verbs:end -->
 
@@ -4384,7 +4385,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### agent.tool_gate
 - does: Ask the trace checker before each agent tool call, run an allowed tool once and keep the calls of a session in a write-ahead journal.
-- verbs: gate a tool call, runtime gate, runtime monitor, preview a call, dispatch once, permit, single use, block a call, undecided, session journal, reconcile an unknown outcome, recover after a crash, finish a session
+- verbs: gate a tool call, runtime gate, runtime monitor, preview a call, dispatch once, permit, single use, block a call, undecided, session journal, reconcile an unknown outcome, recover after a crash, finish a session, Rule, Operation, WorkLimit, work limit
 - in: a policy model, starting facts, host settings and one proposed call at a time
 - out: allow, block or undecided with rule names; the outcome of a dispatched call; the history as a call log
 - status: experimental

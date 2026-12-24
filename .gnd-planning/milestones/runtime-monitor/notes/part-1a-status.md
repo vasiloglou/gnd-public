@@ -40,6 +40,8 @@ December 23, 2026 · Not a phase record. C1 and C2a are open. The gate is not sh
 
 In a scratch copy of milestone 21's branch, the gate's reader understood five real state reports: an allowed cancellation, a read, a repeated cancellation (`only_booked` fails), and both after an unsettled write. That copy refuses trace rules ("does not evaluate trace rules yet"), so that half has never met a real report.
 
+Continued in [part 1b status](part-1b-status.md).
+
 ## Next step
 
 The owner's answers on review and size. Then repairs. Part 1b starts when milestone 21's evaluator is on this branch. Contract r7 answers both requests: [contract check](contract-check.md).

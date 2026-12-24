@@ -53,7 +53,8 @@ class GateSettings:
 
     ``read_only`` names tools that change nothing. ``audit_after`` maps a rule to
     the read-only tools that may run before that rule can be judged. The time of a
-    check grows with calls times facts: about 4 seconds at both default limits.
+    check grows with calls times facts: 4 seconds at both default limits, and more
+    than 10 on a busy machine.
     """
 
     read_only: frozenset[str] = frozenset()
@@ -61,7 +62,7 @@ class GateSettings:
     max_work: int = 1_000_000
     max_calls: int = 100
     max_facts: int = 1_000
-    check_deadline: float = 10.0
+    check_deadline: float = 30.0
 
     def __post_init__(self) -> None:
         def names(value: Any, what: str) -> frozenset[str]:

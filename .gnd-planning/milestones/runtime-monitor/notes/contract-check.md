@@ -40,7 +40,18 @@ December 23, 2026 · Read at dad6e4f7 on `claude/trace-audit-393092` (`trace-int
 | No verdict changed since r4. r5 and r6 fix the choice of reasons | 1b compares the gate's list of reasons with r7, and pins r7, before any code |
 | No list of snapshot rules and change rules | Not requested. The gate notices a snapshot rule that disappears between two states of one report. It cannot notice one that is missing from the whole report, or a missing change rule. This is a known limit, like a precondition that holds |
 
-Part 1b now waits only for the evaluator, milestone 21's phase 2, which has not started.
+## A first look with the real evaluator
+
+December 23, 2026 · In a scratch copy of milestone 21 at 114ce5b9, with a throwaway connection to the unchanged `gate.py`. This is not part 1b and shows no criterion. Milestone 21 says its evaluator is not reviewed yet and a verdict may still change.
+
+The reader understood nine trace-rule reports. Ten small sessions gave the decisions of the plan: no check, a flown flight, a missing field, a flight moved after the check, a timeout that is later settled, a rule about the call's own result with and without `audit_after`, an open duty, and two sets of incomplete starting facts. No tool ran without `allow`.
+
+Two points to settle before 1b:
+
+1. **`api.transition` does not take `max_work`.** The contract gives it only to `check_trace` and `TraceSession`. Our spec says that it is always passed. Until that changes, the default of 1,000,000 applies and the `max_work` setting has no effect. Requested from milestone 21: accept it in `api.transition`.
+2. **Uncovered status facts.** When the operation with the precondition also changes the uncovered fact, the refusal was `transition:frame-coverage`, not `trace:precondition-inputs-uncovered`. The gate answers `undecided` / `check-failed`; the scenario `precondition_facts_not_covered` expects `undecided` / `missing-evidence`. Both stop the call. The label or the gate's list of coverage refusals needs a written decision in the 1b amendment.
+
+Part 1b waits for the coordinating session to bring the evaluator to this branch, and for the owner's answers on review and size.
 
 ## Requests, both answered in r7
 

@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "run_sha256": "af28db82b8ece42f39f6a584dfd05860ad56861b151a5d852a829cefe9244817",
+  "summary": "Three valid reviews, all revise. Thirteen concerns, eleven distinct. Gemini cannot run on this account, Kimi failed and GLM timed out. The owner's bar of three is met.",
+  "agreed_concerns": [
+    {
+      "group_id": "G1",
+      "severity": "high",
+      "title": "A partial history can pass a rule falsely",
+      "summary": "A missing invalidating call would turn unknown evidence into a pass.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "partial-history-false-pass"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "partial-history-witness"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "group_id": "G2",
+      "severity": "high",
+      "title": "Pending work can exit 0",
+      "summary": "An ended, open or crashed session with undecided work is reported as compliant.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ended-session-pending-exit-zero"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "open-session-pending-returns-pass"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "overlap-after-trigger-contradiction"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "proposed-longer-log-equality"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "malformed-rule-refusals-unowned"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "settlement-after-end-undefined"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "release-verdict-undefined"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "uncovered-precondition-false-fail"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "inner-report-numbering"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "bundled-validator-accepts-v7"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "pyrel-refusal-external-dependency"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "A partial history gives no pass that a missing call could undo",
+      "action": "State when a witness is full in a partial history and make state facts unknown there.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "partial-history-false-pass"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "partial-history-witness"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "partial-history-false-pass",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "partial-history-witness",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Decide overlap and replay per rule",
+      "action": "Fix each finding at a stated point and make a read that overlaps a write undecided.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "overlap-after-trigger-contradiction"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "overlap-after-trigger-contradiction",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "Limit replay equality to findings fixed at the call",
+      "action": "Rewrite C4.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "proposed-longer-log-equality"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "proposed-longer-log-equality",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "title": "Pending work is not compliant",
+      "action": "Close pending entries at the end and return exit 4 while something is pending.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ended-session-pending-exit-zero"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "open-session-pending-returns-pass"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ended-session-pending-exit-zero",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "open-session-pending-returns-pass",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F5",
+      "rank": 5,
+      "title": "Refuse wrongly written rules by name",
+      "action": "List the rule IDs and test each.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "malformed-rule-refusals-unowned"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "malformed-rule-refusals-unowned",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F6",
+      "rank": 6,
+      "title": "State release, settlement after the end, uncovered preconditions and step numbers",
+      "action": "Add the missing rules to the contract.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "settlement-after-end-undefined"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "release-verdict-undefined"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "uncovered-precondition-false-fail"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "inner-report-numbering"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "settlement-after-end-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "release-verdict-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "uncovered-precondition-false-fail",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "inner-report-numbering",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F7",
+      "rank": 7,
+      "title": "Refuse version 7 in readers that parse the document",
+      "action": "Call the shared refusal in the packaged validator and the PyRel export.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "bundled-validator-accepts-v7"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "pyrel-refusal-external-dependency"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "bundled-validator-accepts-v7",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "pyrel-refusal-external-dependency",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

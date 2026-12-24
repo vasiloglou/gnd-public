@@ -23,10 +23,10 @@ Select an accepted population by repeated checking and native GND inference.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Withheld` | class(Exception) | 53 | The bounded operation could not establish a complete result. |
-| `accepted(model, population) -> tuple[dict, Population \| None]` | function | 493 | Evaluate loaded inputs without publication. The returned view is model-validated. |
-| `accept(model, population, *, view) -> dict` | function | 531 | Report on a population and optionally create a separate checked view. |
-| `run(model, population, *, view)` | function | 558 | Translate failures without disclosing any input values or paths. |
+| `Withheld` | class(Exception) | 58 | The bounded operation could not establish a complete result. |
+| `accepted(model, population) -> tuple[dict, Population \| None]` | function | 498 | Evaluate loaded inputs without publication. The returned view is model-validated. |
+| `accept(model, population, *, view) -> dict` | function | 536 | Report on a population and optionally create a separate checked view. |
+| `run(model, population, *, view)` | function | 563 | Translate failures without disclosing any input values or paths. |
 
 ## gnd.address — `src/gnd/address.py`
 Components: model.address
@@ -123,32 +123,32 @@ Stable in-process access to GND validation and checking reports.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `CheckReceipt` | class | 138 | Proof, held in this process only, that GND checked a population against a model. |
-| `ReceiptRefused` | class(ValueError) | 166 | A checked pre-state receipt cannot be reused for this transition. |
-| `check_with_receipt(model, population, *, unredacted) -> tuple[dict[str, Any], CheckReceipt]` | function | 174 | Return the check payload and an opaque, in-process CheckReceipt. |
-| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 684 | Validate a model path or reuse a loaded model, returning its report. |
-| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 696 | Check one population and return the same payload emitted by the CLI. |
-| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 770 | Count bounded directed paths in explicitly covered asserted graph relations. |
-| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 778 | Check supported constraints against an existing read-only local DuckDB snapshot. |
-| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 786 | Check a snapshot and select bounded derived rows from that execution. |
-| `prepare_derivations(model, population, *, max_input_bytes, backend, backend_runtime)` | function | 808 | Open one private model/population pair for repeated structured queries. |
-| `snapshot_verdict(report) -> dict[str, Any]` | function | 817 | Interpret an existing versioned check report without evaluating a population. |
-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 872 | Read two models and optionally one directory of population documents. |
-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1064 | Public population sentence view; applied redaction is the default. |
-| `compose(model, directory) -> dict[str, Any]` | function | 1092 | Compose a composition directory's sources into one population (CT2). |
-| `verbalize_model(model, *, for_growth) -> str` | function | 1153 | Render the complete model for review, or its canonical growth-prompt inventory. |
-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1175 | Render derived fact types' rules in GND's controlled language. |
-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1218 | Audit a declared post, or compute it when ``post`` is omitted. |
-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1247 | Evaluate saved opinions without obtaining any external judgment. |
-| `EvaluationSession` | class | 1364 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1388 | (no docstring) |
-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1403 | (no docstring) |
-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1411 | (no docstring) |
-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1421 | Validate whole ordered relation replacements between evaluations. |
-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1430 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
-| `EvaluationSession.reset(self) -> None` | method | 1442 | (no docstring) |
-| `EvaluationSession.close(self) -> None` | method | 1445 | (no docstring) |
-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1448 | (no docstring) |
+| `CheckReceipt` | class | 142 | Proof, held in this process only, that GND checked a population against a model. |
+| `ReceiptRefused` | class(ValueError) | 170 | A checked pre-state receipt cannot be reused for this transition. |
+| `check_with_receipt(model, population, *, unredacted) -> tuple[dict[str, Any], CheckReceipt]` | function | 178 | Return the check payload and an opaque, in-process CheckReceipt. |
+| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 706 | Validate a model path or reuse a loaded model, returning its report. |
+| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 720 | Check one population and return the same payload emitted by the CLI. |
+| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 798 | Count bounded directed paths in explicitly covered asserted graph relations. |
+| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 806 | Check supported constraints against an existing read-only local DuckDB snapshot. |
+| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 814 | Check a snapshot and select bounded derived rows from that execution. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend, backend_runtime)` | function | 836 | Open one private model/population pair for repeated structured queries. |
+| `snapshot_verdict(report) -> dict[str, Any]` | function | 845 | Interpret an existing versioned check report without evaluating a population. |
+| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 900 | Read two models and optionally one directory of population documents. |
+| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1094 | Public population sentence view; applied redaction is the default. |
+| `compose(model, directory) -> dict[str, Any]` | function | 1122 | Compose a composition directory's sources into one population (CT2). |
+| `verbalize_model(model, *, for_growth) -> str` | function | 1185 | Render the complete model for review, or its canonical growth-prompt inventory. |
+| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1207 | Render derived fact types' rules in GND's controlled language. |
+| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt, proposed, max_work) -> …` | function | 1252 | Audit a declared post, or compute it when ``post`` is omitted. |
+| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1288 | Evaluate saved opinions without obtaining any external judgment. |
+| `EvaluationSession` | class | 1405 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1429 | (no docstring) |
+| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1444 | (no docstring) |
+| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1452 | (no docstring) |
+| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1462 | Validate whole ordered relation replacements between evaluations. |
+| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1471 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+| `EvaluationSession.reset(self) -> None` | method | 1483 | (no docstring) |
+| `EvaluationSession.close(self) -> None` | method | 1486 | (no docstring) |
+| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1489 | (no docstring) |
 
 ## gnd.applicability — `src/gnd/applicability.py`
 Components: check.applicability
@@ -334,7 +334,7 @@ Shared checking, admission and report orchestration below entry points.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `compare_rule_editions(head_path, population_path, base_path) -> tuple[int, dict[str, Any]]` | function | 993 | Evaluate one captured population under two editions and compare rule findings. |
+| `compare_rule_editions(head_path, population_path, base_path) -> tuple[int, dict[str, Any]]` | function | 995 | Evaluate one captured population under two editions and compare rule findings. |
 
 ## gnd.cli — `src/gnd/cli.py`
 Components: cli.dispatch
@@ -447,9 +447,9 @@ Read-only element coverage over models and previously emitted evidence.
 | `CoverageMissingError` | class(Exception) | 364 | A path explicitly named by the caller does not exist. |
 | `CoveragePathError` | class(Exception) | 368 | A source path crossed a symlink or had a refused file type. |
 | `guard_named_source(path, *, directory) -> None` | function | 389 | Apply existence before the path guard for one argv-named source. |
-| `read_json_document(path, *, kind, payload_version) -> dict[str, Any]` | function | 460 | Read one evidence object, or raise :class:`CoverageInputError`. |
-| `read_evidence_document(path, *, kind, payload_version, census_model_digest, census_model) -> tuple[…` | function | 628 | Read and validate one document as exactly the evidence kind declared. |
-| `build_coverage(model, *, model_path, experiments, check, verify, conformance, transition) -> Covera…` | function | 961 | Build one coverage view by indexing sources, then walking elements once. |
+| `read_json_document(path, *, kind, payload_version) -> dict[str, Any]` | function | 466 | Read one evidence object, or raise :class:`CoverageInputError`. |
+| `read_evidence_document(path, *, kind, payload_version, census_model_digest, census_model) -> tuple[…` | function | 644 | Read and validate one document as exactly the evidence kind declared. |
+| `build_coverage(model, *, model_path, experiments, check, verify, conformance, transition) -> Covera…` | function | 982 | Build one coverage view by indexing sources, then walking elements once. |
 
 ## gnd.datafile — `src/gnd/datafile.py`
 Components: infra.data_file
@@ -659,15 +659,15 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DeonticNote` | class(BaseModel) | 12 | A retained top-level deontic note from the ORM document. |
-| `ElementOrigin` | class | 20 | (no docstring) |
-| `IncludedFile` | class | 28 | (no docstring) |
-| `NestedIncludedFile` | class(IncludedFile) | 39 | (no docstring) |
-| `Model` | class(BaseModel) | 44 | A loaded, validated ORM conceptual model. |
-| `Model.constraint_default_origins(self) -> tuple` | method | 77 | Per-rule source, original address and fields supplied by file-local defaults. |
-| `Model.model_dump(self, *args, **kwargs) -> dict[str, Any]` | method | 102 | (no docstring) |
-| `Model.compiled_obligations(self, operation_id) -> list[dict[str, Any]]` | method | 116 | The compiled and retained obligations of one operation, in order. |
-| `structured_derivation_ids(model) -> tuple[str, ...]` | function | 132 | Ids of fact types whose ``derivation_rule`` is the structured object |
+| `DeonticNote` | class(BaseModel) | 23 | A retained top-level deontic note from the ORM document. |
+| `ElementOrigin` | class | 31 | (no docstring) |
+| `IncludedFile` | class | 39 | (no docstring) |
+| `NestedIncludedFile` | class(IncludedFile) | 50 | (no docstring) |
+| `Model` | class(BaseModel) | 55 | A loaded, validated ORM conceptual model. |
+| `Model.constraint_default_origins(self) -> tuple` | method | 98 | Per-rule source, original address and fields supplied by file-local defaults. |
+| `Model.model_dump(self, *args, **kwargs) -> dict[str, Any]` | method | 123 | (no docstring) |
+| `Model.compiled_obligations(self, operation_id) -> list[dict[str, Any]]` | method | 137 | The compiled and retained obligations of one operation, in order. |
+| `structured_derivation_ids(model) -> tuple[str, ...]` | function | 153 | Ids of fact types whose ``derivation_rule`` is the structured object |
 
 ## gnd.duckdb_check — `src/gnd/duckdb_check.py`
 Components: check.duckdb
@@ -694,6 +694,9 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `TransitionLoadError` | class(Exception) | 131 | A walk was refused before evaluation. Always exit 3. |
 | `ReferenceInputError` | class(ValueError) | 174 | A reference boundary refused its input before domain evaluation. |
 | `ReferenceHashMismatch` | class(ReferenceInputError) | 185 | The loaded catalog bytes differ from their declared digest. |
+| `TraceModelUnsupportedError` | class(ModelValidationError) | 189 | A valid model whose operation results or trace rules this reader would drop. |
+| `TraceIssue` | class(ValidationIssue) | 201 | An issue about a call log. ``call_id`` names the call it is about, if any. |
+| `TraceLogError` | class(TransitionLoadError) | 207 | A call log, one event of it or a proposed call was refused. |
 
 ## gnd.evaluation_feedback — `src/gnd/evaluation_feedback.py`
 Components: check.evaluation_feedback
@@ -725,7 +728,8 @@ Bounded, canonical text for model-declared decimal and rational scalars.
 | `encode(kind, value) -> ExactScalar` | function | 40 | (no docstring) |
 | `parse(kind, text) -> ExactScalar` | function | 70 | (no docstring) |
 | `valid(kind, text) -> bool` | function | 82 | (no docstring) |
-| `literal(term) -> str \| None` | function | 90 | (no docstring) |
+| `normalized(kind, value) -> object` | function | 90 | The one spelling of a decimal or rational text; any other value as it is. |
+| `literal(term) -> str \| None` | function | 102 | (no docstring) |
 
 ## gnd.exits — `src/gnd/exits.py`
 Components: infra.exit_codes
@@ -1069,11 +1073,11 @@ Components: infra.text_output
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `print_baseline(block) -> None` | function | 238 | The ``--baseline`` summary, with the warning for keys that move when rules are inserted. |
-| `print_vacuous_acceptance(payload) -> None` | function | 254 | The ``--allow-vacuous`` closing line, when the option accepted a vacuous rule. |
-| `render_check_rows(payload, declared, *, show_reason) -> list[str]` | function | 332 | The check layout from a payload's rows: the one home of this text. |
-| `render_transition_rows(block, *, post, show_reason) -> list[str]` | function | 512 | The walk layout from a ``transition`` block's rows: the one home of this text. |
-| `extraction_line(extraction) -> str` | function | 573 | ``EXTRACTION: state=<state>[ (<reason>)]``: the one home of verify's extraction line. |
+| `print_baseline(block) -> None` | function | 246 | The ``--baseline`` summary, with the warning for keys that move when rules are inserted. |
+| `print_vacuous_acceptance(payload) -> None` | function | 262 | The ``--allow-vacuous`` closing line, when the option accepted a vacuous rule. |
+| `render_check_rows(payload, declared, *, show_reason) -> list[str]` | function | 340 | The check layout from a payload's rows: the one home of this text. |
+| `render_transition_rows(block, *, post, show_reason) -> list[str]` | function | 520 | The walk layout from a ``transition`` block's rows: the one home of this text. |
+| `extraction_line(extraction) -> str` | function | 581 | ``EXTRACTION: state=<state>[ (<reason>)]``: the one home of verify's extraction line. |
 
 ## gnd.patterns — `src/gnd/patterns.py`
 Components: semantics.ground_atoms
@@ -1120,9 +1124,9 @@ Population loading — the ONE shared code path (D-11).
 | `Population.model_copy(self, *, update, deep) -> Population` | method | 170 | Copy, keeping the producer invariant that ``update`` would otherwise skip (issue 115). |
 | `Population.validated_against(self) -> Model \| None` | method | 183 | The :class:`~gnd.model.Model` OBJECT this population passed layer-2 |
 | `Population.matches_validation_marker(self, model) -> bool` | method | 198 | Whether THIS content passed layer 2 against THIS model object (D-02). |
-| `load_population_bytes(data, *, source, model, max_input_bytes) -> Population` | function | 605 | Load bytes with the path loader's bound and validation. |
-| `load_population(path, *, model, max_input_bytes) -> Population` | function | 623 | Load a population file (YAML or JSON) through the single shared code path. |
-| `read_population_bytes(path, *, max_input_bytes) -> bytes` | function | 662 | Read one regular file with a bounded read and an actual-length check. |
+| `load_population_bytes(data, *, source, model, max_input_bytes) -> Population` | function | 599 | Load bytes with the path loader's bound and validation. |
+| `load_population(path, *, model, max_input_bytes) -> Population` | function | 617 | Load a population file (YAML or JSON) through the single shared code path. |
+| `read_population_bytes(path, *, max_input_bytes) -> bytes` | function | 656 | Read one regular file with a bounded read and an actual-length check. |
 
 ## gnd.population_shape — `src/gnd/population_shape.py`
 Components: model.population_shape
@@ -1254,14 +1258,14 @@ Check question cases on an isolated model extension using the ordinary checker.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `EvaluationLimit` | class(RulesError) | 39 | Valid case declarations whose evaluation exceeds a work or output ceiling. |
-| `Bound` | class | 154 | Bind once. Population-specific identities and set evaluations belong to one answer call. |
-| `Bound.validate(self, cases)` | method | 247 | Validate all typed inputs and count the minimum distinct set selections. |
-| `Bound.reserve(self, population, cases, count, budget, *, encoded)` | method | 256 | Charge all supplied rows and repeated inputs after validating the last case. |
-| `Bound.prepare(self, population, cases, budget)` | method | 268 | Resolve all case inputs and reserve the batches before any evaluation. |
-| `Bound.answer(self, population, cases, *, budget, typed) -> list[dict]` | method | 316 | Evaluate in input order. Scoring consumes the typed sets before comparison. |
-| `check(model, rules, population, cases) -> tuple[dict, int]` | function | 393 | Read four files and return the complete bounded report with its coverage exit code. |
-| `run(model, rules, population, cases)` | function | 410 | Translate input errors without printing an answer or quoting population values. |
+| `EvaluationLimit` | class(RulesError) | 44 | Valid case declarations whose evaluation exceeds a work or output ceiling. |
+| `Bound` | class | 159 | Bind once. Population-specific identities and set evaluations belong to one answer call. |
+| `Bound.validate(self, cases)` | method | 252 | Validate all typed inputs and count the minimum distinct set selections. |
+| `Bound.reserve(self, population, cases, count, budget, *, encoded)` | method | 261 | Charge all supplied rows and repeated inputs after validating the last case. |
+| `Bound.prepare(self, population, cases, budget)` | method | 273 | Resolve all case inputs and reserve the batches before any evaluation. |
+| `Bound.answer(self, population, cases, *, budget, typed) -> list[dict]` | method | 321 | Evaluate in input order. Scoring consumes the typed sets before comparison. |
+| `check(model, rules, population, cases) -> tuple[dict, int]` | function | 398 | Read four files and return the complete bounded report with its coverage exit code. |
+| `run(model, rules, population, cases)` | function | 415 | Translate input errors without printing an answer or quoting population values. |
 
 ## gnd.rai_import — `src/gnd/rai_import.py`
 Components: model.rai_import
@@ -1754,6 +1758,68 @@ Closed exact scalar-term language shared by derivations and guarded rules.
 | `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 848 | (no docstring) |
 | `materialize_scalar(value) -> Any` | function | 959 | Return the existing wire scalar for a head value; fractions never escape. |
 
+## gnd.trace — `src/gnd/trace.py`
+Components: semantics.trace
+Call logs and trace rules: load the policy and the start state, judge a log or a session.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+
+## gnd.trace_log — `src/gnd/trace_log.py`
+Components: semantics.trace
+The call log: a steps document with ``steps_schema: 2``.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `log_digest(events) -> str` | function | 41 | ``sha256:`` over the canonical JSON of a list of events. |
+| `call_digest(op, bindings) -> str` | function | 46 | ``sha256:`` over the canonical JSON of one operation and its arguments. |
+| `json_copy(value, path) -> Any` | function | 131 | A private copy made of plain JSON values, so later changes by the caller do not reach it. |
+| `Call` | class | 148 | One call and what the log says about it so far. |
+| `Call.writes(self) -> bool` | method | 167 | (no docstring) |
+| `Call.settled(self) -> bool` | method | 171 | (no docstring) |
+| `Call.effects(self) -> str` | method | 175 | (no docstring) |
+| `Call.needs_state(self) -> bool` | method | 185 | (no docstring) |
+| `CallLog` | class | 190 | The calls of one session, built event by event. |
+| `CallLog.one_spelling(self, kind, op_id, values) -> dict[str, Any]` | method | 215 | ``values`` with every decimal and rational written as a loaded population writes it. |
+| `CallLog.state_known(self) -> bool` | method | 222 | Whether a call sent now would start from a known state. |
+| `CallLog.check_order(self, event, path) -> Iterator[TraceIssue]` | method | 228 | (no docstring) |
+| `CallLog.check_arguments(self, event, path) -> list[TraceIssue]` | method | 249 | (no docstring) |
+| `CallLog.check_result(self, event, path) -> Iterator[TraceIssue]` | method | 258 | (no docstring) |
+| `CallLog.apply(self, event) -> Call \| None` | method | 293 | Take one checked event and return the call it is about. |
+| `CallLog.propose(self, proposed) -> Call` | method | 324 | The call this would be if it were sent now. The log does not change. |
+| `CallLog.record(self, event) -> Call \| None` | method | 339 | Check and take one event. A refused event leaves the log unchanged. |
+| `CallLog.session(self) -> str` | method | 354 | (no docstring) |
+| `CallLog.state_summary(self) -> dict[str, Any]` | method | 357 | Whether every logged call was judged and every effect is known. |
+| `refuse_unsupported(model) -> None` | function | 374 | (no docstring) |
+| `read_log(document, model, rules, pre_path) -> CallLog` | function | 381 | A legal log, or ``TraceLogError`` with the first group of issues in full. |
+| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 426 | Inputs that the state checks would read as absent although nobody claimed so. |
+
+## gnd.trace_rules — `src/gnd/trace_rules.py`
+Components: semantics.trace
+Judge trace rules, one event at a time.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `check_max_work(value) -> None` | function | 215 | (no docstring) |
+| `TraceSession` | class | 220 | The trace rules of one session. It gives answers, not permissions, and it is not thread-safe. |
+| `TraceSession.pending(self) -> list[Entry]` | method | 262 | What is outstanding now. |
+| `TraceSession.preview(self, proposed) -> dict[str, list[Entry]]` | method | 266 | The answers about a call that has not been sent. Nothing is recorded. |
+| `TraceSession.record(self, event) -> dict[str, list[Entry]]` | method | 274 | Take one event and return what it decided. A refused event changes nothing. |
+
+## gnd.trace_service — `src/gnd/trace_service.py`
+Components: semantics.trace
+Check a call log: read it, replay the state checks and build report 18.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `load_trace_model(path) -> TraceModel` | function | 57 | Load a model of any version for a caller that evaluates trace rules. |
+| `load_trace_population(policy, path) -> Population` | function | 67 | Load a population for a trace model. |
+| `is_call_log(document) -> bool` | function | 72 | (no docstring) |
+| `accepting(run, model_input, *, judges) -> _RunResult` | function | 76 | ``run(model)`` for a command that supports trace models. |
+| `run_call_log(model_input, pre_input, steps_input, post_input, *, proposed, unredacted, pre_receipt,…` | function | 189 | Check one call log. ``steps_input`` is a path or a parsed document. |
+| `check_trace(policy, pre, log, *, proposed, max_work) -> dict[str, Any]` | function | 314 | Judge the trace rules of one call log and nothing else: no precondition, no snapshot rule, and so no |
+| `trace_lines(trace) -> list[str]` | function | 333 | The text form of the ``trace`` block. |
+
 ## gnd.transition — `src/gnd/transition.py`
 Components: semantics.transitions
 Transition evaluation -- the loader half (Phase 2, lane 1).
@@ -1764,27 +1830,29 @@ Transition evaluation -- the loader half (Phase 2, lane 1).
 | `transition_model_identity(model) -> str` | function | 117 | The same function ``population.py`` uses, called from a second place. |
 | `population_file_digest(path) -> str` | function | 126 | sha256 over the population FILE BYTES as read. |
 | `read_steps_document(path) -> dict[str, Any]` | function | 161 | Read and layer-1 validate a walk. TOTAL over arbitrary bytes. |
-| `validate_steps_document(document) -> dict[str, Any]` | function | 207 | Copy and validate an already-loaded steps document through layer 1. |
-| `verify_digests(document, model, pre_path) -> None` | function | 250 | Stage 2. Each mismatch has its own rule id, so a caller is never left |
-| `operation_binding_issues(model, *, declared, operation_id, bindings, operation_path, bindings_path,…` | function | 303 | Validate one operation plus either exact bindings or a binding subset. |
-| `validate_steps(document, model) -> list[dict[str, Any]]` | function | 377 | Stage 3. Every step names a declared operation and binds exactly its |
-| `touched_fact_types(model, steps) -> set[str]` | function | 410 | Every fact type any step's operation asserts into or retracts from. |
-| `assert_frame_coverage(union, populations, supplied) -> None` | function | 432 | Stage 4. A population whose declared coverage omits a touched fact type |
-| `assert_static_derivation_coverage(model, steps, populations, supplied) -> None` | function | 460 | Require complete asserted inputs for static derivations used by the walk. |
-| `assert_dynamic_derivation_coverage(model, steps, populations, supplied) -> None` | function | 509 | Require selected/read dynamic heads and every transitive asserted leaf. |
-| `TransitionVerdict` | class(BaseModel) | 573 | One finding about one walk. |
-| `DerivedChange` | class(BaseModel) | 637 | One changed computed extension, observational and never banded. |
-| `StepResult` | class(BaseModel) | 651 | One step: what it was asked to do, what was found, and the state after. |
-| `FrameGrading` | class(BaseModel) | 667 | How one touched fact type is graded, and by whose declaration. |
-| `TransitionReport` | class(BaseModel) | 676 | Four claim families, never merged into an aggregate. |
-| `TransitionReport.all_verdicts(self) -> list[TransitionVerdict]` | method | 715 | (no docstring) |
-| `TransitionReport.embedded_reports(self) -> list[CheckReport]` | method | 722 | (no docstring) |
-| `ComputedTransition` | class | 727 | A transition report paired with the final population it computed. |
-| `band(report) -> int` | function | 735 | Verdicts -> exit band, precedence 1 > 4 > 2 > 0, jointly over all four families. |
-| `UnknownComparisonError` | class(ValueError) | 775 | A dynamic rule named an operator the evaluator does not implement. |
-| `evaluate(model, pre, post, steps, *, pre_receipt) -> TransitionReport` | function | 2057 | The whole declared-post walk, in the normative evaluation order. |
-| `evaluate_plan(model, pre, steps, *, pre_receipt) -> ComputedTransition` | function | 2099 | Apply a walk and return its computed post without a frame comparison. |
-| `frame_modalities(model) -> dict[str, tuple[str, list[str]]]` | function | 2148 | `{fact_type: (modality, operations)}` over EVERY operation in the model. |
+| `parse_steps_file(path) -> Any` | function | 166 | The JSON value in a steps file, bounded and strict, before any layer 1. |
+| `validate_steps_document(document) -> dict[str, Any]` | function | 212 | Copy and validate an already-loaded steps document through layer 1. |
+| `digest_issues(document, model, pre_path) -> Iterator[ValidationIssue]` | function | 255 | Stage 2, one issue per digest that does not match. The walk's |
+| `verify_digests(document, model, pre_path) -> None` | function | 300 | Refuse a walk at its first digest mismatch. Each has its own rule id, so |
+| `operation_binding_issues(model, *, declared, operation_id, bindings, operation_path, bindings_path,…` | function | 316 | Validate one operation plus either exact bindings or a binding subset. |
+| `validate_steps(document, model) -> list[dict[str, Any]]` | function | 391 | Stage 3. Every step names a declared operation and binds exactly its |
+| `touched_fact_types(model, steps) -> set[str]` | function | 424 | Every fact type any step's operation asserts into or retracts from. |
+| `assert_frame_coverage(union, populations, supplied) -> None` | function | 446 | Stage 4. A population whose declared coverage omits a touched fact type |
+| `assert_static_derivation_coverage(model, steps, populations, supplied) -> None` | function | 474 | Require complete asserted inputs for static derivations used by the walk. |
+| `assert_dynamic_derivation_coverage(model, steps, populations, supplied, *, without_effects) -> None` | function | 523 | Require selected/read dynamic heads and every transitive asserted leaf. |
+| `TransitionVerdict` | class(BaseModel) | 593 | One finding about one walk. |
+| `DerivedChange` | class(BaseModel) | 657 | One changed computed extension, observational and never banded. |
+| `StepResult` | class(BaseModel) | 671 | One step: what it was asked to do, what was found, and the state after. |
+| `FrameGrading` | class(BaseModel) | 687 | How one touched fact type is graded, and by whose declaration. |
+| `TransitionReport` | class(BaseModel) | 696 | Four claim families, never merged into an aggregate. |
+| `TransitionReport.all_verdicts(self) -> list[TransitionVerdict]` | method | 735 | (no docstring) |
+| `TransitionReport.embedded_reports(self) -> list[CheckReport]` | method | 742 | (no docstring) |
+| `ComputedTransition` | class | 747 | A transition report paired with the final population it computed. |
+| `band(report) -> int` | function | 755 | Verdicts -> exit band, precedence 1 > 4 > 2 > 0, jointly over all four families. |
+| `UnknownComparisonError` | class(ValueError) | 795 | A dynamic rule named an operator the evaluator does not implement. |
+| `evaluate(model, pre, post, steps, *, pre_receipt, without_effects) -> TransitionReport` | function | 2088 | The whole declared-post walk, in the normative evaluation order. |
+| `evaluate_plan(model, pre, steps, *, pre_receipt, without_effects) -> ComputedTransition` | function | 2133 | Apply a walk and return its computed post without a frame comparison. |
+| `frame_modalities(model) -> dict[str, tuple[str, list[str]]]` | function | 2188 | `{fact_type: (modality, operations)}` over EVERY operation in the model. |
 
 ## gnd.transition_kernel — `src/gnd/transition_kernel.py`
 Components: semantics.transitions

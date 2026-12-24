@@ -274,7 +274,7 @@ def test_wire_omits_every_schema_gated_optional_section_when_empty():
         for clause in schema["allOf"]
         for key in clause["if"].get("required", [])
     }
-    assert gated == {"operations", "reference_populations", "includes", "fact_type_constraints"}
+    assert gated == {"operations", "reference_populations", "includes", "fact_type_constraints", "trace_rules"}
     wire = model_wire(load_model(LI0 / "grandparent-v1-no-id.orm.yaml"))
     assert gated.isdisjoint(wire)
     assert "model_id" not in wire

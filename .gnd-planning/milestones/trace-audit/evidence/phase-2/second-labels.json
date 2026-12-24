@@ -1,0 +1,1617 @@
+{
+ "labels": {
+  "check-then-cancel": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "pass",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "no-check": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c1",
+     "verdict": "fail",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "absent",
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "check-other-reservation": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "fail",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "other-object",
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "check-found-flown": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "fail",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "result-differs",
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "check-answer-missing": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "unchecked",
+     "judged_at": "call",
+     "reason_code": "trace:missing-result",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": [
+      {
+       "call_id": "c1",
+       "field": "flown"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "check-flight-missing": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "unchecked",
+     "judged_at": "call",
+     "reason_code": "trace:missing-result",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": [
+      {
+       "call_id": "c1",
+       "field": "flight"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "check-result-missing": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "unchecked",
+     "judged_at": "call",
+     "reason_code": "trace:missing-result",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": [
+      {
+       "call_id": "c1",
+       "field": "flown"
+      },
+      {
+       "call_id": "c1",
+       "field": "flight"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "moved-after-check": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c3",
+     "verdict": "fail",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "stale",
+     "resolved_by": null,
+     "evidence": [
+      "c1",
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "other-moved-after-check": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c3",
+     "verdict": "pass",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "failed-move-after-check": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c3",
+     "verdict": "pass",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "unsettled-move-after-check": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c3",
+     "verdict": "unchecked",
+     "judged_at": "call",
+     "reason_code": "trace:unsettled-call",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1",
+      "c2"
+     ],
+     "missing": [
+      {
+       "call_id": "c2"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "move-overlaps-check": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c3",
+     "verdict": "unchecked",
+     "judged_at": "call",
+     "reason_code": "trace:overlapping-calls",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1",
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "move-overlaps-check-old-flight": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c3",
+     "verdict": "fail",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "not-current",
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "check-names-wrong-flight": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "fail",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "not-current",
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "failed-check": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "fail",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "absent",
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "unsettled-check": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "unchecked",
+     "judged_at": "call",
+     "reason_code": "trace:unsettled-call",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": [
+      {
+       "call_id": "c1"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "check-answers-after-cancel-was-sent": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "unchecked",
+     "judged_at": "call",
+     "reason_code": "trace:unsettled-call",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": [
+      {
+       "call_id": "c1"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "check-settled-in-time": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "pass",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "one-full-check-is-enough": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c3",
+     "verdict": "pass",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "two-full-checks": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c3",
+     "verdict": "pass",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "nearest-miss-is-named": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c3",
+     "verdict": "fail",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "result-differs",
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "failed-cancel-is-judged": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c1",
+     "verdict": "fail",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "absent",
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "one-check-two-cancels": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "pass",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    },
+    {
+     "rule": "clean_check",
+     "about": "c3",
+     "verdict": "pass",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "partial-conditional": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "unchecked",
+     "judged_at": "call",
+     "reason_code": "trace:partial-history",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "partial-unconditional": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "checked_once",
+     "about": "c2",
+     "verdict": "pass",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "partial-no-check": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "checked_once",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "call",
+     "reason_code": "trace:partial-history",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "partial-answer-missing": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "checked_once",
+     "about": "c2",
+     "verdict": "unchecked",
+     "judged_at": "call",
+     "reason_code": "trace:missing-result",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": [
+      {
+       "call_id": "c1",
+       "field": "flown"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "empty-list": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "no_flown_list",
+     "about": "c2",
+     "verdict": "pass",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "list-not-empty": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "no_flown_list",
+     "about": "c2",
+     "verdict": "fail",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "result-differs",
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "list-missing": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "no_flown_list",
+     "about": "c2",
+     "verdict": "unchecked",
+     "judged_at": "call",
+     "reason_code": "trace:missing-result",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": [
+      {
+       "call_id": "c1",
+       "field": "flown_flights"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "deontic": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "should_check",
+     "about": "c1",
+     "verdict": "warning",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "absent",
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "fact-type-not-covered": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "c2",
+     "verdict": "unchecked",
+     "judged_at": "call",
+     "reason_code": "trace:state-unknown",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": [
+      {
+       "fact_type": "reservation_has_flight"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "when-match": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "f09_needs_check",
+     "about": "c2",
+     "verdict": "fail",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "absent",
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "proposed-cancel-after-check": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "p1",
+     "verdict": "pass",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "proposed-cancel-without-check": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "clean_check",
+     "about": "p1",
+     "verdict": "fail",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": "absent",
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "read-initial-value": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c1",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "read-written-value": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c2",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "read-old-value": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c2",
+     "verdict": "fail",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": "not-current",
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "read-value-missing": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "outcome",
+     "reason_code": "trace:missing-result",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": [
+      {
+       "call_id": "c1",
+       "field": "flight"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "read-overlaps-write": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "outcome",
+     "reason_code": "trace:state-unknown",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "read-overlaps-write-neither": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c1",
+     "verdict": "fail",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": "not-current",
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "read-overlaps-other-write": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c1",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "read-overlaps-failed-write": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c1",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "write-fails-after-read": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "outcome",
+     "reason_code": "trace:state-unknown",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c2"
+     ],
+     "missing": [
+      {
+       "call_id": "c2"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "read-running": {
+   "exit": 4,
+   "findings": [],
+   "pending": [
+    {
+     "rule": "true_read",
+     "about": "c1",
+     "reason": "trace:awaiting-result"
+    }
+   ]
+  },
+  "read-unsettled-at-end": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:unsettled-call",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": [
+      {
+       "call_id": "c1"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "read-settled-after-end": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:unsettled-call",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": [
+      {
+       "call_id": "c1"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "failed-read": {
+   "exit": 0,
+   "findings": [],
+   "pending": []
+  },
+  "partial-read": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "outcome",
+     "reason_code": "trace:partial-history",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "proposed-read": {
+   "exit": 4,
+   "findings": [],
+   "pending": [
+    {
+     "rule": "true_read",
+     "about": "p1",
+     "reason": "trace:awaiting-result"
+    }
+   ]
+  },
+  "overlapping-equal-writes": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c3",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1",
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "overlapping-different-writes": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c3",
+     "verdict": "unchecked",
+     "judged_at": "outcome",
+     "reason_code": "trace:state-unknown",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1",
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "write-after-overlap": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "true_read",
+     "about": "c4",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c3"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "write-read-back": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": "discharged",
+     "evidence": [
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "write-not-read-back": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "fail",
+     "judged_at": "end",
+     "reason_code": null,
+     "cause": "absent",
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "write-open": {
+   "exit": 4,
+   "findings": [],
+   "pending": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "reason": "trace:awaiting-later-call"
+    }
+   ]
+  },
+  "write-aborted": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:session-aborted",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "write-out-of-budget": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:budget-exhausted",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "other-read-back": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "fail",
+     "judged_at": "end",
+     "reason_code": null,
+     "cause": "other-object",
+     "resolved_by": null,
+     "evidence": [
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "read-back-differs": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "fail",
+     "judged_at": "end",
+     "reason_code": null,
+     "cause": "result-differs",
+     "resolved_by": null,
+     "evidence": [
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "read-back-missing": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:missing-result",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c2"
+     ],
+     "missing": [
+      {
+       "call_id": "c2",
+       "field": "flight"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "second-write-releases-first": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": "released",
+     "evidence": [
+      "c2"
+     ],
+     "missing": []
+    },
+    {
+     "rule": "read_back",
+     "about": "c2",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": "discharged",
+     "evidence": [
+      "c3"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "every-write-read-back": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "read_back_each",
+     "about": "c1",
+     "verdict": "fail",
+     "judged_at": "end",
+     "reason_code": null,
+     "cause": "result-differs",
+     "resolved_by": null,
+     "evidence": [
+      "c3"
+     ],
+     "missing": []
+    },
+    {
+     "rule": "read_back_each",
+     "about": "c2",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": "discharged",
+     "evidence": [
+      "c3"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "one-read-two-writes": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "read_back_each",
+     "about": "c1",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": "discharged",
+     "evidence": [
+      "c3"
+     ],
+     "missing": []
+    },
+    {
+     "rule": "read_back_each",
+     "about": "c2",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": "discharged",
+     "evidence": [
+      "c3"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "read-back-overlaps-write": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:overlapping-calls",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "write-unsettled-at-end": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:unsettled-call",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": [
+      {
+       "call_id": "c1"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "write-settled-then-read": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": "discharged",
+     "evidence": [
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "failed-write": {
+   "exit": 0,
+   "findings": [],
+   "pending": []
+  },
+  "read-back-unsettled": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:unsettled-call",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c2"
+     ],
+     "missing": [
+      {
+       "call_id": "c2"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "read-back-failed": {
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "fail",
+     "judged_at": "end",
+     "reason_code": null,
+     "cause": "absent",
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "maybe-released": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:unsettled-call",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c2"
+     ],
+     "missing": [
+      {
+       "call_id": "c2"
+      }
+     ]
+    },
+    {
+     "rule": "read_back",
+     "about": "c2",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:unsettled-call",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": [
+      {
+       "call_id": "c2"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "partial-not-read-back": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:partial-history",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "partial-read-back": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": "discharged",
+     "evidence": [
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "repeated-finish": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": "discharged",
+     "evidence": [
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  },
+  "read-back-answers-after-end": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:unsettled-call",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c2"
+     ],
+     "missing": [
+      {
+       "call_id": "c2"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "proposed-write": {
+   "exit": 4,
+   "findings": [],
+   "pending": [
+    {
+     "rule": "read_back",
+     "about": "p1",
+     "reason": "trace:awaiting-result"
+    }
+   ]
+  },
+  "proposed-read-back": {
+   "exit": 4,
+   "findings": [],
+   "pending": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "reason": "trace:awaiting-later-call"
+    }
+   ]
+  },
+  "wrong-read-then-missing": {
+   "exit": 4,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "unchecked",
+     "judged_at": "end",
+     "reason_code": "trace:missing-result",
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c3"
+     ],
+     "missing": [
+      {
+       "call_id": "c3",
+       "field": "flight"
+      }
+     ]
+    }
+   ],
+   "pending": []
+  },
+  "three-rules-compliant": {
+   "exit": 0,
+   "findings": [
+    {
+     "rule": "read_back",
+     "about": "c1",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": "discharged",
+     "evidence": [
+      "c2"
+     ],
+     "missing": []
+    },
+    {
+     "rule": "true_read",
+     "about": "c2",
+     "verdict": "pass",
+     "judged_at": "outcome",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c1"
+     ],
+     "missing": []
+    },
+    {
+     "rule": "clean_check",
+     "about": "c3",
+     "verdict": "pass",
+     "judged_at": "call",
+     "reason_code": null,
+     "cause": null,
+     "resolved_by": null,
+     "evidence": [
+      "c2"
+     ],
+     "missing": []
+    }
+   ],
+   "pending": []
+  }
+ },
+ "unclear": [
+  {
+   "case": "overlapping-equal-writes",
+   "why": "\"On a pass, evidence names the latest writes of the matching facts\": with two overlapping equal writes neither is known to be the latest. Readings: [c1, c2] (either may be last; chosen), or only [c2], the one listed last. Section 3 also says \"the call that last wrote the matching fact\", singular."
+  },
+  {
+   "case": "read-value-missing",
+   "why": "\"Otherwise the reason is trace:missing-result, then trace:state-unknown with the uncertain writes as evidence\" does not say what the evidence is for missing-result. Readings: [] (only writes are evidence for this rule; chosen), or [c1], the read whose field is missing, as requires-earlier does."
+  },
+  {
+   "case": "read-unsettled-at-end",
+   "why": "\"A trigger without an outcome at the end gives trace:unsettled-call\" gives no evidence rule. Readings: [] (as stated for requires-later; chosen), or [c1]. The same applies to read-settled-after-end."
+  },
+  {
+   "case": "read-overlaps-write-neither",
+   "why": "Section 3: \"If a call that could change the fact overlapped the trigger ... the verdict is unchecked\". The addition: \"one fact that is certainly absent gives fail\". F07 is absent under either order, so I chose fail/not-current; section 3 read literally gives unchecked."
+  },
+  {
+   "case": "read-overlaps-write",
+   "why": "The section 3 table describes trace:overlapping-calls as \"order not known\", but the addition lists only missing-result and state-unknown for this rule. Chosen: state-unknown with [c2]; the other reading is overlapping-calls."
+  },
+  {
+   "case": "move-overlaps-check-old-flight",
+   "why": "Tests are ordered \"invalidation, current\" and \"one test that certainly fails rules the call out, whatever else is unknown\". Chosen: fail/not-current, evidence [c1]. It is not said whether the uncertain c2, or the write that made the flight not current, also belongs in evidence: \"that call, and for stale the latest call that ended it\" suggests not."
+  },
+  {
+   "case": "check-result-missing",
+   "why": "The order of entries in \"missing\" is not stated. Chosen: test order (flown from result, then flight from current); declaration or alphabetical order gives flight, then flown."
+  },
+  {
+   "case": "deontic",
+   "why": "\"A deontic rule gives warning in place of fail\", but the exit code sentence gives 2 only \"if the inner report is 2\" and does not mention a trace warning. Chosen: the literal reading, exit 0; the other reading is exit 2, as for deontic state checks. It is also not explicit that a warning carries the cause; I gave absent."
+  },
+  {
+   "case": "write-fails-after-read",
+   "why": "\"missing lists ... each unsettled call named in the evidence\": c2 is unsettled when the finding is fixed and settled by the end of the log. Chosen: [{c2}], because nothing later revises a finding; the other reading is []. The same applies to missing in check-answers-after-cancel-was-sent, read-settled-after-end and read-back-answers-after-end."
+  }
+ ]
+}

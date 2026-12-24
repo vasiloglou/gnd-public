@@ -16,7 +16,12 @@ from pathlib import Path
 from gnd import checker, disclosure, safefs, semantic_spec
 from gnd.artifacts import ArtifactError, read_regular_bounded_at
 from gnd.datafile import load_model_file, parse_failures
-from gnd.errors import ModelLoadError, ModelValidationError, PopulationLoadError
+from gnd.errors import (
+    ModelLoadError,
+    ModelValidationError,
+    PopulationLoadError,
+    TraceModelUnsupportedError,
+)
 from gnd.exits import EXIT_ILL_FORMED, EXIT_IO, EXIT_NO_INPUT
 from gnd.extension_preparation import CHECKED_EXTENSIONS
 from gnd.extension_selection import extension_request, selected_extensions
@@ -565,6 +570,8 @@ def run(model, population, *, view=None):
         return EXIT_IO, None, "could not read inputs or publish view"
     except Withheld as error:
         return 1, None, str(error)
+    except TraceModelUnsupportedError as error:
+        return EXIT_ILL_FORMED, None, str(error)
     except (ModelLoadError, ModelValidationError, PopulationLoadError, *parse_failures()):
         return EXIT_ILL_FORMED, None, "invalid model, population, references or view target"
     return int(view is not None and report["view"]["status"] != "ready"), report, None

@@ -1,24 +1,21 @@
-# Rules over several steps: what works today
+# Rules over several steps: which tools support them
 
 Some policies are about order. "Cancel a reservation only after checking that
 no flight was flown" cannot be judged from one action. You need to know what
 happened before it.
 
-GND checks a **walk**: a starting state and a list of steps. It judges each
-step against the state it starts from. It has no rule type for the history of
-several steps. This page calls that missing type a **trace rule**.
+GND has two ways to write such a policy:
 
-This page shows what you can do now, how each GND tool behaves, and what to
-expect when trace rules arrive. It describes the version after GND 0.7.8.
+| Way | Good for | Works in |
+|---|---|---|
+| A **trace rule** in a version 7 model, judged over a log of tool calls | "This call needs that earlier or later call" | `gnd check`, `gnd validate` and Python |
+| A **recorded fact**, required by an ordinary rule | Everything else, and models that other GND tools must read | Every tool |
 
-!!! warning "Trace rules are not supported"
+[Audit an agent's tool calls](../how-to/audit-tool-calls.md) explains trace
+rules. This page shows the recorded fact, how each tool behaves, and how to
+move to trace rules and back.
 
-    No version of GND has them. If you add your own `trace_rules` key to a
-    model, every command in the table below refuses the model.
-    In GND 0.7.8 and earlier, [`gnd export pyrel`](#programs-exported-by-gnd-078-or-earlier)
-    accepts it.
-
-## Write an order rule today
+## Write an order rule as a recorded fact
 
 Record the earlier action as a fact, then require that fact.
 
@@ -62,8 +59,8 @@ There are two limits.
 - **The result is a claim.** Your program types "not flown" into the step. GND
   checks that the claim fits the rule. It does not see the real answer.
 - **A missing result cannot be left open.** Every parameter needs a value, so a
-  walk with an unrecorded answer is refused with exit 3. It does not get an
-  `unchecked` verdict.
+  walk with an unrecorded answer is refused with exit 3. A trace rule gives
+  `unchecked` there.
 
 ## How evidence flows
 
@@ -75,24 +72,25 @@ There are two limits.
 - **A finding does not quote the policy.** It names the operation and the rule
   ID. Look that rule up in the model to find its quote. A finding about an
   effect, such as removing a fact that is not there, has a location but no rule ID.
-- **GND does not run or block your actions.** A program can check a plan before
-  it acts, but nothing in GND forces it to.
+- **`gnd check` does not run or block your actions.** It judges what you give it.
 - **A check receipt is evidence, not permission.** You can reuse it as often as
   you like. Do not treat it as approval for one action.
 
 ## What each tool does
 
-"Unknown rule" means a model with an extra `trace_rules` key, at the top or
-inside an operation. "Refused" means exit 3.
+"Trace rules" means a version 7 model that has them. "Refused" means exit 3 with
+a message that names the rule: the tool would otherwise drop it. An earlier
+version with a `trace_rules` key is refused by every tool, because it does not
+know that key.
 
-| Tool | Walks and operations today | Unknown rule |
+| Tool | Walks and operations | Trace rules |
 |---|---|---|
-| `gnd check --pre --steps` | Judges the walk | Refused |
-| `gnd.api.transition` | Same report as the command | Refused |
-| `gnd validate`, `gnd validate --trace` | Checks operations; `--trace` prints the digests a walk needs | Refused |
-| `gnd check` on one population | Ignores operations without saying so, unless you add `--compiled-operations` | Refused |
+| `gnd check --pre --steps` | Judges the walk | Judged |
+| `gnd.api.transition` | Same report as the command | Judged |
+| `gnd validate`, `gnd validate --trace` | Checks operations; `--trace` prints the digests a walk needs | Checked; `--trace` prints each as a sentence |
+| `gnd check` on one population | Ignores operations without saying so, unless you add `--compiled-operations` | Not judged; a warning says so |
 | `gnd coverage` | Lists operations | Refused |
-| `gnd coverage --transition` | Refuses the walk reports that `gnd check` writes today | Refused |
+| `gnd coverage --transition` | Reads the walk reports that `gnd check` writes; refuses the report of a call log | Refused |
 | `gnd verbalize model` | Describes every operation, with its quote if it has one | Refused |
 | `gnd verbalize population`, `gnd why-not`, `gnd verify`, `gnd synth` | Ignore operations without saying so | Refused |
 | `gnd diff` | Does not report a changed operation | Refused |
@@ -115,29 +113,20 @@ what GND writes for them.
 
 ### See a refusal
 
-This adds an unknown rule to the packaged example and shows that `gnd validate`
-refuses it.
+`gnd diff` cannot compare trace rules, so it does not pretend to:
 
 <!-- gnd-run expect=0 -->
-```python
-import json
-from importlib.resources import files
-
-from ruamel.yaml import YAML
-
-model = YAML(typ="safe").load((files("gnd") / "examples/approvals/model.orm.yaml").read_text(encoding="utf-8"))
-model["trace_rules"] = [{"id": "approve_before_submit"}]
-with open("unknown.orm.json", "w", encoding="utf-8") as handle:
-    json.dump(model, handle, default=str)
+```sh
+python -c "import gnd, pathlib, shutil; shutil.copytree(pathlib.Path(gnd.__file__).parent / 'examples/tool_audit', 'tool_audit', dirs_exist_ok=True)"
 ```
 
-<!-- gnd-run expect=3 output=stdout -->
+<!-- gnd-run expect=3 output=stderr -->
 ```sh
-gnd validate unknown.orm.json
+gnd diff tool_audit/model.orm.yaml tool_audit/model.orm.yaml
 ```
 
 ```text
-ERROR at $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]
+ERROR: this command does not support trace rules and would drop trace rule 'check_before_cancelling'; only gnd validate, gnd check and gnd.trace read this model [trace:unsupported-reader]
 ```
 
 ### Programs exported by GND 0.7.8 or earlier
@@ -157,60 +146,42 @@ On 0.7.8 or earlier, always validate first:
 gnd validate model.orm.yaml && gnd export pyrel model.orm.yaml --out rules.py
 ```
 
-## When trace rules arrive
+## Move to trace rules
 
-The plan is that `gnd check`, `gnd validate` and the Python API support them
-first. Every other tool should refuse a model with trace rules, and say why,
-until it supports them. This is a plan and can change.
+Existing models, walks and reports need no change. Move a model only when you
+want a trace rule in it.
 
-### Upgrade
-
-1. Run `gnd validate` and your checks on the current version. Keep the reports,
-   and a copy of the model, population and walk files and generated projects.
-2. Upgrade GND. Models and walks without trace rules need no change.
-3. Run the same checks again and compare the reports.
-4. Read which commands the release notes list as supporting trace rules.
-5. Add trace rules to one model and run `gnd validate`.
-6. Make everything that depends on the model again: walk files, generated
-   projects and exports.
-     - `gnd check` refuses an old walk file and `gnd conformance` reports drift for
-       an old project. Both only say that the model changed. They tell you nothing
-       about trace rules.
-     - **An exported program does not notice.** It holds its own copy of the old
-       model and keeps running with the old rules. Delete it.
-7. Run every GND command your project uses on the new files. Each command that is
-   not on the list must refuse, and its message must name the trace rule.
-8. **Stop if such a command succeeds, or refuses for another reason.** Do not use
-   its output. It may have ignored your rule. Roll back, or stop using that command
-   for this model.
-9. Keep the recorded-fact version of a rule until the trace rule gives the same
-   answer on your own walks.
+1. Keep a copy of the model, the walk files and the generated projects.
+2. Set `version: 7` in the model. Version 7 has no `includes` and no
+   `reference_populations`; a model that uses them has to stay on its version.
+3. Add `results` to the operations, and then the `trace_rules`.
+4. Run `gnd validate MODEL --trace` and read each rule as a sentence.
+5. Write call logs (`steps_schema: 2`) with the digests it prints. GND refuses an
+   older walk file for a model that has trace rules.
+6. Look at the table above for every other GND command your project uses. If one
+   is refused, keep a second model without trace rules for it.
+7. **Delete programs you exported earlier.** An exported program holds its own
+   copy of the old model and does not notice the change.
+8. Keep the recorded-fact version of a rule until the trace rule gives the same
+   answer on your own sessions.
 
 ### Roll back
 
-1. Remove the trace rules from the model, or restore the version without them.
-2. Install the earlier GND version.
-3. Run `gnd validate`. If you missed a trace rule, it refuses the model.
-4. Run your walk checks again with the walk files you kept in step 1, and
-   compare the reports with the ones you kept. `gnd validate` does not look at
-   walks, so it cannot tell you that a walk belongs to another model version.
-5. Restore the generated projects you kept, and export again anything you
-   exported while the trace rules were in the model.
-   In GND 0.7.8 or earlier, `gnd export pyrel` does not notice a leftover rule.
-
-Walks, reports and session evidence made without trace rules stay valid in both
-directions.
+1. Restore the model you kept, or remove `trace_rules` and `results`, give every
+   operation an effect, and set the earlier version.
+2. Run `gnd validate`. If a trace rule is left, it refuses the model.
+3. Run your checks again with the walk files you kept. Call logs cannot be used
+   with an earlier GND version.
 
 ## Test cases for tool authors
 
 The repository has nine short walks for two rules, with the expected answers:
 [`vectors.json`](https://github.com/vasiloglou/gnd-public/blob/main/tests/fixtures/trace-compatibility/v1/vectors.json).
 
-- **Tested today:** each walk runs on a model without the rule and on one that
-  records the earlier check as a fact.
-- **Pending:** the answer a trace rule should give. No GND version has run these.
-  [`pending.json`](https://github.com/vasiloglou/gnd-public/blob/main/tests/fixtures/trace-compatibility/v1/pending.json)
-  lists the refusals that each tool still owes.
+- Each walk runs on a model without the rule, on one that records the earlier
+  check as a fact, and on one with a trace rule.
+- [`pending.json`](https://github.com/vasiloglou/gnd-public/blob/main/tests/fixtures/trace-compatibility/v1/pending.json)
+  lists which tool must refuse a trace rule, and the test that shows it.
 
 Three of the cancellations fail the narrow rule "check first" although the
 airline policy allows them, because other evidence already shows that no flight

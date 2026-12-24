@@ -5,6 +5,10 @@ before each call, and you want to know whether a recorded session followed it.
 The example is an airline agent that may cancel a reservation only after
 checking that none of its flights has been flown.
 
+If you only need "this call needs that earlier call", a trace rule is shorter
+and reads the call log directly: see
+[Audit an agent's tool calls](audit-tool-calls.md).
+
 GND checks a record of what happened. It does not watch the agent or block a
 call. The verdict is only as good as the record you give it.
 

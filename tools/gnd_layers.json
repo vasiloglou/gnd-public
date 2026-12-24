@@ -1190,6 +1190,18 @@
     "gnd.terms": {
       "layer": "model"
     },
+    "gnd.trace": {
+      "layer": "semantics"
+    },
+    "gnd.trace_log": {
+      "layer": "semantics"
+    },
+    "gnd.trace_rules": {
+      "layer": "semantics"
+    },
+    "gnd.trace_service": {
+      "layer": "semantics"
+    },
     "gnd.transition": {
       "layer": "semantics"
     },
@@ -1317,6 +1329,9 @@
       "layer": "model"
     },
     "gnd.model._paths": {
+      "layer": "model"
+    },
+    "gnd.model._trace": {
       "layer": "model"
     },
     "gnd.model.flattening": {

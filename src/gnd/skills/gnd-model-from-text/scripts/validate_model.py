@@ -250,6 +250,9 @@ def main(argv: list[str] | None = None) -> int:
     if isinstance(doc, dict) and any(k in doc for k in ("includes", "fact_type_constraints")):
         print("include:unsupported-route: use gnd validate to resolve model includes")
         return EX_DATAERR
+    if isinstance(doc, dict) and (doc.get("version") == 7 or "trace_rules" in doc):
+        print("trace:unsupported-reader: use gnd validate to check operation results and trace rules")
+        return EX_DATAERR
     validator = Draft202012Validator(schema)
     errors = sorted(validator.iter_errors(doc), key=lambda e: e.json_path)
     for error in errors:

@@ -1,0 +1,8 @@
+exists, helper in covers:
+semiderived exit 1 {'pass': 3, 'fail': 1, 'warning': 0, 'unchecked': 0, 'vacuous': 2} ['vacuous', 'vacuous', 'pass', 'pass']
+    derivation:unlisted pass The derivation claim for 'unlisted' matches its extension.
+    derivation:eligible_profile fail The derivation claim for 'eligible_profile' differs from its extension.
+
+any_of, helper not in covers:
+one_profile exit 4 {'pass': 2, 'fail': 0, 'warning': 0, 'unchecked': 2, 'vacuous': 2} ['vacuous', 'vacuous', 'pass', 'pass'] [("No derivation claim was made for 'unlisted'.", 'unchecked'), ("No derivation claim was made for 'eligible_profile'.", 'unchecked')]
+split_profiles exit 1 {'pass': 1, 'fail': 1, 'warning': 0, 'unchecked': 2, 'vacuous': 2} ['vacuous', 'vacuous', 'pass', 'fail'] [("No derivation claim was made for 'unlisted'.", 'unchecked'), ("No derivation claim was made for 'eligible_profile'.", 'unchecked')]

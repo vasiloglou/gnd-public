@@ -1,0 +1,166 @@
+{
+ "schema_version": 1,
+ "run_sha256": "939bbc4f510d593e9ae35142657f73b94fd04254b5e19a65c53e90ed94b7f6ac",
+ "summary": "Three valid responses meet the owner's bar of three. Codex approves; Claude and Qwen ask for changes. The two blocking concerns, both from Claude, were reproduced and repaired after this panel, so no reviewer has read those repairs.",
+ "agreed_concerns": [],
+ "divergent_concerns": [
+  {
+   "reviewer_id": "claude",
+   "concern_id": "eligibility-uses-replaced-flights"
+  },
+  {
+   "reviewer_id": "claude",
+   "concern_id": "helper-advice-false-pass"
+  },
+  {
+   "reviewer_id": "claude",
+   "concern_id": "old-no-blocks-replaced-flights"
+  },
+  {
+   "reviewer_id": "claude",
+   "concern_id": "check-reservation-not-in-call"
+  },
+  {
+   "reviewer_id": "claude",
+   "concern_id": "untested-clause-list-incomplete"
+  },
+  {
+   "reviewer_id": "qwen",
+   "concern_id": "c1-anomaly-detection-undocumented"
+  }
+ ],
+ "prioritized_fixes": [
+  {
+   "fix_id": "F1",
+   "rank": 1,
+   "title": "Eligibility accepted grounds from replaced flights or a former cabin",
+   "action": "Judge the latest lookup and the latest flights; add four cases.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "eligibility-uses-replaced-flights"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "eligibility-uses-replaced-flights",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
+   ]
+  },
+  {
+   "fix_id": "F2",
+   "rank": 2,
+   "title": "The guide's advice for incomplete helper facts missed the false pass",
+   "action": "Describe both directions, add a guard rule and a case, and pass the gap to milestone 21.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "helper-advice-false-pass"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "helper-advice-false-pass",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
+   ]
+  },
+  {
+   "fix_id": "F3",
+   "rank": 3,
+   "title": "The rule about a \"no\" also judges replaced flights",
+   "action": "State the cautious reading in the guide, add a case and ask the policy owner.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "old-no-blocks-replaced-flights"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "old-no-blocks-replaced-flights",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
+   ]
+  },
+  {
+   "fix_id": "F4",
+   "rank": 4,
+   "title": "The check's reservation is not an input of the printed tool",
+   "action": "Say in the guide that the adapter must record it.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "check-reservation-not-in-call"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "check-reservation-not-in-call",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
+   ]
+  },
+  {
+   "fix_id": "F5",
+   "rank": 5,
+   "title": "Two untested rules were missing from the guide's groups",
+   "action": "Rebuild the groups from all 36 clause rows.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "untested-clause-list-incomplete"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "untested-clause-list-incomplete",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
+   ]
+  },
+  {
+   "fix_id": "F6",
+   "rank": 6,
+   "title": "The packet did not restate the duplicate and missing-span check",
+   "action": "State it in the close record.",
+   "concerns": [
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "c1-anomaly-detection-undocumented"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "c1-anomaly-detection-undocumented",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "qwen"
+   ]
+  }
+ ]
+}

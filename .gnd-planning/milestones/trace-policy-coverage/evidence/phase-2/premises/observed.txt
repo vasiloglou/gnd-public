@@ -1,0 +1,10 @@
+validate 0 
+{0: 'printed_a01', 1: 'strict_a01', 2: 'per_payment_a09', 3: 'same_lookup_a09'}
+match 4 {'constraints[0]': 'pass', 'constraints[1]': 'pass', 'constraints[2]': 'vacuous', 'constraints[3]': 'vacuous'}
+wrong_resv_same_flights 1 {'constraints[0]': 'pass', 'constraints[1]': 'fail', 'constraints[2]': 'vacuous', 'constraints[3]': 'vacuous'}
+late 1 {'constraints[0]': 'fail', 'constraints[1]': 'fail', 'constraints[2]': 'vacuous', 'constraints[3]': 'vacuous'}
+flown 1 {'constraints[0]': 'fail', 'constraints[1]': 'fail', 'constraints[2]': 'vacuous', 'constraints[3]': 'vacuous'}
+no_result_row 1 {'constraints[0]': 'fail', 'constraints[1]': 'fail', 'constraints[2]': 'vacuous', 'constraints[3]': 'vacuous'}
+no_result_uncovered 4 {'constraints[0]': 'unchecked', 'constraints[1]': 'unchecked', 'constraints[2]': 'vacuous', 'constraints[3]': 'vacuous'}
+split_profiles 4 {'constraints[0]': 'vacuous', 'constraints[1]': 'vacuous', 'constraints[2]': 'pass', 'constraints[3]': 'unchecked'}
+one_profile 4 {'constraints[0]': 'vacuous', 'constraints[1]': 'vacuous', 'constraints[2]': 'pass', 'constraints[3]': 'unchecked'}

@@ -218,6 +218,7 @@ def groups(root: Path) -> dict[str, list[Path]]:
         'compose': [root / 'docs/how-to/compose-documents.md'],
         'failed-verification': [root / 'docs/guides/documents.md'],
         'rule-check': [root / 'docs/how-to/adopt-rules-with-a-baseline.md'],
+        'tool-policy': [root / 'docs/how-to/check-tool-call-policies.md'],
         'type-judgements': [root / 'docs/how-to/judge-induced-fact-types.md'],
         'agent-install': [root / 'docs/agents/install.md'],
         'agent-plans': [root / 'docs/agents/plans.md'],

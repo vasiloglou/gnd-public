@@ -1,0 +1,127 @@
+{
+ "artifact_reads": [
+  {
+   "digest_matched": true,
+   "path": ".gnd-planning/milestones/trace-policy-coverage/notes/trace-policy-coverage-plan.md"
+  },
+  {
+   "digest_matched": true,
+   "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md"
+  },
+  {
+   "digest_matched": true,
+   "path": ".gnd-planning/milestones/trace-policy-coverage/notes/close-delta-r1.md"
+  }
+ ],
+ "concerns": [
+  {
+   "concern_id": "eligibility-uses-replaced-flights",
+   "evidence": [
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md",
+     "location": "line 123, rule covered_eligibility",
+     "observation": "The third branch is \"[EXISTS lookup($l, $r, $f, $cab, $ins, $made, $from, $to, $b, $nf, $pax) & cancelled_check($k, $f, no) & $l < $a & $k < $a]\". Any earlier lookup satisfies it; nothing requires $f to be the latest flights. Legal history, based on the all_hold case: economy, uninsured, 48 hours old, reason 'change of plan'. Lookup shows F at step 20; the airline-cancelled check on F answers no at 45; flights are replaced by G at 80; lookup shows G at 85; G is checked unflown at 90; the airline-cancelled check on G answers yes (not cancelled) at 95; cancel at 110. No policy ground holds for the current flights. Observed: covered_eligibility pass, seen_unflown_first pass, never_seen_flown pass, so the test's decision() logic gives allow. Removing only the old check on F makes covered_eligibility fail."
+    },
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md",
+     "location": "line 123, business branch",
+     "observation": "\"$l < $a & $cab = business\" has the same fault. With a lookup showing business at step 20, a later lookup showing economy at 85, and 48 hours since booking, covered_eligibility passes. That is wrong under the current-cabin reading, which the case H02_current_cabin says it represents."
+    },
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/notes/close-delta-r1.md",
+     "location": "line 11, repair 3",
+     "observation": "\"Unflown evidence must concern the latest flights (`seen_unflown_first`).\" The repair was applied to the unflown evidence only, not to the eligibility evidence in the sibling rule."
+    }
+   ],
+   "recommendation": "Make covered_eligibility judge the latest lookup, for example by putting the lookup in the antecedent and adding a 'newer lookup exists' branch as in keyed_unflown. Add two cases: an airline-cancelled flight that was replaced, and a downgrade from business. If it is not repaired, state in the record that covered_eligibility is valid only when a reservation's flights and cabin do not change.",
+   "relevance": "blocking",
+   "severity": "high",
+   "title": "covered_eligibility allows a cancellation on grounds that belong to replaced flights or a former cabin"
+  },
+  {
+   "concern_id": "helper-advice-false-pass",
+   "evidence": [
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md",
+     "location": "lines 518-520, public guide, 'Four details save time'",
+     "observation": "\"A helper relation treats the facts it reads as complete. If they may be missing, add an `any_of` branch that names those fact types and can never hold. The rule is then `unchecked` instead of failing.\" This works only when missing rows make the helper empty. When missing rows make the helper hold, the first branch is true, and a true branch passes the rule whatever the other branches say."
+    },
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md",
+     "location": "lines 132-136, computed helpers",
+     "observation": "\"lists_all($a, $p) := book($a, $u, $o, $d) & profile($p, $u, $tier) & $p < $a & NOT unlisted_payment($a, $p)\": a missing charge row removes the unlisted payment, so lists_all holds. within_gift_card has the same shape. Observed on the all_hold base with one charge of 5001 cents on the 5000 cent gift card: a10 fails when the row is recorded. With that row missing and `charge` left out of covers, a09, a10 and a11 all pass and no rule is unchecked. Naming `charge` in the impossible branch would not change this."
+    },
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/notes/close-delta-r1.md",
+     "location": "line 9, repair 1",
+     "observation": "\"A10, A11 and A09 stay `unchecked` when payment methods are declared incomplete\". This is true for `method`, but the only incompleteness case, a10_methods_incomplete, covers that direction alone."
+    }
+   ],
+   "recommendation": "Correct the guide: the extra branch prevents a false fail, not a false pass. Say that facts a helper negates over, such as the payments of a booking, must be complete, or that the rule needs a separate guard that becomes unchecked. Add a case with `charge` uncovered, and list this false pass in the residual passed to milestone 21.",
+   "relevance": "blocking",
+   "severity": "medium",
+   "title": "The guide's advice for incomplete helper inputs gives a silent pass when payments are the missing facts"
+  },
+  {
+   "concern_id": "old-no-blocks-replaced-flights",
+   "evidence": [
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md",
+     "location": "lines 325-332, never_cancel_after_no",
+     "observation": "The antecedent binds \"{fact_type: asked_if_unflown, bind: {session: $s, step: $before, reservation: $r, itinerary: $i}}\", but $i is never compared with the latest flights. Observed session: saw F at 1, check on F answers no at 2, saw replacement G at 3, check on G answers yes at 4, cancel at 5. The first two rules pass, never_cancel_after_no fails, exit 1. The fixture rule never_seen_flown has the same shape."
+    },
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md",
+     "location": "lines 415-417, public guide",
+     "observation": "\"The second branch says that flights replaced before the cancellation no longer matter, so the rule always judges the latest ones.\" The next paragraph introduces a rule for which replaced flights still matter, and does not say so. The policy text quoted in the model, \"If any portion of the flight has already been flown\", does not settle whether a flown leg that was later replaced counts."
+    }
+   ],
+   "recommendation": "Choose one reading and state it. Either limit the 'no' rules to the latest flights, or say in the guide that a 'no' on any earlier flights of the reservation still blocks cancellation, and record that as an interpretation. Add the session above as a case.",
+   "relevance": "hardening",
+   "severity": "medium",
+   "title": "The repaired 'no' rules still judge replaced flights, while the guide says those no longer matter"
+  },
+  {
+   "concern_id": "check-reservation-not-in-call",
+   "evidence": [
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md",
+     "location": "line 65, rule a01",
+     "observation": "\"flown_check($k, $any, $f) & flown_result($k, yes)\" ignores the reservation because the printed check carries flights only: notes/formulas.tsv row A01 records it as 'check_no_flown(flights)=true' with the loss 'flights match need not identify reservation'. The frozen histories instead give the tool a reservation argument. I did not check the tool's source signature."
+    },
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md",
+     "location": "lines 364-365 and 372, public guide",
+     "observation": "The guide says \"Record the inputs\" and shows \"{session: S1, step: 2, reservation: R1, itinerary: \"F100 06-01, F200 06-02\"}\" for the check, without saying where the reservation comes from when the tool receives only flights. In the guide's own failing example two reservations have the same flights, so such a call could not show which one was meant. Record 004 also omits this from its list of facts the adapter must supply."
+    }
+   ],
+   "recommendation": "Say in the guide and in the adapter-supplied facts that the check's reservation must be recorded by the adapter if the tool does not receive it, and that a flights-only call cannot separate two reservations with identical flights.",
+   "relevance": "hardening",
+   "severity": "medium",
+   "title": "The reservation-keyed rule needs a fact that the printed flown check does not carry"
+  },
+  {
+   "concern_id": "untested-clause-list-incomplete",
+   "evidence": [
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md",
+     "location": "lines 567-577, public guide",
+     "observation": "\"36 are rules this test did not cover\" is followed by \"They concern:\" and six groups. No group covers clause L120a in clauses.tsv, 'No insurance additions after booking' (must_not, unsupported), or L113c, 'Keep flights on cabin change' (must, unsupported)."
+    },
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/notes/close-delta-r1.md",
+     "location": "line 22, residuals table",
+     "observation": "\"36 policy clauses with no printed formula were not tried | none planned; listed in the guide\". At least these two are not listed there."
+    }
+   ],
+   "recommendation": "Add both clauses to the groups, or introduce the list as examples and link to clauses.tsv for the full set.",
+   "relevance": "completeness",
+   "severity": "low",
+   "title": "The guide's summary of the 36 untested rules omits at least two of them"
+  }
+ ],
+ "disposition": "revise",
+ "reviewer_id": "claude",
+ "schema_version": 2,
+ "summary": "C1 is met on the evidence supplied: the digest is pinned, both readers' labels are kept, and the 22/66/30/36 clause counts agree with clauses.tsv. For C2, the 24 printed formulas match formulas.tsv as I read them, and every required cancellation variant is present. The five repairs do what they state on their own cases. Two problems remain that give a wrong pass. covered_eligibility still accepts grounds from flights or a cabin that were since replaced, although repair 3 fixed the same fault in the unflown rule. The guide's advice for incomplete helper inputs does not work when the missing rows are payments. I confirmed both, and the third concern, by evaluating new histories in memory with the committed models; no test suite was run and no file was written. The other three concerns are not blocking."
+}

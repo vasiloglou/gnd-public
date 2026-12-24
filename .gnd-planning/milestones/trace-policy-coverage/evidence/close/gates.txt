@@ -1,0 +1,42 @@
+Gate output at commit 206f2b74
+
+$ uv run pytest -q tests/test_trace_policy_baseline.py tests/test_trace_policy_inventory.py --tb=short
+89 passed in 27.33s
+exit 0
+
+$ uv run pytest -q tests/test_public_transition_walks.py tests/test_coverage_payload.py --tb=short
+155 passed in 21.52s
+exit 0
+
+$ uv run pytest -q tests/test_documentation_tutorials.py tests/test_release_docs.py --tb=short
+113 passed in 249.62s (0:04:09)
+exit 0
+
+$ uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py --tb=short
+286 passed in 78.82s (0:01:18)
+exit 0
+
+$ uv run pytest -q tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py --tb=short
+205 passed, 1 deselected in 107.29s (0:01:47)
+exit 0
+
+$ uv run pytest -q tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py --tb=short
+262 passed, 1 deselected in 121.94s (0:02:01)
+exit 0
+
+$ uv run pytest -q tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short
+187 passed in 73.73s (0:01:13)
+exit 0
+
+$ uv run python scripts/test_affected.py --base c9d6507e
+300 passed in 39.56s
+exit 0
+
+$ python3.13 scripts/components_index.py changed --base c9d6507e --strict
+changed against c9d6507e (c9d6507): 70 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+exit 0
+
+$ uv run ruff check
+Found 116 errors.
+exit 1
+

@@ -1,0 +1,17 @@
+# The check on R1 came after the cancellation.
+format_version: 2
+population:
+  model: model.orm.yaml
+  model_id: tool_policy
+  source: synthetic
+  covers: [saw_flights, asked_if_unflown, unflown_answer, cancelled]
+instances: {}
+facts:
+  saw_flights:
+    - {session: S1, step: 1, reservation: R1, itinerary: "F100 06-01, F200 06-02"}
+  asked_if_unflown:
+    - {session: S1, step: 4, reservation: R1, itinerary: "F100 06-01, F200 06-02"}
+  unflown_answer:
+    - {session: S1, step: 4, answer: "yes"}
+  cancelled:
+    - {session: S1, step: 3, reservation: R1}

@@ -1,0 +1,26 @@
+Gate output at commit 84e5a64b
+
+$ uv run pytest -q tests/test_trace_policy_baseline.py tests/test_trace_policy_inventory.py --tb=short
+90 passed in 34.28s
+exit 0
+
+$ uv run pytest -q tests/test_documentation_tutorials.py tests/test_release_docs.py --tb=short
+113 passed in 184.01s (0:03:04)
+exit 0
+
+$ uv run pytest -q tests/test_development_scaffold.py tests/test_packaged_skills.py --tb=short
+215 passed, 1 deselected in 73.40s (0:01:13)
+exit 0
+
+$ uv run python scripts/test_affected.py --base c9d6507e
+301 passed in 47.39s
+exit 0
+
+$ python3.13 scripts/components_index.py changed --base c9d6507e --strict
+changed against c9d6507e (c9d6507): 74 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+exit 0
+
+$ uv run ruff check
+Found 116 errors.
+exit 1
+

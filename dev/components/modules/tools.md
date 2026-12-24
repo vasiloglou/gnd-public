@@ -746,5 +746,5 @@ Execute explicitly marked, trusted repository tutorial blocks as written.
 | `require_runtime(lane, python, env) -> dict` | function | 83 | (no docstring) |
 | `run_pages(pages, cwd, python, lane, *, receipts, group) -> int` | function | 122 | (no docstring) |
 | `groups(root) -> dict[str, list[Path]]` | function | 200 | (no docstring) |
-| `selected(name, group, extras_scope) -> bool` | function | 242 | Whether group NAME runs under --group GROUP and --extras-scope EXTRAS_SCOPE. |
-| `main()` | function | 249 | (no docstring) |
+| `selected(name, group, extras_scope) -> bool` | function | 243 | Whether group NAME runs under --group GROUP and --extras-scope EXTRAS_SCOPE. |
+| `main()` | function | 250 | (no docstring) |

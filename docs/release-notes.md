@@ -27,6 +27,18 @@ beside it, at the relative paths it declares. The error names the missing file
 or folder. A reference file that changed since the model recorded its SHA-256
 is refused too.
 
+## Unreleased: check an agent's tool calls against a policy
+
+A new guide shows how to check a recorded agent session against a written
+policy: [Check an agent's tool calls against a policy](how-to/check-tool-call-policies.md).
+It comes with a packaged example, `tool_policy`, and lists what GND cannot see
+in tool calls. The checker itself is unchanged.
+
+The approach and the airline rules come from the
+[Soteria](https://arxiv.org/abs/2611.17880) paper by Mike He, Ankush Desai,
+Sharad Malik and Aarti Gupta. The airline policy is from
+[τ²-bench](https://github.com/sierra-research/tau2-bench) by Sierra Research.
+
 ## 0.7.8 (tagged 2026-12-22, not published on PyPI)
 
 When you run `gnd extract --guidelines`, each Decimal role now shows how

@@ -462,6 +462,81 @@ mode set, the Python result carries raw values; the CLI's default view removes
 them. Under `customer` the function returns the redacted view. The
 [why-not reference](why-not.md) defines the steps and the exit bands.
 
+## Repair hints for a failed check
+
+!!! warning "Experimental, and the benefit is not measured"
+
+    These functions may change in any release. Nobody has measured whether
+    hints help an agent repair its work. Verdicts, rankings and session
+    feedback do not use them.
+
+A hint says which rule failed and quotes the policy sentence that the rule's
+author recorded:
+
+<!-- gnd-run expect=0 -->
+```python
+from pathlib import Path
+
+import gnd
+from gnd import api
+from gnd.exp.repair_hints import build_hints, render_hints, repeated_failures
+from gnd.model import load_model
+
+policy = Path(gnd.__file__).parent / "examples/tool_policy"
+model = load_model(policy / "model.orm.yaml")
+report = api.check(policy / "model.orm.yaml", policy / "later_no.pop.yaml")
+
+hints = build_hints(report, model, audience="candidate")
+assert [hint["rule"] for hint in hints["hints"]] == ["never_cancel_after_no"]
+assert repeated_failures([hints, hints])[0]["failures"] == 2
+print(render_hints(hints))
+```
+
+`build_hints(report, model, *, audience, first=None)` takes the JSON document of
+`gnd check` or `api.check` and returns a `gnd-repair-hints/1` document. It
+refuses a report made with another model, or a walk made with other operations.
+
+| Field | Meaning |
+|---|---|
+| `exit_code` | The check's own code. An empty `hints` list with code 1 is still a failure |
+| `key` | What failed, without the step number, so it stays the same when a plan changes |
+| `state` | `violated` for a `fail` or `warning`. `undecided` for `unchecked`: evidence is missing, and nothing is known to be wrong |
+| `where` | The part of the report, with step and operation for a walk, and the reason for an undecided result |
+| `basis` | `rule`: the text is the rule's own. `operation`: the finding is about an effect, which has no text, so the operation's is shown. `derivation` and `none`: there is no text |
+| `rule`, `source`, `status`, `quote`, `remedy` | Copied from the model. Null when the model has none |
+| `repair_first` | Violated rules that the caller declared must come first |
+
+- **Values.** A hint never contains a population value. It does contain the text
+  your model's author wrote, so customer [disclosure mode](disclosure.md) refuses it.
+- **Audience.** `candidate` is for the agent under test. It gets no hints for an
+  operation walk, because that feedback is closed, and rules with another `owner`
+  are left out. `operator` gets everything.
+- **Order.** `first={"balance": ["known_card"]}` puts `known_card` before
+  `balance`. Hints otherwise follow the model. No order is guessed.
+- **Text.** `render_hints(document)` returns plain text for a prompt.
+
+`repeated_failures(documents, *, threshold=2)` takes one hint document per
+attempt, oldest first, with `None` for an attempt that was not checked. For each
+rule violated in the latest checked attempt it returns `key`, `failures` (how
+many times in a row), `first_attempt` and `repeated`. An undecided attempt
+neither adds to the count nor clears it. A `vacuous` result clears it.
+
+### Read a session that did not finish
+
+`gnd.exp.incomplete_attempt.describe_run(experiment_root, run_id)` replays a
+kept `gnd exp run` session (contract version 7 or 8) and describes it without
+writing anything.
+
+- `accepted` is true only when the recorded result says so and the replay agrees.
+- `disposition` is null when the session has no recorded result.
+- `best_attempt` names the best attempt. For each case it gives `accepted`, the
+  operator hints, and `missing_facts` or `unmet_operations` when the check
+  passed but the contract asked for more.
+
+It raises `RunRefused` for an unknown run, changed evidence, or a session that
+was stopped in the middle of an attempt. The output is for the operator: do not
+show it to the agent.
+
 ## Under a disclosure mode
 
 The functions read `GND_DISCLOSURE` when they are called. Under `customer`

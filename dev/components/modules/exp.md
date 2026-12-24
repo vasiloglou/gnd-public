@@ -84,6 +84,15 @@ The ``---``-fenced YAML frontmatter reader/writer (plan 03-01).
 | `read_frontmatter(path) -> tuple[dict[str, Any], str]` | function | 131 | Return ``(mapping, body)`` for a fenced document, or raise. |
 | `render_frontmatter(mapping, body) -> str` | function | 180 | Render ``mapping`` as a fenced block above ``body``, byte-deterministically. |
 
+## gnd.exp.incomplete_attempt — `src/gnd/exp/incomplete_attempt.py`
+Components: exp.repair_hints
+Read a retained session without mistaking its best attempt for a success.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `RunRefused` | class(ValueError) | 23 | The retained run cannot be described. |
+| `describe_run(experiment_root, run_id) -> dict[str, Any]` | function | 27 | Describe a version 7 or 8 session: its end, best attempt and unmet rules. |
+
 ## gnd.exp.junit — `src/gnd/exp/junit.py`
 Components: exp.junit
 Bounded, descriptor-relative JUnit reading for tests-mode experiments.
@@ -110,6 +119,17 @@ The evidence-path validator — G-13′'s two-function fix (plan 03-01).
 | `evidence_path_issue(field, value, rule_id) -> ValidationIssue \| None` | function | 72 | The LEXICAL half: an issue when ``value`` is empty or not safely relative. |
 | `resolve_evidence_path(spec_path, value, *, field, rule_id) -> Path` | function | 100 | The resolved evidence file, or raise :class:`EvidencePathError`. |
 | `resolve_experiment_directory(spec_path, value, *, field, rule_id) -> Path` | function | 163 | Resolve a symlink-free directory named by experiment metadata. |
+
+## gnd.exp.repair_hints — `src/gnd/exp/repair_hints.py`
+Components: exp.repair_hints
+Repair hints: what a failed check says, tied to the policy text it came from.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `HintError` | class(ValueError) | 39 | The report cannot be turned into hints; the message carries no value. |
+| `build_hints(report, model, *, audience, first) -> dict[str, Any]` | function | 272 | Turn a check report into hints that cite the rules of ``model``. |
+| `repeated_failures(documents, *, threshold) -> list[dict[str, Any]]` | function | 369 | Rules violated in the latest checked attempt, with how often in a row. |
+| `render_hints(document) -> str` | function | 415 | Plain text for a prompt or a terminal. |
 
 ## gnd.exp.session — `src/gnd/exp/session.py`
 Components: exp.service

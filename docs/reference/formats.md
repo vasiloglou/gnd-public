@@ -54,6 +54,7 @@ a guide illustrates one construct and is not a complete loadable model.
 | Session contracts and outcomes | [Session skill](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-dev-session/SKILL.md), [v7 contract](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-dev-session/references/session-v7-contract.md), [v8 judgments](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-dev-session/references/judgment-contract.md) |
 | Finite witnesses and bounded native bundles | [Witness contract](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-export/references/witness-contract.md), [export contract](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-export/references/export-contract.md) |
 | Why-not answers | [Why-not reference](why-not.md), [why-not schema](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/why-not.schema.json) (`gnd-why-not/2`) |
+| Repair hints (`gnd-repair-hints/1`, experimental) | [Python API](python-api.md#repair-hints-for-a-failed-check) |
 | Which outputs carry values in each mode | [Disclosure](disclosure.md) |
 
 Step numbers in errors start at two different values. A step with the wrong shape is

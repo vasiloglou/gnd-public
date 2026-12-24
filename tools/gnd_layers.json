@@ -560,11 +560,19 @@
       "lane": "exp",
       "layer": "lanes"
     },
+    "gnd.exp.incomplete_attempt": {
+      "lane": "exp",
+      "layer": "lanes"
+    },
     "gnd.exp.junit": {
       "lane": "exp",
       "layer": "lanes"
     },
     "gnd.exp.paths": {
+      "lane": "exp",
+      "layer": "lanes"
+    },
+    "gnd.exp.repair_hints": {
       "lane": "exp",
       "layer": "lanes"
     },

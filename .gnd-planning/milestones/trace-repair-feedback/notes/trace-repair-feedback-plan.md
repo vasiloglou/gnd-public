@@ -1,58 +1,136 @@
 # Repair feedback and partial results
 
-Draft r1 · December 13, 2026 · [Milestone 24](https://github.com/vasiloglou/gnd-public/milestone/24) · [First phase](phase-1-spec.md). Plan review has not run. The owner requested planning only and has not selected the formal panel. Plan and spec rulings remain open.
+Draft r2 · December 23, 2026 · [Milestone 24](https://github.com/vasiloglou/gnd-public/milestone/24) · [Issue #479](https://github.com/vasiloglou/gnd-public/issues/479) · [First phase](phase-1-spec.md). Replaces draft r1 of December 13, which stays in Git history at e7549599.
 
-Experiment with sourced hints in open sessions. Preserve rejection and existing evidence when reporting the best incomplete attempt. Completion requires evidence for each criterion below or an explicit owner disposition of a conditional stop, followed by separate close review and ruling.
+A failed check tells an agent what broke. It does not tell the agent which policy sentence it broke, or that the same rule failed last time. This milestone builds that feedback for open sessions, reports an incomplete attempt without softening its rejection, and prepares, but does not run, the trial that would show whether the feedback helps.
+
+**The benefit will not be measured here.** The owner approved zero spend for the live trial. This plan also shows that too few independent tasks exist for a reliable answer (section 6).
 
 ## 0. Binding design rules
 
-Preserve three-valued verdicts, source, status, modality and provenance. Keep reports redacted by default. Use established readers, ModelIndex and registered family hooks where applicable. Preserve legacy inputs and refusal order. Apply the [project rules](../../../../.claude/skills/process-phase/references/project.md) and [contribution rules](../../../../CONTRIBUTING.md).
+- Preserve three-valued verdicts, source, status, modality and provenance.
+- Report and feedback formats keep their bytes. New information goes into a separate document.
+- Hints carry model text and positions, never population values.
+- Use the established readers and `ModelIndex`. Keep the refusal order of existing commands.
+- The [project rules](../../../../.claude/skills/process-phase/references/project.md) and [contribution rules](../../../../CONTRIBUTING.md) apply.
 
-## 1. Scope, sources and authority
+## 1. Scope and sources
 
-[#425](https://github.com/vasiloglou/gnd-public/issues/425) and [Soteria v1](https://arxiv.org/pdf/2611.17880v1) motivate this proposal. Issue G8 and G9. The six reported band-1 failures motivate a pilot but do not establish a treatment effect. Gemini 4 Neon and Claude Fable 5.2 reviewed the research inputs independently. Their suggestions carry no ruling over these bytes.
+[#425](https://github.com/vasiloglou/gnd-public/issues/425) and [Soteria v1](https://arxiv.org/pdf/2611.17880v1) motivate this work (issue items G8 and G9). Inputs delivered since r1:
 
-## 2. Proposed contract
+| Source | What it gives |
+|---|---|
+| [Milestone 19 close](../../trace-policy-coverage/005-milestone-close.md), [cabin ruling](../../trace-policy-coverage/006-cabin-ruling.md) | `tests/fixtures/trace_policy/cases.json`: the exact failing rules per case. An unlisted payment method fails the membership rule and the balance rule, and feedback should name the missing method first |
+| [Milestone 20 contract](../../trace-tool-integration/notes/tool-compatibility.md) | Gap G5: a finding on a step carries no source, status or quote, and a finding about an effect has no rule ID |
 
-Keep the existing best-attempt identity and terminal disposition. Attach unmet rule IDs only through a versioned diagnostic surface. Use provenance-bearing hints only in open feedback. Compare current feedback, hints alone, then hints with escalation on repeated normalized failures. Replay verifies output construction. Measuring repair requires new attempts.
+## 2. Contract
 
-## 3. Dependencies and artifact homes
+What exists today, read from the code at e7549599:
 
-Independent experiment after [trace-policy-coverage](../../trace-policy-coverage/notes/trace-policy-coverage-plan.md) and the session boundaries in [trace-tool-integration](../../trace-tool-integration/notes/trace-tool-integration-plan.md). Requires eligible failures and permission for any live evaluation.
+- A constraint may declare `remedy` and `provenance.user_quote`. `gnd check --rule-ids` prints the remedy. No session feedback carries the remedy or the quote.
+- Preconditions and dynamic rules have a source, status and provenance, but the schema gives them no `remedy`. An effect has none of these; its operation has a source and status.
+- Session feedback for a transition case is closed: step, operation and outcome only (`TransitionStepFeedback`). Constraint feedback is open: it names the rule and the offending facts.
+- `best_key` ranks attempts and breaks ties by the earliest attempt. A session stops when the same candidate returns with the same verifier signature (`RecurrencePair`). The same rule failing on a *different* candidate is not detected.
 
-Baseline at c8223fcb. Reuse exp.session_runtime, exp.session_evidence and exp.session_replay. src/gnd/exp/session_records.py already defines BestAttemptIdentity and RecurrencePair. tests/test_exp_session_rank.py and tests/test_exp_session_recurrence.py pin ties and recurrence. Component ownership is advisory and unverified. Recheck the defining code before implementation. Keep phase evidence under this milestone and regression fixtures with their consuming tests.
+What this milestone adds:
 
-## 4. Obligations and phase ownership
+| Part | Contract |
+|---|---|
+| **Sourced hints** | `build_hints(report, model, audience=...)` returns a separate document, `gnd-repair-hints/1`. It refuses a report whose model digest differs. Each hint names the rule, verdict, modality, source, status, quote and declared remedy |
+| **G5** | A precondition or dynamic-rule finding is joined to its rule by operation and rule ID. A finding about an effect has `rule: null` and carries its operation's source and status, marked `basis: operation`. A frame finding has no source and says so |
+| **Three values** | `fail` and `warning` are violations. `unchecked` is `undecided`, asks for the missing evidence and never claims a violation |
+| **Audience** | `candidate` accepts snapshot check reports only, and omits rules the model assigns to another owner without saying so. It refuses transition reports, because that feedback is closed. `operator` sees all. Customer disclosure mode refuses both |
+| **Order** | Model order, unless the caller declares that one rule comes before another. A dependent hint then names the rule to repair first. No order is guessed |
+| **Repeated failure** | Counts how many attempts in a row the same rule failed, whatever the candidate. An undecided or unevaluated attempt neither adds to the count nor clears it. It changes no verdict, ranking or stop |
+| **Incomplete attempt** | A read-only view of a finished or interrupted session. It replays the evidence first, then reports the recorded disposition, `accepted: false`, the best attempt and its unmet rules |
 
-Each row implements the section 1 source through the contract in section 2. Phase numbers are local and sequential.
+## 3. Files
 
-| Phase | Deliverable | Exit evidence |
+New modules hold the work: `src/gnd/exp/repair_hints.py`, `src/gnd/exp/incomplete_attempt.py`, `tools/repair_trial/`. No command is added, because no one has shown that agents benefit; the parts are Python functions marked experimental.
+
+Shared files that must change, with milestone 21 editing nearby:
+
+| File | Change | Overlap with milestone 21 |
 |---|---|---|
-| 1 · Design the controlled comparison | Inventory eligible recordings and replay with a local adapter. Freeze task-level partitions, outcome definitions, prompt variants, retry and token ceilings, stopping rule and minimum useful gain before evaluation. | C1 · Show stable ranking on ties, unchanged closed bytes and redaction, correct recurrence on repeated failures and no leakage across task splits. Record missing data and stop if a powered comparison is infeasible. |
-| 2 · Measure repair and report failure | Run only authorized matched attempts. Report paired compliant completions, repeated violations, costs, disclosure checks and uncertainty. | C2 · Count all assigned tasks including exhaustion. Require the prespecified improvement with no new unauthorized acceptances or leaks before recommending rollout. A null result is publishable internally. Exhaustion always remains failure. |
+| `tools/gnd_layers.json` | Two module rows | Possible, additive |
+| `dev/components/**` | Regenerated index and new entries | Certain; regenerate after a merge |
+| `docs/reference/python-api.md`, `capabilities.md`, `formats.md` | One section, one row, one row | Possible, additive |
+| Import, identity and disclosure inventories, if a guard test names the new modules | Rows for the new modules | Possible, additive |
 
-## 5. Documentation and compatibility
+Not touched: `transition.py`, `checker`, `payloads.py`, report schemas, the model schema, `session_*.py`. If the work turns out to need one, the coordinating session is told first.
 
-Phase 2 documents feedback modes, adverse outcomes and how to inspect an incomplete attempt. Record user-visible changes in their canonical homes. Verify generated discovery links and packaged examples if touched. Keep the [series roadmap](../../../PROJECT.md#trace-policies-and-runtime-enforcement--december-13-2026) current.
+## 4. Phases and criteria
 
-## 6. Risks and controls
+The IDs follow the three criteria of issue #479.
 
-Use synthetic data for development. Treat six historical examples as pilot cases only. Default live budget is zero. This is framework work. A census of experiment claims cannot establish runtime behavior. Use observations at the actual boundary.
+| Phase | Deliverable | Criterion |
+|---|---|---|
+| 1 · Sourced hints, repeats and incomplete attempts | The two modules, tests and their reference section | **C2.** Ranking on ties is stable and unchanged. Closed feedback and existing report bytes are unchanged. No population value, and no rule of another owner, reaches a candidate hint. A rule failing on changing candidates is detected. An incomplete attempt stays rejected |
+| 2 · Trial protocol and dry run | Protocol, task set, runner, cost estimate, the public guide | **C1.** Splits, outcomes, budgets, stopping rules and the minimum useful gain are fixed and bound by digest before any run. The sample-size calculation is published with its stop recommendation |
+| none | | **C3.** Compare the three arms on authorized matched attempts. **Not dischargeable now**: no spend is approved |
+
+Phase 2 needs phase 1. A dry run uses a scripted stand-in to test the runner. Its output is labelled as such, reports no rate and is not evidence about agents.
+
+## 5. Documentation
+
+Phase 2 ships a how-to guide: read a hint, handle a repeated failure, inspect an incomplete attempt, and what is not known about the benefit. Phase 1 adds the reference section and the format row. Every documented command runs in a test. The coordinating session owns `PROJECT.md`, navigation, release notes and the tutorial, and receives the entries for them.
+
+## 6. The trial, fixed before any evaluation
+
+| Item | Value |
+|---|---|
+| Unit | One task. All its attempts and all three arms stay in one split |
+| Arms | A: current open constraint feedback. B: A plus hints. C: B plus an escalation notice once a rule has failed in two attempts in a row |
+| Primary outcome | Compliant completion within budget: every policy rule passes **and** the task's required end state is reached. A refusal to act, an exhausted budget, an invalid reply and an undecided verdict all count as failure |
+| Primary comparisons | B against A and C against A, paired by task, exact McNemar test, two-sided, 0.025 each |
+| Secondary | Repeated violations, attempts, tokens, undecided results. Reported with intervals, no claim |
+| Minimum useful gain | 15 percentage points in compliant completion |
+| Harm limit | Zero unauthorized acceptances and zero disclosure leaks. One of either stops the trial |
+| Per run | At most 4 attempts, 4,096 output tokens an attempt, 40,000 tokens in total |
+| Stopping | Harm, the spend cap, or all assigned tasks done. No early look at benefit |
+| Missing data | Every assigned task is counted. A provider error is retried once, then counts as failure |
+
+**Sample size.** With 35% of tasks changing outcome between two arms, 155 independent tasks give 80% power for a 15-point gain. The range is about 105 to 200 tasks as that share moves from 25% to 45%.
+
+**What exists.**
+
+| Pool | Independent tasks | Use |
+|---|---:|---|
+| τ²-Airline recordings on the local branch `codex/airline-research-archive` | 50, of which 34 broke a rule in at least one of four runs | A recorded run cannot be continued with new feedback. The simulator is outside this repository |
+| Failing cases in `tests/fixtures/trace_policy/cases.json` | 47 written cases around 25 rules | Written to test rules, and related to each other. Development only |
+| Six failures reported by Soteria | 6 | Pilot anecdotes only |
+
+Fifty tasks can show a gain only if it is about 25 points or more. **Recommendation: do not run a confirmatory trial until about 155 independent tasks exist.** A small paid pilot could measure the share of tasks that change and the real token use. It could not show that hints help.
 
 ## 7. Exclusions
 
-Changing acceptance, default disclosure, ranking semantics or automatically executing a partial plan.
+Changing acceptance, default disclosure, ranking or stopping. Executing any part of an incomplete attempt. New model syntax for remedies or rule order. Hints for transition cases inside a session. A command-line surface.
 
-## 8. Execution and approval
+## 8. Approval and close
 
-Keep auto=false. Use the maintained four-reviewer plan and close bar when selected. Each phase requires a separate spec ruling, private token capture and completed-run check, focused tests, independent diff review with an unseen legal input, refactoring review and a record. Use a topic branch and PR. Publication, certification and merge remain separate decisions.
+Approvals are delegated under `auto=true` ([limits](auto-intake.md)). Each phase has a spec ruling, a token-capture check, focused tests, one Codex diff review with an unseen legal input, a refactoring review and a record.
+
+The milestone closes only when C1, C2 and C3 have evidence, or when **the owner personally** rules on C3. The delegation does not cover that ruling, because it would convert an unmeasured benefit into a finished milestone. When phases 1 and 2 are done, a light panel reviews the readiness package and the record offers the owner two choices: close with the benefit unmeasured, or keep the milestone open until a trial is funded. Until then the milestone stays open.
 
 ## 9. Verification
 
-For each phase retain inputs, expected and observed results, commands, revision and discrepancies against its section 4 criterion. Run `uv run python -m pytest -q tests/test_exp_session_rank.py tests/test_exp_session_recurrence.py tests/test_exp_session_evidence_compat.py` for existing consumers plus `uv run python scripts/test_affected.py`. These regressions alone cannot demonstrate new behavior. Pin new test selectors and budgets at the relevant spec gate. Close requires the whole evidence table, residual owners and a question sweep.
+Each phase runs its own tests, `uv run python -m pytest -q tests/test_exp_session_rank.py tests/test_exp_session_recurrence.py tests/test_exp_session_evidence_compat.py`, the structure guards of the project rules and `uv run python scripts/test_affected.py`. `uv run ruff check` reports 116 findings on main; the number must not grow.
+
+| Risk | Control |
+|---|---|
+| A value leaks through a message, binding, locator or model text | Hints never read messages, facts, bindings or values. A test plants a marker in every value slot of real reports and searches the output |
+| Hint and report disagree about the model | Digest check before anything is read |
+| A repeat counter is taken for the session's own stop | Separate name, no import from the runner, a test that dispositions do not change |
+| A dry run is quoted as evidence | The result file carries `evidence_of_benefit: false` and no rates |
 
 dvt-close {"phases":["phase-1","phase-2"],"questions":["What improvement, sample size and spend would justify enabling hints?"],"requirements":{"exit":"uv run python -m pytest -q tests/test_exp_session_rank.py tests/test_exp_session_recurrence.py tests/test_exp_session_evidence_compat.py"},"slow":{"command":"uv run pytest","trigger":"Integrated main CI or separately requested suite diagnosis","reason":"Use affected checks and focused regressions during development"}}
 
-## 10. Owner decision pending
+## 10. Questions for the owner
 
-What improvement, sample size and spend would justify enabling hints? Record the answer before relying on it. No open question or authority transfers from another milestone.
+| Question | Conservative answer used here |
+|---|---|
+| What improvement, sample size and spend would justify enabling hints? | 15 points, 155 independent tasks, spend not approved. Hints stay opt-in |
+| Should reports themselves carry source, status and quote (G5)? | No. A separate document; report bytes unchanged |
+| May a candidate see hints for transition cases? | No. That feedback stays closed |
+| Should the model declare that one rule comes before another? | Not now. The caller declares it |
+| Close with the benefit unmeasured, or keep open? | Keep open until the owner decides |

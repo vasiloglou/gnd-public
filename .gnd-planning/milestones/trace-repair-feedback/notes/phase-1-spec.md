@@ -1,55 +1,97 @@
-# Phase 1 · Design the controlled comparison
+# Phase 1 · Sourced hints, repeats and incomplete attempts
 
-Awaiting owner review · draft r1 · auto=false. Independent experiment after [trace-policy-coverage](../../trace-policy-coverage/notes/trace-policy-coverage-plan.md) and the session boundaries in [trace-tool-integration](../../trace-tool-integration/notes/trace-tool-integration-plan.md). Requires eligible failures and permission for any live evaluation.
+Draft r2 · December 23, 2026 · awaiting the ruling that follows the plan gate.
+
+## 1. Goal
+
+A host program can turn a failed check into hints that cite the policy, see that a rule keeps failing, and read an unfinished session without mistaking its best attempt for a success. Discharges C2 of [the plan](trace-repair-feedback-plan.md).
 
 ## 2. Provenance
 
-[Plan r1](trace-repair-feedback-plan.md), sections 0–10, dated December 13, 2026. Source baseline c8223fcb. No plan or spec review has run. No prior phase in this milestone.
+Plan r2 sections 0, 2, 3, 7 and 9. Baseline e7549599. Code read: `exp/session_eval.py` (`TransitionStepFeedback`, `best_key`, `normalized_verifier_signature`), `exp/session_replay.py` (`_feedback`, `reconstruct`), `exp/session_records.py`, `transition.py` (`TransitionVerdict`, `_evaluate_step`), `redaction.py`, `disclosure.py`.
 
 ## 3. Obligations
 
-| Source | Obligation | Discharge |
+| Source | Obligation | Tests |
 |---|---|---|
-| Plan §§1–2 and §4 C1 | Design the controlled comparison | §§5–6 and the C1 cases in §8 |
-| Plan §§0, 3, 5–7 | Compatibility, scope and risk | §§4, 6 and 9 |
-| Plan §§8–10 | Evidence and unresolved decision | §§7–8 and 11 |
+| C2 | Stable ranking on ties | Existing rank tests, T8 |
+| C2 | Closed feedback and report bytes unchanged | T5, T9 |
+| C2 | No value and no foreign rule reaches a candidate | T4, T5 |
+| C2 | A repeated failure is found when the candidate changes | T7 |
+| C2 | An incomplete attempt stays rejected | T8 |
+| Milestone 19 | The missing payment method comes before its balance | T6 |
+| G5 | Step findings gain source, status and quote; effects say what they lack | T2, T3 |
 
-## 4. Standing rules applied
+## 4. Standing rules
 
-Handle absent or malformed observations explicitly. Bound repeated work separately from input size. Validate structure, identity and applicability before merits, preserving existing refusal order. Cover every supported kind through one reader. Keep normative behavior in the plan contract. Compare competing representations on the same labelled inputs. Record only redacted evidence.
+1. Totality: `build_hints` is total over arbitrary JSON. Anything that is not a readable GND report raises `HintError`, never a traceback of another kind.
+2. Work: one pass over the findings with a rule lookup table. A timed test covers 20,000 findings.
+3. Order of checks: disclosure mode, audience, report shape, model digest, finding contents. Pinned by tests that break two at once.
+4. One walk: every finding kind goes through one function, so a new kind fails loudly instead of being dropped.
+5. One home: the reference page owns the wording. The modules cite it.
+6. Measured: the join uses the operation and rule ID in the report, never the locator text.
 
-## 5. Goal
+## 5. Design
 
-Inventory eligible recordings and replay with a local adapter. Freeze task-level partitions, outcome definitions, prompt variants, retry and token ceilings, stopping rule and minimum useful gain before evaluation.
+### Hints
 
-## 6. Design and evidence
+```python
+build_hints(report, model, *, audience, first=None) -> dict
+render_hints(document) -> str
+```
 
-Reuse exp.session_runtime, exp.session_evidence and exp.session_replay. src/gnd/exp/session_records.py already defines BestAttemptIdentity and RecurrencePair. tests/test_exp_session_rank.py and tests/test_exp_session_recurrence.py pin ties and recurrence.
+`report` is the JSON document of `gnd check`. `first` maps a rule ID to the rule IDs that must be repaired before it. An unknown ID or a cycle is refused.
 
-Apply [the proposed contract](trace-repair-feedback-plan.md#2-proposed-contract) to the phase 1 boundary. Produce a case ledger with stable IDs, input references, independently expected results, observed results and disposition. Preserve counterexamples and separately identify unsupported paths. Use synthetic data for development. Treat six historical examples as pilot cases only. Default live budget is zero.
+```json
+{"format": "gnd-repair-hints/1", "audience": "candidate", "model_digest": "sha256:…", "report_sha256": "…",
+ "hints": [{"key": "constraint:a10", "state": "violated", "modality": "alethic", "where": {"family": "snapshot"},
+            "basis": "rule", "rule": "a10", "source": "explicit", "status": "confirmed",
+            "quote": "Gift card payments must not exceed available balance.", "remedy": null,
+            "repair_first": ["constraint:a09"]}]}
+```
 
-Use the existing recurrence and best-attempt fixtures as controls. Vary candidate identity while preserving the failure signature, then vary the signature on the same candidate. Compare the stored recurrence outcome to the proposed escalation trigger. Never change the underlying ranking to make a hint appear effective.
+- `where` holds the family and, for a step, its number and operation. Nothing else.
+- `key` names what failed and leaves out the step number, so it stays the same when a plan moves.
+- `quote` is `provenance.user_quote` when it is a string. `remedy` is the declared text. Neither is invented; both can be null. `render_hints` says "no remedy is written in the model" instead of filling the gap.
+- A constraint without an ID uses its report address or position.
+- Hints for snapshot constraint checks and derivation findings. Findings about computed relations carry the relation's name and `basis: "derivation"`.
+- A report that holds only input errors gives no hints and `state: "not-evaluated"` at the top.
 
-Assign entire tasks to development or evaluation before treatment. Keep a run manifest with seed, model, stopping rule and budget by arm. Replay the same failure under open and closed disclosure. A hidden source value must appear in neither the remedy nor its rendered explanation.
+### Repeats
 
-## 7. Decision
+`repeated_failures(documents, *, threshold=2)` takes hint documents in attempt order, `None` for an attempt that was not evaluated, and returns for each current violation the number of failures in a row and the first attempt of that run. All documents must share a model digest and audience.
 
-What improvement, sample size and spend would justify enabling hints? Preserve competing interpretations as separate cases pending a ruling. Do not infer a default from benchmark results.
+### Incomplete attempts
 
-## 8. Tests and acceptance
+`describe_run(experiment_root, run_id)` replays a version 7 or 8 session with `reconstruct`, then returns the disposition, `accepted`, the attempt count, the best attempt with its candidate digest, and that attempt's hints for the operator. Older contracts, tampered evidence and unpublished state are refused. A session without a result has disposition `null` and `accepted: false`. It writes nothing.
 
-Show stable ranking on ties, unchanged closed bytes and redaction, correct recurrence on repeated failures and no leakage across task splits. Record missing data and stop if a powered comparison is infeasible.
+## 6. Tests
 
-Regression selection for the existing consumers is `uv run python -m pytest -q tests/test_exp_session_rank.py tests/test_exp_session_recurrence.py tests/test_exp_session_evidence_compat.py`. Add focused cases for C1, including an input absent from the source examples. Record any unavailable measurement and its effect on readiness. Run affected checks and review the evidence for sensitive fields before recording the phase.
+`tests/test_repair_hints.py`, `tests/test_incomplete_attempt.py`.
+
+| ID | Case |
+|---|---|
+| T1 | All failing cases of `cases.json`: hint rules equal the listed `fails`, and every quote equals the model's |
+| T2 | Precondition and dynamic-rule findings carry their own rule's source, with the same rule ID used in two operations |
+| T3 | Create, retract, assert, frame and compiled findings: basis and nulls as the plan states |
+| T4 | A marker in every value slot of real reports appears nowhere in the document or its text |
+| T5 | Candidate audience refuses transition reports and omits a reference-owned rule; customer mode refuses |
+| T6 | `a10_unknown_card` names `a09` before `a10`; without a declaration nothing is claimed |
+| T7 | A rule failing on three different candidates is found; undecided and unevaluated attempts neither add nor clear |
+| T8 | An exhausted session with a tie: best is the earliest, rejected stays rejected, changed evidence is refused, no file changes |
+| T9 | Report bytes from the CLI and session feedback bytes are the same with the modules imported and used |
+| T10 | Hostile JSON, wrong digest, refusal order, the timed case |
+
+Gates: these two files, the plan's section 9 selection, the structure guards, affected tests, the component index and `ruff check`.
+
+## 7. Documentation
+
+A section in `docs/reference/python-api.md`, a row in `formats.md` and `capabilities.md`. The guide is phase 2.
+
+## 8. Size and stops
+
+About 350 lines of product code and 400 of tests. Stop and tell the coordinating session if a file outside plan section 3 must change, or if any existing report or feedback byte moves.
 
 ## 9. Out of scope
 
-Changing acceptance, default disclosure, ranking semantics or automatically executing a partial plan. Later work on measure repair and report failure stays in phase 2.
-
-## 10. Size
-
-One reviewable change covering C1 only. Use local fixtures, zero paid calls and no reserved evaluation split. Revisit scope before expanding into another consumer.
-
-## 11. Approval instrument
-
-The owner must rule separately on this spec after plan review and approval. Before execution bind the exact revision, driver, focused gates and slow cadence, and verify private token recording. No approval or implementation is recorded here.
+The trial, a command, transition hints for candidates, model syntax.

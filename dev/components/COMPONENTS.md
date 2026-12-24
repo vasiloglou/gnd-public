@@ -12,7 +12,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 ### subsystem.check
 - does: Validate a model, flag identical fact readings with matching role players, and check a population against the model to produce a five-state verdict report with witnesses and exit band. Select an accepted population, compare temporary question rules with independent cases and measure extraction and answer quality. Treat protected membership as unknown when validating score denominators.
 - verbs: gnd check, check population, validate population, constraint verdicts, snapshot check, evaluate constraints, report violations
-- reread: 2026-12-23, trace-audit phase 1: a call log is checked by semantics.trace over the same walk evaluator.
+- reread: 2026-12-23, trace-audit phase 1: a call log is checked by semantics.trace over the same walk evaluator. Phase 2: population loading uses the shared exact-number spelling; its behavior is unchanged.
 - status: canonical
 - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports, check.acceptance, check.question_rules, check.scoring
 - members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.catalogue, check.compiled_obligations, check.constraint_families, check.duckdb, … +99 more (graph.md)
@@ -2687,7 +2687,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - in: Population path or bytes; optional loaded Model and byte limit.
 - out: Population with warnings and a model validation marker when a model was supplied.
 - checked: partial
-- reread: 2026-12-16, checked the shared JSON decoder against the consolidation transport limit. Default reads retain the decoder's own limit and only explicit overrides use the override ceiling.
+- reread: 2026-12-23, the exact-number spelling moved to infra.exact_numbers normalized; loading is unchanged.
 
 
 ### model.query_index

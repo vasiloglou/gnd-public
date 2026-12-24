@@ -90,8 +90,9 @@ later "no".
 
 This last rule is deliberately cautious. A "no" about flights that were later
 replaced still blocks the cancellation. The policy says "any portion of the
-flight" and does not settle that case. If yours does, bind the rule to the
-latest flights as the first rule does.
+flight" and does not settle that case; our cases read it as blocking. If your
+policy looks only at the current flights, bind the rule to the latest ones as
+the first rule does.
 
 ## Check the sessions
 

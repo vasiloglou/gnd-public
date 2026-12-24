@@ -21,4 +21,4 @@ Delegated (auto=true) approved the spec and estimates on these bytes.
 
 ## Amendment, December 23, 2026
 
-Delegated (auto=true) approved contract r7, sha256 3b71ac13aab9cd25796c3fb6f49d1bdf69d93d31d487d07a9b248850aa68a5bd, as an input of this phase. Every `pending` entry also has the rule's `type`. The labels compare rule, call and reason, so they do not change.
+Delegated (auto=true) approved contract r7, sha256 6c69d7e168f4fdbb621bbb75e97447a7410fbe0549fc97ea4b43a7ec3770680e, as an input of this phase. Every `pending` entry also has the rule's `type`. The labels compare rule, call and reason, so they do not change.

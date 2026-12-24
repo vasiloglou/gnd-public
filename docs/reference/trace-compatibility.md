@@ -9,13 +9,14 @@ step against the state it starts from. It has no rule type for the history of
 several steps. This page calls that missing type a **trace rule**.
 
 This page shows what you can do now, how each GND tool behaves, and what to
-expect when trace rules arrive. It describes GND 0.7.8.
+expect when trace rules arrive. It describes the version after GND 0.7.8.
 
 !!! warning "Trace rules are not supported"
 
-    No released version of GND has them. If you add your own `trace_rules` key
-    to a model, almost every command refuses the model.
-    [`gnd export pyrel`](#one-command-to-watch) is the exception.
+    No version of GND has them. If you add your own `trace_rules` key to a
+    model, every command in the table below refuses the model.
+    In GND 0.7.8 and earlier, [`gnd export pyrel`](#programs-exported-by-gnd-078-or-earlier)
+    accepts it.
 
 ## Write an order rule today
 
@@ -99,7 +100,7 @@ inside an operation. "Refused" means exit 3.
 | `gnd evolve` | Adds operations; refuses to change one (exit 18) | Refused |
 | `gnd extract`, `gnd codegen` | List operations and parameters; leave out their preconditions and effects without saying so | Refused |
 | `gnd conformance` | Reports "no drift" for a project that has no operation rules | Refused |
-| `gnd export pyrel` | Carries the operations and never uses them | **Accepted, exit 0** |
+| `gnd export pyrel` | Carries the operations and never uses them | Refused |
 | `gnd export pyrel --rules duckdb` | Writes a program that takes a walk | Refused |
 | `gnd export pyrel --rules lqp` | Writes a program that takes no walk | Refused |
 | `gnd export souffle` | Leaves operations out; the bundle's manifest says so | Refused |
@@ -140,13 +141,18 @@ gnd validate unknown.orm.json
 ERROR at $.version: 2 is not one of [7] [jsonschema:enum]
 ```
 
-### One command to watch
+### Programs exported by GND 0.7.8 or earlier
 
-`gnd export pyrel` does not run the full model check on an ordinary model. It
-accepts an unknown rule, and the program it writes says nothing about the rule
-either. Two kinds of model do get the full check: a model that uses `includes`,
-and one that an unattended run wrote.
-Run `gnd validate` first and stop if it fails:
+`gnd export pyrel` now runs the same model check as `gnd validate`. If the check
+fails, it exits 3 and writes no file.
+
+GND 0.7.8 and earlier skipped that check for most models. They exported a model
+with an unknown rule and gave no warning. The exported program does not check
+either, so a program from those versions can hold a rule that it never uses. The
+same is true if you edit the model inside an exported program.
+
+If you have such a program, run `gnd validate` on its model and export it again.
+On 0.7.8 or earlier, always validate first:
 
 ```sh
 gnd validate model.orm.yaml && gnd export pyrel model.orm.yaml --out rules.py
@@ -191,7 +197,7 @@ until it supports them. This is a plan and can change.
    walks, so it cannot tell you that a walk belongs to another model version.
 5. Restore the generated projects you kept, and export again anything you
    exported while the trace rules were in the model.
-   Do not rely on `gnd export pyrel` to notice a leftover rule.
+   In GND 0.7.8 or earlier, `gnd export pyrel` does not notice a leftover rule.
 
 Walks, reports and session evidence made without trace rules stay valid in both
 directions.
@@ -210,3 +216,13 @@ The repository has nine short walks for two rules, with the expected answers:
 Three of the cancellations fail the narrow rule "check first" although the
 airline policy allows them, because other evidence already shows that no flight
 was flown. A missing check and a wrong action are different findings.
+
+## Where the idea comes from
+
+Rules over the history of an agent's tool calls, and their enforcement while the
+agent runs, are the subject of *Soteria: Formally Verified Planning with Runtime
+Enforcement for Safe LLM Agents* by Mike He, Ankush Desai, Sharad Malik and Aarti
+Gupta ([arXiv:2611.17880](https://arxiv.org/abs/2611.17880),
+[code](https://github.com/TrustedAgents/Soteria), Apache-2.0). The cancellation
+walks above are our own, written for the airline policy that its benchmark uses.
+GND does not include Soteria's code.

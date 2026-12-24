@@ -266,4 +266,4 @@ not by itself prove the operation that produced it was authorized; that is what
   [constraint reference](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/constraint-reference.md),
   and [verbalization patterns](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/verbalization-patterns.md)
 
-<p class="caption">Credits: GND's ORM modeling skills are adapted from RelationalAI's open-source <a href="https://github.com/RelationalAI/rai-agent-skills">rai-agent-skills</a> (Apache-2.0).</p>
+<p class="caption">Credits: GND's ORM modeling skills are adapted from RelationalAI's open-source <a href="https://github.com/RelationalAI/rai-agent-skills">rai-agent-skills</a> (Apache-2.0). Checking an agent's tool calls against a policy follows <a href="https://arxiv.org/abs/2611.17880">Soteria</a> by Mike He, Ankush Desai, Sharad Malik and Aarti Gupta (<a href="https://github.com/TrustedAgents/Soteria">code</a>, Apache-2.0); the guide to checking tool calls says what comes from it.</p>

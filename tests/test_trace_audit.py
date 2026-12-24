@@ -579,12 +579,12 @@ def test_a_trace_model_lists_its_rules_and_operations(tmp_path):
     policy = load_trace_model(write(tmp_path / "m.orm.json", document))
     assert [(rule["id"], rule["type"], rule["modality"]) for rule in policy.trace_rules] == [
         ("clean_check", "requires-earlier", "alethic")]
-    assert policy.operations == [
+    assert policy.declared_operations == [
         {"id": op["id"], "effects": bool(op["effects"]), "preconditions": bool(op.get("preconditions"))}
         for op in document["operations"]]
-    assert {(row["effects"], row["preconditions"]) for row in policy.operations} >= {(False, False), (True, True)}
-    policy.operations[0]["effects"] = policy.trace_rules[0]["id"] = "changed"
-    assert policy.operations[0]["effects"] != "changed" and policy.trace_rules[0]["id"] == "clean_check"
+    assert {(row["effects"], row["preconditions"]) for row in policy.declared_operations} >= {(False, False), (True, True)}
+    policy.declared_operations[0]["effects"] = policy.trace_rules[0]["id"] = "changed"
+    assert policy.declared_operations[0]["effects"] != "changed" and policy.trace_rules[0]["id"] == "clean_check"
 
 
 HALF = "\ud800"

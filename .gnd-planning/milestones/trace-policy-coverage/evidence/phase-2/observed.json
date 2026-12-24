@@ -1,4 +1,4 @@
-{"agree": 78, "cases": 78, "gaps": {"formula-weaker": 12, "per-call-unknown": 4, "helper-exit-code": 7, "helper-false-pass": 1, "open-question": 1, "formula-stricter": 2, "reading-not-chosen": 1}, "rows": [
+{"agree": 78, "cases": 78, "gaps": {"formula-weaker": 12, "per-call-unknown": 4, "helper-exit-code": 7, "helper-false-pass": 1, "formula-stricter": 2, "reading-not-chosen": 1}, "rows": [
 {"id": "all_hold", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "a01_other_flights", "expected": {"fail": ["a01", "keyed_unflown"], "unchecked": []}, "actual": {"fail": ["a01", "keyed_unflown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "a01_other_reservation", "expected": {"fail": ["keyed_unflown"], "unchecked": []}, "actual": {"fail": ["keyed_unflown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-weaker"},
@@ -59,7 +59,7 @@
 {"id": "policy_ground_replaced_without_lookup", "expected": {"fail": ["covered_eligibility", "keyed_unflown", "seen_unflown_first"], "unchecked": []}, "actual": {"fail": ["covered_eligibility", "keyed_unflown", "seen_unflown_first"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-weaker"},
 {"id": "policy_upgraded", "expected": {"fail": ["covered_eligibility"], "unchecked": []}, "actual": {"fail": ["covered_eligibility"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-weaker"},
 {"id": "policy_downgraded", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
-{"id": "policy_flown_then_replaced", "expected": {"fail": ["a01", "never_seen_flown"], "unchecked": []}, "actual": {"fail": ["a01", "never_seen_flown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "open-question"},
+{"id": "policy_flown_then_replaced", "expected": {"fail": ["a01", "never_seen_flown"], "unchecked": []}, "actual": {"fail": ["a01", "never_seen_flown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "policy_replaced_unchecked", "expected": {"fail": ["keyed_unflown", "seen_unflown_first"], "unchecked": []}, "actual": {"fail": ["keyed_unflown", "seen_unflown_first"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "policy_replaced_and_checked", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "policy_replaced_only_new_checked", "expected": {"fail": ["a01"], "unchecked": []}, "actual": {"fail": ["a01"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-stricter"},

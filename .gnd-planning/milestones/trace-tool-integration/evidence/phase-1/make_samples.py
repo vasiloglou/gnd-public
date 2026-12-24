@@ -182,7 +182,7 @@ with tempfile.TemporaryDirectory() as name:
 contract = (ROOT / ".gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md").read_text(encoding="utf-8")
 assert [row["id"] for row in t.CONSUMERS if f"`{row['id']}`" not in contract] == []
 
-text = json.dumps({"gnd": "0.7.8", "source": "92096d86 plus 3e9a9bae",
+text = json.dumps({"gnd": "0.7.8", "source": "524e35ca, with the fix for issue 489",
                    "note": "The loader's warnings are left out. Fixture values are masked. JSON is whole; text stops at 40 lines, lines at 400 characters.",
                    "samples": samples}, indent=1, ensure_ascii=False) + "\n"
 for local in ("/Users/", "/private/", "/var/folders", "alice", "forty-one", "P5_SECRET"):

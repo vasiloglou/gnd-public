@@ -22,4 +22,4 @@ Delegated (auto=true) approved contract r6, sha256 8696c66e76381de7c2f4b2942c4f9
 
 ## Third amendment, December 23, 2026
 
-Delegated (auto=true) approved contract r7, sha256 3b71ac13aab9cd25796c3fb6f49d1bdf69d93d31d487d07a9b248850aa68a5bd. Milestone 22 asked for `type` on `pending` entries and for a public list of rules and operations. The properties and the report schema are in the code; `pending` entries themselves come with phase 2.
+Delegated (auto=true) approved contract r7, sha256 6c69d7e168f4fdbb621bbb75e97447a7410fbe0549fc97ea4b43a7ec3770680e. Milestone 22 asked for `type` on `pending` entries and for a public list of rules and operations. The properties and the report schema are in the code; `pending` entries themselves come with phase 2.

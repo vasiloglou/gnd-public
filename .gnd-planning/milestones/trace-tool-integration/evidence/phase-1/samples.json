@@ -1,6 +1,6 @@
 {
  "gnd": "0.7.8",
- "source": "92096d86 plus 3e9a9bae",
+ "source": "524e35ca, with the fix for issue 489",
  "note": "The loader's warnings are left out. Fixture values are masked. JSON is whole; text stops at 40 lines, lines at 400 characters.",
  "samples": {
   "coverage/control": {
@@ -854,11 +854,11 @@
     "--out",
     "<tmp>/out"
    ],
-   "exit": 0,
-   "stdout": [
-    "Exported PyRel program to <tmp>/out"
-   ],
-   "stderr": []
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "invalid model: model validation failed: $: Additional properties are not allowed ('trace_rules' was unexpected) [jsonschema:additionalProperties]"
+   ]
   },
   "export-pyrel/B": {
    "argv": [
@@ -869,11 +869,11 @@
     "--out",
     "<tmp>/out"
    ],
-   "exit": 0,
-   "stdout": [
-    "Exported PyRel program to <tmp>/out"
-   ],
-   "stderr": []
+   "exit": 3,
+   "stdout": [],
+   "stderr": [
+    "invalid model: model validation failed: $.operations[0]: Unevaluated properties are not allowed ('trace_rules' was unexpected) [jsonschema:unevaluatedProperties]"
+   ]
   },
   "export-pyrel-rules-duckdb/control": {
    "argv": [
@@ -1868,7 +1868,7 @@
    ],
    "attempt_count": 2,
    "best_attempt": 2,
-   "best_attempt_manifest_sha256": "bcfb8e289334b51a794b964d03400f42ca613991c5c9e7edd30e98f324b355e0",
+   "best_attempt_manifest_sha256": "2b0f47495862b6bd5450cea9c17ae4aef6ba31d5bfd913896d2b3bd99f750390",
    "best_candidate_sha256": "e1c9c3bcd9cd170d2ee9078895fa4390685ce5926d8e105cf674c3aac7599013",
    "best_ranking": [],
    "contract_sha256": "7c859307aec3fd023f00038345f6254f06ce30b4aaa11d920e2f3d5e663138a2",
@@ -1876,7 +1876,7 @@
    "ranking_policy": null,
    "redaction": null,
    "referenced_evidence_digests": {
-    "attempt_manifest_sha256": "bcfb8e289334b51a794b964d03400f42ca613991c5c9e7edd30e98f324b355e0"
+    "attempt_manifest_sha256": "2b0f47495862b6bd5450cea9c17ae4aef6ba31d5bfd913896d2b3bd99f750390"
    },
    "run_id": "run-0001",
    "schema_version": 6,

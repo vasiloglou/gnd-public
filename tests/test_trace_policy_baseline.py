@@ -218,7 +218,7 @@ def test_every_formula_has_both_kinds_of_case():
     for formula, rules in formulas.items():
         assert any(set(rules) & set(case["fails"]) for case in CASES["cases"] if case["formula"] == formula), formula
     kinds = Counter(case.get("gap") for case in [*CASES["cases"], *CASES["histories"]])
-    assert set(kinds) == {None, "formula-weaker", "formula-stricter", "helper-exit-code", "helper-false-pass", "reading-not-chosen", "per-call-unknown", "open-question"}
+    assert set(kinds) == {None, "formula-weaker", "formula-stricter", "helper-exit-code", "helper-false-pass", "reading-not-chosen", "per-call-unknown"}
 
 
 def test_registered_rules_map_to_the_printed_formulas():

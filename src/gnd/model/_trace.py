@@ -42,8 +42,10 @@ class TraceModel:
         return deepcopy(self._rules)
 
     @property
-    def operations(self) -> list[dict[str, Any]]:
-        """``id`` of every operation, and whether it declares ``effects`` and ``preconditions``."""
+    def declared_operations(self) -> list[dict[str, Any]]:
+        """``id`` of every operation, and whether it declares ``effects`` and ``preconditions``.
+
+        Not named ``operations``: no attribute of ``Model`` may be readable here."""
         return [{"id": str(operation["id"]),
                  "effects": bool(operation.get("effects")),
                  "preconditions": bool(operation.get("preconditions"))}

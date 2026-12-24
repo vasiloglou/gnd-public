@@ -967,6 +967,9 @@
     "gnd.runrecord": {
       "layer": "entry"
     },
+    "gnd.gate": {
+      "layer": "entry"
+    },
     "gnd.gapreport": {
       "layer": "entry"
     },

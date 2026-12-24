@@ -226,6 +226,19 @@ def test_a_finding_about_an_earlier_call_stops_only_writes(double, tmp_path):
     assert (answer.decision, answer.reason, answer.rules) == ("block", "earlier-violation", ("checked",))
 
 
+@pytest.mark.parametrize(("found", "name"), [
+    ({"state": {"tidy": "fail"}}, "tidy"),
+    ({"step": [("dynamic-rule", "alethic", "fail", "never_drops")]}, "never_drops")])
+def test_an_earlier_failure_in_the_state_stops_only_writes(double, tmp_path, found, name):
+    policy = desk(double)
+    session = opened(tmp_path, policy)
+    session.dispatch(session.preview(CALL).permit, CALL, lambda _: None)
+    policy.says = {"c1": {"checked": "pass", **found}, "write": {"checked": "pass"}}
+    assert session.preview({**CALL, "call_id": "c2", "op": "read"}).decision == "allow"
+    answer = session.preview({**CALL, "call_id": "c2"})
+    assert (answer.decision, answer.reason, answer.rules) == ("block", "earlier-violation", (name,))
+
+
 def _value(rng, depth=0):
     kinds = [lambda: None, lambda: rng.random() < 0.5, lambda: rng.randint(-(10 ** 40), 10 ** 40), lambda: rng.uniform(-9, 9),
              lambda: float(rng.choice(["nan", "inf", "-inf", "1e308"])),

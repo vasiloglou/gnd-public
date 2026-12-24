@@ -2109,7 +2109,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/artifacts.py
 - uses: (none)
-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, … +93 more (graph.md)
+- used_by: agent.declared_adapter, agent.tool_gate, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, … +94 more (graph.md)
 - tests: tests/test_artifacts.py
 - checked: partial
 - notes: Canonical serialization and filesystem publication share this module. Single-leaf atomic publication accepts a file mode for private artifacts. Tree hashing and tracked roster snapshots are also exposed.
@@ -2429,7 +2429,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/input_policy.py
 - uses: (none)
-- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.derivation_pyrel, check.derivation_souffle, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, … +70 more (graph.md)
+- used_by: agent.declared_adapter, agent.solve, agent.tool_gate, assurance.identity, check.derivation_pyrel, check.derivation_souffle, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, … +71 more (graph.md)
 - tests: tests/test_rf7_input_policy.py, tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py, tests/test_rf7_structure.py
 - notes: This is the shared syntax policy; infra.bounded_json adds proposal-oriented scalar and numeric ceilings with Decimal decoding.
 
@@ -4342,3 +4342,15 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: (none)
 - tests: tests/test_ld5_verdict.py
 - reread: 2026-11-26, beside the diff of its modules since 2e34530 (code at a223ac7); still accurate.
+
+### agent.tool_gate
+- does: Ask the trace checker before each agent tool call, run an allowed tool once and keep the calls of a session in a write-ahead journal.
+- verbs: gate a tool call, runtime gate, runtime monitor, preview a call, dispatch once, permit, single use, block a call, undecided, session journal, reconcile an unknown outcome, recover after a crash, finish a session
+- in: a policy model, starting facts, host settings and one proposed call at a time
+- out: allow, block or undecided with rule names; the outcome of a dispatched call; the history as a call log
+- status: experimental
+- modules: src/gnd/gate.py
+- uses: infra.artifacts, infra.input_policy
+- used_by: (none)
+- tests: tests/test_gate_journal.py
+- notes: No checker is connected yet, so Gate.open refuses every session. The tests use a test double and show the mechanics only.

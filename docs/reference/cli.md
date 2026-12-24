@@ -28,6 +28,7 @@ for a process. It is accepted only at the root.
 | `gnd check MODEL POPULATION --admission --format json` | The check plus an asserted-occurrence admission partition |
 | `gnd check MODEL --populations DIR` | Batch checking of population files |
 | `gnd check MODEL --pre PRE --steps STEPS --post POST --format json` | Audit of a declared operation walk |
+| `gnd check MODEL --pre PRE --steps LOG --format json` | Judges a log of tool calls, with the trace rules of the model ([how-to](../how-to/audit-tool-calls.md), [exits](formats.md#call-logs-and-trace-rules)) |
 | `gnd compose` with a `resolution` entry | Verify source evidence and cross-source identity decisions ([resolution](composition.md#resolution)) |
 | `gnd check MODEL COMPOSED --composition RECORD --sources DIR` | Re-derive a composition, then check it with lineage ([composition](composition.md)) |
 | `gnd verbalize population MODEL POPULATION --format jsonl` | Deterministic sentences for supplied facts |

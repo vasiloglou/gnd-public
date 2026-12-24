@@ -32,8 +32,13 @@ is refused too.
 The new Python module `gnd.gate` asks GND before each tool call of an agent and
 runs the tool only on a clear yes. It is experimental. The guide
 [Stop a tool call that breaks a policy](how-to/gate-tool-calls.md) shows one
-blocked and one allowed call with a packaged example, `gated_agent`, and says
-what the gate cannot do.
+blocked and one allowed call with a packaged example, `gated_agent`.
+
+**It does not cover a whole policy.** Of the 32 airline rules that GND can
+check, 6 fit the gate. `gnd check` judges the others only after the calls were
+made. Rules for the gate cannot count, add up amounts, or accept one of several
+reasons. The gate sees only the calls that your program sends through it, and it
+can block a correct call. It runs on macOS and Linux.
 
 Enforcing such rules while an agent runs is the subject of the
 [Soteria](https://arxiv.org/abs/2611.17880) paper by Mike He, Ankush Desai,

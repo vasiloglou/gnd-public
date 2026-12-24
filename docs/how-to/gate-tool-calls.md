@@ -8,6 +8,12 @@ The first half is a tutorial: an airline agent tries to cancel two trips. One
 call is blocked, one is allowed. It takes about ten minutes and needs no API
 key. The second half is for putting the gate into your own program.
 
+!!! info "Files on GitHub"
+
+    - [`model.orm.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/gated_agent/model.orm.yaml): the model with its rule
+    - [`start.pop.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/gated_agent/start.pop.yaml): the facts at the start
+    - [`airline.py`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/gated_agent/airline.py): the stand-in airline and the two helpers
+
 !!! warning "The gate sees only what you send through it"
 
     A call made without the gate is not stopped, and the gate does not notice
@@ -182,7 +188,7 @@ broken rules: []
 ```
 
 The log is an ordinary call log. Anyone with the model and the starting facts
-can judge it without the gate:
+can judge it without the gate. See [Audit an agent's tool calls](audit-tool-calls.md):
 
 <!-- gnd-run expect=0 -->
 ```sh
@@ -255,12 +261,14 @@ The agent has no way to call these two. Keep it that way.
 
 The session folder holds every argument and answer, so it holds your customers'
 data. Only its owner can read it. The gate never deletes it; that is up to you.
-The gate notices a changed or missing file. It cannot
-notice that the *last* files were deleted while it was not running, so keep the
-folder where the agent cannot reach it. All arguments and answers of a session
-may take 10 MiB together; an answer that goes beyond that is recorded as
-unknown. Use a local disk on macOS or Linux. Network disks were not tested, and the gate
-does not open on Windows.
+
+The gate notices a changed or missing file. It cannot notice that the *last*
+files were deleted while it was not running, so keep the folder where the agent
+cannot reach it.
+
+All arguments and answers of a session may take 10 MiB together; an answer that
+goes beyond that is recorded as unknown. Use a local disk on macOS or Linux.
+Network disks were not tested, and the gate does not open on Windows.
 
 ## What it cannot do
 

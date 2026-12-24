@@ -2155,7 +2155,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/atoms.py
 - uses: (none)
-- used_by: check.baseline, check.universe, checker.evaluate, discover.joined, infra.report_redaction, model.operation_obligations, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, synth.guarded
+- used_by: check.baseline, check.universe, checker.evaluate, discover.joined, infra.report_redaction, model.operation_obligations, model.trace_rules, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, synth.guarded
 - tests: tests/test_atom_bind.py
 
 
@@ -2643,8 +2643,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_coverage_cli.py, tests/test_coverage_payload.py, tests/test_coverage_scaling.py, tests/test_public_coverage_goldens.py, tests/test_coverage_derivation.py, tests/test_v62_phase6_coverage.py
 - checked: partial
 - notes: This reports existing evidence and does not execute checks or establish truth; it preserves explicit legacy-unbound source gaps.
-- reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
-
+- reread: 2026-12-24, trace-audit phase 3: --transition reads walk reports 7, 8 and 9 and compares the model they name; it refuses report 18 by name.
 
 ### agent.declared_adapter
 - does: Invoke caller-selected command or one-turn HTTP adapters and apply validated candidate file bundles.
@@ -3247,9 +3246,10 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: rule_sentence, trace rule in words, TraceModel, trace_rules_digest, refuse_trace_document, refuse_traced, untraced_fields, trace_issues, result_fields, variable, operation results, trace rules, session rules, version 7
 - in: Parsed model document
 - out: Validation issues, or TraceModelUnsupportedError holding the loaded TraceModel
+- reread: 2026-12-24, trace-audit close: reads `bind` through the shared reader atom_bind; the checks are the same.
 - status: canonical
 - modules: src/gnd/model/_trace.py
-- uses: check.population_structure, infra.artifacts, infra.errors, model.scalar_identity, model.validation
+- uses: check.population_structure, infra.artifacts, infra.errors, model.atom_bindings, model.scalar_identity, model.validation
 - used_by: agent.tool_gate, infra.text_output, model.loading, semantics.trace
 - tests: tests/test_trace_audit.py
 - notes: A TraceModel is not a Model, so a tool cannot take one and drop its rules. Decision: new, no component held rules over a session.
@@ -3266,7 +3266,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: agent.tool_gate, cli.api, cli.checking_command
 - tests: tests/test_trace_audit.py, tests/test_trace_rules.py
 - notes: Reuses semantics.transitions for every state check; a call that failed or is unsettled is judged without its effects. gnd.trace is the public module.
-- reread: 2026-12-23, trace-audit phase 2: an uncovered fact type is known again once a call removes every match; the entry still holds.
+- reread: 2026-12-24, trace-audit close: a refusal for an uncovered relation in a call log says what to add; the verdicts are the same.
 
 
 ### semantics.transitions

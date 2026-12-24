@@ -486,13 +486,13 @@ def test_diff_and_evolve_treat_a_changed_operation_differently(tmp_path: Path) -
 
 
 @pytest.mark.parametrize("post", [WALK / "post.pop.yaml", None], ids=["audit", "plan"])
-def test_coverage_refuses_the_walk_reports_check_writes(post: Path | None, tmp_path: Path) -> None:
+def test_coverage_reads_the_walk_reports_check_writes(post: Path | None, tmp_path: Path) -> None:
     model = EXPENSE / "v2_expense.orm.yaml"
     _, printed = _cli_walk(model, WALK / "steps.json", *(() if post is None else ("--post", str(post))))
     report = _write(tmp_path / "report.json", printed)
     result = run_main(["coverage", str(model), "--transition", str(report)])
-    assert result.returncode == 3
-    assert b"transition evidence requires 3" in result.stdout
+    assert result.returncode == 0
+    assert b"approve_expense" in result.stdout
 
 
 def _expense() -> tuple[Any, Any]:
@@ -721,7 +721,7 @@ def _published_table() -> list[list[str]]:
     end = next(n for n in range(start + 1, len(page)) if page[n].startswith("#"))
     rows = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in page[start:end]
             if line.lstrip().startswith("|")]
-    assert rows[0] == ["Tool", "Walks and operations today", "Unknown rule"]
+    assert rows[0] == ["Tool", "Walks and operations", "Trace rules"]
     return rows[2:]
 
 
@@ -740,7 +740,8 @@ def test_public_table_agrees_with_the_observed_rows() -> None:
     for row in CONSUMERS:
         today, unknown = published[PUBLIC_NAMES[row["id"]]]
         exits = {row[variant][0] for variant in ("A", "B") if row[variant] is not None}
-        assert unknown == "Refused"
+        supported = row["id"] in ("validate", "validate-trace", "check-snapshot", "check-audit", "check-plan")
+        assert (unknown == "Refused") is not supported
         assert exits == {3}
         if row.get("silent") and row["id"] not in ("diff", "conformance"):
             assert "without saying so" in today

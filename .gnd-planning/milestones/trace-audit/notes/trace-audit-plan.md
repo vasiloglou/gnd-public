@@ -19,7 +19,7 @@ The [interface contract](trace-interface.md) is the one home of formats, verdict
 | Measured gap | Answer here |
 |---|---|
 | One call's result cannot be marked unknown without making every such call undecided | Each call has its own outcome and result. An unsettled one clouds only what it could have changed. |
-| A session that follows the policy exits 4 when a rule uses a computed helper | A trace rule needs no helper relation, so a compliant session exits 0. Snapshot rules with helpers keep today's exit code. |
+| A session that follows the policy exits 4 when a rule uses a computed helper | A trace rule needs no helper relation, so a compliant session exits 0. Snapshot rules with helpers keep today's exit code. *Corrected December 24, 2026:* such a session exits 0 if `covers` lists the computed relation and its inputs, with their rows at the start. |
 | A helper treats the facts it reads as complete | A trace rule that reads a fact type outside `covers` is `unchecked`. A call log whose population does not cover a helper's inputs is refused. The same holds for a precondition of a listed call. Plain snapshot checks and schema 1 walks are unchanged. |
 
 **Milestone 20** ([contract](../../trace-tool-integration/notes/tool-compatibility.md)) fixed first-release support: `gnd check`, `gnd validate` and the Python API. It also found 11 rows that would drop trace rules silently once the schema accepts them.
@@ -92,7 +92,7 @@ The milestone cannot close without C5. Phase 3 delivers:
 - `docs/how-to/audit-tool-calls.md`: write a log, write a rule, read the report, use it in CI and in Python.
 - `docs/reference/formats.md`, `python-api.md`, `capabilities.md`, `trace-compatibility.md`, the exit code table, and `representation-format.md` in the packaged skill for the new format.
 - Upgrade notes: nothing to do for existing models and walks; how to move a model to version 7; which tools then refuse it; how to go back.
-- Three limits the guide and the exit code reference must state: a compliant session with a snapshot rule over a computed relation still exits 4, so read the verdict of each rule; `max_work` does not bound the snapshot checks; a log with uncovered inputs is refused.
+- Three limits the guide and the exit code reference must state: a compliant session with a snapshot rule over a computed relation still exits 4, so read the verdict of each rule; `max_work` does not bound the snapshot checks; a log with uncovered inputs is refused. *Corrected December 24, 2026:* such a session exits 0 if `covers` lists the computed relation and its inputs, with their rows at the start. Raised by 004-phase-3.md.
 - A short Credits section and release note text for [Soteria](https://arxiv.org/abs/2611.17880): what the rule forms owe to it and what is GND's. Only claims checked against the paper.
 - One sentence in the affected packaged skills, where they would otherwise mislead.
 

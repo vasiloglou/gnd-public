@@ -26,6 +26,7 @@ operating system, Python version, provider, or native toolchain. See the
 | Check calendar deadlines | Date/Duration guarded comparisons | Calendar days only; no live clock, timezones, or business calendar | [Data and transitions](../guides/data-and-transitions.md) |
 | Use a fixed catalog | Version-4 reference populations with path and byte-hash binding | Candidate/reference fact ownership is disjoint | [Data and transitions](../guides/data-and-transitions.md) |
 | Audit an operation walk | `check --pre --steps --post`; `api.transition` | Frame checks cover the walk's touched fact types | [Python API](python-api.md) |
+| Judge the order of an agent's tool calls | `check --pre --steps` with a call log; `api.transition`, `gnd.trace` | Three rule types over one finished or running session; no counting, sums, time or alternatives | [Audit tool calls](../how-to/audit-tool-calls.md) |
 | Check selected rules on a prepared snapshot | `api.prepare_derivations` with `check_constraints_result` / `check_operations_result`; Python, plus qualified DuckDB constraint and PyRel 2.5.0 constraint/operation profiles | Verdicts only for the selected rules; an unproved selection refuses the whole request; native profiles are narrower than Python; run a full plan and frame check before executing a plan | [Data and transitions](../guides/data-and-transitions.md#check-selected-rules-on-a-prepared-snapshot) |
 | Reuse a checked pre-state | `api.check_with_receipt`; `api.transition(pre_receipt=...)` | In-process, default options; only the pre-state check is skipped | [Python API](python-api.md#reusing-a-checked-pre-state) |
 | Recheck related snapshots | `api.EvaluationSession` | Explicit loaded-input session; conservative fresh fallback, one bounded generation, full snapshot validation | [Python API](python-api.md#reusing-evaluation-work-across-snapshots) |
@@ -84,9 +85,9 @@ and operations; Lean uses a selected finite acyclic fragment. Unsupported
 input is not silently converted to a successful partial export. Operations are
 an exception to that: some tools leave them out without a notice.
 
-GND has no rule type for the history of several steps.
-[Rules over several steps](trace-compatibility.md) shows how to write an order
-rule today and lists what every tool does with operations and unknown rules.
+Rules over several calls (`trace_rules`) work in `gnd check`, `gnd validate` and
+Python. Every other tool refuses a model that has them.
+[Rules over several steps](trace-compatibility.md) lists what each tool does.
 
 ## What an application still provides
 

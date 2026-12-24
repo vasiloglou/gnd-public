@@ -13,6 +13,7 @@ from copy import deepcopy
 from typing import Any
 
 from gnd import artifacts
+from gnd.atoms import atom_bind
 from gnd.errors import TraceModelUnsupportedError, ValidationIssue
 from gnd.values import canonical
 
@@ -259,7 +260,7 @@ class _Checker:
                 self.add(f"{path}[{index}].fact_type", "trace:derived-fact",
                          f"'{fact_type}' is computed; name the facts it is computed from")
                 continue
-            for role, term in atom["bind"].items():
+            for role, term in atom_bind(atom).items():
                 where = f"{path}[{index}].bind.{role}"
                 if role not in self.roles.get(fact_type, {}):
                     self.add(where, "trace:unknown-fact", f"'{role}' is not a role of '{fact_type}'")

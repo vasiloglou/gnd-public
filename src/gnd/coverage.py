@@ -436,20 +436,26 @@ def _reject_json_constant(value: str) -> None:
     raise ValueError(f"non-JSON numeric constant {value!r}")
 
 
+#: The reports of `gnd check --steps`: with a declared post-state, without one, and with hidden values.
+_WALK_REPORT_VERSIONS = (7, 8, 9)
+#: The report of a call log. Its rules are ones that no coverage element stands for.
+_CALL_LOG_REPORT_VERSION = 18
+
+
 def _accepted_schema_versions(kind: EvidenceKind, payload_version: int) -> tuple[int, ...]:
     """Every report version this evidence kind may present, for THIS model.
 
     Check and verify accept the model-appropriate PAIR: the frozen version the
     model's derivation class selects and its model-bound successor. A
-    transition payload keeps the single frozen version -- v5.1 Phase 3 moved
-    check and verify and deliberately left `gnd check --steps` alone -- and
-    conformance has its own contract entirely.
+    transition source is that frozen version or a walk report as `gnd check
+    --steps` writes it today; those name their model, which is compared.
+    Conformance has its own contract entirely.
     """
 
     if kind == "conformance":
         return (CONFORMANCE_SCHEMA_VERSION,)
     if kind == "transition":
-        return (payload_version,)
+        return (payload_version, *_WALK_REPORT_VERSIONS)
     successor = MODEL_BOUND_REPORT_VERSION.get(payload_version)
     historical = (payload_version,) if successor is None else (payload_version, successor)
     if kind == "check":
@@ -502,6 +508,11 @@ def read_json_document(
     if not isinstance(document, dict):
         raise CoverageInputError(f"{path} has a {type(document).__name__} root, not an object")
     accepted = _accepted_schema_versions(kind, payload_version)
+    if document.get("schema_version") == _CALL_LOG_REPORT_VERSION:
+        raise CoverageInputError(
+            f"{path} is the report of a call log (schema_version {_CALL_LOG_REPORT_VERSION}); "
+            "gnd coverage does not read call logs or trace rules"
+        )
     if document.get("schema_version") not in accepted:
         wanted = " or ".join(str(version) for version in accepted)
         raise CoverageInputError(
@@ -596,17 +607,22 @@ def _validate_transition_evaluation_state(
     """Enforce the evaluated/null partition the report schema only describes."""
 
     if transition["evaluated"]:
+        absent = set()
+        if "computed_post" in transition:
+            # A walk without a declared post-state has no frame verdicts, and
+            # no post snapshot where the computed state could not be checked.
+            absent = {name for name, value in transition.items() if value is None} & {"frame_verdicts", "post_snapshot"}
         malformed = [
             field
             for field, expected_type in _TRANSITION_REPORT_FIELDS
-            if not isinstance(transition[field], expected_type)
+            if not isinstance(transition[field], expected_type) and field not in absent
         ]
         if malformed:
             raise CoverageInputError(
                 f"{path} transition evaluated true requires populated report fields; "
                 f"invalid: {', '.join(malformed)}"
             )
-        for index, verdict in enumerate(transition["frame_verdicts"]):
+        for index, verdict in enumerate(transition["frame_verdicts"] or ()):
             if "fact_type" not in verdict:
                 raise CoverageInputError(
                     f"{path} transition frame_verdicts[{index}] is missing fact_type"
@@ -672,6 +688,8 @@ def read_evidence_document(
         if command != "check" or not isinstance(transition, dict):
             raise CoverageInputError(f"{path} is not transition evidence as its flag declared")
         _validate_transition_evaluation_state(transition, path)
+        if document["schema_version"] in _WALK_REPORT_VERSIONS:
+            return document, _report_binding(document, path, census_model_digest, census_model)
     elif command != "conformance":
         raise CoverageInputError(f"{path} is not conformance evidence as its flag declared")
     return document, None
@@ -910,9 +928,12 @@ def _index_transition(
     refused: list[dict[str, str]],
     *,
     payload_version: int = PAYLOAD_SCHEMA_VERSION,
+    census_model_digest: str | None = None,
+    census_model: Model | None = None,
 ) -> None:
     document, _binding = read_evidence_document(
-        path, kind="transition", payload_version=payload_version
+        path, kind="transition", payload_version=payload_version,
+        census_model_digest=census_model_digest, census_model=census_model,
     )
     transition = document["transition"]
     if not transition["evaluated"]:
@@ -943,7 +964,7 @@ def _index_transition(
                 _quote_fields(grading, ("fact_type", "modality", "reason", "operations")),
             )
         )
-    for verdict in transition["frame_verdicts"]:
+    for verdict in transition["frame_verdicts"] or ():
         if verdict["fact_type"] is not None:
             evidence[fact_type_address(str(verdict["fact_type"]))].append(
                 Evidence("transition", str(path), _quote_fields(verdict, verdict_fields))
@@ -1073,7 +1094,10 @@ def build_coverage(
         _index_conformance(path, evidence)
     for path in transition:
         guard_named_source(path, directory=False)
-        _index_transition(path, evidence, refused, payload_version=expected_payload_version)
+        _index_transition(
+            path, evidence, refused, payload_version=expected_payload_version,
+            census_model_digest=census_model_digest, census_model=model,
+        )
 
     rows = tuple(
         ElementRow(

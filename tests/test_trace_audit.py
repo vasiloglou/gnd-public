@@ -13,11 +13,12 @@ import random
 import pytest
 import test_trace_tool_compatibility as compat
 from jsonschema import Draft202012Validator
-from ruamel.yaml import YAMLError
+from ruamel.yaml import YAML, YAMLError
 from support.repository import REPO_ROOT
 
 from gnd import api, cli
 from gnd.errors import ModelValidationError, TraceModelUnsupportedError
+from gnd.model import load_model
 from gnd.model._trace import trace_rules_digest
 from gnd.report_schema import load_report_schema
 from gnd.trace import load_trace_model
@@ -477,6 +478,52 @@ def test_uncovered_helper_inputs(tmp_path):
         assert (refused["exit_code"], found) == (3, [f"$.{name}.covers" for name in where])
 
 
+@pytest.mark.parametrize("kind", ["derived", "semiderived"])
+@pytest.mark.parametrize("flight,covers,exit_code", [
+    ("F2", ["has_flight", "has_status", "active_flight"], 0),
+    ("BAD", ["has_flight", "has_status", "active_flight"], 1),
+    ("F2", ["has_flight", "has_status"], 3),
+    ("F2", ["has_status", "active_flight"], 3),
+])
+def test_exit_code_with_a_state_rule_over_a_helper(tmp_path, kind, flight, covers, exit_code):
+    """A session that follows every rule exits 0 if the helper and its inputs are covered at the start."""
+    example = REPO_ROOT / "src/gnd/examples/tool_audit/model.orm.yaml"
+    document = json.loads(json.dumps(YAML(typ="safe").load(example)))
+    del document["trace_rules"]
+    key = {"reservation": "$r", "flight": "$f"}
+    document["fact_types"].append({
+        **document["fact_types"][0], "id": "active_flight", "reading": "{Reservation} is active for {Flight}",
+        "derivation": kind, "derivation_rule": {"head": key, "body": [
+            {"fact_type": "has_flight", "bind": key},
+            {"fact_type": "has_status", "bind": {"reservation": "$r", "status": "active"}}]}})
+    document["constraints"] = [{
+        "id": "no_bad_flight", "type": "guarded", "modality": "alethic", "source": "explicit", "status": "confirmed",
+        "provenance": {"csdp_step": 4, "user_quote": "An active reservation has a flight that is not BAD."},
+        "antecedent": [{"fact_type": "has_status", "bind": {"reservation": "$r", "status": "active"}}],
+        "consequent": {"exists": {"atoms": [{"fact_type": "active_flight", "bind": key}],
+                                  "where": [{"left": "$f", "operator": "!=", "right": "BAD"}]}}}]
+    model = write(tmp_path / "m.orm.json", document)
+    policy = load_trace_model(model)
+    start = [{"reservation": "R", "flight": "F1"}]
+    facts = {"has_flight": start, "has_status": [{"reservation": "R", "status": "active"}], "active_flight": start}
+    pre = write(tmp_path / "p.json", {
+        "population": {"model": "m", "model_id": document["model_id"], "source": "fixture", "covers": covers},
+        "facts": {name: rows for name, rows in facts.items() if name in covers}})
+    log = {"steps_schema": 2, "model": "m", "session_id": "s", "history": "complete",
+           "model_digest": transition_model_identity(policy._model),
+           "operations_digest": operations_digest(policy._model.operations), "trace_rules_digest": trace_rules_digest([]),
+           "events": [{"event": "call", "call_id": "c1", "op": "rebook", "bindings": {"reservation": "R", "flight": flight}},
+                      {"event": "outcome", "call_id": "c1", "status": "succeeded"},
+                      {"event": "end", "session": "completed"}]}
+    report = valid(api.transition(model, pre, log))
+    assert report["exit_code"] == exit_code
+    missing = ({"has_flight", "active_flight"} - set(covers)) if exit_code == 3 else set()
+    for row in report["issues"]:
+        assert all(f"'{name}'" in row["message"] for name in missing)
+        assert "add each of these to `covers`, with its rows at the start" in row["message"]
+    assert bool(report["issues"]) == bool(missing)
+
+
 def test_a_quote_is_not_a_read(tmp_path):
     """The provenance of a rule may hold any key, also ``fact_type``."""
     from gnd.model import structured_derivation_ids
@@ -832,3 +879,42 @@ def test_vector(case, tmp_path):
     assert (finding["verdict"], finding["about"]) == (case["future"]["verdict"], named[-1])
     if finding["verdict"] != "fail":
         assert [*finding["evidence"], finding["about"]] == named
+
+
+# --- coverage reads walk reports (gap G2) --------------------------------------------------- #
+
+
+def covered_by(tmp_path, model, report):
+    """The exit code and the output of ``gnd coverage --transition``."""
+    result = compat.run_main(["coverage", str(model), "--transition", str(write(tmp_path / "walk.json", report)),
+                              "--format", "json"])
+    return result.returncode, result.stdout.decode()
+
+
+@pytest.mark.parametrize(("post", "hidden", "version"), [(None, False, 8), ("claimed-post", False, 7), ("claimed-post", True, 9)])
+def test_coverage_reads_walk_reports(tmp_path, post, hidden, version):
+    """Every report version that a walk can have is accepted, and its rule IDs stay."""
+    root = REPO_ROOT / "src/gnd/examples/approvals"
+    document = YAML(typ="safe").load((root / "model.orm.yaml").read_text(encoding="utf-8"))
+    if hidden:
+        document["fact_types"][0]["redact"] = True
+    model = write(tmp_path / "model.orm.json", json.loads(json.dumps(document, default=str)))
+    loaded = load_model(model)
+    steps = {**compat._read(root / "plan-draft-1.steps.json"), "model_digest": transition_model_identity(loaded),
+             "operations_digest": operations_digest(loaded.operations)}
+    report = api.transition(model, root / "state.pop.yaml", steps, root / f"{post}.pop.yaml" if post else None)
+    assert (report["exit_code"], report["schema_version"]) == (1, version)
+    code, text = covered_by(tmp_path, model, report)
+    assert code == 0, text
+    row = next(row for row in json.loads(text)["elements"] if row["address"].endswith("reimburse_expense"))
+    failed = [v["locator"] for item in row["evidence"] for v in item["quote"]["verdicts"] if v["verdict"] == "fail"]
+    assert "$.steps[1].preconditions[id=pre_submitted]" in failed
+    code, text = covered_by(tmp_path, model, {**report, "model_digest": "sha256:" + "0" * 64})
+    assert code == 3 and "coverage:model-digest-mismatch" in text
+
+
+def test_coverage_names_a_call_log_report(tmp_path, desk):
+    """Its findings are about rules that coverage has no element for."""
+    case = CASES["logs"][0]
+    code, text = covered_by(tmp_path, compat.EXPENSE / "v2_expense.orm.yaml", run(desk, case))
+    assert code == 3 and "report of a call log" in text

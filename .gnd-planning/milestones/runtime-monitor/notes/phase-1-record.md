@@ -2,7 +2,7 @@
 
 December 24, 2026 · One record for the milestone, after the owner cut the scope on December 23, 2026. It replaces the two status notes. Milestones 23 and 25 will not start, so the follow-on criteria are dropped. That `gnd codegen` and `gnd conformance` do not name operations (G3) is a limit stated in the guide.
 
-- The evaluator is milestone 21 at 5fea58b3 (contract r9). All numbers below are from that version. No expected decision changed with it.
+- The evaluator is milestone 21 as merged in `claude/trace-integration` at 09d12b68 (contract r10; no verdict changed since r9). The gate tests ran on it. The times below are from the version named beside them. No expected decision changed with it.
 - Component admission was not passed (`ambiguous_scope`); the owner's exception applies.
 - Contract changes and the measurement of the limits: [amendment](phase-1b-amendment.md).
 
@@ -80,11 +80,22 @@ So the repairs and contract r9 did not make it slower; the load did.
 - A fresh Claude session reviewed 78b8a89d: two blocking findings and seven smaller ones, all judged and the real faults fixed ([findings](reviews/gate-r1/FINDINGS.md)). It is the same model family as the author.
 - A light panel closed the milestone with four valid reviews: two more blocking findings about facts that nobody supplied, both fixed ([findings](reviews/close-r1/FINDINGS.md)). No reviewer has read these last repairs.
 - The evaluator's last repairs (0fd57477) were read by no reviewer.
-- A Codex review of the gate is still owed: one run after the weekly limit resets, without paid credits. An earlier attempt was stopped by the provider's filter and returned nothing.
+- A Codex review of the gate is still owed (the Codex seat of the panel only read three files): one run after the weekly limit resets, without paid credits. An earlier attempt was stopped by the provider's filter and returned nothing.
 
 ## Checks
 
-On the merged code, December 24, 2026:
+After the merge of 09d12b68, with no expected decision changed:
+
+| Tests | Passed | Skipped |
+|---|---|---|
+| Gate, with the scenarios, airline calls and 13 recorded sessions | 501 | 0 |
+| Trace checker and trace compatibility | 833 | 5 |
+| Tutorials and other documentation, `tests/test_development_scaffold.py`, packaged skills, public API | 686 | 0 |
+| Coverage, source guards, layer map | 121 | 0 |
+
+`ruff` still has 116 findings, none new. The full default suite was not run.
+
+Before that merge, on contract r9:
 
 - Gate tests, after the last repairs: 501 passed (180 with the double, 321 mostly with the real evaluator, including the 13 recorded sessions).
 - Tests of every other component touched since e92b44f2, the source guards, the layer map, the packaged skills and the guide pages: 1,625 passed, 5 skipped. After the last repairs only the guards, the layer map, the packaged skills and the gate guide were run again; they pass.

@@ -6,7 +6,7 @@ December 23, 2026 · Changes [spec r6](phase-1-spec.md) for part 1b. Where the t
 
 | Point | Spec r6 | Now |
 |---|---|---|
-| Contract | r4 | [r9](../../trace-audit/notes/trace-interface.md), SHA-256 `ce713b17…7ffa1738` (first built on r7). The reason codes that the gate reads are the same. `trace:session-aborted` and `trace:budget-exhausted` occur only after a session has ended, when the gate judges no call |
+| Contract | r4 | [r10](../../trace-audit/notes/trace-interface.md), SHA-256 `6c49ce81…291ef310` (first built on r7). The reason codes that the gate reads are the same. `trace:session-aborted` and `trace:budget-exhausted` occur only after a session has ended, when the gate judges no call |
 | Place of the connection | A private class in `gate.py` | `src/gnd/gate_checker.py`, so that `gate.py` does not grow |
 | Digest of the starting facts | In the exported log | In journal entry 0 only. The log's `pre_digest` names the bytes of a file, and the evaluator refuses it for facts that are already loaded. Consequence: a log alone does not prove which facts it started from |
 | `max_work` | Always passed | Passed to `api.transition`, which accepts it since r9. State checks have no work limit. They are bounded by `max_calls`, `max_facts` and the deadline |

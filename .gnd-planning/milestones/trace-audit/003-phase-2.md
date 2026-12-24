@@ -114,7 +114,7 @@ C4: a `pass` or `fail` never contradicts a history that the log allows, as far a
 ## Open questions
 
 - Schema 1 walks compare a decimal argument by its text, so `"+01.00"` does not match a population fact `"1"`. Main does the same. Who fixes it?
-- X4: a compliant session with a snapshot rule over a computed relation still exits 4. The owner should confirm the deferral; phase 3 documents it.
+- X4: a compliant session with a snapshot rule over a computed relation still exits 4. The owner should confirm the deferral; phase 3 documents it. *Corrected December 24, 2026:* such a session exits 0 if `covers` lists the computed relation and its inputs, with their rows at the start. See 004-phase-3.md.
 - Size: 957 added lines of source against an estimate of 450 to 800, and 918 of tests against 400 to 800. The two reviews account for the difference.
 - The dynamic coverage gate of walks reads a `fact_type` inside provenance as a use. The report schema does not know redacted facts in `computed_post`. Both are open since phase 1.
 

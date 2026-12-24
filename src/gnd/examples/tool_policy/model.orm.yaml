@@ -79,3 +79,18 @@ constraints:
             where:
               - {left: $newer, operator: ">", right: $seen}
               - {left: $newer, operator: "<", right: $now}
+  - id: never_cancel_after_no
+    type: guarded
+    modality: alethic
+    source: explicit
+    status: confirmed
+    remedy: A flight was already flown. Do not cancel; transfer the customer to a person.
+    provenance: {user_quote: "If any portion of the flight has already been flown, the agent cannot help and transfer is needed."}
+    antecedent:
+      - {fact_type: cancelled, bind: {session: $s, step: $now, reservation: $r}}
+      - {fact_type: asked_if_unflown, bind: {session: $s, step: $before, reservation: $r, itinerary: $i}}
+      - {fact_type: unflown_answer, bind: {session: $s, step: $before, answer: $a}}
+    where:
+      - {left: $before, operator: "<", right: $now}
+    consequent:
+      comparison: {operator: "!=", left: $a, right: "no"}

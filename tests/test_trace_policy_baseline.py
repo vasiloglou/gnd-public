@@ -62,19 +62,20 @@ def history_rows(history, original_cabin=False):
                                    "yes" if result["insurance"] else "no", f"booking {reservation}",
                                    flights[0]["route"][0], flights[-1]["route"][-1], 0, 0, 1])
             rows["itinerary_seen"].append([step, reservation, itinerary(flights)])
-            rows["seen_unflown"].append([step, reservation, unflown(flights)])
+            rows["seen_unflown"] += evidence(step, reservation, flights)
             rows["flight_in"] += [[itinerary(flights), leg["flight"]] for leg in flights]
         elif tool == "check_no_flown":
             rows["flown_check"].append([step, reservation, itinerary(segments[reservation])])
             if result is not None:
                 rows["flown_result"].append([step, unflown(result["segments"])])
-                rows["seen_unflown"].append([step, reservation, unflown(result["segments"])])
+                rows["seen_unflown"].append([step, reservation, itinerary(segments[reservation]),
+                                             unflown(result["segments"])])
         elif tool == "hours_difference":
             rows["hours_since"].append([step, f"booking {reservation}", result["hours"]])
         elif tool == "replace_flight":
             flights = segments[reservation] = result["segments"]
             rows["itinerary_seen"].append([step, reservation, itinerary(flights)])
-            rows["seen_unflown"].append([step, reservation, unflown(flights)])
+            rows["seen_unflown"] += evidence(step, reservation, flights)
         elif tool == "cancel_reservation":
             rows["cancel"].append([step, reservation])
         else:
@@ -86,9 +87,13 @@ def history_rows(history, original_cabin=False):
 
 
 def itinerary(flights):
-    """One text key for the ordered flights: everything that identifies a leg, and nothing about its status."""
-    return json.dumps([{key: leg[key] for key in sorted(leg) if key not in {"flown", "airlineStatus"}}
-                       for leg in flights])
+    """One text key for the ordered flights. A flight number and its date identify a leg."""
+    return json.dumps([[leg["flight"], leg.get("date")] for leg in flights])
+
+
+def evidence(step, reservation, flights):
+    """A result shows a flown status only when every leg carries one."""
+    return [[step, reservation, itinerary(flights), unflown(flights)]] if all("flown" in leg for leg in flights) else []
 
 
 def unflown(flights):
@@ -162,9 +167,20 @@ def test_same_flight_number_on_another_date_is_another_flight(tmp_path):
     assert run(tmp_path, vary("H06", dates))["a01"] == "fail"
 
 
+def test_a_price_change_is_not_another_flight(tmp_path):
+    def repriced(history):
+        again = copy.deepcopy(history["actions"][0])
+        again["result"]["segments"][0]["price"] = 150
+        history["actions"].insert(-1, again)
+    assert run(tmp_path, vary("H01", repriced))["keyed_unflown"] == "pass"
+
+
 def test_replaced_flights_need_their_own_check(tmp_path):
-    unseen = vary("H07", lambda history: history["actions"].pop(5))
-    assert run(tmp_path, unseen)["keyed_unflown"] == "fail"
+    def silent(history):
+        history["actions"].pop(5)
+        del history["actions"][4]["result"]["segments"][0]["flown"]
+    verdicts = run(tmp_path, vary("H07", silent))
+    assert verdicts["keyed_unflown"] == verdicts["seen_unflown_first"] == "fail"
 
     def check_only_the_new_flights(history):
         again = copy.deepcopy(history["actions"][1])
@@ -183,6 +199,13 @@ def test_later_flown_evidence_wins(tmp_path):
     assert decision(verdicts) == "deny" and verdicts["flown_then_transfer"] == "fail"
     lookup_only = run(tmp_path, vary("H09", lambda history: history["actions"].pop(1)))
     assert lookup_only["flown_then_transfer"] == "fail"
+
+
+def test_every_history_and_cabin_reading_is_present():
+    seen = Counter((case["history"], case.get("cabin")) for case in CASES["histories"])
+    assert {name for name, _ in seen} == HISTORIES.keys()
+    assert {cabin for name, cabin in seen if name == "H02"} == {"current", "original"}
+    assert all(cabin is None for name, cabin in seen if name != "H02")
 
 
 def test_every_formula_has_both_kinds_of_case():

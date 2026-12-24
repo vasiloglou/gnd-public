@@ -1,0 +1,162 @@
+{
+  "base": "e99eb108",
+  "base_commit": "e99eb108954975ed6a5baf076af5863854e94d20",
+  "claims": [
+    "New expected verdicts were committed in c2ac328a before they ran; old_behaviour.txt shows each old mistake caught."
+  ],
+  "created": "2026-12-24T00:56:39.897215+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "7017b948e3a6938926f40f7673cbbd28976ae2608bb16c7a02920988b576718a"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/build_model.py",
+      "sha256": "544d857940b563d268fe8e9cdc085958d4e7a764472714bdb0e6ddbdc75a5f1f"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/first-run.txt",
+      "sha256": "43758eed197eede8ae1838526e6ac38a5a2b90171caa3a134067949383507639"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/observe.py",
+      "sha256": "52dca637c6dd032d67ae5f7aac4e8efe51f2df196d8787d178c7a4f5d846c356"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/observed.json",
+      "sha256": "63b85a95d3c5a8fbd51754cb0c7c7b9b1395b9f04e07cedb6e1ac514799e0a52"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/old_behaviour.py",
+      "sha256": "4568ffb1b71ac2043631e2374975303c286d5117c3ca0a510ea914d4f79a2603"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/old_behaviour.txt",
+      "sha256": "1a231b188882aee7447ec4ccfc9d9c9392b57cd76ede80eea157c971efa46ada"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/premises/helper_forms.py",
+      "sha256": "0899ed5e6ad53784b25f3d574e0785ee906bab36ce8d0921bdf490386b218fe9"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/premises/helper_forms.txt",
+      "sha256": "2ab727acdd63e2183e44547402febba6dc40422a0d0e84bb0543f14bee735984"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/notes/case-ledger.csv",
+      "sha256": "ff97dc6d4ce8c9279ed2be94cd1700655ddf9c8619083f19d0dd001833a604d9"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/notes/phase-2-gate.md",
+      "sha256": "fb423454384195df0df227d06a0ceb73797c96e8591779dc33461deffecd58b8"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/notes/phase-2-spec.md",
+      "sha256": "7ebcc89f754a8d85e19695a4efbb2bb16fd5a6c69f595d5cb2343e029cb401ad"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/notes/policy-map.md",
+      "sha256": "5c7450b99ce4f802aad85c8a64ee98234abe84d4e277b3a2775b4f2d5b7eb1e2"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/notes/reviews/phase-2-r1/BRIEF.md",
+      "sha256": "b76cbf9ec0a3ed4506731cf7d4fc21b3badfc5fc315f5414e219cbdd7c4ea939"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "c0638310c74cc6a267b24113ee230f0edc2b2f7f1b2bb9132f76265cbfeaf9fc"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/notes/reviews/phase-2-r1/brief.json",
+      "sha256": "804f5673fe1649bd29e2d201c1801934e09b0e29cd7f9d6dcbbad430be0e2dce"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "fbf3688d56441d9b43279a0eb3a43ac0889a43734a663f946c30b7f1ba651444"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/notes/reviews/phase-2-r1/review.md",
+      "sha256": "8aa79190555c3f7d9eeddf571b21a70463bba493eabb2671727c7a4eeed50854"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-policy-coverage/notes/reviews/phase-2-r1/run.json",
+      "sha256": "d19af72effd91de11551393f61ff30829ebc4461ce3dbb768d37ef22afbda84a"
+    },
+    {
+      "path": "dev/components/modules/tools.md",
+      "sha256": "cc6505602b0079da21406cfb877ccd51cd83bc09bb436eec8b22f50b20d2db45"
+    },
+    {
+      "path": "docs/how-to/check-tool-call-policies.md",
+      "sha256": "81d3aafb1544194905de871d386b5a6214697110b5da36f3c0dbd2e4dce18acf"
+    },
+    {
+      "path": "docs/reference/capabilities.md",
+      "sha256": "27baf9f854606678deb1ec7e5e453a56d896891a7bead7b4c17857196906b6d6"
+    },
+    {
+      "path": "src/gnd/examples/tool_policy/allowed.pop.yaml",
+      "sha256": "f9db2d254d1cf09021b857dc4d7e51bd1d272a6cd369883d0cf0c41cc530e337"
+    },
+    {
+      "path": "src/gnd/examples/tool_policy/answer_unknown.pop.yaml",
+      "sha256": "b057c04ad73eba2dd731ffb2b08569f5ae9dcf7574c44b94e1e4967aff29b808"
+    },
+    {
+      "path": "src/gnd/examples/tool_policy/late_check.pop.yaml",
+      "sha256": "f980eb30dec96b8cdd4de0c2cb29832c492bacea6cf42cf701416e01b238bbeb"
+    },
+    {
+      "path": "src/gnd/examples/tool_policy/model.orm.yaml",
+      "sha256": "928a84f36fea75f11757e901fefbcc1056c44a3f386e5aee888e587ee03762b2"
+    },
+    {
+      "path": "src/gnd/examples/tool_policy/no_answer.pop.yaml",
+      "sha256": "d37375c863bcdf8dfb0ad3960f9357dbd6f1487c79bf29d6cb298432c4b8e2eb"
+    },
+    {
+      "path": "src/gnd/examples/tool_policy/other_reservation.pop.yaml",
+      "sha256": "5795f53bd9b9bc5d654d622f599a066c24d684030c325b18b73a26c5455cb925"
+    },
+    {
+      "path": "src/gnd/examples/tool_policy/replaced_flights.pop.yaml",
+      "sha256": "90ea15f5772d1fccef16cd30b3b9423ea379306ce9e58813a87a70d01628b6cf"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/references/representation-format.md",
+      "sha256": "2e51c5f25f8499de7cd21808450bfbcac1bbdc79eea1d5f1c7143cdcf4f2e8b9"
+    },
+    {
+      "path": "tests/fixtures/trace_policy/cases.json",
+      "sha256": "a30a333707272926f4d8306e8f549dcef10af184be665eb9849bec504d090d74"
+    },
+    {
+      "path": "tests/fixtures/trace_policy/model.orm.json",
+      "sha256": "1a02e40f084cd99b9d783907210004ac18571a9b3bcc4696823ca27a9e5bb7b3"
+    },
+    {
+      "path": "tests/test_trace_policy_baseline.py",
+      "sha256": "65a76ec126be36c15117c0ee0049538b80a974e1e79b4f6f9b78d49f11afee6c"
+    },
+    {
+      "path": "tests/test_trace_policy_inventory.py",
+      "sha256": "f4e45c0fc163f54495dfde8b67f3056ce24b58068c6b0cbffa18cb91b14f7ec8"
+    },
+    {
+      "path": "tools/run_tutorials.py",
+      "sha256": "bc06227cb3f0a55d432218e2acd7ed372d0cf5b5fa97d767f151e87e542e53e9"
+    }
+  ],
+  "head": "c06f0abdd6ee397e82318cb08a6e27a1975f1a51",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".gnd-planning/milestones/trace-policy-coverage/notes/reviews/phase-2-r1/diff.patch"
+  ],
+  "question": "Second and last round. Check that the eight round 1 findings are really repaired in model.orm.json, cases.json, the two tests, the packaged example and the guide, and that the repairs broke nothing nearby. Try one more legal history against each repaired rule: a10, a11, keyed_unflown, never_seen_flown, seen_unflown_first, flown_then_transfer, and the example's check_unflown_before_cancelling. Report only defects with a concrete input and wrong result, or a false statement in the guide. No findings is a valid answer.",
+  "subject": "phase",
+  "version": 1
+}

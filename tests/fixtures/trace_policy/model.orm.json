@@ -97,7 +97,7 @@
   },
   {
    "id": "seen_unflown",
-   "reading": "seen unflown {Text} {Number} {Text} {Text}",
+   "reading": "seen unflown {Text} {Number} {Text} {Text} {Text}",
    "roles": [
     {
      "role_name": "trace",
@@ -109,6 +109,10 @@
     },
     {
      "role_name": "reservation",
+     "object_type": "text"
+    },
+    {
+     "role_name": "flights",
      "object_type": "text"
     },
     {
@@ -1869,10 +1873,35 @@
       }
      },
      {
-      "comparison": {
-       "left": "$a",
-       "operator": "<",
-       "right": 0
+      "exists": {
+       "atoms": [
+        {
+         "fact_type": "profile",
+         "bind": {
+          "trace": "$t",
+          "step": "$q",
+          "user": "$w",
+          "tier": "$g"
+         }
+        },
+        {
+         "fact_type": "method",
+         "bind": {
+          "trace": "$t",
+          "step": "$q",
+          "payment": "$m",
+          "kind": "$k",
+          "balance": "$b"
+         }
+        }
+       ],
+       "where": [
+        {
+         "left": "$a",
+         "operator": "<",
+         "right": 0
+        }
+       ]
       }
      }
     ]
@@ -1916,10 +1945,35 @@
       }
      },
      {
-      "comparison": {
-       "left": "$a",
-       "operator": "<",
-       "right": 0
+      "exists": {
+       "atoms": [
+        {
+         "fact_type": "profile",
+         "bind": {
+          "trace": "$t",
+          "step": "$q",
+          "user": "$w",
+          "tier": "$g"
+         }
+        },
+        {
+         "fact_type": "method",
+         "bind": {
+          "trace": "$t",
+          "step": "$q",
+          "payment": "$m",
+          "kind": "$k",
+          "balance": "$b"
+         }
+        }
+       ],
+       "where": [
+        {
+         "left": "$a",
+         "operator": "<",
+         "right": 0
+        }
+       ]
       }
      }
     ]
@@ -1963,10 +2017,35 @@
       }
      },
      {
-      "comparison": {
-       "left": "$a",
-       "operator": "<",
-       "right": 0
+      "exists": {
+       "atoms": [
+        {
+         "fact_type": "profile",
+         "bind": {
+          "trace": "$t",
+          "step": "$q",
+          "user": "$w",
+          "tier": "$g"
+         }
+        },
+        {
+         "fact_type": "method",
+         "bind": {
+          "trace": "$t",
+          "step": "$q",
+          "payment": "$m",
+          "kind": "$k",
+          "balance": "$b"
+         }
+        }
+       ],
+       "where": [
+        {
+         "left": "$a",
+         "operator": "<",
+         "right": 0
+        }
+       ]
       }
      }
     ]
@@ -3197,29 +3276,77 @@
       "step": "$a",
       "reservation": "$r"
      }
+    },
+    {
+     "fact_type": "itinerary_seen",
+     "bind": {
+      "trace": "$t",
+      "step": "$l",
+      "reservation": "$r",
+      "flights": "$f"
+     }
+    }
+   ],
+   "where": [
+    {
+     "left": "$l",
+     "operator": "<",
+     "right": "$a"
     }
    ],
    "consequent": {
-    "exists": {
-     "atoms": [
-      {
-       "fact_type": "seen_unflown",
-       "bind": {
-        "trace": "$t",
-        "step": "$k",
-        "reservation": "$r",
-        "result": "yes"
-       }
+    "any_of": [
+     {
+      "exists": {
+       "atoms": [
+        {
+         "fact_type": "seen_unflown",
+         "bind": {
+          "trace": "$t",
+          "step": "$k",
+          "reservation": "$r",
+          "flights": "$f",
+          "result": "yes"
+         }
+        }
+       ],
+       "where": [
+        {
+         "left": "$k",
+         "operator": "<",
+         "right": "$a"
+        }
+       ]
       }
-     ],
-     "where": [
-      {
-       "left": "$k",
-       "operator": "<",
-       "right": "$a"
+     },
+     {
+      "exists": {
+       "atoms": [
+        {
+         "fact_type": "itinerary_seen",
+         "bind": {
+          "trace": "$t",
+          "step": "$n",
+          "reservation": "$r",
+          "flights": "$g"
+         }
+        }
+       ],
+       "where": [
+        {
+         "left": "$n",
+         "operator": ">",
+         "right": "$l"
+        },
+        {
+         "left": "$n",
+         "operator": "<",
+         "right": "$a"
+        }
+       ]
       }
-     ]
-    }
+     }
+    ]
    }
   },
   {
@@ -3246,6 +3373,7 @@
       "trace": "$t",
       "step": "$k",
       "reservation": "$r",
+      "flights": "$f",
       "result": "$is"
      }
     }
@@ -3491,6 +3619,7 @@
       "trace": "$t",
       "step": "$k",
       "reservation": "$r",
+      "flights": "$f",
       "result": "no"
      }
     }

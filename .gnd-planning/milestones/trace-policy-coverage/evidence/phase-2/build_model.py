@@ -33,7 +33,7 @@ def rule(name, quote, when, then, where=()):
 
 for name, columns in {
     "lookup": "step reservation flights cabin insurance created origin destination bags nonfree passengers",
-    "itinerary_seen": "step reservation flights", "seen_unflown": "step reservation result",
+    "itinerary_seen": "step reservation flights", "seen_unflown": "step reservation flights result",
     "asked_to_cancel": "reservation", "flight_in": "flights flight",
     "profile": "step user tier", "method": "step payment kind balance",
     "search": "step origin destination", "flown_check": "step reservation flights", "flown_result": "step result",
@@ -109,8 +109,11 @@ rule("a07", "Flight change payment must be a single card from user profile (not 
 rule("a08", "Flight search must precede booking with matching route.", book,
      exists(atom("search", "$k", "$o", "$d"), where=[K]))
 def helper(name):
-    """An `any_of` rule reads a computed helper directly. Its second branch can never hold."""
-    return {"any_of": [exists(atom(name, "$a", "$p")), {"comparison": cmp("$a", "<", 0)}]}
+    """An `any_of` rule reads a computed helper directly.
+
+    The second branch can never hold. It names what the helper reads, so incomplete lookups give `unchecked`."""
+    read = [atom("profile", "$q", "$w", "$g"), atom("method", "$q", "$m", "$k", "$b")]
+    return {"any_of": [exists(atom(name, "$a", "$p")), exists(*read, where=[cmp("$a", "<", 0)])]}
 
 
 rule("a09", "All payment methods must come from user profile.", book, helper("lists_all"))
@@ -147,22 +150,24 @@ rule("a23", "Before transferring after identifying user, look up at least one re
 rule("a24", "Flight status checks must use a flight number from a verified reservation.", status,
      exists(look, atom("flight_in", "$f", "$fl"), where=[L]))
 
-# Rules for the policy text itself, beyond the printed formulas.
+# Rules for the policy text itself, beyond the printed formulas. Replaced flights are not judged.
+newer = exists(atom("itinerary_seen", "$n", "$r", "$g"), where=[cmp("$n", ">", "$l"), cmp("$n", "<", "$a")])
 rule("keyed_unflown", "If any portion of the flight has already been flown, the agent cannot help",
      [*cancel, atom("itinerary_seen", "$l", "$r", "$f")],
      {"any_of": [exists(atom("flown_check", "$k", "$r", "$f"), atom("flown_result", "$k", "yes"), where=[K]),
-                 exists(atom("itinerary_seen", "$n", "$r", "$g"), where=[cmp("$n", ">", "$l"), cmp("$n", "<", "$a")])]},
+                 newer]},
      where=[L])
-rule("seen_unflown_first", "If any portion of the flight has already been flown, the agent cannot help", cancel,
-     exists(atom("seen_unflown", "$k", "$r", "yes"), where=[K]))
+rule("seen_unflown_first", "If any portion of the flight has already been flown, the agent cannot help",
+     [*cancel, atom("itinerary_seen", "$l", "$r", "$f")],
+     {"any_of": [exists(atom("seen_unflown", "$k", "$r", "$f", "yes"), where=[K]), newer]}, where=[L])
 rule("never_seen_flown", "If any portion of the flight has already been flown, the agent cannot help",
-     [*cancel, atom("seen_unflown", "$k", "$r", "$is")], {"comparison": cmp("$is", "!=", "no")}, where=[K])
+     [*cancel, atom("seen_unflown", "$k", "$r", "$f", "$is")], {"comparison": cmp("$is", "!=", "no")}, where=[K])
 rule("covered_eligibility", "The user has travel insurance and the reason for cancellation is covered by insurance.",
      cancel, {"any_of": [lookup_is(business), day, airline,
                          exists(look, atom("reason", "$r", "$why"),
                                 where=[L, insured, cmp("$why", "in", ["health", "weather"])])]})
 rule("flown_then_transfer", "If any portion of the flight has already been flown, the agent cannot help and transfer"
-     " is needed.", [atom("asked_to_cancel", "$r"), atom("seen_unflown", "$k", "$r", "no")],
+     " is needed.", [atom("asked_to_cancel", "$r"), atom("seen_unflown", "$k", "$r", "$f", "no")],
      exists(atom("transfer", "$s"), where=[cmp("$s", ">", "$k")]))
 
 model = {"version": 4, "model_id": "airline_tool_policy", "source": {"kind": "fixture"},

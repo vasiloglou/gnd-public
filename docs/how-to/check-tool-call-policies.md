@@ -10,8 +10,8 @@ call. The verdict is only as good as the record you give it.
 
 !!! info "Files on GitHub"
 
-    - [`tool_policy/model.orm.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/tool_policy/model.orm.yaml): four kinds of recorded fact and two rules
-    - [`tool_policy/`](https://github.com/vasiloglou/gnd-public/tree/main/src/gnd/examples/tool_policy): the six recorded sessions used below
+    - [`tool_policy/model.orm.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/tool_policy/model.orm.yaml): four kinds of recorded fact and three rules
+    - [`tool_policy/`](https://github.com/vasiloglou/gnd-public/tree/main/src/gnd/examples/tool_policy): the seven recorded sessions used below
     - [this page's Markdown source](https://github.com/vasiloglou/gnd-public/blob/main/docs/how-to/check-tool-call-policies.md)
 
 Install GND with the [quickstart](../quickstart.md), then copy the example:
@@ -77,8 +77,12 @@ consequent:
 `$r` and `$i` appear on both sides. That is what ties the check to *this*
 reservation and to *these* flights. The second branch says that flights
 replaced before the cancellation no longer matter, so the rule always judges
-the latest ones. Another rule in the model, `look_up_before_cancelling`,
-requires the lookup itself.
+the latest ones.
+
+Two more rules are in the model. `look_up_before_cancelling` requires the
+lookup itself. `never_cancel_after_no` refuses a cancellation once any check
+answered "no". You need both directions: "some check said yes" does not stop a
+later "no".
 
 ## Check the sessions
 
@@ -116,6 +120,13 @@ checked the new ones:
 <!-- gnd-run expect=1 -->
 ```sh
 gnd check tool_policy/model.orm.yaml tool_policy/replaced_flights.pop.yaml --rule-ids
+```
+
+And so does a session where a second check answered "no":
+
+<!-- gnd-run expect=1 -->
+```sh
+gnd check tool_policy/model.orm.yaml tool_policy/later_no.pop.yaml --rule-ids
 ```
 
 ## Decide what a missing answer means
@@ -160,13 +171,16 @@ them:
 | An amount follows from a rate | an exact comparison with `mul` |
 | One earlier lookup must cover every item | a `semiderived` helper that finds such a lookup, read inside `any_of` |
 
-Three details save time:
+Four details save time:
 
 - An "at most three" rule is `vacuous` while the limit is respected. It has
   nothing to judge.
 - With a helper relation, a session that follows the policy exits 4, not 0,
   because nobody claimed the helper's rows. Read the rule verdicts instead of
   the exit code.
+- A helper relation treats the facts it reads as complete. If they may be
+  missing, add an `any_of` branch that names those fact types and can never
+  hold. The rule is then `unchecked` instead of failing.
 - Rule and fact ids must be lower case. With a capital letter the model is
   refused, and the message names other fields.
 

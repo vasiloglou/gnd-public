@@ -1,0 +1,163 @@
+{
+  "base": "eddd5fc7ac0e25bfbf525d7da4132783aacbdc1f",
+  "base_commit": "eddd5fc7ac0e25bfbf525d7da4132783aacbdc1f",
+  "claims": [
+    "Each excluded consumer and each gap has a pending expectation with an owner and a target test",
+    "The upgrade and rollback steps can be followed and stop a user before an unsupported tool ignores a rule"
+  ],
+  "created": "2026-12-24T00:38:41.471868+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "c708eaccf6d381d378626dad300d7b0960d03c12ea97cfdba745c6cc502f8138"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/002-phase-1.md",
+      "sha256": "f4d43270cfc4afd35b81ceb8ad36de79766f7628fbed77bdbeee07d357905fcd"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/evidence/phase-1/make_samples.py",
+      "sha256": "1253ebb24810084606cdbc4139dfd9e67bce6c21a10d995a1c11739c0c489678"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/evidence/phase-1/samples.json",
+      "sha256": "6964ba92602cddded64e20f1d1ef0a74779bbd98864e838068dd7cbaa9d5054e"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/auto-intake.md",
+      "sha256": "fb0b45546d185201e3ab9bae131bb6a45ca08155d53f7267a9240a49881e0856"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/issue-drafts/diff-ignores-operations.md",
+      "sha256": "f802bb9ca5bac3c4746f1a7d7b66a464eee7850c2e2950f2aa3b886ca5c5bba7"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/issue-drafts/export-pyrel-unknown-keys.md",
+      "sha256": "5b8b8076b01d19dd969fc4fe26ce62c08e0b9921aadd9b814bec2d7aa130809a"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/phase-2-blind-cases.json",
+      "sha256": "c908aefef33cfdfaa8d5785c6dd2eab214172572aeaf4f10377045f3d9788897"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/phase-2-gate.md",
+      "sha256": "78e3e7d017b927ea7f2409e253dd7bf7eeba9785643464acfb2f7d6793c60947"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/phase-2-spec.md",
+      "sha256": "a48accfc63e6ff8bb5705d955bb7a2ad118ba82174679ab91560d5820e524506"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-1-r2/FINDINGS.md",
+      "sha256": "e7b8417d547ec31aa92c5aa019b97a9b3369926257b59e276f636953fd245d87"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-2-r1/BRIEF.md",
+      "sha256": "636e269d2670b3b7d1bf47519c5e46c2e6ea642ade29ea1a4ab526f90c93a44a"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "e5c5a8600457d0ca3a9e9f4d2bbfec93cc7f86de9d6a500f31b7ae61b8bf93cb"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-2-r1/brief.json",
+      "sha256": "d1957d11d602e9bba72e0137a0170824061a4c2c70c145691003e305753c8bd1"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "627d287ff47d08505dc75055b75e37ae969fc193834002ddcbd542e6f48b6c17"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-2-r1/review.md",
+      "sha256": "ad301a995ecdff42a3fb137f1313c40dde7ad0ae3eed4a05e4fa0b1433896de6"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-2-r1/run.json",
+      "sha256": "ca75f3b3691e4bfbfa538dc59d53407c849aa310b8b9a08626391feae85c99e9"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-tool-integration/notes/tool-compatibility.md",
+      "sha256": "385dcfe08783355e281878694e2d53cefef683748f501b128f506ba87db6dec5"
+    },
+    {
+      "path": "dev/components/modules/tools.md",
+      "sha256": "cc6505602b0079da21406cfb877ccd51cd83bc09bb436eec8b22f50b20d2db45"
+    },
+    {
+      "path": "docs/assets/trace-evidence-flow.svg",
+      "sha256": "ee79fdfe90913062a1ef0279febfadee2791cbbd8902664143db011478cc2c44"
+    },
+    {
+      "path": "docs/compatibility.md",
+      "sha256": "2224f86231be342d09f289cfadaefec2f679b44690c7c5dce2735d33fe2d172c"
+    },
+    {
+      "path": "docs/guides/data-and-transitions.md",
+      "sha256": "34c9da4afcb6b8c042ba98a25d887f5dca9cf3a128cddc88a2f8981090612773"
+    },
+    {
+      "path": "docs/reference/capabilities.md",
+      "sha256": "272af3fbc0a9e95d5acb904008f51bbe202efdea120a877294d495feeee6dff8"
+    },
+    {
+      "path": "docs/reference/formats.md",
+      "sha256": "f791b987b6ecd8eb1ec4272b7f337d30f7b74a14289d88ce90ae2618df8132da"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "2a26ee5a22221b5b7c3ba3330104a228bf229f60cb8ddc4716ced2c637d75846"
+    },
+    {
+      "path": "docs/reference/trace-compatibility.md",
+      "sha256": "7dc2019ac62fdba909b3724a95065d38e17b8eac720bd11d987186b595c8f511"
+    },
+    {
+      "path": "docs/release-notes.md",
+      "sha256": "824c71cae958fc7ba4c2fef822f6be747464dc7c832b560f2ce7512dbf163293"
+    },
+    {
+      "path": "tests/fixtures/trace-compatibility/consumers.json",
+      "sha256": "847f16bcbc73fcf88f3ba43b897621f8fad90ba84b316a92e99a4a7eeeb340ee"
+    },
+    {
+      "path": "tests/fixtures/trace-compatibility/v1/legacy-report.json",
+      "sha256": "e179d4ff31d3225dfd35ca75bee6d4c3df9ed41a8616bcb2d25e6812401f41dc"
+    },
+    {
+      "path": "tests/fixtures/trace-compatibility/v1/pending.json",
+      "sha256": "ada210f85e5c3e6d075170409a1a0d1b25147ba931f535bab11fa1f729d70d8c"
+    },
+    {
+      "path": "tests/fixtures/trace-compatibility/v1/vectors.json",
+      "sha256": "fe4b3aa0104f1127f7bdb1d804e466756f322607e4bb55daa6ba40ef10a5c399"
+    },
+    {
+      "path": "tests/test_documentation_tutorials.py",
+      "sha256": "0565ed52e101a49fcc66384b68fa6a096d27aa5b20e7c6cd10d5017c3ef0e789"
+    },
+    {
+      "path": "tests/test_trace_tool_compatibility.py",
+      "sha256": "584b410b20005f363226ea7357ab20950024dc72cb140bee471648b878fbb6ff"
+    },
+    {
+      "path": "tests/test_trace_vectors.py",
+      "sha256": "dc110c6cc6306dc4b711331050b7676ad1c941fe04fed77f70020a946aa5f253"
+    },
+    {
+      "path": "tools/run_tutorials.py",
+      "sha256": "10c79ce0a0d5621ff818f9af5f37e5fa6259b83f163d1ac6108909bfe9731165"
+    }
+  ],
+  "head": "3ca56358d1fdff77c586f0e368d66aa3e8130661",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".gnd-planning/milestones/trace-tool-integration/notes/reviews/phase-2-r1/diff.patch"
+  ],
+  "question": "Are the twelve findings of phase-2-r1 repaired, and did a repair make a statement in docs/reference/trace-compatibility.md or notes/tool-compatibility.md false? Report a test weakness only if a realistic regression in GND would pass it.",
+  "subject": "phase",
+  "version": 1
+}

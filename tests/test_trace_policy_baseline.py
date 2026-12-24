@@ -166,11 +166,12 @@ def test_replaced_flights_need_their_own_check(tmp_path):
     unseen = vary("H07", lambda history: history["actions"].pop(5))
     assert run(tmp_path, unseen)["keyed_unflown"] == "fail"
 
-    def check_again(history):
+    def check_only_the_new_flights(history):
         again = copy.deepcopy(history["actions"][1])
         again["result"]["segments"] = history["actions"][5]["result"]["segments"]
         history["actions"].insert(6, again)
-    assert run(tmp_path, vary("H07", check_again))["keyed_unflown"] == "pass"
+        del history["actions"][1]
+    assert run(tmp_path, vary("H07", check_only_the_new_flights))["keyed_unflown"] == "pass"
 
 
 def test_later_flown_evidence_wins(tmp_path):

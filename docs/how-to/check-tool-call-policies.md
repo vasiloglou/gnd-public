@@ -10,8 +10,8 @@ call. The verdict is only as good as the record you give it.
 
 !!! info "Files on GitHub"
 
-    - [`tool_policy/model.orm.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/tool_policy/model.orm.yaml): four kinds of recorded call and two rules
-    - [`tool_policy/`](https://github.com/vasiloglou/gnd-public/tree/main/src/gnd/examples/tool_policy): the five recorded sessions used below
+    - [`tool_policy/model.orm.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/tool_policy/model.orm.yaml): four kinds of recorded fact and two rules
+    - [`tool_policy/`](https://github.com/vasiloglou/gnd-public/tree/main/src/gnd/examples/tool_policy): the six recorded sessions used below
     - [this page's Markdown source](https://github.com/vasiloglou/gnd-public/blob/main/docs/how-to/check-tool-call-policies.md)
 
 Install GND with the [quickstart](../quickstart.md), then copy the example:
@@ -29,18 +29,23 @@ and the result separately, because a call can be made and never answered.
 
 ```yaml
 facts:
-  looked_up:
-    - {session: S1, step: 1, reservation: R1, itinerary: "F100,F200"}
+  saw_flights:
+    - {session: S1, step: 1, reservation: R1, itinerary: "F100 06-01, F200 06-02"}
   asked_if_unflown:
-    - {session: S1, step: 2, reservation: R1, itinerary: "F100,F200"}
+    - {session: S1, step: 2, reservation: R1, itinerary: "F100 06-01, F200 06-02"}
   unflown_answer:
     - {session: S1, step: 2, answer: "yes"}
   cancelled:
     - {session: S1, step: 3, reservation: R1}
 ```
 
-`itinerary` is one text value for the ordered list of flights. Your adapter
-must write the same list the same way every time.
+`itinerary` is one text value for the ordered list of flights. Include
+everything that identifies a flight: the same flight number flies on many
+dates. Write the same list the same way every time.
+
+`saw_flights` holds every call that showed the agent a reservation's flights.
+That includes a call that *changed* them. If you leave the change out, GND
+judges flights the customer no longer has.
 
 ## Write "only after" as a rule
 
@@ -50,21 +55,30 @@ earlier check. Order is a comparison between two step numbers.
 ```yaml
 antecedent:
   - {fact_type: cancelled, bind: {session: $s, step: $now, reservation: $r}}
-  - {fact_type: looked_up, bind: {session: $s, step: $seen, reservation: $r, itinerary: $i}}
+  - {fact_type: saw_flights, bind: {session: $s, step: $seen, reservation: $r, itinerary: $i}}
 where:
   - {left: $seen, operator: "<", right: $now}
 consequent:
-  exists:
-    atoms:
-      - {fact_type: asked_if_unflown, bind: {session: $s, step: $before, reservation: $r, itinerary: $i}}
-      - {fact_type: unflown_answer, bind: {session: $s, step: $before, answer: "yes"}}
-    where:
-      - {left: $before, operator: "<", right: $now}
+  any_of:
+    - exists:
+        atoms:
+          - {fact_type: asked_if_unflown, bind: {session: $s, step: $before, reservation: $r, itinerary: $i}}
+          - {fact_type: unflown_answer, bind: {session: $s, step: $before, answer: "yes"}}
+        where:
+          - {left: $before, operator: "<", right: $now}
+    - exists:
+        atoms:
+          - {fact_type: saw_flights, bind: {session: $s, step: $newer, reservation: $r, itinerary: $j}}
+        where:
+          - {left: $newer, operator: ">", right: $seen}
+          - {left: $newer, operator: "<", right: $now}
 ```
 
 `$r` and `$i` appear on both sides. That is what ties the check to *this*
-reservation and to *these* flights. A second rule in the model,
-`look_up_before_cancelling`, requires the lookup itself.
+reservation and to *these* flights. The second branch says that flights
+replaced before the cancellation no longer matter, so the rule always judges
+the latest ones. Another rule in the model, `look_up_before_cancelling`,
+requires the lookup itself.
 
 ## Check the sessions
 
@@ -84,7 +98,7 @@ gnd check tool_policy/model.orm.yaml tool_policy/other_reservation.pop.yaml --ru
 ```
 
 ```text
-  [fail] constraint:check_unflown_before_cancelling (constraints[1]): Guarded exists consequent evaluated over bindings=1 — violated by bindings: {'$s': 'S1', '$now': '3', '$r': 'R1', '$seen': '1', '$i': 'F100,F200'}.
+  [fail] constraint:check_unflown_before_cancelling (constraints[1]): Guarded any_of consequent evaluated over bindings=1 — violated by bindings: {'$s': 'S1', '$now': '3', '$r': 'R1', '$seen': '1', '$i': 'F100 06-01, F200 06-02'}.
     remedy: Check this reservation's current flights, and cancel only after the answer is yes.
 ```
 
@@ -94,6 +108,14 @@ check before it. A check that comes too late fails the same way:
 <!-- gnd-run expect=1 -->
 ```sh
 gnd check tool_policy/model.orm.yaml tool_policy/late_check.pop.yaml --rule-ids
+```
+
+So does a session where the flights were replaced after the check, and nobody
+checked the new ones:
+
+<!-- gnd-run expect=1 -->
+```sh
+gnd check tool_policy/model.orm.yaml tool_policy/replaced_flights.pop.yaml --rule-ids
 ```
 
 ## Decide what a missing answer means
@@ -133,6 +155,7 @@ them:
 | Any one of several grounds | `any_of`, one branch per ground |
 | Every time A happened earlier, B must have happened too | A in the `antecedent`, B in `exists` |
 | B must follow A | `exists` with a later step; check only finished sessions |
+| The latest A counts | a second `any_of` branch for "a newer A exists" |
 | At most three | four rows in the `antecedent`, in order, and a comparison that cannot hold |
 | An amount follows from a rate | an exact comparison with `mul` |
 | One earlier lookup must cover every item | a `semiderived` helper that finds such a lookup, read inside `any_of` |
@@ -163,8 +186,10 @@ printed airline rules, checked exactly as written, accept these sessions:
 | One gift card pays twice, each time within its balance | it checks each payment alone |
 | A delayed flight is compensated at the rate for a cancelled one | it allows either rate |
 
-The first two are why the example rule above uses both `$r` and `$i` and looks
-at every earlier lookup.
+The first two are why the example rule above uses both `$r` and `$i` and
+judges the latest flights. A printed rule can also be stricter than the
+policy: it wants a separate flown check even when the reservation lookup
+already showed that nothing was flown.
 
 ## What GND cannot check from tool calls
 
@@ -176,7 +201,7 @@ classifier, records the answer as a fact.
 
 | Policy lines | Clause |
 |---|---|
-| 7 | Use only what the user or the tools said; no outside knowledge or procedures; no recommendations or subjective comments |
+| 7 | Use only what the user or the tools said; no outside knowledge or procedures; no subjective recommendations or comments |
 | 9 | Refuse requests that are against the policy |
 | 11 | Transfer when, and only when, a request is out of scope; send the fixed transfer message |
 | 63 | Ask for the trip type, the origin and the destination |
@@ -188,9 +213,10 @@ classifier, records the answer as a fact.
 | 151 | Do not offer compensation unless the user asks |
 | 161 | The user wants to change or cancel the delayed reservation |
 
-Another 66 clauses have no printed rule. 30 define terms, such as what
-"delayed" means. The other 36 are rules that need facts the recorded calls do
-not carry. They were not part of this test:
+Another 66 clauses have no printed rule. That says nothing against GND: 30
+define terms, such as what "delayed" means, and 36 are rules this test did not
+cover. Most need only the facts. "At most five passengers", for example, is one
+comparison once the passenger count is recorded. They concern:
 
 - **Fares and fees:** price differences, bag fees, unused certificate value.
 - **Passengers:** names, birth dates, at most five, everyone on the same flights and cabin.

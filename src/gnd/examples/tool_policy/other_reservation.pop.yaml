@@ -4,13 +4,13 @@ population:
   model: model.orm.yaml
   model_id: tool_policy
   source: synthetic
-  covers: [looked_up, asked_if_unflown, unflown_answer, cancelled]
+  covers: [saw_flights, asked_if_unflown, unflown_answer, cancelled]
 instances: {}
 facts:
-  looked_up:
-    - {session: S1, step: 1, reservation: R1, itinerary: "F100,F200"}
+  saw_flights:
+    - {session: S1, step: 1, reservation: R1, itinerary: "F100 06-01, F200 06-02"}
   asked_if_unflown:
-    - {session: S1, step: 2, reservation: R2, itinerary: "F100,F200"}
+    - {session: S1, step: 2, reservation: R2, itinerary: "F100 06-01, F200 06-02"}
   unflown_answer:
     - {session: S1, step: 2, answer: "yes"}
   cancelled:

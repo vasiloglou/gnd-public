@@ -478,6 +478,46 @@ def test_uncovered_helper_inputs(tmp_path):
         assert (refused["exit_code"], found) == (3, [f"$.{name}.covers" for name in where])
 
 
+@pytest.mark.parametrize("kind", ["derived", "semiderived"])
+@pytest.mark.parametrize("flight,covers,exit_code", [
+    ("F2", ["has_flight", "has_status", "active_flight"], 0),
+    ("BAD", ["has_flight", "has_status", "active_flight"], 1),
+    ("F2", ["has_flight", "has_status"], 3),
+    ("F2", ["has_status", "active_flight"], 3),
+])
+def test_exit_code_with_a_state_rule_over_a_helper(tmp_path, kind, flight, covers, exit_code):
+    """A session that follows every rule exits 0 if the helper and its inputs are covered at the start."""
+    example = REPO_ROOT / "src/gnd/examples/tool_audit/model.orm.yaml"
+    document = json.loads(json.dumps(YAML(typ="safe").load(example)))
+    del document["trace_rules"]
+    key = {"reservation": "$r", "flight": "$f"}
+    document["fact_types"].append({
+        **document["fact_types"][0], "id": "active_flight", "reading": "{Reservation} is active for {Flight}",
+        "derivation": kind, "derivation_rule": {"head": key, "body": [
+            {"fact_type": "has_flight", "bind": key},
+            {"fact_type": "has_status", "bind": {"reservation": "$r", "status": "active"}}]}})
+    document["constraints"] = [{
+        "id": "no_bad_flight", "type": "guarded", "modality": "alethic", "source": "explicit", "status": "confirmed",
+        "provenance": {"csdp_step": 4, "user_quote": "An active reservation has a flight that is not BAD."},
+        "antecedent": [{"fact_type": "has_status", "bind": {"reservation": "$r", "status": "active"}}],
+        "consequent": {"exists": {"atoms": [{"fact_type": "active_flight", "bind": key}],
+                                  "where": [{"left": "$f", "operator": "!=", "right": "BAD"}]}}}]
+    model = write(tmp_path / "m.orm.json", document)
+    policy = load_trace_model(model)
+    start = [{"reservation": "R", "flight": "F1"}]
+    facts = {"has_flight": start, "has_status": [{"reservation": "R", "status": "active"}], "active_flight": start}
+    pre = write(tmp_path / "p.json", {
+        "population": {"model": "m", "model_id": document["model_id"], "source": "fixture", "covers": covers},
+        "facts": {name: rows for name, rows in facts.items() if name in covers}})
+    log = {"steps_schema": 2, "model": "m", "session_id": "s", "history": "complete",
+           "model_digest": transition_model_identity(policy._model),
+           "operations_digest": operations_digest(policy._model.operations), "trace_rules_digest": trace_rules_digest([]),
+           "events": [{"event": "call", "call_id": "c1", "op": "rebook", "bindings": {"reservation": "R", "flight": flight}},
+                      {"event": "outcome", "call_id": "c1", "status": "succeeded"},
+                      {"event": "end", "session": "completed"}]}
+    assert valid(api.transition(model, pre, log))["exit_code"] == exit_code
+
+
 def test_a_quote_is_not_a_read(tmp_path):
     """The provenance of a rule may hold any key, also ``fact_type``."""
     from gnd.model import structured_derivation_ids

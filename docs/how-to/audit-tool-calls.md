@@ -5,6 +5,12 @@ calls, and you want to know whether the calls came in the right order. For
 example: was the flight checked before the reservation was cancelled, and did
 the flight change in between?
 
+!!! info "Files on GitHub"
+
+    - [`model.orm.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/tool_audit/model.orm.yaml): the model with its three trace rules
+    - [`start.pop.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/tool_audit/start.pop.yaml): the facts at the start
+    - [`allowed.log.json`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/tool_audit/allowed.log.json), [`rebooked.log.json`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/tool_audit/rebooked.log.json), [`no_answer.log.json`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/tool_audit/no_answer.log.json): the three sessions
+
 Three pages cover tool calls. Pick by what you need:
 
 | You want to | Page |
@@ -206,7 +212,7 @@ assume which one took effect first.
 A trace rule with `modality: deontic` is advice: it gives `WARNING` and leaves
 the exit code alone.
 
-**In CI**, let only exit 0 through, and read the verdict of each rule when you
+**In CI**, accept only a result of 0, and read the verdict of each rule when you
 get 4. `--format json` gives them under `trace.findings`, with the rule, the
 call it is about, the verdict, the reason, and the calls it rests on.
 
@@ -243,12 +249,13 @@ runs those too and gives the same report as the command.
 
 - **The log is a claim.** A wrong or missing entry can give a wrong verdict. Set
   `history` to `partial` if you are not sure that every call is there.
-- **Exit 4 for a session that did nothing wrong.** If the model also has a state
-  rule over a computed relation, the command exits 4 even when every rule holds.
-  Read the verdict of each rule instead.
+- **State rules over a computed relation.** List the computed relation under
+  `covers` too, with its rows at the start. GND works out the later rows itself.
+  If you leave the relation out, the log is refused or the result is undecided,
+  even when the agent did nothing wrong.
 - **Missing starting facts.** List every fact type that a rule or precondition
   reads under `covers`. Otherwise the answer is `unchecked`, or the log is
-  refused with exit 3.
+  refused.
 - **`unchecked` can be too careful.** GND judges each call and each fact alone.
   If two overlapping calls each set a different flight, it does not conclude
   that the reservation has *some* flight.

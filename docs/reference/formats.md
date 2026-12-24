@@ -141,8 +141,9 @@ An `unchecked` has a `reason_code`, and `missing` says what to look up:
 
 The exit code is the first that applies: 3 refused, 1 a rule failed, 4 a rule is
 `unchecked` or `pending`, 2 a state rule had nothing to judge, 0. It covers both
-parts. A state rule over a computed relation therefore gives 4 even when every
-trace rule passes; read `findings` then.
+parts. If a state rule reads a computed relation, list that relation under
+`covers` with its starting rows. Otherwise the log is refused, or the code is 4
+because the rule had no rows to read.
 
 ### File-local constraint defaults
 

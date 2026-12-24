@@ -3265,7 +3265,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: cli.api, cli.checking_command
 - tests: tests/test_trace_audit.py, tests/test_trace_rules.py
 - notes: Reuses semantics.transitions for every state check; a call that failed or is unsettled is judged without its effects. gnd.trace is the public module.
-- reread: 2026-12-23, trace-audit phase 2: an uncovered fact type is known again once a call removes every match; the entry still holds.
+- reread: 2026-12-24, trace-audit close: a refusal for an uncovered relation in a call log says what to add; the verdicts are the same.
 
 
 ### semantics.transitions

@@ -565,13 +565,10 @@ class Gate:
         journal, first = gate._journal, {"format": 1, "log": gate._header, "settings": settings._document()}
         try:
             journal.prepare()
-            with journal.exclusive() as free:  # a running call elsewhere does not stop a second reader
-                journal.verify_names()
-                journal.refresh()
-                if not journal.entries:
-                    if not free:
-                        raise GateError("busy", "another process is creating this session")
-                    journal.append("open", **first)
+            journal.verify_names()
+            journal.refresh()
+            if not journal.entries:
+                journal.append("open", **first)
         except _Taken:
             journal.refresh()
         except OSError as error:

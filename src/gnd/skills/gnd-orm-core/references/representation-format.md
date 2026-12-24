@@ -609,6 +609,8 @@ from the coverage-omission rule for mandatory constraints. An `exists`
 consequent first passes when there are zero antecedent bindings. Otherwise,
 every exists relation must be listed in the source population's `covers`; an
 omitted relation makes the result `unchecked`, never an assumed empty relation.
+This includes a `semiderived` relation. To read its calculated rows without
+claiming any, put the `exists` in an [`any_of`](#disjunctive-consequents).
 Each antecedent binding must have one joint assignment satisfying every exists
 atom and every `where` comparison. Disconnected exists components are
 conjunctions evaluated under the named work ceiling, not refused as

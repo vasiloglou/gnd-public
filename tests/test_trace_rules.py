@@ -148,21 +148,24 @@ def more_rules():
              "released_by": [{"op": "cancel", "match": same}, {"op": "look_up", "match": same}], **said}]
 
 
-def drop(operations):
-    """An operation that only removes, and names one role."""
-    move = next(op for op in operations if op["id"] == "move")
-    return {**move, "id": "drop", "reading": "{Reservation} loses its flight",
-            "parameters": move["parameters"][:1], "effects": move["effects"][:1]}
+def more_operations():
+    """The operations of the key, one that only removes, one that only adds, and a flight that can be null."""
+    operations = copy.deepcopy(audit.CASES["model"]["operations"])
+    move, look = (next(op for op in operations if op["id"] == name) for name in ("move", "look_up"))
+    look["results"][0]["nullable"] = True
+    add = {**move, "id": "add", "reading": "{Reservation} also gets {Flight}", "effects": move["effects"][1:]}
+    return [*operations, add, {**move, "id": "drop", "reading": "{Reservation} loses its flight",
+            "parameters": move["parameters"][:1], "effects": move["effects"][:1]}]
 
 
 def random_events(rng, most):
     """A legal session: calls overlap, stay open, fail, are settled late or lack results."""
     events, unsettled = [], {}
     for number in range(1, rng.randint(2, most) + 1):
-        op = rng.choice(("look_up", "look_up", "move", "move", "cancel", "drop"))
+        op = rng.choice(("look_up", "look_up", "move", "move", "add", "cancel", "drop"))
         call = {"event": "call", "call_id": f"c{number}", "op": op,
                 "bindings": {"reservation": "R01" if rng.random() < .9 else "R02"}}
-        if op == "move":
+        if op in ("move", "add"):
             call["bindings"]["flight"] = rng.choice(("F01", "F02", "F09"))
         events.append(call)
         unsettled[call["call_id"]] = call
@@ -186,7 +189,7 @@ def outcome(rng, unsettled, call_id):
     del unsettled[call_id]
     event = {"event": "outcome", "call_id": call_id, "status": status}
     if status == "succeeded" and call["op"] == "look_up" and rng.random() < .9:
-        result = {"flight": rng.choice(("F01", "F02")), "flown": rng.random() < .3,
+        result = {"flight": rng.choice(("F01", "F01", "F02", "F02", None)), "flown": rng.random() < .3,
                   "flown_flights": rng.choice(([], ["F01"]))}
         event["result"] = {key: value for key, value in result.items() if rng.random() < .85}
     return [event]
@@ -196,7 +199,7 @@ def outcome(rng, unsettled, call_id):
 def wide(tmp_path_factory):
     """The model with one more operation and all rules, and two populations with their facts and coverage."""
     root = tmp_path_factory.mktemp("wide")
-    operations = [*audit.CASES["model"]["operations"], drop(audit.CASES["model"]["operations"])]
+    operations = more_operations()
     document = {**audit.CASES["model"], "operations": operations, "trace_rules": more_rules()}
     policy = load_trace_model(write(root / "wide.orm.json", document))
     populations = {}
@@ -292,7 +295,8 @@ def test_the_facts_agree_with_the_replay_of_the_state_checks(wide):
     for seed in range(100):
         rng = random.Random(seed)
         calls = [("move", {"reservation": rng.choice(("R01", "R02")), "flight": rng.choice(("F01", "F02"))})
-                 if rng.random() < .6 else ("drop", {"reservation": rng.choice(("R01", "R02"))}) for _ in range(5)]
+                 if rng.random() < .5 else ("add", {"reservation": rng.choice(("R01", "R02")), "flight": rng.choice(("F01", "F02"))})
+                 if rng.random() < .5 else ("drop", {"reservation": rng.choice(("R01", "R02"))}) for _ in range(5)]
         events = []
         for number, (op, bindings) in enumerate(calls):
             events += [{"event": "call", "call_id": f"c{number}", "op": op, "bindings": bindings},
@@ -425,7 +429,7 @@ def test_check_trace_reports_a_refused_log(wide):
 
 def test_validate_prints_every_rule_in_words(tmp_path, capsys):
     rules = more_rules()
-    operations = [*audit.CASES["model"]["operations"], drop(audit.CASES["model"]["operations"])]
+    operations = more_operations()
     model = write(tmp_path / "m.orm.json", {**audit.CASES["model"], "operations": operations, "trace_rules": rules})
     assert main(["validate", str(model), "--trace"]) == 0
     lines = capsys.readouterr().out.splitlines()

@@ -9,7 +9,7 @@ from __future__ import annotations
 from itertools import permutations, product
 
 FLIGHTS = ("F01", "F02", "F09")
-VALUES = {"flight": FLIGHTS, "flown": (True, False), "flown_flights": ((), ("F01",))}
+VALUES = {"flight": (*FLIGHTS, None), "flown": (True, False), "flown_flights": ((), ("F01",))}
 
 
 def calls_until(events, last):

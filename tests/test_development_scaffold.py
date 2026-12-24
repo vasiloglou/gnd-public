@@ -116,6 +116,10 @@ RETAINED_EXTERNAL_REFERENCES = {
             'tools/repair_trial.py:77',
         )
     },
+    # The readiness results quote text for the release notes and a tutorial, links as written.
+    Path('.gnd-planning/milestones/trace-repair-feedback/evidence/readiness/results-r1.md'): {
+        'how-to/repair-agent-policy-failures.md',
+    },
     # The RR3 spec's D6 row quotes proposed docs text with an elided link target.
     Path('.gnd-planning/milestones/rule-check-release/notes/phase-RR3-spec.md'): {'…'},
     # The NM4 DC2 draft quotes new text for several docs pages, links as written.

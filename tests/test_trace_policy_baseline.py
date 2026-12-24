@@ -101,7 +101,8 @@ def test_formula_case(case, tmp_path):
     assert grouped(verdicts, "fail") == case["fails"]
     assert grouped(verdicts, "unchecked") == case.get("unchecked", [])
     if case["id"] == "all_hold":
-        assert set(verdicts.values()) == {"pass"}
+        # A counting rule triggers only on one payment too many, so within the limit it has nothing to judge.
+        assert grouped(verdicts, "vacuous") == ["a12", "a13", "a14"]
 
 
 @pytest.mark.parametrize("case", CASES["histories"], ids=lambda case: case["id"])

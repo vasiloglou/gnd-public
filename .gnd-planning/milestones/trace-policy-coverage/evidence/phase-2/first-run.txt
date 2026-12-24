@@ -1,0 +1,13 @@
+.F...............................................................        [100%]
+=================================== FAILURES ===================================
+_________________________ test_formula_case[all_hold] __________________________
+tests/test_trace_policy_baseline.py:104: in test_formula_case
+    assert set(verdicts.values()) == {"pass"}
+E   AssertionError: assert {'pass', 'vacuous'} == {'pass'}
+E     
+E     Extra items in the left set:
+E     'vacuous'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_trace_policy_baseline.py::test_formula_case[all_hold] - Ass...
+1 failed, 64 passed in 26.47s

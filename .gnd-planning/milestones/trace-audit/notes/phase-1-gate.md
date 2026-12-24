@@ -15,3 +15,7 @@ Delegated (auto=true) approved the spec and estimates on these bytes.
 Delegated (auto=true) approved contract r4, sha256 45d6174d75cf29e1a929097b55436b80194441c945aa71f4d66809c6704007ba. It states what phase 1 found while implementing and changes no verdict rule. The bytes above stay the ones that were ruled before implementation.
 
 Two differences from the spec: the semantic checks live in `src/gnd/model/_trace.py`, because the loader package may not import upwards, and `refuse_trace_document` is called through the shared include guard, which every reader without the loader already calls.
+
+## Second amendment, December 23, 2026
+
+Delegated (auto=true) approved contract r6, sha256 8696c66e76381de7c2f4b2942c4f965cf6c55a256542d2c245e1e98c67bb6d32. r5 and r6 add which reason, cause and evidence a finding names, and what the two phase 1 reviews made exact. No verdict changed.

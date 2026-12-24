@@ -24,7 +24,7 @@ def test_public_exports_and_current_keyword_signatures():
     expected = {
         "validate": ("model", "unredacted", "references"),
         "check": ("model", "population", "compiled_operations", "unredacted", "anchors", "document", "population_bytes", "admission", "references", "composition", "sources", "allow_vacuous"),
-        "transition": ("model", "pre", "steps", "post", "unredacted", "references", "pre_receipt"),
+        "transition": ("model", "pre", "steps", "post", "unredacted", "references", "pre_receipt", "proposed", "max_work"),
     }
     for name, parameters in expected.items():
         signature = inspect.signature(getattr(api, name))

@@ -4389,7 +4389,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - in: a policy model, starting facts, host settings and one proposed call at a time
 - out: allow, block or undecided with rule names; the outcome of a dispatched call; the history as a call log
 - status: experimental
-- modules: src/gnd/gate.py, src/gnd/gate_checker.py
+- modules: src/gnd/gate.py, src/gnd/gate_checker.py, src/gnd/examples/gated_agent/airline.py
 - uses: cli.api, infra.artifacts, infra.input_policy, model.loading, model.population_loading, model.scalar_identity, model.trace_rules, semantics.trace, semantics.transitions
 - used_by: (none)
 - tests: tests/test_gate_journal.py, tests/test_runtime_monitor.py

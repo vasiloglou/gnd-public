@@ -75,8 +75,9 @@ There are two limits.
 - **A finding does not quote the policy.** It names the operation and the rule
   ID. Look that rule up in the model to find its quote. A finding about an
   effect, such as removing a fact that is not there, has a location but no rule ID.
-- **GND does not run or block your actions.** A program can check a plan before
-  it acts, but nothing in GND forces it to.
+- **GND blocks an action only if your program asks it first.** Send each tool
+  call through [the gate](../how-to/gate-tool-calls.md). None of the commands
+  below stops a call.
 - **A check receipt is evidence, not permission.** You can reuse it as often as
   you like. Do not treat it as approval for one action.
 

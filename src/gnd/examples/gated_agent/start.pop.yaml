@@ -1,0 +1,13 @@
+# What the airline's system holds when the session starts.
+population:
+  model: model.orm.yaml
+  model_id: urn:gnd-example:gated-agent@1
+  source: fixture
+  covers: [reservation_has_itinerary, reservation_has_status]
+facts:
+  reservation_has_itinerary:
+    - {reservation: R1, itinerary: "F100 06-01, F200 06-02"}
+    - {reservation: R2, itinerary: "F300 05-10, F400 06-09"}
+  reservation_has_status:
+    - {reservation: R1, status: booked}
+    - {reservation: R2, status: booked}

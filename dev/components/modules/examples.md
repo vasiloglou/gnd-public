@@ -181,6 +181,18 @@ A scripted stand-in for a coding assistant, for the offline expense session.
 | `named_expenses(feedback) -> set[int]` | function | 26 | Every expense id the checker reported inside an offending fact. |
 | `main() -> int` | function | 37 | (no docstring) |
 
+## gnd.examples.gated_agent.airline — `src/gnd/examples/gated_agent/airline.py`
+Components: agent.tool_gate
+A stand-in for the airline's system. It counts every call that reaches it.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `check_flown(arguments)` | function | 9 | (no docstring) |
+| `cancel_reservation(arguments)` | function | 15 | (no docstring) |
+| `cancel_and_time_out(arguments)` | function | 19 | (no docstring) |
+| `open_session(name)` | function | 24 | (no docstring) |
+| `attempt(gate, call_id, tool, reservation, operation)` | function | 31 | Preview one call, and run the tool only on a clear yes. |
+
 ## gnd.examples.literature.assertion_admission — `src/gnd/examples/literature/assertion_admission.py`
 Components: examples.literature_assertion_admission
 Publish the positive contextual assertions selected by saved judgments.

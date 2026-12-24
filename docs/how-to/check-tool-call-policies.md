@@ -5,8 +5,8 @@ before each call, and you want to know whether a recorded session followed it.
 The example is an airline agent that may cancel a reservation only after
 checking that none of its flights has been flown.
 
-GND checks a record of what happened. It does not watch the agent or block a
-call. The verdict is only as good as the record you give it.
+This page checks a record of what happened. It does not watch the agent or block
+a call; [the gate](gate-tool-calls.md) does that. The verdict is only as good as the record you give it.
 
 !!! info "Files on GitHub"
 

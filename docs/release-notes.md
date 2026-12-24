@@ -27,6 +27,20 @@ beside it, at the relative paths it declares. The error names the missing file
 or folder. A reference file that changed since the model recorded its SHA-256
 is refused too.
 
+## Unreleased: stop a tool call that breaks a policy
+
+The new Python module `gnd.gate` asks GND before each tool call of an agent and
+runs the tool only on a clear yes. It is experimental. The guide
+[Stop a tool call that breaks a policy](how-to/gate-tool-calls.md) shows one
+blocked and one allowed call with a packaged example, `gated_agent`, and says
+what the gate cannot do.
+
+Enforcing such rules while an agent runs is the subject of the
+[Soteria](https://arxiv.org/abs/2611.17880) paper by Mike He, Ankush Desai,
+Sharad Malik and Aarti Gupta. The airline policy and the recorded sessions we
+measured on are from [τ²-bench](https://github.com/sierra-research/tau2-bench)
+by Sierra Research.
+
 ## Unreleased: check an agent's tool calls against a policy
 
 A new guide shows how to check a recorded agent session against a written

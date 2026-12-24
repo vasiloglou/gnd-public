@@ -845,7 +845,9 @@
     "synth",
     "{model}",
     "--out",
-    "{out}"
+    "{out}",
+    "--seed",
+    "20"
    ],
    "control": [
     0,

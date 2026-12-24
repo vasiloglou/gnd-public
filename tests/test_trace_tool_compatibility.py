@@ -151,6 +151,7 @@ def test_consumer_on_control_and_unknown_rule(row: dict, variant: str, tmp_path:
     operations = document.get("operations", [])
     if row.get("silent"):
         # Neither an operation nor the subject itself is mentioned, in the output or in any file.
+        # synth invents its words, and one of them can be "operation", so its row pins the seed.
         assert re.search(r"\boperations?\b", output, re.IGNORECASE) is None
         # An ID such as "record" is also an ordinary word, so only its quoted form counts.
         assert [op["id"] for op in operations

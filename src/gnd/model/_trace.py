@@ -128,17 +128,17 @@ def rule_sentence(rule: Mapping[str, Any]) -> str:
                             for atom in atoms)
 
     def ends(parts: list[dict[str, Any]], none: str, some: str) -> str:
-        return f" {some}: a later " + ", or a later ".join(map(call, parts)) + "." if parts else f" {none}"
+        return f" {some}: a later successful " + ", or a later successful ".join(map(call, parts)) + "." if parts else f" {none}"
 
     chosen = " and ".join(f"{name} = {term(value, '')}" for name, value in (rule["when"].get("match") or {}).items())
     each = trigger + (f" with {chosen}" if chosen else "")
     if rule["type"] == "requires-earlier":
         part = rule["earlier"]
         still = f", and this must hold when {trigger} is sent: {facts(part['current'], 'it')}" if "current" in part else ""
-        return (f"Each {each} needs an earlier {call(part)}{still}."
+        return (f"Each {each} needs an earlier successful {call(part)}{still}."
                 + ends(rule["invalidated_by"], "No later call ends this evidence.", "This ends the evidence"))
     if rule["type"] == "requires-later":
-        return (f"Each {each} that succeeds needs a later {call(rule['later'])}."
+        return (f"Each {each} that succeeds needs a successful {call(rule['later'])}, sent after that {trigger} has finished."
                 + ends(rule["released_by"], "Nothing else ends this duty.", "This also ends the duty"))
     return f"The result of each {each} must agree with the state before it: {facts(rule['current'], 'it')}."
 

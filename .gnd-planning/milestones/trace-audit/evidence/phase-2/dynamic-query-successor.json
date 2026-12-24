@@ -21,7 +21,49 @@
   [
    "src/gnd/trace_log.py",
    "CallLog",
+   "dict[str, dict[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "CallLog",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "CallLog",
    "set[str]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "__post_init__",
+   "operation.get(kind)",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "one_spelling",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "one_spelling",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "one_spelling",
+   "exact.get(name)",
+   2
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "one_spelling",
+   "self._exact.get(f'{kind}:{op_id}', {})",
    1
   ],
   [
@@ -111,13 +153,13 @@
   [
    "src/gnd/trace_rules.py",
    "__init__",
-   "dict[tuple[str, str, Any], list[Call]]",
+   "dict[tuple[str, Any, Any], list[Call]]",
    1
   ],
   [
    "src/gnd/trace_rules.py",
    "__init__",
-   "dict[tuple[str, str, Any], list[dict[str, Any]]]",
+   "dict[tuple[str, Any, Any], list[dict[str, Any]]]",
    1
   ],
   [
@@ -165,7 +207,7 @@
   [
    "src/gnd/trace_rules.py",
    "__init__",
-   "self.start[fact_type, role, identity_key(value)]",
+   "self.start[fact_type, *place]",
    1
   ],
   [
@@ -189,7 +231,7 @@
   [
    "src/gnd/trace_rules.py",
    "__init__",
-   "tuple[str, str, Any]",
+   "tuple[str, Any, Any]",
    2
   ],
   [
@@ -242,30 +284,6 @@
   ],
   [
    "src/gnd/trace_rules.py",
-   "_changes",
-   "Iterator[tuple[str, str, dict[str, Any]]]",
-   1
-  ],
-  [
-   "src/gnd/trace_rules.py",
-   "_changes",
-   "dict[str, Any]",
-   1
-  ],
-  [
-   "src/gnd/trace_rules.py",
-   "_changes",
-   "effect[kind]",
-   1
-  ],
-  [
-   "src/gnd/trace_rules.py",
-   "_changes",
-   "tuple[str, str, dict[str, Any]]",
-   1
-  ],
-  [
-   "src/gnd/trace_rules.py",
    "_close",
    "dict[str, Any]",
    1
@@ -279,7 +297,25 @@
   [
    "src/gnd/trace_rules.py",
    "_current",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_current",
    "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_current",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_current",
+   "given[name]",
    1
   ],
   [
@@ -303,7 +339,19 @@
   [
    "src/gnd/trace_rules.py",
    "_current",
+   "list[tuple[str, dict[str, Any], dict[str, str]]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_current",
    "tuple[bool | None, list[Call]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_current",
+   "tuple[str, dict[str, Any], dict[str, str]]",
    1
   ],
   [
@@ -328,6 +376,48 @@
    "src/gnd/trace_rules.py",
    "_finding",
    "calls[call_id]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
+   "atoms[1:]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
+   "chosen[name]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
+   "fact[role]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
+   "list[tuple[str, dict[str, Any], dict[str, str]]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
+   "tuple[str, dict[str, Any], dict[str, str]]",
    1
   ],
   [
@@ -488,6 +578,18 @@
   ],
   [
    "src/gnd/trace_rules.py",
+   "_one_spelling",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_one_spelling",
+   "rule[key]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
    "_ordered",
    "list[Entry]",
    2
@@ -526,6 +628,24 @@
    "src/gnd/trace_rules.py",
    "_pending",
    "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_places",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_places",
+   "list[tuple[Any, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_places",
+   "tuple[Any, Any]",
    1
   ],
   [
@@ -627,19 +747,13 @@
   [
    "src/gnd/trace_rules.py",
    "_starting",
-   "Mapping[str, Any]",
-   1
-  ],
-  [
-   "src/gnd/trace_rules.py",
-   "_starting",
    "dict[str, Any]",
-   1
+   2
   ],
   [
    "src/gnd/trace_rules.py",
    "_starting",
-   "self.start.get((fact_type, role, identity_key(value)), [])",
+   "self.start.get((fact_type, *place), [])",
    1
   ],
   [
@@ -734,8 +848,56 @@
   ],
   [
    "src/gnd/trace_rules.py",
-   "holds",
+   "changes",
+   "Iterator[tuple[str, str, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "changes",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "changes",
+   "effect[kind]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "changes",
+   "tuple[str, str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "ground",
    "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "ground",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "ground",
+   "self.kinds[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "ground",
+   "self.kinds[fact_type][role]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "holds",
+   "dict[str, Any]",
    1
   ],
   [
@@ -747,19 +909,49 @@
   [
    "src/gnd/trace_rules.py",
    "holds",
+   "tuple[bool | None, list[Call]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "matching",
+   "Iterator[tuple[dict[str, Any] | None, bool | None, list[Call]]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "matching",
+   "dict[Any, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "matching",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "matching",
+   "list[Call]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "matching",
    "self.listed[fact_type]",
    1
   ],
   [
    "src/gnd/trace_rules.py",
-   "holds",
+   "matching",
    "self.roles[fact_type]",
-   1
+   3
   ],
   [
    "src/gnd/trace_rules.py",
-   "holds",
-   "tuple[bool | None, list[Call]]",
+   "matching",
+   "tuple[dict[str, Any] | None, bool | None, list[Call]]",
    1
   ],
   [
@@ -777,14 +969,20 @@
   [
    "src/gnd/trace_rules.py",
    "named",
-   "roles[role]",
+   "self.writes.get((fact_type, *key), [])",
    1
   ],
   [
    "src/gnd/trace_rules.py",
    "named",
-   "self.writes.get((fact_type, role, key), [])",
+   "tuple[Any, Any]",
    1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "part",
+   "dict[str, Any]",
+   2
   ],
   [
    "src/gnd/trace_rules.py",
@@ -861,19 +1059,13 @@
   [
    "src/gnd/trace_rules.py",
    "wrote",
-   "roles[role]",
-   1
-  ],
-  [
-   "src/gnd/trace_rules.py",
-   "wrote",
    "self.roles[fact_type]",
    1
   ],
   [
    "src/gnd/trace_rules.py",
    "wrote",
-   "self.writes[key]",
+   "self.writes[place]",
    1
   ],
   [
@@ -889,6 +1081,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10554,
- "result_occurrences": 13038
+ "result_distinct_rows": 10586,
+ "result_occurrences": 13082
 }

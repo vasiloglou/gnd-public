@@ -1,6 +1,6 @@
 # Trace interface contract
 
-Milestone 21 · December 23, 2026 · contract r7. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
+Milestone 21 · December 23, 2026 · contract r8. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
 
 This page is the one home of the call log format, the rule format, the verdict rules and the Python interface. The plan and the specs cite it.
 
@@ -201,7 +201,7 @@ A deontic rule gives `warning` in place of `fail`, with the same cause. A warnin
 
 Several things can be wrong at once. A finding names one, chosen like this. `evidence` lists the calls it rests on, in log order.
 
-**Is a fact known?** A fact is unknown when the order or the outcome of the calls that touch it could change whether it holds, or when its fact type is not covered and no call in the log settles it. Two overlapping writes that agree leave it known. A write that certainly happened and was sent after all others were settled makes it known again. A recorded `null` matches no fact.
+**Is a fact known?** A fact is unknown when the order or the outcome of the calls that touch it could change whether it holds, or when its fact type is not covered and no call in the log settles it. Two overlapping writes that agree leave it known. Each fact is judged alone: if two overlapping writes each put a different flight on a reservation, both facts are unknown, and so is "the reservation has some flight", although every order leaves one. A write that certainly happened and was sent after all others were settled makes it known again. A recorded `null` matches no fact.
 
 **`requires-earlier`** looks at each earlier call of the named operation on its own. A failed call does not count. The others are tested in this order: arguments, result, invalidation, `current`. One test that certainly fails rules the call out, whatever else is unknown.
 
@@ -311,7 +311,7 @@ session.record(event)      # the same for what this event decided
 session.pending            # what is outstanding now
 ```
 
-- `check_trace` takes a loaded policy, a loaded population and an in-memory log. It reads no file, starts no process, keeps no state and changes no input. It returns `exit_code`, `issues` and the `trace` block. Refused input is a returned exit 3.
+- `check_trace` takes a loaded policy, a loaded population and an in-memory log. It reads no file, starts no process, keeps no state and changes no input. It returns `exit_code`, `issues` and the `trace` block. Refused input is a returned exit 3. It judges trace rules only, and so does `TraceSession`: neither checks preconditions, and neither refuses a log with `trace:precondition-inputs-uncovered` or `trace:helper-inputs-uncovered`. `api.transition` and the CLI do.
 - `proposed` is a call that is not in the log. It is judged against the log and never enters it. A proposed call with an ID already in the log, or after an end, is refused.
 - A trace rule judges facts under `current` with the same care as the state checks: a fact that an unsettled or overlapping call could have changed is unknown.
 - `max_work` bounds the rule evaluator. When it runs out, everything not yet decided is `unchecked` with `trace:work-limit`, never a partial pass. It does not bound the state checks.
@@ -355,6 +355,7 @@ Request: `interface-from-trace-audit.md` at a6bdc2c9 on `claude/trace-runtime-ga
 
 ## Changes
 
+- r8, December 23, 2026, after the phase 2 review. Two groups of verdicts changed. Decimal and rational values are compared as numbers: `"+01.00"` equals `"1"`, where r7 as built gave a false `fail`. A missing result field gives `fail`, not `unchecked`, when no value of it could satisfy the rule. An obligation is `unchecked` with `trace:work-limit` as soon as the work runs out; it no longer stays pending until the end. Made exact: `check_trace` and `TraceSession` have no coverage gates, and each fact is judged alone.
 - r7, December 23, 2026, for milestone 22. Callers see two additions: `TraceModel.declared_operations`, and `type` on every `pending` entry in the report and in `TraceSession`. New statement: these lists do not cover snapshot rules and change rules. No verdict changed.
 - r6, December 23, 2026, after the second phase 1 review. No verdict changed. Two reason choices made exact: an unsettled call comes before an overlapping one, and an outcome `unknown` counts as unsettled at the end. The coverage gates leave out the effects of failed and unsettled calls. The inner report keeps the messages of walks.
 - r5, December 23, 2026, before phase 2. No verdict changed. New: *One reason per finding*, which fixes the choice of `reason_code`, `cause`, `evidence` and `missing`. A second reader labelled 79 cases from this text without seeing the first labels; all verdicts and reasons agreed. From the phase 1 review: `trace:helper-inputs-uncovered` also covers a declared post-state; a text with half of a surrogate pair is refused as a shape error; `gnd.model.Model` refuses a version 7 document.

@@ -23,6 +23,8 @@ def calls_until(events, last):
             call["status"], call["result"] = event["status"], event.get("result", {})
             if event["status"] != "unknown":
                 call["settled"] = number
+        else:
+            break  # the end is final: what is said later changes no answer
     return list(calls.values())
 
 
@@ -111,22 +113,28 @@ def answers(rule, finding, events, start, covered, operations, *, partial):
     if rule["type"] == "requires-earlier":
         calls.remove(trigger)
     here = trigger["bindings"]["reservation"]
-    calls = [call for call in calls if call["bindings"]["reservation"] == here]
+    atoms = [atom for part in (rule, rule.get("earlier", {})) for atom in part.get("current", [])]
+    places = (here,)
+    if all(atom["bind"].get("reservation") == "$reservation" for atom in atoms):
+        calls = [call for call in calls if call["bindings"]["reservation"] == here]
+    else:
+        places = ("R01", "R02")
     hidden = [None]
     if partial:
         hidden += [{"call_id": "hidden", "op": op, "sent": 0, "settled": None, "status": "running", "result": {},
                     "bindings": {"reservation": here, "flight": flight}}
                    for op in operations for flight in FLIGHTS]
-    unclaimed = [(kind, (("flight", flight), ("reservation", here))) for kind in ("reservation_has_flight",)
-                 if kind not in covered for flight in FLIGHTS]
+    unclaimed = [(kind, (("flight", flight), ("reservation", place))) for kind in ("reservation_has_flight",)
+                 if kind not in covered for flight in FLIGHTS for place in places]
     starts = [start | {fact for fact, there in zip(unclaimed, chosen, strict=True) if there}
               for chosen in product((False, True), repeat=len(unclaimed))]
     needed = fields(rule)
     truths, always = set(), None
     for extra in hidden:
         world = calls + ([extra] if extra else [])
-        gaps = [(call, name) for call in world if call["op"] == "look_up" and call["status"] != "failed"
-                for name in sorted(needed) if name not in call["result"]]
+        gaps = [(call, name) for call in world if call["status"] != "failed"
+                for name in sorted(needed & {row["name"] for row in operations[call["op"]].get("results", [])})
+                if name not in call["result"]]
         for filling in product(*(VALUES[name] for _, name in gaps)):
             for (call, name), given in zip(gaps, filling, strict=True):
                 call["result"][name] = given

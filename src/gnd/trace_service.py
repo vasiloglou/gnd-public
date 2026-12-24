@@ -308,12 +308,13 @@ def _trace_block(log: CallLog, planned: Call | None, judged: dict[str, int], doc
 
 def check_trace(policy: TraceModel, pre: Population, log: Mapping[str, Any], *,
                 proposed: Mapping[str, Any] | None = None, max_work: int = DEFAULT_MAX_WORK) -> dict[str, Any]:
-    """Judge the trace rules of one call log and nothing else: no precondition, no snapshot rule.
+    """Judge the trace rules of one call log and nothing else: no precondition, no snapshot rule, and so no
+    refusal of a population that those would need.
 
     It reads no file and changes no input. A log that is refused gives ``exit_code`` 3, ``issues`` and no
     ``trace``. Exit 4 means that an alethic trace rule is undecided or pending."""
-    TraceSession(policy, pre, session_id="check", max_work=max_work)  # wrong arguments raise, before any log is read
     try:
+        TraceSession(policy, pre, session_id="check", max_work=max_work)  # wrong arguments raise before a log is read
         document = json_copy(log, "$")
         found = read_log(document, policy._model, policy._rules, None)
         planned = None if proposed is None else found.propose(proposed)

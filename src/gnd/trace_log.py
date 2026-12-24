@@ -23,7 +23,8 @@ from jsonschema import Draft202012Validator
 from gnd import artifacts, transition
 from gnd import input_policy as _rf7_input
 from gnd.documents import Model
-from gnd.errors import TraceIssue, TraceLogError, ValidationIssue
+from gnd.errors import TraceIssue, TraceLogError, TransitionLoadError, ValidationIssue
+from gnd.exact_numbers import KINDS, normalized
 from gnd.model import derivation_dependency_closure, structured_derivation_ids
 from gnd.model._trace import result_fields, trace_rules_digest
 from gnd.model_index import ModelIndex
@@ -200,9 +201,22 @@ class CallLog:
     _open_writes: set[str] = field(default_factory=set)
     _unsettled: set[str] = field(default_factory=set)
     _operations: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: The decimal and rational parameters and result fields of each operation.
+    _exact: dict[str, dict[str, str]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self._operations = {str(op.get("id")): op for op in self.model.operations}
+        for op_id, operation in self._operations.items():
+            for kind in ("parameters", "results"):
+                self._exact[f"{kind}:{op_id}"] = {
+                    str(row["name"]): primitive for row in operation.get(kind) or []
+                    if (primitive := str(resolve_primitive(str(row["object_type"]), self.model))) in KINDS}
+
+    def one_spelling(self, kind: str, op_id: str, values: Mapping[str, Any]) -> dict[str, Any]:
+        """``values`` with every decimal and rational written as a loaded population writes it."""
+        exact = self._exact.get(f"{kind}:{op_id}", {})
+        return {name: [normalized(exact.get(name), item) for item in value] if isinstance(value, list)
+                else normalized(exact.get(name), value) for name, value in values.items()}
 
     @property
     def state_known(self) -> bool:
@@ -286,7 +300,8 @@ class CallLog:
             return self._open(event)
         call = self.calls[event["call_id"]]
         call.status = event["status"]
-        call.result = event.get("result")
+        if "result" in event:
+            call.result = self.one_spelling("results", str(call.operation.get("id")), event["result"])
         if call.settled:
             call.settled_at = self.events
             self._unsettled.discard(call.call_id)
@@ -297,7 +312,7 @@ class CallLog:
 
     def _open(self, event: Mapping[str, Any]) -> Call:
         call = Call(event["call_id"], self.events, self._operations.get(event["op"], {}),
-                    dict(event["bindings"]), start_known=self.state_known, quiet=not self._unsettled)
+                    self.one_spelling("parameters", event["op"], event["bindings"]), start_known=self.state_known, quiet=not self._unsettled)
         self._unsettled.add(call.call_id)
         if call.writes:
             self.order_lost = self.order_lost or bool(self._open_writes)
@@ -317,7 +332,8 @@ class CallLog:
             issues = self.check_arguments(proposed, path)
         if issues:
             raise TraceLogError(issues)
-        return Call(proposed["call_id"], None, self._operations[proposed["op"]], proposed["bindings"],
+        return Call(proposed["call_id"], None, self._operations[proposed["op"]],
+                    self.one_spelling("parameters", proposed["op"], proposed["bindings"]),
                     status="proposed", start_known=self.state_known, order_unknown=self.order_lost)
 
     def record(self, event: Mapping[str, Any]) -> Call | None:
@@ -356,7 +372,7 @@ class CallLog:
 
 def refuse_unsupported(model: Model) -> None:
     if model.reference_populations:
-        raise TraceLogError([TraceIssue(
+        raise TransitionLoadError([TraceIssue(
             path="$.reference_populations", rule_id="trace:unsupported-section",
             message="a call log cannot be checked against a model with reference populations")])
 

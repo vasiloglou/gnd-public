@@ -143,6 +143,19 @@ def more_rules():
              "earlier": {"op": "move", "match": same,
                          "current": [{**flight, "bind": {**same, "flight": "F02"}}]},
              "invalidated_by": [{"op": "drop", "match": same}, {"op": "cancel", "match": same}], **said},
+            # A result of a write, wanted twice: a missing answer can only be F02.
+            {"id": "moved_to_f02", "type": "requires-earlier", "when": {"op": "cancel"},
+             "earlier": {"op": "move", "match": same, "result": {"flight": "F02"},
+                         "current": [{**flight, "bind": {**same, "flight": "$result.flight"}}]},
+             "invalidated_by": [{"op": "drop", "match": same}], **said},
+            # One missing answer in two facts, and a fact found by nothing else.
+            {"id": "shared_flight", "type": "result-matches-state", "when": {"op": "look_up"},
+             "current": [{**flight, "bind": {**same, "flight": "$result.flight"}},
+                         {**flight, "bind": {"reservation": "R02", "flight": "$result.flight"}}], **said},
+            {"id": "a_known_flight", "type": "requires-earlier", "when": {"op": "cancel"},
+             "earlier": {"op": "look_up", "match": same,
+                         "current": [{**flight, "bind": {"flight": "$result.flight"}}]},
+             "invalidated_by": [], **said},
             {"id": "dropped_or_cancelled", "type": "requires-later", "when": {"op": "look_up"},
              "later": {"op": "drop", "match": same},
              "released_by": [{"op": "cancel", "match": same}, {"op": "look_up", "match": same}], **said}]
@@ -153,9 +166,14 @@ def more_operations():
     operations = copy.deepcopy(audit.CASES["model"]["operations"])
     move, look = (next(op for op in operations if op["id"] == name) for name in ("move", "look_up"))
     look["results"][0]["nullable"] = True
+    move["results"] = look["results"][:1]
     add = {**move, "id": "add", "reading": "{Reservation} also gets {Flight}", "effects": move["effects"][1:]}
     return [*operations, add, {**move, "id": "drop", "reading": "{Reservation} loses its flight",
             "parameters": move["parameters"][:1], "effects": move["effects"][:1]}]
+
+
+#: Rules that look at more than one reservation.
+ACROSS = {"shared_flight", "a_known_flight"}
 
 
 def random_events(rng, most):
@@ -188,6 +206,8 @@ def outcome(rng, unsettled, call_id):
         return [{"event": "outcome", "call_id": call_id, "status": status}]
     del unsettled[call_id]
     event = {"event": "outcome", "call_id": call_id, "status": status}
+    if status == "succeeded" and call["op"] == "move" and rng.random() < .7:
+        event["result"] = {"flight": rng.choice((call["bindings"]["flight"], "F02"))}
     if status == "succeeded" and call["op"] == "look_up" and rng.random() < .9:
         result = {"flight": rng.choice(("F01", "F01", "F02", "F02", None)), "flown": rng.random() < .3,
                   "flown_flights": rng.choice(([], ["F01"]))}
@@ -248,6 +268,8 @@ def test_against_every_possible_history(wide, block):
         for finding in [row for event in events for row in session.record(event)["findings"]]:
             if finding["reason_code"] == "trace:unsettled-call" and not finding["evidence"]:
                 continue  # the judged call itself may not have happened
+            if finding["rule"] in ACROSS and (partial or "reservation_has_flight" not in covered):
+                continue  # too many worlds
             truths, always = trace_worlds.answers(wide.rules[finding["rule"]], finding, events, facts, covered,
                                                   wide.operations, partial=partial)
             verdict, where = finding["verdict"], (seed, finding)
@@ -332,20 +354,25 @@ def busy(calls, objects):
     return events
 
 
-def work(wide, events):
-    session = TraceSession(wide.policy, wide.populations["booked"][0], session_id="s")
+def work(narrow, events):
+    session = TraceSession(*narrow, session_id="s")
     for event in events:
         session.record(event)
     assert "trace:work-limit" not in {row["reason_code"] for row in session._findings}
     return DEFAULT_MAX_WORK - session._left
 
 
-def test_a_long_log_stays_in_bounds(wide):
-    """With many objects the work grows with the log. Repeating one object is allowed to cost more."""
+def test_a_long_log_stays_in_bounds(wide, tmp_path):
+    """With many objects the work grows with the log. Repeating one object is allowed to cost more, and so is
+    a rule that finds its fact across all objects."""
+    document = {**audit.CASES["model"], "operations": more_operations(),
+                "trace_rules": [rule for rule in more_rules() if rule["id"] not in ACROSS]}
+    policy = load_trace_model(write(tmp_path / "narrow.orm.json", document))
+    narrow = policy, load_trace_population(policy, write(tmp_path / "p.json", audit.CASES["populations"]["booked"]))
     began = time.monotonic()
-    short, long = work(wide, busy(600, 200)), work(wide, busy(2400, 800))
+    short, long = work(narrow, busy(600, 200)), work(narrow, busy(2400, 800))
     assert long < 4.2 * short
-    assert work(wide, busy(2000, 5)) < DEFAULT_MAX_WORK
+    assert work(narrow, busy(2000, 5)) < DEFAULT_MAX_WORK
     assert time.monotonic() - began < 20
 
 
@@ -435,11 +462,121 @@ def test_validate_prints_every_rule_in_words(tmp_path, capsys):
     lines = capsys.readouterr().out.splitlines()
     said = {rule["id"]: next(line for line in lines if f" {rule['id']}: " in line) for rule in rules}
     assert said["clean_check"] == (
-        "  [alethic] clean_check: Each 'cancel' needs an earlier 'look_up' with reservation = the reservation of that "
+        "  [alethic] clean_check: Each 'cancel' needs an earlier successful 'look_up' with reservation = the reservation of that "
         "'cancel' that returned flown = false, and this must hold when 'cancel' is sent: "
         "reservation_has_flight(reservation = the reservation of that 'cancel', flight = the flight that it returned). "
-        "This ends the evidence: a later 'move' with reservation = the reservation of that 'cancel'.")
+        "This ends the evidence: a later successful 'move' with reservation = the reservation of that 'cancel'.")
     assert said["checked_once"].endswith("No later call ends this evidence.")
     assert said["read_back_each"].endswith("Nothing else ends this duty.")
     assert "an empty flown_flights" in said["no_flown_list"]
     assert "Each 'move' with flight = \"F09\" needs" in said["f09_needs_check"]
+
+
+# --- repairs of the first review ----------------------------------------------------------- #
+
+
+def session_over(tmp_path, primitive, facts, rules, *, covers=("has",), results=(), literal=None):
+    """A model with one relation from a text key to ``primitive``, and a session over it."""
+    said = {key: KEY["rules"]["clean_check"][key] for key in ("source", "status", "provenance")}
+    base = {"frame": {"modality": "alethic"}, **said}
+    key, value = {"name": "k", "object_type": "k"}, {"name": "v", "object_type": "v"}
+    put = [{"retract": {"fact_type": "has", "bind": {"k": "$k"}}},
+           {"assert": {"fact_type": "has", "bind": {"k": "$k", "v": "$v"}}}]
+    operations = [
+        {"id": "put", "reading": "put", "parameters": [key, value], "effects": put, **base},
+        {"id": "get", "reading": "get", "parameters": [key], "results": [value], "effects": [], **base}]
+    if literal is not None:
+        fixed = [put[0], {"assert": {"fact_type": "has", "bind": {"k": "$k", "v": literal}}}]
+        operations.append({"id": "fix", "reading": "fix", "parameters": [key], "effects": fixed, **base})
+    document = {
+        "version": 7, "model_id": "urn:gnd-fixture:exact@1", "source": audit.CASES["model"]["source"],
+        "object_types": [{"id": "k", "name": "K", "kind": "value", "primitive": "String"},
+                         {"id": "v", "name": "V", "kind": "value", "primitive": primitive}],
+        "fact_types": [{"id": "has", "reading": "{K} has {V}", "roles": [
+            {"role_name": "k", "object_type": "k"}, {"role_name": "v", "object_type": "v"}]}],
+        "operations": operations, "trace_rules": [{"modality": "alethic", **said, **rule} for rule in rules]}
+    policy = load_trace_model(write(tmp_path / "exact.orm.json", document))
+    population = load_trace_population(policy, write(tmp_path / "exact.pop.json", {
+        "population": {"model": "exact", "model_id": document["model_id"], "source": "fixture", "covers": list(covers)},
+        "facts": {"has": facts} if facts else {}}))
+    return TraceSession(policy, population, session_id="s"), policy, population
+
+
+def played(session, *calls, end="completed"):
+    """Record calls that settle at once; a result of None is not recorded. Returns every finding."""
+    rows = []
+    for number, (op, bindings, result) in enumerate(calls, start=1):
+        done = {"event": "outcome", "call_id": f"c{number}", "status": "succeeded"}
+        rows += session.record({"event": "call", "call_id": f"c{number}", "op": op, "bindings": bindings})["findings"]
+        rows += session.record(done if result is None else {**done, "result": result})["findings"]
+    return rows + (session.record({"event": "end", "session": end})["findings"] if end else [])
+
+
+READS = {"id": "reads", "type": "result-matches-state", "when": {"op": "get"},
+         "current": [{"fact_type": "has", "bind": {"k": "$k", "v": "$result.v"}}]}
+
+
+@pytest.mark.parametrize(("primitive", "one", "other", "different"), [
+    ("Decimal", "+01.00", "1", "1.01"), ("Decimal", "-0", "0.0", "0.1"), ("Rational", "02/04", "1/2", "1/3")])
+def test_two_spellings_of_one_exact_number_are_equal(tmp_path, primitive, one, other, different):
+    """In the population, an argument, a result, a rule and an effect."""
+    back = {"id": "back", "type": "requires-later", "when": {"op": "put"}, "released_by": [],
+            "later": {"op": "get", "match": {"k": "$k"}, "result": {"v": "$v"}}}
+    first = {"id": "first", "type": "requires-earlier", "when": {"op": "get", "match": {"k": "x"}}, "invalidated_by": [],
+             "earlier": {"op": "put", "match": {"k": "$k", "v": one}, "current": [
+                 {"fact_type": "has", "bind": {"k": "$k", "v": one}}]}}
+    for given, seen, verdict in ((one, other, "pass"), (other, one, "pass"), (one, one, "pass"), (one, different, "fail")):
+        session, _, _ = session_over(tmp_path, primitive, [{"k": "y", "v": one}], [READS, back, first], literal=one)
+        rows = played(session, ("get", {"k": "y"}, {"v": seen}), ("put", {"k": "x", "v": given}, None),
+                      ("get", {"k": "x"}, {"v": seen}), ("fix", {"k": "z"}, None), ("get", {"k": "z"}, {"v": seen}))
+        assert [row["verdict"] for row in rows if row["rule"] in ("reads", "back")] == [verdict] * 4
+        assert [row["verdict"] for row in rows if row["rule"] == "first"] == ["pass"]
+
+
+def test_a_missing_value_that_fits_nowhere_is_a_failure(tmp_path):
+    """No value of the field could satisfy the rule, so nobody needs to look it up."""
+    free = {**READS, "id": "free", "current": [{"fact_type": "has", "bind": {"v": "$result.v"}}]}
+    session, _, _ = session_over(tmp_path, "String", [], [READS, free])
+    assert [row["verdict"] for row in played(session, ("get", {"k": "x"}, None))] == ["fail", "fail"]
+    session, _, _ = session_over(tmp_path, "String", [{"k": "y", "v": "a"}], [READS, free])
+    assert [row["verdict"] for row in played(session, ("get", {"k": "x"}, None))] == ["fail", "unchecked"]
+
+
+def test_missing_names_the_field_and_the_fact_type(tmp_path):
+    session, _, _ = session_over(tmp_path, "String", [], [READS], covers=())
+    [row] = played(session, ("get", {"k": "x"}, None))
+    assert (row["reason_code"], row["evidence"]) == ("trace:missing-result", [])
+    assert row["missing"] == [{"call_id": "c1", "field": "v"}, {"fact_type": "has"}]
+
+
+def test_a_failure_names_the_call_that_came_closest(tmp_path):
+    """The older look-up passed the result test. Nobody knows whether the newer one did."""
+    rule = {"id": "seen", "type": "requires-earlier", "when": {"op": "put"},
+            "earlier": {"op": "get", "match": {"k": "$k"}, "result": {"v": "a"}},
+            "invalidated_by": [{"op": "fix", "match": {"k": "$k"}}]}
+    session, _, _ = session_over(tmp_path, "String", [], [rule], literal="b")
+    rows = played(session, ("get", {"k": "x"}, {"v": "a"}), ("get", {"k": "x"}, None), ("fix", {"k": "x"}, None),
+                  ("put", {"k": "x", "v": "a"}, None))
+    assert [(row["cause"], row["evidence"]) for row in rows] == [("stale", ["c1", "c3"])]
+
+
+def test_a_duty_is_undecided_as_soon_as_the_work_runs_out(wide):
+    """It does not stay pending, and later calls do not scan it again."""
+    events = [event for event in busy(6, 1) if event["event"] == "outcome" or event["op"] != "cancel"][:4]
+    population = wide.populations["booked"][0]
+    report = check_trace(wide.policy, population, digests(wide.policy, events), max_work=0)["trace"]
+    row = next(row for row in report["findings"] if row["rule"] == "read_back" and row["about"] == "c0")
+    assert (row["verdict"], row["reason_code"], row["judged_at"]) == ("unchecked", "trace:work-limit", "outcome")
+    assert not any(row["rule"] == "read_back" for row in report["pending"])
+
+
+def test_check_trace_refuses_an_unsupported_model_like_the_other_calls():
+    root = audit.REPO_ROOT / "tests/fixtures/reference-corpus/dispatch"
+    policy = load_trace_model(root / "model.orm.yaml")
+    population = load_trace_population(policy, root / "candidate.pop.json")
+    log = digests(policy, [])
+    alone = check_trace(policy, population, log)
+    whole = api.transition(policy, population, log)
+    assert (alone["exit_code"], alone["issues"][0]["rule_id"]) == (3, "trace:unsupported-section")
+    assert (whole["exit_code"], whole["issues"][0]["rule_id"], whole["error"]["type"]) == (
+        3, "trace:unsupported-section", "TransitionLoadError")

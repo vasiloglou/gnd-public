@@ -3263,7 +3263,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Report 18 with the walk report inside, or the trace block alone, or the findings of one event
 - status: canonical
 - modules: src/gnd/trace.py, src/gnd/trace_log.py, src/gnd/trace_rules.py, src/gnd/trace_service.py
-- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.ground_atoms, semantics.transitions
+- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.ground_atoms, semantics.transitions
 - used_by: cli.api, cli.checking_command
 - tests: tests/test_trace_audit.py, tests/test_trace_rules.py
 - notes: Reuses semantics.transitions for every state check; a call that failed or is unsettled is judged without its effects. gnd.trace is the public module.
@@ -3343,12 +3343,12 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### infra.exact_numbers
 
-- does: Validate and canonicalize bounded native Decimal and Rational values.
-- verbs: validate, check
+- does: Validate and canonicalize bounded native Decimal and Rational values; normalized gives one spelling and leaves any other value.
+- verbs: validate, check, normalized, one spelling
 - status: canonical
 - modules: src/gnd/exact_numbers.py
 - uses: (none)
-- used_by: check.derivation_duckdb, check.population_structure, check.question_rules, evolve.consolidation, model.growth_row_repair, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, … +2 more (graph.md)
+- used_by: check.derivation_duckdb, check.population_structure, check.question_rules, evolve.consolidation, model.growth_row_repair, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, … +3 more (graph.md)
 - tests: tests/test_exact_numeric_aggregates_phase2.py
 
 ### infra.graphs

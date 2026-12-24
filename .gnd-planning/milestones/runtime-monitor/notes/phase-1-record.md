@@ -1,6 +1,18 @@
-# Part 1b: the gate on the real evaluator
+# Milestone 22: record
 
-December 23, 2026 · Not a phase record, and C1 and C2a stay open. **Neither the evaluator (milestone 21 at 114ce5b9) nor any part of the gate has had an independent review.** All of this is run again on milestone 21's reviewed commit. Component admission was not passed (`ambiguous_scope`); the owner's exception applies. No Codex run was made.
+December 24, 2026 · One record for the milestone, after the owner cut the scope on December 23, 2026. It replaces the two status notes. Milestones 23 and 25 will not start, so the follow-on criteria are dropped. That `gnd codegen` and `gnd conformance` do not name operations (G3) is a limit stated in the guide.
+
+- The evaluator is milestone 21 at 114ce5b9. It is run again on the commit that the coordinating session sends.
+- Component admission was not passed (`ambiguous_scope`); the owner's exception applies.
+- Contract changes and the measurement of the limits: [amendment](phase-1b-amendment.md).
+
+## Completion criteria
+
+| Issue 477 asks for | Shown by |
+|---|---|
+| Separate preview, single-use permission, recorded result and completion; history kept on denial; writes blocked after a timeout | `tests/test_runtime_monitor.py`, 86 scenarios on the real evaluator |
+| No tool run for denied, stale, altered, repeated or undecided requests; one run when two callers race | The same scenarios, in threads and in processes |
+| Every prefix compared offline; unsupported paths, wrong blocks, misses, unknowns, sample sizes, times | The tables below and the [guide](../../../../docs/how-to/gate-tool-calls.md). Success rates with the gate need a live agent and were not measured |
 
 ## Lifecycle scenarios
 
@@ -49,21 +61,16 @@ Let through although wrong: a cancellation without any ground (71) and two repea
 - After a block the recording goes on as if the call had run. What an agent would do instead is not measured.
 - The recordings have no check for flown flights. The translation derives it from the flight dates in a lookup, and leaves it out for a flight on the policy's own day.
 
-## Checks
+## Time
 
-| Check | Result |
-|---|---|
-| `tests/test_runtime_monitor.py` and `tests/test_gate_journal.py` | 479 passed: 312 with the real evaluator, 167 with the double |
-| Affected tests since e92b44f2 | 689 passed, 1 failed: the time test at the limits, with the 10 s deadline. It passes with 30 s |
-| Guard list | 940 passed, 2 deselected |
-| 27 safety checks removed one at a time | Each makes a test fail. The row-9 check fails 15 tests with the double and 6 with the real evaluator |
-| `ruff` | Nothing on the new files; 116 in the repository, as on main |
+167 calls of the recorded sessions: `preview` p50 24 ms, p99 78 ms; `dispatch` without the tool p50 27 ms, p99 72 ms.
 
-The guard list and the removals ran before the deadline went from 10 s to 30 s. After it, both gate test files and two of the guard files passed again (503).
+## Review
 
-## Open
+A fresh Claude session is reviewing 78b8a89d. It is the same model family as the author, so it is weaker than the planned Codex review. That one is still owed: one run after the weekly limit resets, without paid credits.
 
-1. The owner: the independent review and the 650-line limit. `gate.py` has 804 lines, `gate_checker.py` 78.
-2. The owner: does the policy text or the benchmark's reference answer decide about trips already flown?
-3. Milestone 21: `max_work` in `api.transition`.
-4. When the coordinating session sends milestone 21's reviewed commit: merge it, run everything here again, then write the phase record.
+## Next
+
+1. Reproduce and fix the review's findings.
+2. Merge `claude/trace-audit-393092` at 5fea58b3 (contract r9). Its last repairs (0fd57477) were read by no reviewer. Replace the separate `max_work` check in `gate_checker.py`, then run everything again.
+3. Close with one light panel.

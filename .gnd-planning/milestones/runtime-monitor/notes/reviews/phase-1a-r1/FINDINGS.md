@@ -13,4 +13,4 @@ One row per finding the review returned, under the reviewer's own id. Fill every
 
 If the review returned no findings, replace the table with the line: No findings.
 
-This run failed (exit 1) and returned no review. There are no findings to judge, which does not mean that none exist. See [part 1a status](../../part-1a-status.md).
+This run failed (exit 1) and returned no review. There are no findings to judge, which does not mean that none exist. See the [record](../../phase-1-record.md).

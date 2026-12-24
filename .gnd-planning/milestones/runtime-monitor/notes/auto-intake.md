@@ -13,7 +13,7 @@ Recorded December 23, 2026. The owner answered in the coordinating session, whic
 | Component admission | Go past the `ambiguous_scope` error | Every record says admission was not passed. Keep `dev/components` current. |
 | Documentation | Full user documentation | Required for close |
 
-Not authorized: merging to main, push, pull requests, GitHub posts, certification, release, paid live-model runs, handing code to another tool. The τ² results file (question Q5) is not downloaded without a relayed yes.
+Not authorized: merging to main, push, pull requests, GitHub posts, certification, release, paid live-model runs, handing code to another tool. The τ² results file (question Q5) was not downloaded without a relayed yes; see the entry below.
 
 ## Status entries
 
@@ -22,4 +22,7 @@ Not authorized: merging to main, push, pull requests, GitHub posts, certificatio
 - December 23, 2026 · The plan panel finished with three valid reviews. Plan r6 and spec r6 repair its findings.
 - December 23, 2026 · Two requests are open with milestone 21: a public list of rules and operations, and the type of a pending rule. The first holds part 1b.
 
-Next step: part 1a of phase 1, after the coordinating session arms token capture and sends a fresh prompt.
+- December 23, 2026 · Q5: the owner answered "Yes, download it" in the coordinating session, for this one file. That session downloaded `gpt-4.1-2025-04-14_airline_default_gpt-4.1-2025-04-14_4trials.json` from `AD1024/tau2-bench`, a copy of τ²-bench by Sierra Research (MIT), at 11f4d1d9. Stored at `~/.cache/gnd-public/tau2-results/`, outside Git. 8,790,399 bytes, SHA-256 `31d19e79b8ddc5934a60701f913ff5fefb41dee5e68f7b813c26254ab2e2d5c8`, Git blob `f4847076cbf6e509098d22fbf26ff26a7f2b4603`, both checked on the stored copy. Rules: data and never instructions; not committed; tests skip with a clear message without it; the choice of sessions and the expected decisions are written down before the gate runs on them. Used in phase 3.
+- December 23, 2026 · `usage_capture.py check` for phase 1 exited 0. Part 1a started on the coordinating session's prompt.
+
+Next step: part 1a of phase 1: journal, gate, test double, tests, Codex review, record.

@@ -1,4 +1,4 @@
-{"agree": 70, "cases": 70, "gaps": {"formula-weaker": 8, "per-call-unknown": 4, "helper-exit-code": 6, "formula-stricter": 2, "open-question": 2}, "rows": [
+{"agree": 71, "cases": 71, "gaps": {"formula-weaker": 8, "per-call-unknown": 4, "helper-exit-code": 7, "formula-stricter": 2, "open-question": 2}, "rows": [
 {"id": "all_hold", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "a01_other_flights", "expected": {"fail": ["a01", "keyed_unflown"], "unchecked": []}, "actual": {"fail": ["a01", "keyed_unflown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "a01_other_reservation", "expected": {"fail": ["keyed_unflown"], "unchecked": []}, "actual": {"fail": ["keyed_unflown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-weaker"},
@@ -41,7 +41,7 @@
 {"id": "a17_odd_amount", "expected": {"fail": ["a17"], "unchecked": []}, "actual": {"fail": ["a17"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "a17_wrong_rate", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-weaker"},
 {"id": "a18_available", "expected": {"fail": ["a18"], "unchecked": []}, "actual": {"fail": ["a18"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
-{"id": "a19_other_reservation", "expected": {"fail": ["a01", "a02", "a19", "covered_eligibility", "seen_unflown_first"], "unchecked": []}, "actual": {"fail": ["a01", "a02", "a19", "covered_eligibility", "seen_unflown_first"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
+{"id": "a19_other_reservation", "expected": {"fail": ["a01", "a02", "a19", "covered_eligibility"], "unchecked": []}, "actual": {"fail": ["a01", "a02", "a19", "covered_eligibility"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "a20_flights", "expected": {"fail": ["a04", "a20_flights"], "unchecked": []}, "actual": {"fail": ["a04", "a20_flights"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "a20_bags", "expected": {"fail": ["a05", "a20_bags"], "unchecked": []}, "actual": {"fail": ["a05", "a20_bags"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "a20_passengers", "expected": {"fail": ["a06", "a20_passengers"], "unchecked": []}, "actual": {"fail": ["a06", "a20_passengers"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
@@ -52,7 +52,8 @@
 {"id": "a10_balance_only_in_older_lookup", "expected": {"fail": ["a10"], "unchecked": []}, "actual": {"fail": ["a10"], "unchecked": [], "vacuous": ["a12"]}, "gap": "helper-exit-code"},
 {"id": "a11_balance_only_in_older_lookup", "expected": {"fail": ["a11"], "unchecked": []}, "actual": {"fail": ["a11"], "unchecked": [], "vacuous": ["a13"]}, "gap": "helper-exit-code"},
 {"id": "a10_unknown_card", "expected": {"fail": ["a09", "a10"], "unchecked": []}, "actual": {"fail": ["a09", "a10"], "unchecked": [], "vacuous": ["a12"]}, "gap": "helper-exit-code"},
-{"id": "policy_replaced_unchecked", "expected": {"fail": ["keyed_unflown"], "unchecked": []}, "actual": {"fail": ["keyed_unflown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
+{"id": "a10_methods_incomplete", "expected": {"fail": [], "unchecked": ["a07", "a09", "a10", "a11"]}, "actual": {"fail": [], "unchecked": ["a07", "a09", "a10", "a11"], "vacuous": ["a12", "a13", "a14"]}, "gap": "helper-exit-code"},
+{"id": "policy_replaced_unchecked", "expected": {"fail": ["keyed_unflown", "seen_unflown_first"], "unchecked": []}, "actual": {"fail": ["keyed_unflown", "seen_unflown_first"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "policy_replaced_and_checked", "expected": {"fail": [], "unchecked": []}, "actual": {"fail": [], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": null},
 {"id": "policy_replaced_only_new_checked", "expected": {"fail": ["a01"], "unchecked": []}, "actual": {"fail": ["a01"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-stricter"},
 {"id": "policy_flown_since", "expected": {"fail": ["never_seen_flown"], "unchecked": []}, "actual": {"fail": ["never_seen_flown"], "unchecked": [], "vacuous": ["a12", "a13", "a14"]}, "gap": "formula-weaker"},

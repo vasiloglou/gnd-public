@@ -686,7 +686,8 @@ def _run_transition(
             document = transition_module.parse_steps_file(_path(steps_input, name="steps"))
         except transition_module.TransitionLoadError:
             document = None  # the walk below reports it, after the model and the populations
-    if isinstance(model_input, TraceModel) or trace_service.is_call_log(document):
+    if (isinstance(model_input, TraceModel) or trace_service.is_call_log(document)
+            or (document is None and proposed is not None)):
         return call_log(steps_input if document is None else document)
     if proposed is not None:
         raise ValueError("proposed applies to a call log, a steps document with steps_schema 2")

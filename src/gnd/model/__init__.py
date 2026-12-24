@@ -338,7 +338,7 @@ def _model_warnings(doc, origins, *, flat_root=False):
 
 def _finish_model(doc, origins=(), included=(), *, _warnings=None, _references_validated=False) -> Model:
     warnings = _model_warnings(doc, origins) if _warnings is None else _warnings
-    model = Model.model_validate({**untraced_fields(doc), "warnings": warnings}, context={TRACE_LOADER: True})
+    model = Model.model_validate({**untraced_fields(doc), "warnings": warnings}, context=TRACE_LOADER)
 
     from gnd.model._authoring import default_origins
     model._constraint_defaults = default_origins(doc)

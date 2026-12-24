@@ -227,7 +227,7 @@ def run_call_log(
                 path=f"$.trace_rules[id={rules[0]['id']}]", rule_id="trace:unsupported-reader",
                 message="this release does not evaluate trace rules yet")])
         judged, steps, skipped = _replay_plan(log, planned)
-        _refuse_uncovered(log, planned, steps, {name: found for name, (found, _) in populations.items()})
+        _refuse_uncovered(log, planned, steps, skipped, {name: found for name, (found, _) in populations.items()})
     except (ModelValidationError, PopulationValidationError, TransitionLoadError) as error:
         return run.refused(error.issues, warnings=[
             *(run.model.warnings if run.model is not None else []), *getattr(error, "warnings", [])], error=error
@@ -263,7 +263,7 @@ def _replay_plan(log: CallLog, planned: Call | None) -> tuple[dict[str, int], li
 
 
 def _refuse_uncovered(log: CallLog, planned: Call | None, steps: list[dict[str, Any]],
-                      populations: dict[str, Population]) -> None:
+                      skipped: frozenset[int], populations: dict[str, Population]) -> None:
     issues: list[Any] = []
     if "post" in populations and (planned is not None or not log.state_known):
         issues.append(TraceIssue(
@@ -271,11 +271,13 @@ def _refuse_uncovered(log: CallLog, planned: Call | None, steps: list[dict[str, 
             message="the final state of this log is not known: a write is unsettled or overlaps another, "
                     "calls may be missing, or a call is only proposed"))
     if log.history == "complete":
-        touched = transition_module.touched_fact_types(log.model, steps)
+        touched = transition_module.touched_fact_types(
+            log.model, [step for number, step in enumerate(steps, start=1) if number not in skipped])
         for gate in (
             lambda: transition_module.assert_frame_coverage(touched, populations),
             lambda: transition_module.assert_static_derivation_coverage(log.model, steps, populations),
-            lambda: transition_module.assert_dynamic_derivation_coverage(log.model, steps, populations),
+            lambda: transition_module.assert_dynamic_derivation_coverage(
+                log.model, steps, populations, without_effects=skipped),
         ):
             try:
                 gate()

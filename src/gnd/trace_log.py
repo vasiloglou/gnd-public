@@ -34,7 +34,6 @@ from gnd.universe import resolve_primitive
 from gnd.values import canonical
 
 LOG_SCHEMA = 2
-DIGEST_LENGTH = len("sha256:") + 64
 _SCHEMA_PATH = Path(__file__).parent / "schema" / "call-log.schema.json"
 
 
@@ -77,7 +76,7 @@ def _shape_message(error: Any) -> str:
         return "expected one of " + ", ".join(repr(value) for value in wanted)
     if keyword == "const":
         return f"expected {wanted!r}"
-    if keyword == "pattern" or (keyword, wanted) == ("maxLength", DIGEST_LENGTH):
+    if keyword == "pattern":
         return "expected sha256: and 64 lowercase hexadecimal digits"
     return f"does not satisfy {keyword} {wanted!r}"
 
@@ -104,21 +103,25 @@ def _call_id(event: Any) -> str | None:
     return found if isinstance(found, str) else None
 
 
-def _broken_text(value: Any, path: str) -> str | None:
-    """Where a key or a value cannot be written as UTF-8. JSON can escape such a text, and no report could show it."""
+def _broken_text(value: Any, path: str, call_id: str | None = None) -> TraceIssue | None:
+    """A key or a value that cannot be written as UTF-8. JSON can escape such a text, and no report could show it."""
     if isinstance(value, str):
         try:
             value.encode("utf-8")
         except UnicodeEncodeError:
-            return path
+            return TraceIssue(path=path, rule_id="transition:steps-shape", call_id=call_id,
+                              message="a text holds half of a surrogate pair, which is no character")
     elif isinstance(value, Mapping):
+        named = _call_id(value)
+        if call_id is None and named is not None and _broken_text(named, path) is None:
+            call_id = named
         for key, child in value.items():
-            found = _broken_text(key, path) or _broken_text(child, f"{path}.{key}")
+            found = _broken_text(key, path, call_id) or _broken_text(child, f"{path}.{key}", call_id)
             if found is not None:
                 return found
     elif isinstance(value, (list, tuple)):
         for number, child in enumerate(value, start=1):
-            found = _broken_text(child, f"{path}[{number}]" if path == "$.events" else path)
+            found = _broken_text(child, f"{path}[{number}]" if path == "$.events" else path, call_id)
             if found is not None:
                 return found
     return None
@@ -129,8 +132,7 @@ def json_copy(value: Any, path: str) -> Any:
     try:
         broken = _broken_text(value, path)
         if broken is not None:
-            raise TraceLogError([TraceIssue(path=broken, rule_id="transition:steps-shape",
-                                            message="a text holds half of a surrogate pair, which is no character")])
+            raise TraceLogError([broken])
         return _rf7_input.loads(json.dumps(
             dict(value) if isinstance(value, Mapping) else value,
             allow_nan=False, ensure_ascii=False, separators=(",", ":")))

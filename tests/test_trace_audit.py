@@ -596,7 +596,8 @@ def test_half_a_surrogate_pair_is_refused(desk, tmp_path, capsys, place):
         name, value = ("flight", HALF) if place == "value" else ("flown_flights", ["F01", HALF])
         outcome["result"][name], where = value, f"$.events[2].result.{name}"
     report = valid(api.transition(desk["model"], desk["populations"]["booked"], log))
-    assert (report["exit_code"], [row["path"] for row in report["issues"]]) == (3, [where])
+    about = "c1" if where.startswith("$.events") and place != "call_id" else None
+    assert (report["exit_code"], [(row["path"], row["call_id"]) for row in report["issues"]]) == (3, [(where, about)])
     steps = write(tmp_path / "log.json", log)
     for flags in ([], ["--format", "json"]):
         assert cli.main(["check", str(desk["model"]), "--pre", str(desk["populations"]["booked"]),
@@ -619,6 +620,8 @@ def test_nobody_gets_a_model_for_a_version_7_document():
             Model.model_validate(document)
         with pytest.raises(TraceModelUnsupportedError):
             Model(**document)
+        with pytest.raises(TraceModelUnsupportedError):
+            Model.model_validate(document, context={"gnd.model loader": True})
     Model.model_validate({**compat.TABLE["small_model"]})
 
 
@@ -649,8 +652,87 @@ def test_the_plan_app_reports_the_verdict_of_a_call_log(tmp_path):
             "message": "trace:awaiting-result"} in answer["failures"]
     write(folder / "model.orm.json", traced(example.document, "results"))
     walk = write(tmp_path / "walk.json", {"steps_schema": 1, "steps": []})
-    refused = check_gnd(Example(folder), example.state, walk)
-    assert refused["exit"] == 3 and refused["failures"]
+    for steps_file in (walk, steps):
+        refused = check_gnd(Example(folder), example.state, steps_file)
+        assert refused["exit"] == 3 and refused["failures"]
+
+
+def test_a_refusal_in_text_is_one_line_and_names_the_call(desk, tmp_path, capsys):
+    log = log_of(desk, {"events": [
+        {"event": "call", "call_id": "mañana", "op": "look_up", "bindings": {"reservation": "R01"}},
+        {"event": "outcome", "call_id": "mañana", "status": "succeeded", "result": {"first\nsecond": "x"}}]})
+    steps = write(tmp_path / "log.json", log)
+    assert cli.main(["check", str(desk["model"]), "--pre", str(desk["populations"]["booked"]), "--steps", str(steps)]) == 3
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 1 and "(call mañana)" in lines[0]
+
+
+def test_an_unreadable_log_with_a_proposed_call_is_a_report(desk, tmp_path):
+    steps = tmp_path / "log.json"
+    steps.write_text(json.dumps(log_of(desk, {"events": []})).replace('"events": []', '"events": [1e9999]'))
+    proposed = {"call_id": "p", "op": "look_up", "bindings": {"reservation": "R01"}}
+    for model in (desk["model"], compat.EXPENSE / "v2_expense.orm.yaml"):
+        report = api.transition(model, desk["populations"]["booked"], steps, proposed=proposed)
+        assert report["schema_version"] == 18 and report["exit_code"] == 3
+
+
+def small(tmp_path, *, projection=False):
+    """``stocked`` and ``archived`` with one write each, and on request a computed copy of ``stocked``."""
+    said = {"source": "explicit", "status": "confirmed", "provenance": {"csdp_step": 3, "user_quote": "So."}}
+    fact = lambda name, **more: {
+        "id": name, "reading": "{Item} is " + name, "roles": [{"role_name": "item", "object_type": "item"}],
+        "constraints": [{"type": "uniqueness", "roles": ["item"], "modality": "alethic", **said}], **more}
+    change = lambda name, target: {
+        "id": name, "reading": name + " {Item}", "parameters": [{"name": "item", "object_type": "item"}],
+        "effects": [{"assert": {"fact_type": target, "bind": {"item": "$item"}}}], "frame": {"modality": "alethic"}, **said}
+    facts = [fact("stocked"), fact("archived")]
+    for unruled in facts[1:]:
+        del unruled["constraints"]
+    if projection:
+        listing = fact("shelf_listing", derivation="derived", derivation_rule={
+            "head": {"item": "$i"}, "body": [{"fact_type": "stocked", "bind": {"item": "$i"}}]})
+        del listing["constraints"]
+        facts.append(listing)
+    model = write(tmp_path / "small.orm.json", {
+        "version": 7, "model_id": "urn:gnd-fixture:small@1",
+        "object_types": [{"id": "item", "kind": "value", "primitive": "String"}],
+        "fact_types": facts, "operations": [change("stock", "stocked"), change("archive", "archived")]})
+    policy = load_trace_model(model)
+
+    def check(items, *events, post=None):
+        pop = lambda rows, name: write(tmp_path / name, {
+            "population": {"model": "m", "model_id": "urn:gnd-fixture:small@1", "source": "fixture", "covers": ["stocked"]},
+            "facts": {"stocked": [{"item": item} for item in rows]}})
+        log = {"steps_schema": 2, "model": "m", "session_id": "s", "history": "complete", "events": list(events),
+               "model_digest": transition_model_identity(policy._model), "trace_rules_digest": trace_rules_digest([]),
+               "operations_digest": operations_digest(policy._model.operations)}
+        return api.transition(model, pop(items, "pre.json"), log, pop(post, "post.json") if post is not None else None)
+
+    return check
+
+
+def sent(call_id, op, item, status=None):
+    events = [{"event": "call", "call_id": call_id, "op": op, "bindings": {"item": item}}]
+    return events + ([{"event": "outcome", "call_id": call_id, "status": status}] if status else [])
+
+
+@pytest.mark.parametrize("status", ["failed", "unknown", "succeeded"])
+def test_a_call_without_effects_needs_no_coverage(tmp_path, status):
+    """``archived`` is not covered. Only a call that changed it needs it to be."""
+    check = small(tmp_path)
+    stocked = sent("c1", "stock", "spruce", "succeeded")
+    for post in (None, ["fir", "spruce"]) if status != "unknown" else (None,):
+        assert check(["fir"], *stocked, post=post)["exit_code"] == 0
+        report = check(["fir"], *stocked, *sent("c2", "archive", "spruce", status), post=post)
+        assert report["exit_code"] == {"failed": 0, "unknown": 4, "succeeded": 3}[status], report["issues"]
+
+
+def test_an_uncovered_computed_relation_is_no_crash(tmp_path):
+    check = small(tmp_path, projection=True)
+    for events in ([], sent("c1", "stock", "fir", "failed")):
+        report = check(["spruce"], *events)
+        assert report["exit_code"] in (0, 4) and report["error"] is None, report["error"]
+        assert report["report"]["transition"]["post_snapshot"] is not None
 
 
 def noise(rng, depth=0):

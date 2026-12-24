@@ -1,6 +1,6 @@
 # Trace interface contract
 
-Milestone 21 · December 23, 2026 · contract r5. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
+Milestone 21 · December 23, 2026 · contract r6. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
 
 This page is the one home of the call log format, the rule format, the verdict rules and the Python interface. The plan and the specs cite it.
 
@@ -138,7 +138,7 @@ A call occupies the time from its `call` event to the outcome that settles it. W
 
 ### Refusals, exit 3
 
-Checked in this order: shape, digests, order and identity of events, operations and arguments, results, then the coverage gates that walks have today. Those gates look only at calls that are replayed; the two `*-inputs-uncovered` rules look at every listed or proposed call. The first group with an issue is reported in full.
+Checked in this order: shape, digests, order and identity of events, operations and arguments, results, then the coverage gates that walks have today. Those gates look only at calls that are replayed, and at the effects only of calls that had them; the two `*-inputs-uncovered` rules look at every listed or proposed call. The first group with an issue is reported in full.
 
 | Rule ID | Cause |
 |---|---|
@@ -154,7 +154,7 @@ Checked in this order: shape, digests, order and identity of events, operations 
 | `trace:post-not-comparable` | A declared post-state although the final state is not known: a call with effects is unsettled or overlaps another, a call is only proposed, or the history is partial |
 | `trace:call-log-required` | A trace model with a schema 1 walk |
 
-For schema 2, every location counts events from 1, and an issue about an event also carries its `call_id` when it has one. Schema 1 keeps its two numbering bases. Trace messages never contain an argument or a result value.
+For schema 2, every location counts events from 1, and an issue about an event also carries its `call_id` when it has one. Schema 1 keeps its two numbering bases. Trace messages never contain an argument or a result value. The inner report keeps the messages of walks, and those name the facts a precondition wanted.
 
 ## 3. Verdicts
 
@@ -208,12 +208,12 @@ Several things can be wrong at once. A finding names one, chosen like this. `evi
 | Verdict | What is named |
 |---|---|
 | `pass` | `evidence`: the latest full witness |
-| `unchecked` | The latest call that might be a witness. Reason, from the first that applies: `trace:unsettled-call` for that call itself; `trace:missing-result`; for a possible invalidation, `trace:unsettled-call` or `trace:overlapping-calls`; `trace:state-unknown`. `evidence`: that call, and the calls that make its invalidation or its facts uncertain. |
+| `unchecked` | The latest call that might be a witness. Reason, from the first that applies: `trace:unsettled-call` for that call itself; `trace:missing-result`; for a possible invalidation, `trace:unsettled-call` if an unsettled call might have ended the evidence, else `trace:overlapping-calls`; `trace:state-unknown`. `evidence`: that call, and the calls that make its invalidation or its facts uncertain. |
 | `fail` | The call that passed the most tests, then the latest. Cause by the test that ruled it out: `other-object`, `result-differs`, `stale`, `not-current`. `evidence`: that call, and for `stale` the latest call that ended it. No call at all: `absent`, no evidence. |
 
 If two calls might each be a witness and one of them must be, the verdict is still `unchecked`.
 
-**`result-matches-state`**: one fact that is certainly absent gives `fail` with `not-current` and no evidence. Otherwise the reason is `trace:missing-result`, without evidence, then `trace:state-unknown` with the uncertain writes as evidence. A trigger without an outcome at the end gives `trace:unsettled-call`. On a `pass`, `evidence` names the latest writes of the matching facts, if the log has any.
+**`result-matches-state`**: one fact that is certainly absent gives `fail` with `not-current` and no evidence. Otherwise the reason is `trace:missing-result`, without evidence, then `trace:state-unknown` with the uncertain writes as evidence. A trigger that is unsettled at the end, with no outcome or with `unknown`, gives `trace:unsettled-call`. On a `pass`, `evidence` names the latest writes of the matching facts, if the log has any.
 
 **`requires-later`** at a `completed` end:
 
@@ -353,6 +353,7 @@ Request: `interface-from-trace-audit.md` at a6bdc2c9 on `claude/trace-runtime-ga
 
 ## Changes
 
+- r6, December 23, 2026, after the second phase 1 review. No verdict changed. Two reason choices made exact: an unsettled call comes before an overlapping one, and an outcome `unknown` counts as unsettled at the end. The coverage gates leave out the effects of failed and unsettled calls. The inner report keeps the messages of walks.
 - r5, December 23, 2026, before phase 2. No verdict changed. New: *One reason per finding*, which fixes the choice of `reason_code`, `cause`, `evidence` and `missing`. A second reader labelled 79 cases from this text without seeing the first labels; all verdicts and reasons agreed. From the phase 1 review: `trace:helper-inputs-uncovered` also covers a declared post-state; a text with half of a surrogate pair is refused as a shape error; `gnd.model.Model` refuses a version 7 document.
 - r4, December 23, 2026, from implementing phase 1. No verdict rule changed. New: `trace:duplicate-field`, `trace:unknown-type`, `issues_total`, the warning `trace:not-judged`, the exact choice of `state.about`, the meaning of `computed_post`. Made exact: which readers return only a reason code, which calls the coverage gates look at, when a post-state is not comparable, `effects` for a proposed read and for overlapping writes. The inner report may be version 11, for models with dates.
 - r3, December 23, 2026, after the plan panel. From its findings: a partial history gives no `pass` that a missing call could undo; a read that overlaps a write is `unchecked`; `end` closes every pending entry; an outcome after `end` revises nothing; pending work gives exit 4; `resolved_by`; rule IDs for wrongly written rules; `trace:precondition-inputs-uncovered`; `step`. From milestone 22 and the phase 1 spec, not read by the panel: state checks resume after settlement; `start_state` and `effects` for each call, `state.complete` for the log; `effects: []`; `load_trace_population`.

@@ -16,8 +16,8 @@ from pydantic import (
 
 from gnd.errors import TraceModelUnsupportedError, ValidationIssue
 
-#: The validation context with which the model loader builds a version 7 ``Model``.
-TRACE_LOADER = "gnd.model loader"
+#: Only the model loader passes this object as validation context, to build a version 7 ``Model``.
+TRACE_LOADER = object()
 
 
 class DeonticNote(BaseModel):
@@ -87,7 +87,7 @@ class Model(BaseModel):
     @model_validator(mode="after")
     def _refuse_trace_model(self, info: ValidationInfo) -> Model:
         """A ``Model`` cannot hold trace rules, so nobody gets one for a version 7 document."""
-        if self.version == 7 and (info.context or {}).get(TRACE_LOADER) is not True:
+        if self.version == 7 and info.context is not TRACE_LOADER:
             raise TraceModelUnsupportedError(ValidationIssue(
                 path="$.version", rule_id="trace:unsupported-reader",
                 message="a Model cannot hold trace rules and would drop them; "

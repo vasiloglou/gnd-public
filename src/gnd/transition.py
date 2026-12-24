@@ -525,8 +525,12 @@ def assert_dynamic_derivation_coverage(
     steps: list[dict[str, Any]],
     populations: dict[str, Population],
     supplied: dict[str, Any] | None = None,
+    *,
+    without_effects: Collection[int] = (),
 ) -> None:
-    """Require selected/read dynamic heads and every transitive asserted leaf."""
+    """Require selected/read dynamic heads and every transitive asserted leaf.
+
+    ``without_effects``: see ``_evaluate_to_state``."""
     declared = _operations_by_id(model)
     classifications = {
         row.fact_type: row
@@ -546,8 +550,10 @@ def assert_dynamic_derivation_coverage(
             for child in value:
                 collect_reads(child)
 
-    for step in steps:
+    for index, step in enumerate(steps, start=1):
         operation = declared[str(step["op"])]
+        if index in without_effects:
+            operation = {**operation, "effects": [], "dynamic_rules": []}
         selected.update(_dynamic_heads_for_step(model, operation))
         collect_reads(operation.get("preconditions") or [])
         collect_reads(operation.get("dynamic_rules") or [])
@@ -2162,7 +2168,10 @@ def evaluate_plan(
             structured_extension_view(model, computed).facts,
         )
         effective_document = copy.deepcopy(loadable_document)
-        effective_document["facts"] = effective_post
+        # A computed relation outside ``covers`` cannot be loaded, and nobody claimed it.
+        effective_document["facts"] = {
+            name: rows for name, rows in effective_post.items() if not rows or name in (pre.covers or [])
+        }
         effective_population = load_population_bytes(
             artifacts.canonical_json_bytes(effective_document),
             source="<computed post evaluation view>.json",

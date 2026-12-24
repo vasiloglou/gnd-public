@@ -2464,7 +2464,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/errors.py
 - uses: (none)
-- used_by: api.graph_paths, check.acceptance, check.applicability, check.catalogue, check.decisions, check.duckdb, check.evaluation_feedback, check.needs_round_trip, check.population_structure, check.question_rules, check.run_record, check.scoring, … +46 more (graph.md)
+- used_by: api.graph_paths, check.acceptance, check.applicability, check.catalogue, check.decisions, check.duckdb, check.evaluation_feedback, check.needs_round_trip, check.population_structure, check.question_rules, check.run_record, check.scoring, … +47 more (graph.md)
 - tests: tests/test_rf2_helpers.py, tests/test_rf3_core.py, tests/test_m3_population_schema.py, tests/test_incremental_state.py
 - notes: Defining home; historical gnd.model, gnd.population, gnd.checker and gnd.transition identities are retained through aliases and __module__ assignments.
 - reread: 2026-12-23, trace-audit phase 1: adds TraceModelUnsupportedError, TraceIssue and TraceLogError.
@@ -3862,7 +3862,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Bounded attempt feedback, printed rule evidence, check exit code and optional fresh accepted after-state.
 - status: canonical
 - modules: src/gnd/examples/plan_apps/
-- uses: cli.api, export.pyrel_rules, model.loading, model.population_loading, model.query_index, semantics.extensions, semantics.transitions
+- uses: cli.api, export.pyrel_rules, infra.errors, model.loading, model.population_loading, model.query_index, semantics.extensions, semantics.transitions
 - used_by: (none)
 - tests: tests/test_plan_apps.py
 - notes: All eleven Python modules in this folder belong to this group: shared core plus five launchers and five deterministic domain bots. Publishing means writing a synthetic after-state file; the applications do not perform domain service actions.

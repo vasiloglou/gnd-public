@@ -30,18 +30,6 @@
    1
   ],
   [
-   "src/gnd/commands/checking.py",
-   "_cmd_transition",
-   "row[key]",
-   1
-  ],
-  [
-   "src/gnd/documents.py",
-   "_refuse_trace_model",
-   "(info.context or {}).get(TRACE_LOADER)",
-   1
-  ],
-  [
    "src/gnd/output.py",
    "_print_trace",
    "Sequence[Any]",
@@ -350,6 +338,12 @@
   [
    "src/gnd/trace_service.py",
    "_refuse_uncovered",
+   "frozenset[int]",
+   1
+  ],
+  [
+   "src/gnd/trace_service.py",
+   "_refuse_uncovered",
    "list[Any]",
    1
   ],
@@ -470,6 +464,12 @@
   [
    "src/gnd/transition.py",
    "_evaluate_to_state",
+   "Collection[int]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "assert_dynamic_derivation_coverage",
    "Collection[int]",
    1
   ],

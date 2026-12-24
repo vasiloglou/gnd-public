@@ -156,6 +156,15 @@ def _constraint_ids(model: Path) -> dict:
 def check_gnd(example: Example, pre: Path, steps: Path) -> dict:
     """GND's plan walk, as {exit, failures, post}."""
     from gnd import api
+    from gnd.errors import TraceModelUnsupportedError
+    try:
+        ids = _constraint_ids(example.model)
+    except TraceModelUnsupportedError as error:
+        return {"exit": 3, "post": None, "failures": [
+            {"where": "plan", "check": issue.path, "status": "refused", "witness": None, "message": issue.message}
+            for issue in error.issues]}
+    except Exception:  # noqa: BLE001 -- the check below reports an unreadable model
+        ids = {}
     outer = api.transition(str(example.model), str(pre), str(steps), unredacted=True)
     report = outer.get("report") or outer  # a call log's report wraps the walk's, whose exit code is not the verdict
     transition = report.get("transition") or {}
@@ -166,7 +175,6 @@ def check_gnd(example: Example, pre: Path, steps: Path) -> dict:
         return {"exit": outer["exit_code"], "post": None, "failures": failures or [
             {"where": "plan", "check": "refused", "status": "refused", "witness": None,
              "message": f"GND refused the plan (exit {outer['exit_code']})"}]}
-    ids = _constraint_ids(example.model)
     failures = []
 
     def snapshot(where, verdicts):

@@ -289,8 +289,10 @@ def _cmd_transition(
         return result.exit_code
     if "trace" in result.payload:
         # A refused call log. The payload is what redaction left of its messages.
-        issues = [ValidationIssue(**{key: row[key] for key in ("path", "message", "rule_id", "severity")})
-                  for row in result.payload["issues"]]
+        issues = [ValidationIssue(
+            path=verbalize.line_text(row["path"]), rule_id=row["rule_id"], severity=row["severity"],
+            message=verbalize.line_text(row["message"]) + (f" (call {verbalize.line_text(row['call_id'])})" if row.get("call_id") else ""))
+            for row in result.payload["issues"]]
         if issues:
             _print_issues(issues)
         elif result.payload["error"] is not None:

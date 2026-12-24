@@ -20,4 +20,4 @@ December 23, 2026. A Claude subagent read plan section 2 as committed at d99c107
 | Does `recover` count as settling the call? | No |
 | Which codes do refused host actions have? | None. They raise an error that names the cause |
 
-No reader has checked the amended text, or the ten scenarios added later for milestone 21's contract.
+No reader has checked the amended text, or the 23 scenarios added later: ten for milestone 21's contract and thirteen after the plan review.

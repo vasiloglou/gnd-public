@@ -3,7 +3,7 @@
 `scenarios.json` holds the expected answers of the runtime gate, written before any checker ran on them. The decision rules are in section 2 of the [milestone plan](../../../.gnd-planning/milestones/runtime-monitor/notes/runtime-monitor-plan.md).
 
 - `policy_calls` names 33 calls from the airline cases in [`../trace_policy`](../trace_policy/README.md).
-- `lifecycle` holds 73 invented sessions about timeouts, races, crashes and altered requests. They use a small booking with invented tools.
+- `lifecycle` holds 86 invented sessions about timeouts, races, crashes and altered requests. They use a small booking with invented tools.
 
 ## Sources
 

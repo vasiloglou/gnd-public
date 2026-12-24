@@ -9,6 +9,7 @@ December 23, 2026 · [pinned copy](inputs/trace-interface-r4.md) of `trace-inter
 | `issues_total` beside the list of issues | The gate names the first issue and the total |
 | The inner report can be version 11 | The gate reads the fields it needs from any version the contract names, and answers `check-failed` for another |
 | `effects` is `none` for a proposed read | Not read by the gate |
+| Unchanged, and missed here until the plan panel: the inner step reports change rules, `create-freshness`, `retract-target` and `intermediate-unloadable` beside preconditions | All alethic entries of the call's step decide, whatever their kind |
 | `reference_populations` with a call log is refused with `trace:unsupported-section` | `Gate.open` refuses such a model |
 | The order of reasons under `state.about` is fixed | Not read by the gate |
 
@@ -27,7 +28,11 @@ December 23, 2026 · [pinned copy](inputs/trace-interface-r4.md) of `trace-inter
 | Trace rules cannot count, or offer alternatives | Phase 1 runs the policy rows it can express and lists the others as unsupported |
 | The refusal in `gnd exp run` ships with milestone 21 | R1 is a test and documentation |
 
-## One open request, made twice
+## Open requests
+
+**1. A public list of rules and operations.** Found by the plan panel. The gate must know which trace rules exist to notice that a report misses one, and which operations declare effects to refuse a false `read_only` entry. Contract r4 keeps the model inside `TraceModel` private. Requested: read-only access to each trace rule's `id`, `type` and `modality`, and each operation's `id` and whether it declares effects or preconditions. Part 1b cannot start without it. It would also settle request 2.
+
+**2. The type of a pending rule**, asked twice.
 
 A `pending` entry has `rule`, `about` and `reason`, but not the rule's `type`. The gate must tell a duty (never blocks) from a rule about the call's own result (blocks), and for a proposed call both wait for a result. The model inside a `TraceModel` is private, so the gate cannot look the type up. **Please add `type` to `pending` entries**, as findings have. Without it the gate treats every pending rule as `needs-result`, which blocks every call that starts a duty.
 

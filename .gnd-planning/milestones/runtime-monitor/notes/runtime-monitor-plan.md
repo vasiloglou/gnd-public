@@ -1,8 +1,8 @@
 # Runtime gate and replay parity
 
-Draft r5 · December 23, 2026 · [Milestone 22](https://github.com/vasiloglou/gnd-public/milestone/22) · [Issue 477](https://github.com/vasiloglou/gnd-public/issues/477) · [First phase](phase-1-spec.md). **Not reviewed and not approved.** Earlier drafts are in Git: r1 at e7549599, r2 at a56c9184, r3 at 535f3a3a, r4 at 22fb8902.
+Plan r6 · December 23, 2026 · [Milestone 22](https://github.com/vasiloglou/gnd-public/milestone/22) · [Issue 477](https://github.com/vasiloglou/gnd-public/issues/477) · [First phase](phase-1-spec.md). The [plan panel](reviews/plan-r1/FINDINGS.md) read r5 at e399420d; r6 repairs its findings and no reviewer has read it. The ruling is in the [plan gate](../001-plan-gate.md). Earlier drafts are in Git.
 
-A gate asks GND before each tool call and lets the call run only on a clear yes. After the call it records what really happened. Replaying the record offline gives the same answers.
+A gate asks GND before each tool call and lets the call run only on a clear yes. After the call it records what really happened. Replaying the record offline gives the same answers for every call that ran. A blocked request is not in the record, so it can be judged again only by a caller who kept it.
 
 **First result.** A program tries to cancel reservation R01 without checking whether a flight was flown. The gate answers `block` and names the rule, and the tool runs zero times. After the check answers "not flown", the same request gets `allow` and the tool runs once.
 
@@ -36,21 +36,23 @@ Owner decisions of December 23, 2026: plan, spec and close approvals are delegat
 
 | # | Situation | Decision | Reason code |
 |---|---|---|---|
-| 1 | The journal is damaged, cannot be written, or belongs to another model or session | block | `journal-refused` |
+| 1 | The journal is damaged, cannot be written, or belongs to another session, model, set of starting facts or gate settings | block | `journal-refused` |
 | 2 | The session has ended | block | `session-ended` |
 | 3 | An earlier call is still open | block | `call-open` |
 | 4 | Unknown tool, wrong or missing arguments, or a call ID already used | block | `invalid-request` |
 | 5 | The call may write, and an earlier write has an unknown outcome | block | `unresolved-write` |
-| 6 | The call may write, and an earlier call already broke a rule | block | `earlier-violation` |
+| 6 | The call may write, and an earlier call already broke a mandatory rule | block | `earlier-violation` |
 | 7 | The session is larger than the gate's size limits, or either check raised an error, reached its limit, took too long, or gave an answer that is incomplete or not understood | undecided | `check-failed`, with the cause |
-| 8 | A mandatory rule, precondition or state rule fails for this call | block | `rule-failed` |
-| 9 | Any of these is `unchecked` for this call, or a rule about its own result is `pending` | undecided | `missing-evidence`, or `needs-result` for the pending one |
+| 8 | Any mandatory verdict about this call is `fail`: a trace rule, a precondition, a change rule, a state rule, or one of the walk's own checks below | block | `rule-failed` |
+| 9 | Any of these is `unchecked` for this call, or a mandatory rule about its own result is `pending` | undecided | `missing-evidence`, or `needs-result` for the pending one |
 | 10 | Otherwise | allow | `rules-hold`, `audit-after` when a named rule waits for the result, or `no-rule-applies` when every mandatory rule is known not to apply |
 
-- A **mandatory** rule is alethic. A deontic rule that fails gives a warning beside the decision and never changes the reason code. This keeps GND's existing meaning.
-- A duty that must be met by the end of the session (a `requires-later` rule) is `pending` until it is met or the session ends. It does not affect a decision, **once the checker says that the pending rule is such a duty**. Contract r4 does not say it: its pending entries carry no rule type. Until they do, every pending rule counts as `needs-result`, so a call that starts a duty is `undecided` and does not run. The request is repeated to milestone 21. No other source is used to guess the type.
-- **Two checks, one decision.** Trace rules, preconditions and state rules all come from one `api.transition(policy, pre, log, proposed=...)` call. If either half fails or cannot decide, the call does not run.
-- **Unknown starting state.** After an unresolved write GND does not know the state. A call with preconditions or effects is then `undecided` (row 9). Once the write is settled, judging resumes.
+- A **mandatory** rule is alethic. A deontic rule that fails, is `unchecked` or is `pending` gives a warning beside the decision and never changes the decision or the reason code. This keeps GND's existing meaning.
+- **The walk's own checks.** For the proposed call GND's state walk also reports mandatory problems that no rule in the model names. Creating something that exists (`create-freshness`) and removing something absent (`retract-target`) fail: row 8, named by these words. A state after the call that cannot be loaded (`intermediate-unloadable`) is `unchecked`: row 9. Asserting a fact that already holds is a warning. The gate reads the modality and verdict of every entry of the call's step, whatever its kind. A kind it does not know is `check-failed`.
+- A duty that must be met by the end of the session (a `requires-later` rule) is `pending` until it is met or the session ends. It does not affect a decision, **once the checker says that the pending rule is such a duty**. Contract r4 says neither the type nor the modality of a pending rule. Until the gate has them, every pending rule counts as a mandatory `needs-result`, so a call that starts a duty is `undecided` and does not run. The type is never guessed.
+- **The rule list.** To know that a report is complete, the gate needs each trace rule's ID, type and modality, and each operation's name and whether it declares effects or preconditions. Contract r4 keeps the model private and offers no such list. It is requested from milestone 21 and would also answer the point above. **Part 1b cannot start without it.** Without a list no session opens.
+- **Two checks, one decision.** Trace rules, preconditions and state rules all come from one `api.transition(policy, pre, log, proposed=...)` call. If either half fails or cannot decide, the call does not run. A missing trace rule is noticed by comparing with the rule list. In the state half a precondition that holds leaves no entry, so the gate cannot notice that one is missing. It requires the call's step to be there and its `start_state` to be `known`, and relies on the checker for the rest.
+- **Unknown starting state.** After an unresolved write GND does not know the state. A writing call is blocked by row 5. A read-only call with preconditions is `undecided` (row 9). Once the write is settled, judging resumes.
 - **Starting facts that do not cover a precondition** are refused by the checker when such a call is proposed. That is not the agent's mistake, so the answer is `undecided` with `missing-evidence` and the fact type named, and not `invalid-request`.
 - **State rules** speak about the whole state, not about one call. For a call whose operation declares no effects they are left out, because it cannot change the state. For any other call, a state rule that holds before and fails after blocks it (row 8). One that failed already is row 6. One that is `unchecked` after the call makes it `undecided`.
 - The gate reads verdicts and never the exit code. A session that follows the policy exits 4 when a state rule uses a computed relation, and must still be allowed.
@@ -66,11 +68,15 @@ Owner decisions of December 23, 2026: plan, spec and close approvals are delegat
 An `allow` carries a permit for one call. It is tied to the model, the gate settings, the session, the exact history, the call ID, the tool and the typed arguments. `dispatch(permit, call, tool)` then:
 
 1. blocks, checking in this order: a permit from another gate or session (`foreign`), a call that differs from the one previewed (`altered`), a permit already used (`used`), an older history (`stale`). `preview` freezes its own copy of the call, and `dispatch` compares the call it is given with that copy;
-2. creates the next journal entry. The file system lets only one caller create it, so of two racing callers one wins. The loser gets `used` for the same permit and `stale` for another one. If the entry cannot be written, nothing runs (`journal-refused`), the permit is spent and the caller previews again;
+2. takes the session's file lock and keeps it until step 4 is done, then creates the next journal entry. The file system lets only one caller create it, so of two racing callers one wins, even if the lock fails. The loser gets `used` for the same permit and `stale` for another one. If the entry cannot be written, nothing runs (`journal-refused`), the permit is spent and the caller previews again;
 3. passes the tool the gate's own frozen copy of the arguments, never the caller's object;
 4. records the outcome. If that fails, the caller still gets the result, marked as not recorded. The call stays open until `recover`.
 
 The reason codes in the table, plus `foreign`, `altered`, `used` and `stale`, are the whole list. Refused host actions (`open`, `reconcile`, `recover`, `finish`) raise an error that names the cause. Opening a damaged journal is refused as a whole, so no preview takes place. Opening also checks the empty log once, so a starting population that does not cover the facts a computed relation reads is refused then, with those fact types named, and not at the first call.
+
+Every journal entry changes the history, including those of `finish`, `reconcile` and `recover`. A permit from before such an entry is `stale`, so no tool runs after `finish`. These three also need the session's file lock. While a tool runs they are refused, so nobody can take a running call for a crashed one. The operating system frees the lock when the process ends. A child process that inherited it keeps it, which blocks and never allows.
+
+The first journal entry holds the digests of the model, the starting facts and the gate settings. Reopening with a difference in any of them is refused. The exported log always carries the digest of the starting facts.
 
 A permit lives in one process and cannot be saved or sent. GND's `CheckReceipt` can be reused and stays evidence, never a permission.
 
@@ -94,7 +100,7 @@ A failed check after the call never means the effect was undone. The record keep
 | Settling an unknown | The host calls `reconcile(call_id, outcome, source)` once. A different second answer is refused. After `finish` it still records what happened but changes no finding. The agent has no way to call it, and text in arguments or results is never an instruction |
 | Two calls at once | One runs. The other must preview again and is judged with the first one in the history |
 | Retry after a block | Always a new preview |
-| Crash before or during the tool | On reopening, the call is open and everything is blocked. The host calls `recover`, which records `unknown`. That does not settle the call; `reconcile` still can |
+| Crash before or during the tool | On reopening, the call is open and everything is blocked. A working file that the entry writer left behind is recognised by its exact name pattern and ignored. The host calls `recover`, which records `unknown`. That does not settle the call; `reconcile` still can |
 | Late result after a timeout | Settles the unknown, once |
 | End of session | `finish` with `completed`, `aborted` or `budget-exhausted`. `completed` is refused while a write is unresolved, and otherwise accepted with a report of duties that were never met. The same call again returns the same report; a different one is refused |
 
@@ -113,7 +119,8 @@ What exists already (component index and source, at e7549599):
 | Need | Reuse |
 |---|---|
 | Judging | Milestone 21's checker, over `semantics.transitions` in `src/gnd/transition.py` |
-| Create a file exactly once | `publish_new_files` in `src/gnd/safefs.py`: a hard link that fails when the name exists. `src/gnd/artifacts.py` has an owner-only variant to compare first |
+| Create a file exactly once, readable by its owner only | `publish_leaf_atomic` in `src/gnd/artifacts.py` with mode 0600: a hard link that fails when the name exists. `publish_new_files` in `safefs.py` was rejected because its files are readable by everyone |
+| A lock that ends with its process | `flock`, as in `src/gnd/evolve/publication.py`. It exists on macOS and Linux. Elsewhere the gate refuses to open |
 | A token callers cannot forge or save | The `CheckReceipt` pattern in `src/gnd/api.py` |
 | A named refusal for a trace model | Milestone 21's `TraceModelUnsupportedError`, which it also calls in `gnd exp run` |
 
@@ -130,11 +137,11 @@ Phase 1 alone delivers the first result. Phases 2 and 3 are additions the issue 
 | Part | Holds | Starts | Ends with |
 |---|---|---|---|
 | 1a | Journal, locking, permits, size limits, refusals, and the reading of a report into a decision | After the spec ruling | Tests against a **test double** of the checker, marked as such. Without a checker the shipped module refuses to open a session, so it runs nothing |
-| 1b | The connection to the real checker | When milestone 21's evaluator is on this branch | C1 and C2a, and the first result |
+| 1b | The connection to the real checker | When milestone 21's evaluator and the rule list are on this branch | C1 and C2a, and the first result |
 
 Part 1a proves nothing about policy. No page, record or message may say that the gate works, or count C1 or C2a as met, before part 1b has run with the real evaluator. Phase 1 has one record, written after 1b.
 
-**C1.** Zero tool calls for denied, stale, altered, duplicate and undecided requests. Two callers racing for one permit, in threads and in processes, cause exactly one call. History bytes are unchanged after a denial. **C2a.** Every prefix of every scenario gives the same decision offline.
+**C1.** Zero tool calls for denied, stale, altered, duplicate and undecided requests. Two callers racing for one permit, in threads and in processes, cause exactly one call. History bytes are unchanged after a denial. **C2a.** For every prefix of every scenario, `gnd check` on the exported log gives the same findings about each call that ran as the gate recorded. Decisions, blocked ones too, are compared with the labels in the scenario file and never with a second run of the gate's own code.
 
 dvt-obligation {"id":"C1","producer":"phase-1","consumer":"phase-1"}
 dvt-obligation {"id":"C2a","producer":"phase-1","consumer":"phase-3"}
@@ -157,7 +164,7 @@ If milestone 21's phase 1 lands without that refusal, both milestones are merged
 
 | ID | Deliverable | Exit evidence |
 |---|---|---|
-| C2 | Offline replay equals the gate's decisions for every committed prefix, on the scenarios and the recorded runs | Zero unexplained differences |
+| C2 | The comparison of C2a on every committed prefix of the scenarios. With the owner's yes to Q5 also on the recorded runs, where the archived per-call verdicts are the reference | Zero differences. A check that missed its deadline is counted apart and is the only accepted reason |
 | C3 | One results page: false blocks, missed violations, undecided, unsupported calls, success with and without the gate, sample sizes, p50 and p99 time | Recorded and written cases are counted apart. Each rate has its denominator |
 | D1 | The gate guide from the [documentation plan](documentation-plan.md) and its packaged example | Commands run under the tutorial test |
 | D2 | The recommendation on milestones 23 and 25 from the [fixed criteria](follow-on-criteria.md) | Every criterion has a number or "not measured" |
@@ -169,7 +176,7 @@ dvt-obligation {"id":"D2","producer":"phase-3","consumer":"phase-3"}
 
 "Success without the gate" can only be read from recorded runs. What an agent would have done after a block needs a live model, which is not authorized, so the page says "not measured".
 
-The archive holds call IDs and verdicts but not the arguments and results of the recorded calls. They come from one public file. Fetching it needs the owner's yes (section 10). Without it, C3 covers the written cases only and says so.
+The archive holds call IDs and verdicts but not the arguments and results of the recorded calls. They come from one public file. Fetching it needs the owner's yes (section 10). Without it, C2 and C3 cover the written cases only and the page says so.
 
 ## 5. Documentation and compatibility
 
@@ -212,13 +219,14 @@ dvt-plan-review {"driver":"claude","decision":"owner selected","rounds":[1],"bud
 | Phase | Command | Expected |
 |---|---|---|
 | 1a | `uv run pytest -q tests/test_gate_journal.py tests/test_public_api.py tests/test_public_transition_api_guards.py` | Mechanics with the test double; no criterion is met |
-| 1b | `uv run pytest -q tests/test_runtime_monitor.py tests/test_gate_journal.py tests/test_public_api.py tests/test_public_transition_api_guards.py` | C1 and C2a |
+| 1b | `uv run pytest -q tests/test_runtime_monitor.py` | C1 and C2a, with the real checker only |
+| 1b | `uv run pytest -q tests/test_gate_journal.py tests/test_public_api.py tests/test_public_transition_api_guards.py` | Nothing else broke; no criterion |
 | 2 | `uv run pytest -q tests/test_runtime_monitor_consumers.py tests/test_trace_tool_compatibility.py tests/test_trace_vectors.py` | G3, R1, M1 |
 | 3 | the measurement command, fixed in its spec, and `uv run pytest -q tests/test_documentation_tutorials.py tests/test_release_docs.py` | C2, C3, D1 |
 
 `test_gate_journal.py` and the two `test_runtime_monitor` files do not exist yet. Only `test_gate_journal.py` may use the test double. Every phase also runs the guard list in the project rules, `uv run python scripts/test_affected.py` and `python3.13 scripts/components_index.py changed --strict`. `uv run ruff check` has 116 known findings on main; a phase may add none.
 
-The line below covers part 1a, the first work to start. It needs the pinned contract and nothing else, so it lists no edges. Part 1b needs milestone 21's evaluator. That edge is real but cannot be shown yet, because the evaluator does not exist here. It is checked when 1b starts, before any code of 1b.
+The line below covers part 1a, the first work to start. It needs the pinned contract and nothing else, so it lists no edges. Part 1b needs milestone 21's evaluator. It also needs the rule list. Both edges are real but cannot be shown yet, because neither exists here. They are checked when 1b starts, before any code of 1b.
 
 dvt-prerequisites {"version":1,"outcome":"Gate mechanics against a test double of contract r4","input":{"revision":"26918a0e96bc53efba8a20d11266473c993b0ade","path":".gnd-planning/milestones/runtime-monitor/notes/inputs","sha256":"6b3bfc5dca9e5663a7014543096509e7da0aab75a2e0a4395df1c665df61f172"},"command":"uv run pytest -q tests/test_gate_journal.py","edges":[],"adoption":{"mode":"incremental","decisions":[],"consumer":"gnd.gate (new)","application":"none"}}
 

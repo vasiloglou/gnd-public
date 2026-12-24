@@ -1,6 +1,6 @@
 # Trace interface contract
 
-Milestone 21 · December 23, 2026 · contract r3, written with plan r4. Milestones 22, 23 and 24 may build on it. Nothing here is implemented yet. A change after the plan gate gets a new contract revision and a line in "Changes".
+Milestone 21 · December 23, 2026 · contract r4, written while phase 1 was implemented. Milestones 22, 23 and 24 may build on it. Sections 1, 2 and 4 are implemented in phase 1. Trace rules (section 3), `TraceSession` and `check_trace` follow in phase 2. A change after the plan gate gets a new contract revision and a line in "Changes".
 
 This page is the one home of the call log format, the rule format, the verdict rules and the Python interface. The plan and the specs cite it.
 
@@ -73,7 +73,7 @@ trace_rules:
 | `current` | Facts that must hold in the state just before the trigger's `call` event. `$name` is a trigger parameter. `$result.name` is a field of the earlier call in `requires-earlier`, and of the trigger in `result-matches-state`. Derived fact types are refused. |
 | `invalidated_by`, `released_by` | Required, may be `[]`. The author states which calls end the evidence or the obligation. GND never guesses one. |
 
-A trace model may not use `includes` or `reference_populations` in this release.
+A trace model may not use `includes` or `reference_populations` in this release. The schema refuses them. A call log over an earlier model with `reference_populations` is refused with `trace:unsupported-section`.
 
 A rule that is written wrongly must never pass quietly. `gnd validate` refuses it with exit 3:
 
@@ -85,7 +85,7 @@ A rule that is written wrongly must never pass quietly. `gnd validate` refuses i
 | `trace:value-type` | A literal, a parameter or a field does not have the type of the place it is used in; `empty` on a field that is not `many`; anything but `empty` on a field that is |
 | `trace:value-place` | `$name` in `when.match`, or `$result.name` outside `current` |
 | `trace:unknown-fact`, `trace:derived-fact` | A `current` atom names an unknown fact type or role, or a derived fact type |
-| `trace:unsupported-section` | `includes` or `reference_populations` |
+| `trace:duplicate-field`, `trace:unknown-type` | Two result fields of one operation share a name; a result field has an unknown object type |
 | `semantic:id-unique` | Two rules share an ID. Same ID as for other rules. |
 
 ### Who reads version 7
@@ -93,6 +93,8 @@ A rule that is written wrongly must never pass quietly. `gnd validate` refuses i
 `load_model` and every reader built on it validate the whole document and then refuse it: exit 3, rule ID `trace:unsupported-reader`, with the first trace rule named, or the first operation that declares results, or else the version. Only `gnd validate`, `gnd check` and the Python calls in section 5 accept it.
 
 The refusal is one shared exception, `gnd.errors.TraceModelUnsupportedError`. `gnd exp run` gets it in the same change that adds version 7. A tool that parses the document itself calls `gnd.model.refuse_trace_document(document)`.
+
+`gnd check` on a directory and `gnd check --composition` keep the refusal. Four readers answer with a single reason code and have no room for the name of the rule: `gnd why-not`, `gnd export souffle` and the two forms of `gnd export lean`. They return `trace:unsupported-reader` alone.
 
 ## 2. Call log
 
@@ -136,7 +138,7 @@ A call occupies the time from its `call` event to the outcome that settles it. W
 
 ### Refusals, exit 3
 
-Checked in this order: shape, digests, order and identity of events, operations and arguments, results, then the coverage gates that walks have today. The first group with an issue is reported in full.
+Checked in this order: shape, digests, order and identity of events, operations and arguments, results, then the coverage gates that walks have today. Those gates look only at calls that are replayed; the two `*-inputs-uncovered` rules look at every listed or proposed call. The first group with an issue is reported in full.
 
 | Rule ID | Cause |
 |---|---|
@@ -149,7 +151,7 @@ Checked in this order: shape, digests, order and identity of events, operations 
 | `trace:unknown-result-field`, `trace:result-type`, `trace:result-null` | The result does not fit the declaration |
 | `trace:helper-inputs-uncovered` | A snapshot rule reads a computed relation whose inputs the population does not cover. Judging it could pass or fail wrongly. |
 | `trace:precondition-inputs-uncovered` | A listed or proposed call has a precondition on a fact type the population does not cover. Schema 1 walks report `fail` there and keep doing so. |
-| `trace:post-not-comparable` | A declared post-state with an unsettled call, an overlap, a proposed call or a partial history |
+| `trace:post-not-comparable` | A declared post-state although the final state is not known: a call with effects is unsettled or overlaps another, a call is only proposed, or the history is partial |
 | `trace:call-log-required` | A trace model with a schema 1 walk |
 
 For schema 2, every location counts events from 1, and an issue about an event also carries its `call_id` when it has one. Schema 1 keeps its two numbering bases. Trace messages never contain an argument or a result value.
@@ -223,8 +225,8 @@ The existing preconditions, effects and snapshot rules still run and appear in t
 
 ```json
 {"schema_version": 18, "command": "check", "outcome": "...", "exit_code": 1,
- "model": "...", "issues": [], "warnings": [], "error": null,
- "report": {"...": "the existing walk report, version 7, 8 or 9"},
+ "model": "...", "issues": [], "issues_total": 0, "warnings": [], "error": null,
+ "report": {"...": "the existing walk report, version 7, 8, 9 or 11"},
  "trace": {"steps_schema": 2, "session_id": "s-17", "session": "completed", "history": "complete",
   "model_digest": "...", "operations_digest": "...", "trace_rules_digest": "...", "log_digest": "...",
   "calls": [{"call_id": "c1", "event": 1, "operation": "check_no_flown", "status": "succeeded",
@@ -242,9 +244,15 @@ The existing preconditions, effects and snapshot rules still run and appear in t
 - `missing` names what to look up: `{call_id, field}`, `{call_id}` for an unsettled call, or `{fact_type}`.
 - `status` is `succeeded`, `failed`, `unknown`, `running` (no outcome) or `proposed`.
 - `start_state` is `known` or `unknown`. It describes the state this call starts from and nothing else. A gate reads it on the proposed call. An earlier call that was not judged does not affect it.
-- `effects` is `applied`, `none` (it failed or declares none), `assumed` (proposed), `unknown` (unsettled) or `not-applied` (it succeeded, but the state it changed is unknown).
+- `effects` is `applied`, `none` (it failed or declares none, also when it is only proposed), `assumed` (proposed), `unknown` (unsettled) or `not-applied` (it succeeded, but the state it changed is unknown; this includes two writes that overlap).
 - `step` is the position in the inner report's `steps`, from 1, or `null` when the call is not in it. Locations inside the inner report count these steps, not events.
-- `state.complete` is about the whole log: every call that has preconditions or effects was judged, and all effects are known. Otherwise `reason_code` and `about` name the first call that was not. It affects only the exit code.
+- `state.complete` is about the whole log: every call that has preconditions or effects was judged, and all effects are known. Otherwise `reason_code` and `about` say why, from the first line that applies:
+  1. a partial history: `trace:partial-history`, `about` is `null`;
+  2. the first logged call that has preconditions or effects and an unknown start state: `trace:overlapping-calls` if the order of two writes was lost, else `trace:unsettled-call`;
+  3. the first logged call whose effects are unknown: `trace:awaiting-result` if it is running and the session is open, else `trace:unsettled-call`.
+
+  A proposed call does not count. `state` affects only the exit code.
+- In the inner report, `computed_post` is the last state that is known, not necessarily the final one.
 - `evidence` lists call IDs in log order. No argument or result value appears in `trace`. The inner report keeps its own redaction.
 - A refused log has `report: null` and `trace: null`, exit 3 and the issues.
 
@@ -278,7 +286,7 @@ session.pending            # what is outstanding now
 - `check_trace`, `api.transition` and the CLI all feed one `TraceSession`, so the findings cannot differ.
 - `record` of a malformed event raises `TraceLogError` with the same issues and leaves the session unchanged.
 - `log_digest(events)` and `call_digest(op, bindings)` are `sha256:` over canonical JSON. `log_digest([])` is defined. Equal numbers spelled differently, `1` and `1.0`, give different digests.
-- `api.validate(policy)` and `api.check(policy, pre)` accept a trace model. A snapshot check says in `warnings` that trace rules were not judged.
+- `api.validate(policy)` and `api.check(policy, pre)` accept a trace model. A snapshot check says in `warnings` that trace rules were not judged (`trace:not-judged`).
 - `TraceModel` is not a `Model`. Passing it to another tool is a type error, so a rule cannot be dropped by accident. The model inside it is private.
 - `TraceSession` is not a permission, does not dispatch, and is not thread-safe. Those belong to milestone 22.
 
@@ -313,6 +321,7 @@ Request: `interface-from-trace-audit.md` at a6bdc2c9 on `claude/trace-runtime-ga
 
 ## Changes
 
+- r4, December 23, 2026, from implementing phase 1. No verdict rule changed. New: `trace:duplicate-field`, `trace:unknown-type`, `issues_total`, the warning `trace:not-judged`, the exact choice of `state.about`, the meaning of `computed_post`. Made exact: which readers return only a reason code, which calls the coverage gates look at, when a post-state is not comparable, `effects` for a proposed read and for overlapping writes. The inner report may be version 11, for models with dates.
 - r3, December 23, 2026, after the plan panel. From its findings: a partial history gives no `pass` that a missing call could undo; a read that overlaps a write is `unchecked`; `end` closes every pending entry; an outcome after `end` revises nothing; pending work gives exit 4; `resolved_by`; rule IDs for wrongly written rules; `trace:precondition-inputs-uncovered`; `step`. From milestone 22 and the phase 1 spec, not read by the panel: state checks resume after settlement; `start_state` and `effects` for each call, `state.complete` for the log; `effects: []`; `load_trace_population`.
 - r2, December 23, 2026: separate call, outcome and end events; overlap; `proposed` as a parameter; `check_trace`, digests and `max_work`; `about`, `missing`, `pending` reasons and `not_applicable`; refusal of uncovered helper inputs. Replaces the one-record-per-call format of r1.
 - r1, December 23, 2026 (a05c08e1): first version. Never reviewed.

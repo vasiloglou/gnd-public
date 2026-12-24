@@ -12,10 +12,10 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 ### subsystem.check
 - does: Validate a model, flag identical fact readings with matching role players, and check a population against the model to produce a five-state verdict report with witnesses and exit band. Select an accepted population, compare temporary question rules with independent cases and measure extraction and answer quality. Treat protected membership as unknown when validating score denominators.
 - verbs: gnd check, check population, validate population, constraint verdicts, snapshot check, evaluate constraints, report violations
-- reread: 2026-12-16, checked phase 2 backend selection and snapshot integration. The check subsystem keeps validation and verdicts separate from optional derivation execution; population byte limits still use the caller's allowance. Reread 2026-12-18: explicit public derivation selection constructs qualified adapters and checks runtime identity; constraint verdicts remain separate.
+- reread: 2026-12-23, trace-audit phase 1: a call log is checked by semantics.trace over the same walk evaluator.
 - status: canonical
 - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports, check.acceptance, check.question_rules, check.scoring
-- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.catalogue, check.compiled_obligations, check.constraint_families, check.duckdb, … +97 more (graph.md)
+- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.catalogue, check.compiled_obligations, check.constraint_families, check.duckdb, … +99 more (graph.md)
 - flow: cli.dispatch -> cli.checking_command -> cli.api -> check.service -> model.loading -> model.population_loading -> checker.evaluate -> check.admission -> checker.reports
 - notes: Extension calculation, semantic snapshot adapters and redaction branch inside check.service and checker.evaluate. Anchored and composed checks add anchor binding before evaluation. Under `--rule-ids` (report version 15) the service adds declared rule identity, remedies and acyclic extents; `--baseline` checks the base population too and compares the two in check.baseline, and the exit band then comes from `band(report, comparison, allow_vacuous=)`.
 
@@ -24,27 +24,30 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: gnd synth, synthesize population, generate test data, violating cases, boundary cases, corpus generation
 - status: canonical
 - components: cli.synth_command, synth.service, model.loading, synth.corpus, synth.pool, synth.values, synth.assemble, synth.mutations, synth.prediction, synth.provenance
-- members_uses: check.population_structure, checker.evaluate, cli.arguments, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.safe_filesystem, infra.version, model.address, … +17 more (graph.md)
+- members_uses: check.population_structure, checker.evaluate, cli.arguments, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.safe_filesystem, infra.version, model.address, … +18 more (graph.md)
 - flow: cli.synth_command -> synth.service -> model.loading -> synth.corpus -> synth.pool -> synth.assemble -> synth.mutations -> synth.prediction -> synth.provenance
 - notes: Boundary and frontier generation branch after baseline resolution through synth.boundary and synth.frontier. Every emitted case is re-checked by the checker before publication.
+- reread: 2026-12-23, trace-audit phase 1: its loaders refuse models with operation results or trace rules; nothing else changed.
 
 ### subsystem.codegen
 - does: Generate a Python agent project from a model and keep it regenerable without overwriting authored extensions.
 - verbs: gnd codegen, generate project, scaffold agent, regenerate project, model to code, ownership manifest
 - status: canonical
 - components: cli.codegen_command, codegen.service, model.loading, codegen.emit, codegen.identifiers, codegen.manifest, codegen.regenerate
-- members_uses: check.population_structure, exp.frontmatter, extract.bundle, extract.manifest, extract.projection, extract.reference_schemes, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, … +14 more (graph.md)
+- members_uses: check.population_structure, exp.frontmatter, extract.bundle, extract.manifest, extract.projection, extract.reference_schemes, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, … +15 more (graph.md)
 - flow: cli.codegen_command -> codegen.service -> model.loading -> codegen.emit -> codegen.identifiers -> codegen.manifest -> codegen.regenerate
 - notes: A fresh run bypasses the planner part of regeneration. An existing project is classified and reclassified before mutation.
+- reread: 2026-12-23, trace-audit phase 1: its loaders refuse models with operation results or trace rules; nothing else changed.
 
 ### subsystem.conformance
 - does: Check a generated project against its model with four static assertions and a deterministic report.
 - verbs: gnd conformance, drift check, generated project agreement, derived file digests, model currency
 - status: canonical
 - components: cli.conformance_command, conformance.command, conformance.service, model.loading, conformance.integrity, codegen.manifest, conformance.currency, conformance.structural, conformance.architecture, conformance.report
-- members_uses: cli.arguments, codegen.emit, codegen.identifiers, extract.bundle, extract.manifest, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.version, … +9 more (graph.md)
+- members_uses: cli.arguments, codegen.emit, codegen.identifiers, extract.bundle, extract.manifest, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.version, … +10 more (graph.md)
 - flow: cli.conformance_command -> conformance.command -> conformance.service -> model.loading -> conformance.integrity -> codegen.manifest -> conformance.currency -> conformance.structural -> conformance.architecture -> conformance.report
 - notes: Green is structural only; extension files are reported as unexamined.
+- reread: 2026-12-23, trace-audit phase 1: its loaders refuse models with operation results or trace rules; nothing else changed.
 
 ### subsystem.extract
 - does: Produce blind prose or disclose strict and labelled String vocabularies with mode-specific projection digests and measure blind extraction fidelity and renderer obligations. Read source-bound extraction feedback for the next growth round.
@@ -59,26 +62,29 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: gnd measure, checker measurement, expected state, confusion cells, host labels, promote regression corpus
 - status: canonical
 - components: cli.measure_command, measure.service, measure.labels, model.loading, measure.report, measure.truth, measure.score, measure.coverage, measure.agreement, measure.promote
-- members_uses: check.population_structure, checker.evaluate, cli.arguments, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, … +18 more (graph.md)
+- members_uses: check.population_structure, checker.evaluate, cli.arguments, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, … +19 more (graph.md)
 - flow: cli.measure_command -> measure.service -> measure.labels -> model.loading -> measure.report -> measure.truth -> measure.score -> measure.coverage -> measure.promote
 - notes: Host class agreement goes through measure.agreement; synthetic corpora come from subsystem.synth.
+- reread: 2026-12-23, trace-audit phase 1: its loaders refuse models with operation results or trace rules; nothing else changed.
 
 ### subsystem.evolve
 - does: Preview, apply and finalize explicit model changes with blast-radius review, located sample appends and identifier checks during growth, reading-collision diagnostics, bounded substitution witnesses and linked conformance evidence.
 - verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal, cite the shared reference type in text, retain operation verdicts on no-change
 - status: canonical
 - components: cli.evolve_command, evolve.command, evolve.service, model.loading, evolve.population_check, evolve.policy, evolve.shape_matches, evolve.operation_outcomes, evolve.round_summary, evolve.schema
-- members_uses: check.decisions, check.population_structure, check.universe, checker.evaluate, cli.arguments, conformance.report, conformance.service, discover.reply_translation, evolve.candidates, infra.artifacts, infra.errors, infra.exit_codes, … +16 more (graph.md)
+- members_uses: check.decisions, check.population_structure, check.universe, checker.evaluate, cli.arguments, conformance.report, conformance.service, discover.reply_translation, evolve.candidates, infra.artifacts, infra.errors, infra.exit_codes, … +17 more (graph.md)
 - flow: cli.evolve_command -> evolve.command -> evolve.service -> model.loading -> evolve.population_check -> evolve.policy -> evolve.shape_matches -> evolve.operation_outcomes -> evolve.schema
 - notes: Apply writes staged evidence before one model compare-and-swap. Finalize reruns conformance on linked projects.
+- reread: 2026-12-23, trace-audit phase 1: its loaders refuse models with operation results or trace rules; nothing else changed.
 
 ### subsystem.recovery
 - does: Recover a reviewable model from bounded static evidence, retain partial Python observations and verify the bundle against the same roots.
 - verbs: gnd recovery, recover model from code, inventory repository, brownfield model, verify recovery, verbalize recovered declarations in shared vocabulary order
 - status: canonical
 - components: cli.recovery_command, recovery.command, recovery.inventory, recovery.schema, recovery.verify, model.loading, model.verbalization
-- members_uses: check.universe, cli.arguments, evolve.command, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.atom_bindings, model.document, … +11 more (graph.md)
+- members_uses: check.universe, cli.arguments, evolve.command, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.atom_bindings, model.document, … +12 more (graph.md)
 - notes: Inventory and verify are separate commands. Verify rescans the inventory to check its census.
+- reread: 2026-12-23, trace-audit phase 1: its loaders refuse models with operation results or trace rules; nothing else changed.
 
 ### subsystem.experiment
 - does: Run data-driven development sessions: contracts, bounded agent and verifier attempts, immutable evidence and the closure gate.
@@ -95,6 +101,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - components: cli.witness_command, witness.command, witness.count_membership, witness.service, witness.schema, witness.produce, witness.replay, witness.why_not, witness.presentation
 - members_uses: check.population_structure, checker.evaluate, infra.artifacts, infra.disclosure, infra.errors, infra.input_policy, infra.safe_filesystem, model.anchors, model.composition, model.document, model.json_document, model.loading, … +5 more (graph.md)
 - notes: Production evaluates through the checker; replay does not search for a fixpoint.
+- reread: 2026-12-23, trace-audit phase 1: its loaders refuse models with operation results or trace rules; nothing else changed.
 
 ### subsystem.review_panel
 - does: Run the six-reviewer advisory panel and publish a validated synthesis report.
@@ -257,12 +264,12 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: ConformanceServiceResult containing payload and exit code
 - status: canonical
 - modules: src/gnd/conformance/service.py
-- uses: codegen.manifest, conformance.architecture, conformance.currency, conformance.integrity, conformance.report, conformance.structural, infra.artifacts, infra.exit_codes, infra.version, model.loading, model.scalar_terms
+- uses: codegen.manifest, conformance.architecture, conformance.currency, conformance.integrity, conformance.report, conformance.structural, infra.artifacts, infra.errors, infra.exit_codes, infra.version, model.loading, model.scalar_terms
 - used_by: conformance.command, evolve.service, exp.close
 - part_of: subsystem.conformance
 - tests: tests/test_conformance_payload.py, tests/test_conformance_drift.py, tests/test_architecture_conformance.py, tests/test_evolution_conformance.py
 - notes: Exit precedence is 74 > 66 > 3 > 13 > 0; later failures retain completed observations.
-- reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
+- reread: 2026-12-23, trace-audit phase 1: names the trace refusal as the cause of an unreadable model.
 
 
 ### conformance.command
@@ -583,13 +590,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: registered parsers or the selected command exit code
 - status: canonical
 - modules: src/gnd/commands/checking.py, src/gnd/commands/__init__.py
-- uses: assurance.transport, check.acceptance, check.batch, check.catalogue, check.element_coverage, check.needs_round_trip, check.question_rules, check.scoring, checker.evaluate, cli.api, cli.arguments, export.ilp_service, infra.artifacts, infra.exit_codes, infra.input_policy, infra.output, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, model.anchors, model.diff, model.loading, model.ossie_import, model.rai_import
+- uses: assurance.transport, check.acceptance, check.batch, check.catalogue, check.element_coverage, check.needs_round_trip, check.question_rules, check.scoring, checker.evaluate, cli.api, cli.arguments, export.ilp_service, infra.artifacts, infra.exit_codes, infra.input_policy, infra.output, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, model.anchors, model.diff, model.loading, model.ossie_import, model.rai_import, semantics.trace
 - used_by: cli.dispatch
 - part_of: subsystem.check
 - tests: tests/test_rf5_commands.py, tests/test_reference_transition_text.py
 - notes: The commands package initializer is documentation only; checking.py also owns unrelated import, diff, composition and coverage arms.
 - checked: partial
-- reread: 2026-11-26, beside the diff of its modules since 6034a65 (code at a223ac7); still accurate.
+- reread: 2026-12-23, trace-audit phase 1: validate, check and the walk go through semantics.trace, which accepts models with trace rules; the walk also prints call log lines.
 
 
 ### cli.codegen_command
@@ -1762,6 +1769,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: export.pyrel_emit, export.pyrel_rules
 - tests: tests/test_ir3_pyrel_includes.py
 - notes: Cannot live in pyrel_runtime.py, which every default program embeds, nor in emit.py, which pyrel_rules would import in a cycle.
+- reread: 2026-12-23, trace-audit phase 1: the validation message repeats the full trace refusal.
 
 
 ### export.pyrel_runtime
@@ -1942,12 +1950,12 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Validated Model with warnings, include provenance/private authored-byte binding and compiled side table; bound reference context or combined population.
 - status: canonical
 - modules: src/gnd/model/__init__.py, src/gnd/model/_includes.py, src/gnd/model/_authoring.py, src/gnd/model/_paths.py, src/gnd/model/flattening.py
-- uses: infra.artifacts, infra.errors, infra.input_policy, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.validation
-- used_by: assurance.policy, check.acceptance, check.admission, check.applicability, check.batch, check.catalogue, check.derivation_souffle, check.duckdb, check.element_coverage, check.extension_selection, check.incremental_reuse, check.needs_round_trip, … +98 more (graph.md)
+- uses: infra.artifacts, infra.errors, infra.input_policy, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.trace_rules, model.validation
+- used_by: assurance.policy, check.acceptance, check.admission, check.applicability, check.batch, check.catalogue, check.derivation_souffle, check.duckdb, check.element_coverage, check.extension_selection, check.incremental_reuse, check.needs_round_trip, … +99 more (graph.md)
 - part_of: subsystem.check, subsystem.codegen, subsystem.conformance, subsystem.evolve, subsystem.measure, subsystem.recovery, subsystem.synth
 - tests: tests/test_model_validation.py, tests/test_evolve_loading.py, tests/test_reference_population_corpus.py, tests/test_fu2_population_header.py, tests/test_nested_model_includes.py
 - notes: Private evolution history and analysis reuse the canonical compose worker without constructing invalid Models. Captured proposal input checks authored-byte identity, and candidate loading preserves the include-free byte resolver. The initializer owns loading and binding; _includes owns v5 direct composition, bounded v6 tree resolution and shared admission guards, and _paths owns retained roots and confined paths. Public moved names remain explicit identity aliases. Reference binding validates declared hashes and ownership using retained directory descriptors; reference-free loading retains a historical symlink fallback.
-- reread: 2026-12-14, compared with 02a68de1. The authoring helpers also check placeholder order for model validation.
+- reread: 2026-12-23, trace-audit phase 1: every loader ends by refusing operation results and trace rules (model.trace_rules); the include guards refuse them too.
 
 
 ### model.validation
@@ -1958,7 +1966,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model/_validation.py, src/gnd/model/_induction.py, src/gnd/model/_unattended.py, src/gnd/model/_guarded.py, src/gnd/model/_parsing.py
 - uses: check.universe, infra.errors, infra.exact_numbers, infra.graphs, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
-- used_by: check.decisions, check.needs_round_trip, check.question_rules, evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, extract.service, infra.data_file, model.loading, … +3 more (graph.md)
+- used_by: check.decisions, check.needs_round_trip, check.question_rules, evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, extract.service, infra.data_file, model.loading, … +4 more (graph.md)
 - tests: tests/test_model_validation.py, tests/test_model_v2.py, tests/test_induced_provenance.py, tests/test_derivation_rule.py, tests/test_go1_evolve_parse_once.py, tests/test_validation_hints.py, tests/test_structural_scope.py
 - checked: partial
 - notes: The parsing module's parse scope (GO1, #228) keys a parsed document by the sha256 of its bytes and the strict-JSON reader bit and shares it, uncopied, for one `gnd evolve` command; tests switch on its write check (`set_parse_scope_verify`) through an autouse fixture. The unattended module holds the MG5 rule family and the `--document` span walk, which also counts the spans it re-hashed (UG3). The induction module supplies registered provenance rules, sharing a provenance walker injected by validation to avoid a reverse import. The validation module also owns derivation graph and aggregate analyses exposed through gnd.model; these are potential separate homes, not separately assignable modules today.
@@ -2109,7 +2117,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/artifacts.py
 - uses: (none)
-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, … +93 more (graph.md)
+- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, … +95 more (graph.md)
 - tests: tests/test_artifacts.py
 - checked: partial
 - notes: Canonical serialization and filesystem publication share this module. Single-leaf atomic publication accepts a file mode for private artifacts. Tree hashing and tracked roster snapshots are also exposed.
@@ -2241,7 +2249,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/branches.py, src/gnd/semantic_registry.py
 - uses: check.applicability, model.reference_resolution, semantics.snapshot_ir
-- used_by: assurance.evidence, assurance.policy, check.applicability, check.calculation_scope, check.incremental_reuse, check.service, check.snapshot_decision, checker.evaluate, checker.reports, cli.api, cli.dispatch, exp.acceptance, … +8 more (graph.md)
+- used_by: assurance.evidence, assurance.policy, check.applicability, check.calculation_scope, check.incremental_reuse, check.service, check.snapshot_decision, checker.evaluate, checker.reports, cli.api, cli.dispatch, exp.acceptance, … +9 more (graph.md)
 - tests: tests/test_v6_phase2_registry.py, tests/test_rf3_core.py
 - checked: partial
 - notes: Descriptor factories cover snapshot, applicability, composition, derivation, transition, projection, feedback and assurance surfaces. src/gnd/semantic_registry.py is a compatibility shim re-exporting this component.
@@ -2268,12 +2276,12 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/checking_service.py
 - uses: assurance.evidence, assurance.policy, check.admission, check.baseline, check.branches, check.calculation_scope, check.compiled_obligations, check.snapshot_decision, checker.evaluate, infra.artifacts, infra.errors, infra.exit_codes, infra.report_payloads, infra.report_redaction, model.address, model.anchors, model.composition, model.loading, model.population_loading, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, semantics.transitions
-- used_by: api.graph_paths, cli.api, infra.text_output, model.diff
+- used_by: api.graph_paths, cli.api, infra.text_output, model.diff, semantics.trace
 - part_of: subsystem.check
 - tests: tests/test_report_json.py, tests/test_public_exact_scope_guards.py, tests/test_v71_phase4_successors.py, tests/test_assurance_check_measurement.py
 - checked: partial
 - notes: Public aliases retain historical gnd.api object qualifications. For report_only checks the service reads evidence on every call before minting, independently checks the producer when evidence is available and discards the execution after projection. Execution consumers retain the default producer binding before evidence lookup.
-- reread: 2026-12-13, beside the diff of its modules since a820acbd. Report-only checks derive scope on every call and return no execution. Available evidence still requires an independent producer check.
+- reread: 2026-12-23, trace-audit phase 1: a result carries the trace rules of its model for text output; checking itself is unchanged.
 
 
 ### cli.api
@@ -2283,13 +2291,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: report dictionaries or complete model review text; optional in-process receipt or session feedback, a private context-managed snapshot for repeated derivation queries
 - status: canonical
 - modules: src/gnd/api.py
-- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.extension_selection, check.incremental_reuse, check.prepared_derivations, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.json_document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
+- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.extension_selection, check.incremental_reuse, check.prepared_derivations, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.json_document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.trace, semantics.transitions, witness.service
 - used_by: check.needs_round_trip, cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
 - part_of: subsystem.check
 - tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py, tests/test_assurance_check_measurement.py, tests/test_prepared_derivations.py
 - checked: partial
 - notes: Direct and session checks request report-only results through _check_unresolved. Receipts, extensions and transitions retain execution binding. api.py also orchestrates validation and delegates lane exports.
-- reread: 2026-12-16, checked the phase 2 API signature and delegation. The API forwards the backend name to preparation; snapshot evaluate and evaluate_result share the selected adapter.
+- reread: 2026-12-23, trace-audit phase 1: validate, check and transition accept trace models through semantics.trace; transition takes a proposed call.
 
 
 ### api.graph_paths
@@ -2429,7 +2437,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/input_policy.py
 - uses: (none)
-- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.derivation_pyrel, check.derivation_souffle, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, … +70 more (graph.md)
+- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.derivation_pyrel, check.derivation_souffle, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, … +71 more (graph.md)
 - tests: tests/test_rf7_input_policy.py, tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py, tests/test_rf7_structure.py
 - notes: This is the shared syntax policy; infra.bounded_json adds proposal-oriented scalar and numeric ceilings with Decimal decoding.
 
@@ -2442,7 +2450,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/documents.py
 - uses: infra.errors
-- used_by: check.admission, check.catalogue, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, … +21 more (graph.md)
+- used_by: check.admission, check.catalogue, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, … +22 more (graph.md)
 - tests: tests/test_rf3_core.py, tests/test_rf3_review_regressions.py, tests/test_v51_phase2_extraction_scope.py
 - notes: IncludedFile privately retains exact raw bytes for authenticated evolution snapshots, with a default preserving six-positional construction and unchanged public serialization. Defining home for types and the structured-rule predicate exposed historically through gnd.model; attribute freezing does not freeze nested collections.
 - reread: 2026-11-26, beside the diff of its modules since c7fc66d (code at a223ac7); still accurate.
@@ -2450,15 +2458,16 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### infra.errors
 - does: Share structured validation issues and model, reference-boundary, population, transition and unvalidated-check exceptions.
-- verbs: validation issue, validation errors, error records, model load error, model validation error, population load error, population validation error, transition load error, unvalidated population, validation marker, Pydantic errors, convert issues, exception summary, issue severity, issues_from_validation_error, ReferenceHashMismatch, reference hash mismatch, catalog digest mismatch
+- verbs: validation issue, validation errors, error records, model load error, model validation error, population load error, population validation error, transition load error, unvalidated population, validation marker, Pydantic errors, convert issues, exception summary, issue severity, issues_from_validation_error, ReferenceHashMismatch, reference hash mismatch, catalog digest mismatch, TraceModelUnsupportedError, TraceIssue, TraceLogError
 - in: Pydantic errors, ValidationIssue lists, population validation-marker state and supplied transition metadata
 - out: Ordered issue records and typed exceptions with retained issues, warnings or supplied metadata
 - status: canonical
 - modules: src/gnd/errors.py
 - uses: (none)
-- used_by: api.graph_paths, check.acceptance, check.applicability, check.catalogue, check.decisions, check.duckdb, check.evaluation_feedback, check.needs_round_trip, check.population_structure, check.question_rules, check.run_record, check.scoring, … +43 more (graph.md)
+- used_by: api.graph_paths, check.acceptance, check.applicability, check.catalogue, check.decisions, check.duckdb, check.evaluation_feedback, check.needs_round_trip, check.population_structure, check.question_rules, check.run_record, check.scoring, … +46 more (graph.md)
 - tests: tests/test_rf2_helpers.py, tests/test_rf3_core.py, tests/test_m3_population_schema.py, tests/test_incremental_state.py
 - notes: Defining home; historical gnd.model, gnd.population, gnd.checker and gnd.transition identities are retained through aliases and __module__ assignments.
+- reread: 2026-12-23, trace-audit phase 1: adds TraceModelUnsupportedError, TraceIssue and TraceLogError.
 
 
 ### infra.exit_codes
@@ -2469,7 +2478,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/exits.py
 - uses: (none)
-- used_by: agent.solve, check.acceptance, check.catalogue, check.decisions, check.needs_round_trip, check.question_rules, check.scoring, check.service, cli.api, cli.arguments, cli.checking_command, cli.dispatch, … +30 more (graph.md)
+- used_by: agent.solve, check.acceptance, check.catalogue, check.decisions, check.needs_round_trip, check.question_rules, check.scoring, check.service, cli.api, cli.arguments, cli.checking_command, cli.dispatch, … +31 more (graph.md)
 - tests: tests/test_rf2_helpers.py, tests/test_rf1_cli_pins.py, tests/test_coverage_cli.py
 - notes: Consumers preserve their older public names through imports or explicit aliases; quarantine and checker-defect names intentionally share value 6.
 
@@ -2554,7 +2563,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: agent.declared_adapter, agent.solve, api.graph_paths, check.acceptance, check.duckdb, check.prepared_derivations, check.question_rules, check.scoring, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, … +7 more (graph.md)
 - tests: tests/test_disclosure_mode.py, tests/test_disclosure_docs.py, tests/test_why_not_near_misses_public.py, tests/test_prepared_derivations.py
 - notes: Customer mode wins over internal mode from either source. The surface registry includes both COUNT membership commands. Forward propagates only the restrictive customer setting.
-- reread: 2026-12-15, checked the prepared query boundary and existing callers in phase 2.
+- reread: 2026-12-23, trace-audit phase 1: two library bindings of gnd.api joined the table; no surface changed.
 
 
 ### check.evaluation_feedback
@@ -2672,7 +2681,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/population.py
 - uses: check.population_structure, infra.errors, infra.exact_numbers, infra.input_policy, infra.safe_filesystem, infra.yaml_comments, model.document, model.population_shape, model.query_index, model.scalar_identity
-- used_by: check.acceptance, check.admission, check.batch, check.evaluation_feedback, check.needs_round_trip, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.snapshot_decision, checker.evaluate, cli.api, … +43 more (graph.md)
+- used_by: check.acceptance, check.admission, check.batch, check.evaluation_feedback, check.needs_round_trip, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.snapshot_decision, checker.evaluate, cli.api, … +44 more (graph.md)
 - part_of: subsystem.check
 - tests: tests/test_prepared_derivations.py, tests/test_population_load.py, tests/test_rf7_consumers.py, tests/test_fu2_population_header.py, tests/test_m3_generated_json.py, tests/test_transition_report.py
 - in: Population path or bytes; optional loaded Model and byte limit.
@@ -2687,7 +2696,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_index.py
 - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
-- used_by: api.graph_paths, check.acceptance, check.admission, check.batch, check.catalogue, check.compiled_obligations, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.extension_selection, check.gap_report, … +65 more (graph.md)
+- used_by: api.graph_paths, check.acceptance, check.admission, check.batch, check.catalogue, check.compiled_obligations, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.extension_selection, check.gap_report, … +66 more (graph.md)
 - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
 - in: Loaded Model and query identifiers.
 - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows. Stable display iteration preserves live rows and equal-ID order.
@@ -2859,6 +2868,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - part_of: subsystem.check
 - tests: tests/test_oq3d_acceptance.py
 - notes: Uses policies/acceptance.orm.yaml for dispositions, the shared checker for participation, and create-once publication for the view. Adapts questionrules.run for error reporting. The ILP loader rejects fixed references. The needs checker evaluates the inputs of a question. Neither supplies mandatory verdicts for members.
+- reread: 2026-12-23, trace-audit phase 1: only the refusal text for a trace model is new.
 
 ### check.question_rules
 - does: Validate typed case inputs, resolve direct and inherited keys on the supplied population and compare isolated query results with independent expected rows.
@@ -2871,6 +2881,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: check.scoring, cli.checking_command, skills.specification_replay
 - part_of: subsystem.check
 - tests: tests/test_oq2d_rule_forms.py, tests/test_oq4a_question_rules.py, tests/test_oq4b_scores.py
+- reread: 2026-12-23, trace-audit phase 1: only the refusal text for a trace model is new.
 
 ### check.needs_round_trip
 - does: Read a typed needs file and report, per need, whether its binding over the model returns the rows of made-up instances and of their neighbours [check]. Review the values the needs fix against the closed list of the role each binding gives them [review]. Bind over composed sources with reference ownership intact. Check tied fits within budget and report unsupported derivations as unchecked. Share temporary declaration binding with the question checker. Keep composite identities intact when sharing reference values between probes.
@@ -2968,7 +2979,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/popvalidate.py
 - uses: check.universe, infra.errors, infra.exact_numbers, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.reference_resolution, model.scalar_terms
-- used_by: api.graph_paths, check.admission, check.question_rules, codegen.emit, discover.joined, evolve.population_check, evolve.shape_matches, export.mined_rules, measure.coverage, model.growth_row_repair, model.population_loading, model.population_sentences, … +9 more (graph.md)
+- used_by: api.graph_paths, check.admission, check.question_rules, codegen.emit, discover.joined, evolve.population_check, evolve.shape_matches, export.mined_rules, measure.coverage, model.growth_row_repair, model.population_loading, model.population_sentences, … +11 more (graph.md)
 - tests: tests/test_popvalidate.py
 - in: Parsed population document and Model.
 - out: Ordered ValidationIssue list including warning severity.
@@ -3020,7 +3031,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/payloads.py, src/gnd/report.py, src/gnd/report_schema.py
 - uses: assurance.policy, assurance.transport, check.baseline, check.branches, checker.evaluate, infra.errors, infra.input_policy, infra.report_redaction, model.address, model.document, model.loading, model.scalar_terms, semantics.transitions
-- used_by: check.admission, check.element_coverage, check.service, cli.api, cli.checking_command, cli.dispatch, exp.acceptance, exp.service, exp.session_evidence, exp.session_profile, exp.session_replay, exp.session_store, … +4 more (graph.md)
+- used_by: check.admission, check.element_coverage, check.service, cli.api, cli.checking_command, cli.dispatch, exp.acceptance, exp.service, exp.session_evidence, exp.session_profile, exp.session_replay, exp.session_store, … +5 more (graph.md)
 - tests: tests/test_report_json.py, tests/test_transition_report.py, tests/test_public_construction_site_guards.py
 - checked: partial
 - notes: report.py is the compatibility re-export of payloads.py; report_schema loads the packaged report contract used by payload consumers.
@@ -3032,11 +3043,11 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: text report, projected check text, row renderer, issue lines, print issues, print verdict, blocking findings, advisory warnings, counts line, coverage display, transition trace, derivation changes, redaction header, admission output, canonical payload, finite JSON numbers only, live assurance, vacuous acceptance line, print_vacuous_acceptance, walk renderer, render_transition_rows, projected walk text, extraction line, projected verify text, model identity output
 - status: canonical
 - modules: src/gnd/output.py
-- uses: assurance.transport, check.service, checker.evaluate, infra.report_payloads, infra.report_redaction, infra.verdict_prose, model.loading, model.scalar_identity, semantics.transitions
+- uses: assurance.transport, check.service, checker.evaluate, infra.report_payloads, infra.report_redaction, infra.verdict_prose, model.loading, model.scalar_identity, model.trace_rules, semantics.transitions
 - used_by: codegen.service, exp.command, export.verification, extract.flatten_service, extract.service, fidelity.doccheck, fidelity.service, infra.output, review.command
 - tests: tests/test_report_json.py, tests/test_transition_report.py, tests/test_rof1_projected_text.py, tests/test_rof2_projected_text.py, tests/test_extraction_feedback.py
 - notes: Projected text is rendered from the projected payload only: for an active redaction policy on check, validate, walks, `check --admission` and verify, and for temporal terms on check, validate and walks (temporal admission and verify are not projected and print plain text); the plain routes share the same row renderers (render_check_rows, render_transition_rows) and the one extraction_line. _print_projected_text is a dispatcher kept for the historical binding. The module also delegates live assurance construction and receipt preparation through _live_assurance; it is not only a string formatter.
-- reread: 2026-11-26, beside the diff of its modules since 3b0dbcc (code at a223ac7); still accurate.
+- reread: 2026-12-23, trace-audit phase 1: validate --trace prints the trace rules digest.
 
 
 ### semantics.ground_atoms
@@ -3200,7 +3211,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/universe.py
 - uses: check.constraint_families, model.atom_bindings, model.document, model.query_index, model.reference_resolution, model.scalar_identity
-- used_by: check.acceptance, check.admission, check.applicability, check.population_structure, check.question_rules, checker.evaluate, discover.candidates, discover.population_view, evolve.candidates, evolve.consolidation, evolve.population_check, extract.reference_schemes, … +10 more (graph.md)
+- used_by: check.acceptance, check.admission, check.applicability, check.population_structure, check.question_rules, checker.evaluate, discover.candidates, discover.population_view, evolve.candidates, evolve.consolidation, evolve.population_check, extract.reference_schemes, … +11 more (graph.md)
 - tests: tests/test_rf3_core.py, tests/test_rf6_index.py, tests/test_checker_families.py, tests/test_popvalidate.py, tests/test_vg1_object_type_scaling.py
 - notes: Also owns constraint shape/scope hooks dispatched through FAMILIES; layer-map placement is model despite the check area chosen by capability. Historical model, checker and popvalidate names remain compatibility aliases. The descendant, denoting and kind walks read model.query_index's per-model tables (VG1); resolve_reference_value_type stays the uncached definition those tables cache.
 - reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
@@ -3214,7 +3225,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/values.py
 - uses: infra.artifacts, infra.errors, infra.exact_numbers, infra.input_policy, model.document, semantics.snapshot_ir
-- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, evolve.candidates, … +20 more (graph.md)
+- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, evolve.candidates, … +22 more (graph.md)
 - tests: tests/test_population_load.py, tests/test_checker_families.py, tests/test_transition_report.py, tests/test_rf3_moves.py, tests/test_rof3_model_identity.py
 - notes: Shared defining home for helpers exposed under historical checker, transition, population and references names; these aliases are not duplicate implementations. Population/model validation digests use repr (legacy); the canonical model identity (version 2 for plain models, version 1 for reference-bearing ones, defined in the gnd-orm-core representation format) uses canonical JSON and refuses an unrepresentable model with ModelIdentityError.
 
@@ -3232,19 +3243,45 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: Returns unchecked for disconnected joins, uncertain operands or exhausted temporal work, and warning for deontic violations. The layer map places this semantic boundary implementation in checking.
 
 
+### model.trace_rules
+- does: Check operation results and trace rules of a version 7 model, and refuse such a model in every reader that does not support them [trace_issues, refuse_traced, refuse_trace_document].
+- verbs: TraceModel, trace_rules_digest, refuse_trace_document, refuse_traced, untraced_fields, trace_issues, result_fields, variable, operation results, trace rules, session rules, version 7
+- in: Parsed model document
+- out: Validation issues, or TraceModelUnsupportedError holding the loaded TraceModel
+- status: canonical
+- modules: src/gnd/model/_trace.py
+- uses: check.population_structure, infra.artifacts, infra.errors, model.scalar_identity, model.validation
+- used_by: infra.text_output, model.loading, semantics.trace
+- tests: tests/test_trace_audit.py
+- notes: A TraceModel is not a Model, so a tool cannot take one and drop its rules. Decision: new, no component held rules over a session.
+
+
+### semantics.trace
+- does: Read a call log, check its state and build report 18 [run_call_log, read_log, CallLog].
+- verbs: load_trace_model, load_trace_population, accepting, run_call_log, is_call_log, trace_lines, read_log, coverage_issues, CallLog, Call, log_digest, call_digest, call log, tool calls, session, outcome, unsettled call
+- in: Model with or without trace rules, starting population, steps_schema 2 document, optional proposed call
+- out: Report 18 with the walk report inside
+- status: canonical
+- modules: src/gnd/trace.py, src/gnd/trace_log.py, src/gnd/trace_service.py
+- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.scalar_identity, model.trace_rules, semantics.transitions
+- used_by: cli.api, cli.checking_command
+- tests: tests/test_trace_audit.py
+- notes: Reuses semantics.transitions for every state check; a call that failed or is unsettled is judged without its effects. gnd.trace is the public module.
+
+
 ### semantics.transitions
 - does: Validate operation walk documents and evaluate steps, intermediate snapshots and declared or computed post populations. Provide an optional internal observer for authoritative ordered validated populations during the same walk.
-- verbs: operation walks, transition evaluation, steps document, validate bindings, digest verification, preconditions, create freshness, retract targets, assert effects, dynamic rules, frame delta, intermediate snapshots, computed post, declared post, exit band, transition kernel, evaluate_plan, evaluate
+- verbs: operation walks, transition evaluation, steps document, validate bindings, digest verification, preconditions, create freshness, retract targets, assert effects, dynamic rules, frame delta, intermediate snapshots, computed post, declared post, exit band, transition kernel, evaluate_plan, evaluate, parse_steps_file, digest_issues
 - in: Model, validated pre/post populations, steps documents or validated steps, optional pre-check receipt.
 - out: Validated walk data, digest strings, TransitionReport or ComputedTransition, frame modalities and exit band.
 - status: canonical
 - modules: src/gnd/transition.py, src/gnd/transition_kernel.py
 - uses: check.branches, check.compiled_obligations, check.population_structure, check.universe, checker.evaluate, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, semantics.extensions, semantics.ground_atoms
-- used_by: assurance.policy, check.element_coverage, check.prepared_derivations, check.service, cli.api, cli.dispatch, examples.plan_apps, exp.schema, exp.service, exp.session_store, export.pyrel_rules, export.verification, … +2 more (graph.md)
+- used_by: assurance.policy, check.element_coverage, check.prepared_derivations, check.service, cli.api, cli.dispatch, examples.plan_apps, exp.schema, exp.service, exp.session_store, export.pyrel_rules, export.verification, … +3 more (graph.md)
 - tests: tests/test_transition_report.py, tests/test_public_transition_walks.py, tests/test_public_transition_contract.py, tests/test_v62_phase2_intermediate.py, tests/test_v62_phase3_terms.py, tests/test_public_phase4_transition_support.py
 - checked: partial
 - notes: transition.py combines input validation, report models and evaluation; transition_kernel.py supplies pure primitive decisions also consumed by payloads. Failed preconditions produce findings while effects still apply; band combines embedded snapshot findings with transition findings.
-- reread: 2026-11-26, beside the diff of its modules since bedba9a (code at c304885); still accurate.
+- reread: 2026-12-23, trace-audit phase 1: parse_steps_file and digest_issues are split out for call logs, and steps can be judged without applying their effects; schema 1 walks are unchanged.
 
 
 ### agent.solve
@@ -3269,7 +3306,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/verbalize.py
 - uses: (none)
-- used_by: check.population_structure, check.snapshot_decision, checker.evaluate, cli.checking_command, cli.dispatch, codegen.emit, conformance.report, evolve.command, evolve.consolidation, evolve.service, extract.guidelines, fidelity.doccheck, … +9 more (graph.md)
+- used_by: check.population_structure, check.snapshot_decision, checker.evaluate, cli.checking_command, cli.dispatch, codegen.emit, conformance.report, evolve.command, evolve.consolidation, evolve.service, extract.guidelines, fidelity.doccheck, … +10 more (graph.md)
 - tests: tests/test_checker_families.py, tests/test_object_type_description.py, tests/test_popvalidate.py
 - checked: partial
 - notes: _neutralize caps individual rendered values at 512 characters; neutralize_text escapes descriptions without that cap. line_text escapes line/control structure without applying value quotation rules to trusted sentence syntax.
@@ -3587,7 +3624,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - part_of: subsystem.witness
 - tests: tests/test_witness_composition.py, tests/test_public_why_not.py, tests/test_disclosure_mode.py, tests/test_mc2_consumers.py
 - notes: The package marker is documentation only; gnd.api exposes the service functions through compatibility aliases. Composition certificates bind the record digest and each base fact's source lineage.
-- reread: 2026-11-26, beside the diff of its modules since 28dc21b (code at a223ac7); still accurate.
+- reread: 2026-12-23, trace-audit phase 1: include_reason picks the reason code, and it also names a trace model.
 
 
 ### witness.command
@@ -3918,7 +3955,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: (none)
 - tests: tests/test_review_fixes.py, tests/test_public_packaged_invocation_guards.py, tests/test_public_distribution_runtime.py
 - notes: Standalone PEP 723 skill helper; it does not check semantic model rules, populations, acceptance readiness or indeterminate verdicts. Local YAML guarding deliberately keeps it runnable without importing gnd.
-- reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
+- reread: 2026-12-23, trace-audit phase 1: the standalone validator refuses version 7 and trace rules, as it refuses includes.
 
 
 ### skills.harness_update

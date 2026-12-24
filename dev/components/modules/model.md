@@ -8,22 +8,22 @@ Model loading with two-layer validation.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `load_model_bytes(data, *, source) -> Model` | function | 291 | Validate one immutable bounded buffer; source is diagnostic metadata. |
-| `load_model_bytes_composed(data, *, source, root, bind_references) -> Model` | function | 384 | Resolve the authored model and bind references under one retained root. |
-| `load_model(path) -> Model` | function | 456 | Read model and reference bytes beneath a single retained directory. |
-| `ReferenceOrigin` | class | 516 | (no docstring) |
-| `OccurrenceOrigin` | class | 522 | (no docstring) |
-| `BoundReferenceContext` | class | 528 | (no docstring) |
-| `BoundPopulationView` | class | 538 | (no docstring) |
-| `validate_reference_structure(document) -> None` | function | 545 | (no docstring) |
-| `validate_declarations(model) -> dict[str, str]` | function | 560 | (no docstring) |
-| `bind_references(model, *, root) -> BoundReferenceContext` | function | 674 | (no docstring) |
-| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 680 | Bind a model's declared reference populations at ``root``, or return None |
-| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 695 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
-| `resolve_context(model, references) -> BoundReferenceContext` | function | 704 | (no docstring) |
-| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 736 | (no docstring) |
-| `candidate_fact_count(view) -> int` | function | 812 | (no docstring) |
-| `is_bound_population(model, population, context) -> bool` | function | 816 | Recognize only a current combined population created by this binder. |
+| `load_model_bytes(data, *, source) -> Model` | function | 294 | Validate one immutable bounded buffer; source is diagnostic metadata. |
+| `load_model_bytes_composed(data, *, source, root, bind_references) -> Model` | function | 385 | Resolve the authored model and bind references under one retained root. |
+| `load_model(path) -> Model` | function | 457 | Read model and reference bytes beneath a single retained directory. |
+| `ReferenceOrigin` | class | 517 | (no docstring) |
+| `OccurrenceOrigin` | class | 523 | (no docstring) |
+| `BoundReferenceContext` | class | 529 | (no docstring) |
+| `BoundPopulationView` | class | 539 | (no docstring) |
+| `validate_reference_structure(document) -> None` | function | 546 | (no docstring) |
+| `validate_declarations(model) -> dict[str, str]` | function | 561 | (no docstring) |
+| `bind_references(model, *, root) -> BoundReferenceContext` | function | 675 | (no docstring) |
+| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 681 | Bind a model's declared reference populations at ``root``, or return None |
+| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 696 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
+| `resolve_context(model, references) -> BoundReferenceContext` | function | 705 | (no docstring) |
+| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 737 | (no docstring) |
+| `candidate_fact_count(view) -> int` | function | 813 | (no docstring) |
+| `is_bound_population(model, population, context) -> bool` | function | 817 | Recognize only a current combined population created by this binder. |
 
 ## gnd.model._authoring — `src/gnd/model/_authoring.py`
 Components: model.loading
@@ -68,18 +68,18 @@ One resolver and admission guards for pinned version-5 model includes.
 | `declares_includes(document) -> bool` | function | 59 | (no docstring) |
 | `parse_declarations(document) -> Declarations` | function | 64 | (no docstring) |
 | `parse_included(raw, *, include_id, path) -> dict` | function | 94 | (no docstring) |
-| `include_reason(error) -> str \| None` | function | 120 | (no docstring) |
-| `compose(document, *, descriptor, source, historical, issues, root_path, root_inode)` | function | 195 | (no docstring) |
-| `included_rows(document, origins) -> frozenset[int]` | function | 267 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
-| `direct_declarations(pins)` | function | 285 | Recover the outer document's declarations from either resolver format. |
-| `include_attribution(model) -> list[dict[str, Any]]` | function | 295 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
-| `remap_issues(issues, origins)` | function | 324 | (no docstring) |
-| `refuse_unsupported(route) -> NoReturn` | function | 362 | (no docstring) |
-| `guard_document(document, route)` | function | 366 | (no docstring) |
-| `bytes_declare_includes(raw, *, source) -> bool` | function | 371 | True when RAW parses and declares includes or attachments. |
-| `guard_bytes(raw, *, source, route)` | function | 386 | (no docstring) |
-| `guard_path(path, route)` | function | 391 | (no docstring) |
-| `CapturedFiles` | class | 401 | Authenticated transport indexed by digest or by published relative path. |
+| `include_reason(error) -> str \| None` | function | 120 | The rule ID a reader repeats when its own refusal has room for one reason code. |
+| `compose(document, *, descriptor, source, historical, issues, root_path, root_inode)` | function | 197 | (no docstring) |
+| `included_rows(document, origins) -> frozenset[int]` | function | 269 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
+| `direct_declarations(pins)` | function | 287 | Recover the outer document's declarations from either resolver format. |
+| `include_attribution(model) -> list[dict[str, Any]]` | function | 297 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
+| `remap_issues(issues, origins)` | function | 326 | (no docstring) |
+| `refuse_unsupported(route) -> NoReturn` | function | 364 | (no docstring) |
+| `guard_document(document, route)` | function | 368 | Refuse a parsed model whose includes or trace rules this route would drop. |
+| `bytes_declare_includes(raw, *, source) -> bool` | function | 377 | True when RAW parses and declares includes or attachments. |
+| `guard_bytes(raw, *, source, route)` | function | 392 | (no docstring) |
+| `guard_path(path, route)` | function | 397 | (no docstring) |
+| `CapturedFiles` | class | 407 | Authenticated transport indexed by digest or by published relative path. |
 
 ## gnd.model._induction — `src/gnd/model/_induction.py`
 Components: model.validation
@@ -118,6 +118,24 @@ Historical confined reference paths and retained roots; shared by includes.
 | --- | --- | --- | --- |
 | `retained_root(root)` | function | 27 | Open every lexical ancestor without following a symlink. |
 | `historical_path_at(descriptor, relative) -> None` | function | 45 | Check existing path parts without following links; authenticated history permits absence. |
+
+## gnd.model._trace — `src/gnd/model/_trace.py`
+Components: model.trace_rules
+Operation results and trace rules, model version 7.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `TraceModel` | class | 21 | A loaded model together with its trace rules. Deliberately not a ``Model``: |
+| `TraceModel.model_id(self) -> str \| None` | method | 32 | (no docstring) |
+| `TraceModel.version(self) -> int` | method | 36 | (no docstring) |
+| `TraceModel.trace_rules(self) -> list[dict[str, Any]]` | method | 40 | A copy of the rules, as authored. |
+| `trace_rules_digest(rules) -> str` | function | 48 | The digest of exactly the ``trace_rules`` section, like ``operations_digest``. |
+| `refuse_trace_document(document) -> None` | function | 76 | Refuse a parsed model document that needs trace support. For tools that |
+| `untraced_fields(document) -> dict[str, Any]` | function | 84 | (no docstring) |
+| `refuse_traced(document, model) -> Any` | function | 88 | ``model``, unless the document needs trace support. |
+| `result_fields(operation) -> dict[str, dict[str, Any]]` | function | 99 | (no docstring) |
+| `variable(term) -> tuple[str, str] \| None` | function | 103 | ``("result", name)`` for ``$result.name``, ``("parameter", name)`` for |
+| `trace_issues(doc) -> list[ValidationIssue]` | function | 291 | Semantic issues of the version 7 sections; empty for any other document. |
 
 ## gnd.model._unattended — `src/gnd/model/_unattended.py`
 Components: model.validation

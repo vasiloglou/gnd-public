@@ -1196,6 +1196,9 @@
     "gnd.trace_log": {
       "layer": "semantics"
     },
+    "gnd.trace_rules": {
+      "layer": "semantics"
+    },
     "gnd.trace_service": {
       "layer": "semantics"
     },

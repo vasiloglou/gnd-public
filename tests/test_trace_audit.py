@@ -330,15 +330,6 @@ def test_validate_trace_prints_the_digests_a_log_needs(desk, tmp_path, capsys):
     assert trace_rules_digest(rules) != trace_rules_digest([])
 
 
-def test_a_log_is_refused_while_rules_cannot_be_judged(desk, tmp_path):
-    """Until phase 2. A rule is never accepted and ignored."""
-    rules = [CASES["rules"][name] for name in CASES["rules"]]
-    model = write(tmp_path / "m.orm.json", {**CASES["model"], "trace_rules": rules})
-    log = {**desk["header"], "trace_rules_digest": trace_rules_digest(rules), "events": []}
-    report = valid(api.transition(model, desk["populations"]["booked"], log))
-    assert (report["exit_code"], report["issues"][0]["rule_id"]) == (3, "trace:unsupported-reader")
-
-
 # --- logs ------------------------------------------------------------------------------ #
 
 

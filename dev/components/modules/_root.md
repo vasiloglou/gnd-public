@@ -1759,7 +1759,7 @@ Closed exact scalar-term language shared by derivations and guarded rules.
 
 ## gnd.trace — `src/gnd/trace.py`
 Components: semantics.trace
-Call logs and trace rules: load the policy, load the start state, name a log by digest.
+Call logs and trace rules: load the policy and the start state, judge a log or a session.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
@@ -1774,22 +1774,34 @@ The call log: a steps document with ``steps_schema: 2``.
 | `call_digest(op, bindings) -> str` | function | 45 | ``sha256:`` over the canonical JSON of one operation and its arguments. |
 | `json_copy(value, path) -> Any` | function | 130 | A private copy made of plain JSON values, so later changes by the caller do not reach it. |
 | `Call` | class | 147 | One call and what the log says about it so far. |
-| `Call.writes(self) -> bool` | method | 162 | (no docstring) |
-| `Call.settled(self) -> bool` | method | 166 | (no docstring) |
-| `Call.effects(self) -> str` | method | 170 | (no docstring) |
-| `Call.needs_state(self) -> bool` | method | 180 | (no docstring) |
-| `CallLog` | class | 185 | The calls of one session, built event by event. |
-| `CallLog.state_known(self) -> bool` | method | 203 | Whether a call sent now would start from a known state. |
-| `CallLog.check_order(self, event, path) -> Iterator[TraceIssue]` | method | 209 | (no docstring) |
-| `CallLog.check_arguments(self, event, path) -> list[TraceIssue]` | method | 230 | (no docstring) |
-| `CallLog.check_result(self, event, path) -> Iterator[TraceIssue]` | method | 239 | (no docstring) |
-| `CallLog.apply(self, event) -> Call \| None` | method | 274 | Take one checked event and return the call it is about. |
-| `CallLog.propose(self, proposed) -> Call` | method | 300 | The call this would be if it were sent now. The log does not change. |
-| `CallLog.record(self, event) -> Call \| None` | method | 314 | Check and take one event. A refused event leaves the log unchanged. |
-| `CallLog.session(self) -> str` | method | 328 | (no docstring) |
-| `CallLog.state_summary(self) -> dict[str, Any]` | method | 331 | Whether every logged call was judged and every effect is known. |
-| `read_log(document, model, rules, pre_path) -> CallLog` | function | 348 | A legal log, or ``TraceLogError`` with the first group of issues in full. |
-| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 389 | Inputs that the state checks would read as absent although nobody claimed so. |
+| `Call.writes(self) -> bool` | method | 166 | (no docstring) |
+| `Call.settled(self) -> bool` | method | 170 | (no docstring) |
+| `Call.effects(self) -> str` | method | 174 | (no docstring) |
+| `Call.needs_state(self) -> bool` | method | 184 | (no docstring) |
+| `CallLog` | class | 189 | The calls of one session, built event by event. |
+| `CallLog.state_known(self) -> bool` | method | 208 | Whether a call sent now would start from a known state. |
+| `CallLog.check_order(self, event, path) -> Iterator[TraceIssue]` | method | 214 | (no docstring) |
+| `CallLog.check_arguments(self, event, path) -> list[TraceIssue]` | method | 235 | (no docstring) |
+| `CallLog.check_result(self, event, path) -> Iterator[TraceIssue]` | method | 244 | (no docstring) |
+| `CallLog.apply(self, event) -> Call \| None` | method | 279 | Take one checked event and return the call it is about. |
+| `CallLog.propose(self, proposed) -> Call` | method | 309 | The call this would be if it were sent now. The log does not change. |
+| `CallLog.record(self, event) -> Call \| None` | method | 323 | Check and take one event. A refused event leaves the log unchanged. |
+| `CallLog.session(self) -> str` | method | 337 | (no docstring) |
+| `CallLog.state_summary(self) -> dict[str, Any]` | method | 340 | Whether every logged call was judged and every effect is known. |
+| `refuse_unsupported(model) -> None` | function | 357 | (no docstring) |
+| `read_log(document, model, rules, pre_path) -> CallLog` | function | 364 | A legal log, or ``TraceLogError`` with the first group of issues in full. |
+| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 405 | Inputs that the state checks would read as absent although nobody claimed so. |
+
+## gnd.trace_rules — `src/gnd/trace_rules.py`
+Components: semantics.trace
+Judge trace rules, one event at a time.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `TraceSession` | class | 198 | The trace rules of one session. It gives answers, not permissions, and it is not thread-safe. |
+| `TraceSession.pending(self) -> list[Entry]` | method | 241 | What is outstanding now. |
+| `TraceSession.preview(self, proposed) -> dict[str, list[Entry]]` | method | 245 | The answers about a call that has not been sent. Nothing is recorded. |
+| `TraceSession.record(self, event) -> dict[str, list[Entry]]` | method | 253 | Take one event and return what it decided. A refused event changes nothing. |
 
 ## gnd.trace_service — `src/gnd/trace_service.py`
 Components: semantics.trace
@@ -1797,12 +1809,13 @@ Check a call log: read it, replay the state checks and build report 18.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `load_trace_model(path) -> TraceModel` | function | 54 | Load a model of any version for a caller that evaluates trace rules. |
-| `load_trace_population(policy, path) -> Population` | function | 64 | Load a population for a trace model. |
-| `is_call_log(document) -> bool` | function | 69 | (no docstring) |
-| `accepting(run, model_input, *, judges) -> _RunResult` | function | 73 | ``run(model)`` for a command that supports trace models. |
-| `run_call_log(model_input, pre_input, steps_input, post_input, *, proposed, unredacted, pre_receipt)…` | function | 186 | Check one call log. ``steps_input`` is a path or a parsed document. |
-| `trace_lines(trace) -> list[str]` | function | 312 | The text form of the ``trace`` block. |
+| `load_trace_model(path) -> TraceModel` | function | 56 | Load a model of any version for a caller that evaluates trace rules. |
+| `load_trace_population(policy, path) -> Population` | function | 66 | Load a population for a trace model. |
+| `is_call_log(document) -> bool` | function | 71 | (no docstring) |
+| `accepting(run, model_input, *, judges) -> _RunResult` | function | 75 | ``run(model)`` for a command that supports trace models. |
+| `run_call_log(model_input, pre_input, steps_input, post_input, *, proposed, unredacted, pre_receipt)…` | function | 188 | Check one call log. ``steps_input`` is a path or a parsed document. |
+| `check_trace(policy, pre, log, *, proposed, max_work) -> dict[str, Any]` | function | 309 | Judge the trace rules of one call log and nothing else: no precondition, no snapshot rule. |
+| `trace_lines(trace) -> list[str]` | function | 327 | The text form of the ``trace`` block. |
 
 ## gnd.transition — `src/gnd/transition.py`
 Components: semantics.transitions

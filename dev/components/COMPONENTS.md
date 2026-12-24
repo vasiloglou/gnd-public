@@ -3056,7 +3056,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/patterns.py
 - uses: (none)
-- used_by: semantics.transitions
+- used_by: semantics.trace, semantics.transitions
 - tests: tests/test_transition_report.py, tests/test_public_transition_contract.py
 - notes: No package imports; the transition caller chooses the fact-type row list and injects value identity.
 
@@ -3257,15 +3257,15 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### semantics.trace
-- does: Read a call log, check its state and build report 18 [run_call_log, read_log, CallLog].
-- verbs: load_trace_model, load_trace_population, accepting, run_call_log, is_call_log, trace_lines, read_log, coverage_issues, CallLog, Call, log_digest, call_digest, call log, tool calls, session, outcome, unsettled call
+- does: Read a call log, check its state, judge the trace rules and build report 18 [run_call_log, read_log, CallLog, TraceSession].
+- verbs: load_trace_model, load_trace_population, check_trace, TraceSession, record, preview, pending, accepting, run_call_log, is_call_log, trace_lines, read_log, refuse_unsupported, coverage_issues, rules over several calls, earlier call, later call, runtime gate, CallLog, Call, log_digest, call_digest, call log, tool calls, session, outcome, unsettled call
 - in: Model with or without trace rules, starting population, steps_schema 2 document, optional proposed call
-- out: Report 18 with the walk report inside
+- out: Report 18 with the walk report inside, or the trace block alone, or the findings of one event
 - status: canonical
-- modules: src/gnd/trace.py, src/gnd/trace_log.py, src/gnd/trace_service.py
-- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.transitions
+- modules: src/gnd/trace.py, src/gnd/trace_log.py, src/gnd/trace_rules.py, src/gnd/trace_service.py
+- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.ground_atoms, semantics.transitions
 - used_by: cli.api, cli.checking_command
-- tests: tests/test_trace_audit.py
+- tests: tests/test_trace_audit.py, tests/test_trace_rules.py
 - notes: Reuses semantics.transitions for every state check; a call that failed or is unsettled is judged without its effects. gnd.trace is the public module.
 
 

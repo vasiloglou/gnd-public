@@ -41,7 +41,9 @@ from gnd.trace_log import (
     json_copy,
     log_digest,
     read_log,
+    refuse_unsupported,
 )
+from gnd.trace_rules import DEFAULT_MAX_WORK, TraceSession
 
 REPORT_SCHEMA = 18
 
@@ -217,15 +219,9 @@ def run_call_log(
         if isinstance(document, Mapping) and document.get("steps_schema") == 1:
             raise _refusal("$.steps_schema", "trace:call-log-required",
                            "this model needs a call log, steps_schema 2; a schema 1 walk has no calls or results")
-        if model.reference_populations:
-            raise _refusal("$.reference_populations", "trace:unsupported-section",
-                           "a call log cannot be checked against a model with reference populations")
+        refuse_unsupported(model)
         log = read_log(document, model, rules, populations["pre"][1])
         planned = None if proposed is None else log.propose(proposed)
-        if rules:
-            raise TransitionLoadError([ValidationIssue(
-                path=f"$.trace_rules[id={rules[0]['id']}]", rule_id="trace:unsupported-reader",
-                message="this release does not evaluate trace rules yet")])
         judged, steps, skipped = _replay_plan(log, planned)
         _refuse_uncovered(log, planned, steps, skipped, {name: found for name, (found, _) in populations.items()})
     except (ModelValidationError, PopulationValidationError, TransitionLoadError) as error:
@@ -246,7 +242,7 @@ def run_call_log(
                     model, pre, populations["post"][0], steps, pre_receipt=pre_receipt, without_effects=skipped)
                 band = transition_module.band(evaluated)
             inner = run.inner(band, evaluated=evaluated)
-        trace = _trace_block(log, planned, judged, document, rules)
+        trace = _trace_block(log, planned, judged, document, TraceModel(model, rules), pre)
         return _envelope(inner, _exit_code(inner.exit_code, trace), trace=trace)
     except Exception as error:  # noqa: BLE001 -- an internal defect still gets a report
         return run.refused(error=error, exit_code=EXIT_INTERNAL)
@@ -290,7 +286,10 @@ def _refuse_uncovered(log: CallLog, planned: Call | None, steps: list[dict[str, 
 
 
 def _trace_block(log: CallLog, planned: Call | None, judged: dict[str, int], document: Mapping[str, Any],
-                 rules: list[dict[str, Any]]) -> dict[str, Any]:
+                 policy: TraceModel, pre: Population, max_work: int = DEFAULT_MAX_WORK) -> dict[str, Any]:
+    session = TraceSession(policy, pre, session_id=log.session_id, history=log.history, max_work=max_work)
+    for event in document["events"]:
+        session._take(event)
     return {
         "steps_schema": LOG_SCHEMA,
         "session_id": log.session_id,
@@ -298,15 +297,31 @@ def _trace_block(log: CallLog, planned: Call | None, judged: dict[str, int], doc
         "history": log.history,
         "model_digest": transition_module.transition_model_identity(log.model),
         "operations_digest": transition_module.operations_digest(log.model.operations),
-        "trace_rules_digest": trace_rules_digest(rules),
+        "trace_rules_digest": trace_rules_digest(policy._rules),
         "log_digest": log_digest(document["events"]),
         "calls": [_call_row(call, judged.get(call.call_id))
                   for call in (*log.calls.values(), *([planned] if planned else []))],
         "state": log.state_summary(),
-        "findings": [],
-        "pending": [],
-        "not_applicable": [],
+        **session._report(planned),
     }
+
+
+def check_trace(policy: TraceModel, pre: Population, log: Mapping[str, Any], *,
+                proposed: Mapping[str, Any] | None = None, max_work: int = DEFAULT_MAX_WORK) -> dict[str, Any]:
+    """Judge the trace rules of one call log and nothing else: no precondition, no snapshot rule.
+
+    It reads no file and changes no input. A log that is refused gives ``exit_code`` 3, ``issues`` and no
+    ``trace``. Exit 4 means that an alethic trace rule is undecided or pending."""
+    TraceSession(policy, pre, session_id="check", max_work=max_work)  # wrong arguments raise, before any log is read
+    try:
+        document = json_copy(log, "$")
+        found = read_log(document, policy._model, policy._rules, None)
+        planned = None if proposed is None else found.propose(proposed)
+    except TransitionLoadError as error:
+        return {"exit_code": EXIT_ILL_FORMED, "issues": [
+            issue.model_dump() for issue in error.issues], "trace": None}
+    trace = _trace_block(found, planned, {}, document, policy, pre, max_work)
+    return {"exit_code": _exit_code(0, {**trace, "state": {"complete": True}}), "issues": [], "trace": trace}
 
 
 def trace_lines(trace: Mapping[str, Any]) -> list[str]:
@@ -323,4 +338,15 @@ def trace_lines(trace: Mapping[str, Any]) -> list[str]:
     if not state["complete"]:
         about = f" at {line_text(state['about'])}" if state["about"] is not None else ""
         lines.append(f"  STATE CHECKS INCOMPLETE [{state['reason_code']}]{about}")
+    for row in trace["findings"]:
+        why = row["reason_code"] or row["cause"] or row["resolved_by"]
+        named = [line_text(call_id) for call_id in row["evidence"]]
+        lines.append(f"  {row['verdict'].upper()} {path_segment(row['rule'])} at {line_text(row['about'])}"
+                     + (f" [{why}]" if why else "") + f": {line_text(row['message'])}"
+                     + (f" (calls: {', '.join(named)})" if named else ""))
+        for look in row["missing"]:
+            lines.append("    look up: " + ", ".join(
+                f"{key.replace('_', ' ')} {line_text(value)}" for key, value in look.items()))
+    for row in trace["pending"]:
+        lines.append(f"  PENDING {path_segment(row['rule'])} at {line_text(row['about'])} [{row['reason']}]")
     return lines

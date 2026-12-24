@@ -182,6 +182,8 @@ def _constraint_types() -> set[str]:
     def walk(node, inside_type=False):
         if isinstance(node, dict):
             for key, value in node.items():
+                if key == "trace_rule":
+                    continue  # judged over a call log, not over a population: tests/test_trace_rules.py
                 if key == "type" and isinstance(value, dict) and isinstance(value.get("const"), str):
                     found.add(value["const"])
                 walk(value)

@@ -157,6 +157,10 @@ class Call:
     #: The order of this call and another write is not known, for good.
     order_unknown: bool = False
     applied: bool = False
+    #: The event that settled this call.
+    settled_at: int | None = None
+    #: Every earlier call was settled when this one was sent.
+    quiet: bool = True
 
     @property
     def writes(self) -> bool:
@@ -194,6 +198,7 @@ class CallLog:
     #: Two writes overlapped, so no later state is known.
     order_lost: bool = False
     _open_writes: set[str] = field(default_factory=set)
+    _unsettled: set[str] = field(default_factory=set)
     _operations: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -282,6 +287,9 @@ class CallLog:
         call = self.calls[event["call_id"]]
         call.status = event["status"]
         call.result = event.get("result")
+        if call.settled:
+            call.settled_at = self.events
+            self._unsettled.discard(call.call_id)
         if call.settled and call.call_id in self._open_writes:
             self._open_writes.discard(call.call_id)
             call.applied = call.status == "succeeded" and not self.order_lost and self.history == "complete"
@@ -289,7 +297,8 @@ class CallLog:
 
     def _open(self, event: Mapping[str, Any]) -> Call:
         call = Call(event["call_id"], self.events, self._operations.get(event["op"], {}),
-                    dict(event["bindings"]), start_known=self.state_known)
+                    dict(event["bindings"]), start_known=self.state_known, quiet=not self._unsettled)
+        self._unsettled.add(call.call_id)
         if call.writes:
             self.order_lost = self.order_lost or bool(self._open_writes)
             self._open_writes.add(call.call_id)
@@ -343,6 +352,13 @@ class CallLog:
                 waiting = call.status == "running" and self.end is None
                 return incomplete("trace:awaiting-result" if waiting else "trace:unsettled-call", call)
         return {"complete": True, "reason_code": None, "about": None}
+
+
+def refuse_unsupported(model: Model) -> None:
+    if model.reference_populations:
+        raise TraceLogError([TraceIssue(
+            path="$.reference_populations", rule_id="trace:unsupported-section",
+            message="a call log cannot be checked against a model with reference populations")])
 
 
 def read_log(document: Any, model: Model, rules: list[dict[str, Any]], pre_path: str | None) -> CallLog:

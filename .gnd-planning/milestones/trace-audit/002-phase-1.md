@@ -134,3 +134,22 @@ Trace rules are not evaluated yet. A log for a model with trace rules is refused
 ## Refactoring review
 
 `parse_steps_file` and `digest_issues` were split out of the walk reader and serve both formats. `coverage_issues` uses the shared `named_fact_types`; its own walker was removed. `_run_transition_raw` and `run_call_log` build a similar inner report. They stay separate, because the schema 1 path is pinned byte for byte.
+
+## Amendment, December 23, 2026
+
+After the record, at dad6e4f7:
+
+- The integration branch is merged. The four `export-pyrel` failures are gone.
+- Contract r7 adds `TraceModel.declared_operations` and `type` on `pending` entries, for milestone 22. No reviewer has read this addition.
+- `usage_capture.py check --completed` exits 0 for all six finished turns. The duplicate and unreadable rows remain, so the token count may be incomplete.
+
+    $ uv run python -m pytest -q --tb=short tests/test_trace_tool_compatibility.py tests/test_trace_audit.py tests/test_trace_policy_baseline.py tests/test_disclosure_docs.py tests/test_documentation_tutorials.py tests/test_development_scaffold.py tests/test_rf6_query_policy.py tests/test_schema_sync.py tests/test_packaged_skills.py
+    821 passed, 1 deselected in 220.14s (0:03:40)
+    exit 0
+
+The front matter names the bytes of 89158706. Changed since then:
+
+    6c69d7e168f4fdbb621bbb75e97447a7410fbe0549fc97ea4b43a7ec3770680e  notes/trace-interface.md
+    ea51355d9b5c5c7eed2bf46f167741c75dca95f00581fee058ab38f08feb5d60  notes/phase-1-gate.md
+    c111a119b0ac1a2699906cf09672a026d3131e6b0a08cbfaa224d48ac90f1bb2  evidence/phase-1/dynamic-query-successor.json
+    fa1e961c4c733cfc9c9af8e6e02ca0b30d864f9dba9e5071f68cb7632b3126da  tests/test_trace_audit.py

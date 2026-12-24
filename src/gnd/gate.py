@@ -4,9 +4,8 @@
 runs the tool once and records what happened. Every answer except ``allow``
 means that the tool does not run.
 
-The gate holds no policy logic. The checker of milestone 21 judges; it is
-reached in one place, ``_Checker``. That checker is not part of this revision,
-so ``Gate.open`` refuses every session and nothing can run.
+The gate holds no policy logic. ``gnd.gate_checker`` asks the checker; this
+module turns its report into a decision and keeps the history.
 
 The decision table is in section 2 of the runtime-monitor plan.
 """
@@ -28,8 +27,9 @@ from typing import Any, Literal, NoReturn
 from weakref import WeakKeyDictionary
 
 from gnd import artifacts, input_policy
+from gnd.gate_checker import Checker, Operation, Rule, WorkLimit
 
-__all__ = ["CheckerUnavailable", "Decision", "Gate", "GateError", "GateSettings", "Outcome", "Permit", "ToolRefused"]
+__all__ = ["Decision", "Gate", "GateError", "GateSettings", "Outcome", "Permit", "ToolRefused"]
 
 
 class GateError(Exception):
@@ -40,52 +40,8 @@ class GateError(Exception):
         super().__init__(f"{cause}: {message}")
 
 
-class CheckerUnavailable(GateError):
-    """This revision of GND has no evaluator for trace rules."""
-
-
 class ToolRefused(Exception):
     """Raise this in a tool to say: nothing happened, and nothing will happen later."""
-
-
-# --- the one connection to the checker ------------------------------------------ #
-
-
-@dataclass(frozen=True, slots=True)
-class _Rule:
-    type: str | None
-    modality: str | None
-
-
-@dataclass(frozen=True, slots=True)
-class _Operation:
-    effects: bool
-    preconditions: bool
-
-
-class _Checker:
-    """Everything the gate needs from milestone 21. Not available in this revision."""
-
-    def __init__(self, policy: Any, population: Any) -> None:
-        raise CheckerUnavailable("checker-unavailable", "this revision of GND cannot judge trace rules")
-
-    def header(self) -> dict[str, str]:
-        """The fixed fields of a call log: ``model`` and the four digests."""
-        raise NotImplementedError
-
-    def roster(self) -> tuple[dict[str, _Rule], dict[str, _Operation]]:
-        """Every trace rule and every operation of the model, by ID."""
-        raise NotImplementedError
-
-    def fact_count(self) -> int:
-        raise NotImplementedError
-
-    def log_digest(self, events: list[dict[str, Any]]) -> str:
-        raise NotImplementedError
-
-    def judge(self, log: dict[str, Any], proposed: dict[str, Any] | None, max_work: int) -> dict[str, Any]:
-        """Report 18 for this log and the proposed call."""
-        raise NotImplementedError
 
 
 # --- settings and answers --------------------------------------------------------- #
@@ -414,8 +370,8 @@ def _broken(trace: Mapping[str, Any]) -> list[tuple[str, str]]:
     return found
 
 
-def _read(trace: Mapping[str, Any], walk: Mapping[str, Any], call: Mapping[str, Any], operation: _Operation,
-          rules: Mapping[str, _Rule], audit: Mapping[str, frozenset[str]]) -> _Reading:
+def _read(trace: Mapping[str, Any], walk: Mapping[str, Any], call: Mapping[str, Any], operation: Operation,
+          rules: Mapping[str, Rule], audit: Mapping[str, frozenset[str]]) -> _Reading:
     """Sort everything the report says about the proposed call.
 
     Raises ``_NotUnderstood`` or an ordinary lookup error when anything is
@@ -535,7 +491,7 @@ def _freeze(call: Any) -> bytes | None:
 class Gate:
     """One session. Open it with ``Gate.open``; several objects and processes may share a folder."""
 
-    def __init__(self, journal: _Journal, checker: _Checker, session: str, settings: GateSettings) -> None:
+    def __init__(self, journal: _Journal, checker: Checker, session: str, settings: GateSettings) -> None:
         self._journal, self._checker, self._session, self._settings = journal, checker, session, settings
         self._rules, self._operations = checker.roster()
         self._header = {"steps_schema": 2, **checker.header(), "session_id": session, "history": "complete"}
@@ -551,7 +507,7 @@ class Gate:
             raise GateError("session", "a session needs a name of 1 to 200 characters")
         if not _Journal.supported():
             raise GateError("platform", "the gate needs file locks, which this system does not have")
-        checker = _Checker(policy, population)
+        checker = Checker(policy, population)
         gate = cls(_Journal(Path(folder).absolute()), checker, session, settings)
         gate._refuse_settings()
         if checker.fact_count() > settings.max_facts:
@@ -562,7 +518,8 @@ class Gate:
             raise GateError(refusal.cause, refusal.detail) from None
         except Exception as error:
             raise GateError("check-failed", "the checker did not accept the empty session") from error
-        journal, first = gate._journal, {"format": 1, "log": gate._header, "settings": settings._document()}
+        journal, first = gate._journal, {"format": 1, "log": gate._header,
+                                        "facts": checker.facts_digest(), "settings": settings._document()}
         try:
             journal.prepare()
             journal.verify_names()
@@ -653,6 +610,8 @@ class Gate:
                         and refusal.cause != "trace:precondition-inputs-uncovered":
                     return no("block", "invalid-request", cause=refusal.cause, detail=refusal.detail)
                 failure, detail = refusal.cause, refusal.detail
+            except WorkLimit:
+                failure = "work-limit"
             except Exception as error:  # noqa: BLE001 - any failure of the check means: not judged
                 failure = "not-understood" if isinstance(error, (_NotUnderstood, LookupError, TypeError, ValueError)) \
                     else "checker-error"

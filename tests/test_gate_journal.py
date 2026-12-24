@@ -1,7 +1,7 @@
-"""Part 1a of the runtime gate: the mechanics, with a TEST DOUBLE of the checker.
+"""The mechanics of the runtime gate, with a TEST DOUBLE of the checker.
 
-Nothing here shows that the gate enforces a policy. That needs milestone 21's
-evaluator and ``test_runtime_monitor.py`` (part 1b).
+Nothing here shows that the gate enforces a policy. ``test_runtime_monitor.py``
+does that with the real checker.
 """
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ from gate_scenarios import SCENARIOS, Run
 from gnd import gate
 
 
-def test_without_a_checker_no_session_opens_and_nothing_runs(tmp_path):
-    with pytest.raises(gate.CheckerUnavailable):
+def test_without_a_loaded_policy_no_session_opens(tmp_path):
+    with pytest.raises(TypeError, match="load_trace_model"):
         gate.Gate.open(tmp_path / "S1", object(), object(), session="S1")
     assert list(tmp_path.iterdir()) == []
 

@@ -3,8 +3,8 @@
 It returns reports in the shape of contract r4 (``trace-interface-r4.md``),
 filled from a table that a test writes by hand: what each rule says about each
 call. It also keeps the simple bookkeeping of a call log, so that a malformed
-call or result is refused as the contract says. The rule and operation list of
-``roster`` has no public source in contract r4; part 1b replaces it.
+call or result is refused as the contract says. The real checker is used in
+``test_runtime_monitor.py``.
 
 ``gnd.gate`` cannot select this class. Tests patch it in with ``installed``.
 """
@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from unittest import mock
 
-from gnd import gate
+from gnd import gate, gate_checker
 
 
 def digest(value: Any) -> str:
@@ -72,12 +72,14 @@ class CheckerDouble:
     def header(self) -> dict[str, str]:
         return {"model": "double", "model_digest": digest(["model", self.policy.version]),
                 "operations_digest": digest(sorted(self.policy.operations)),
-                "trace_rules_digest": digest(sorted(self.policy.rules)),
-                "pre_digest": digest(["facts", self.facts.version])}
+                "trace_rules_digest": digest(sorted(self.policy.rules))}
+
+    def facts_digest(self) -> str:
+        return digest(["facts", self.facts.version])
 
     def roster(self):
-        return ({name: gate._Rule(*row) for name, row in self.policy.rules.items()},
-                {name: gate._Operation(bool(op.get("effects")), bool(op.get("preconditions")))
+        return ({name: gate_checker.Rule(*row) for name, row in self.policy.rules.items()},
+                {name: gate_checker.Operation(bool(op.get("effects")), bool(op.get("preconditions")))
                  for name, op in self.policy.operations.items()})
 
     def fact_count(self) -> int:
@@ -167,7 +169,7 @@ class CheckerDouble:
                 "pre_snapshot": {"verdicts": self._snapshot({}), "coverage": {}}, "pre_snapshot_verdicts": [],
                 "steps": steps, "computed_post": {}}},
             "trace": {"steps_schema": 2, "session_id": log["session_id"], "session": session, "history": "complete",
-                      **{key: value for key, value in head.items() if key not in ("model", "pre_digest")},
+                      **{key: value for key, value in head.items() if key != "model"},
                       "log_digest": self.log_digest(log["events"]), "calls": rows,
                       "state": {"complete": known, "reason_code": None, "about": None},
                       "findings": findings, "pending": pending, "not_applicable": not_applicable}}
@@ -207,7 +209,7 @@ def entry(kind, modality, verdict, obligation=None):
 @contextmanager
 def installed():
     """Use the double for the duration of a test."""
-    with mock.patch.object(gate, "_Checker", CheckerDouble):
+    with mock.patch.object(gate, "Checker", CheckerDouble):
         yield
 
 

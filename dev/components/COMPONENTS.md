@@ -1739,16 +1739,16 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### export.pyrel_emit
-- does: Emit a self-contained PyRel checker with embedded model text or route readable rule-program rendering [render_pyrel].
-- verbs: export PyRel, standalone Python, embed model, copy runtime, script dependencies, offline rendering, DuckDB config, connection option, temporal refusal, compile source, render_pyrel, render_pyrel_rules, render_pyrel_rules_report, not checked rule ids, guarded clause refusal, membership refusal, unattended source load
+- does: Validate a model with the normal loader, then emit a self-contained PyRel checker with embedded model text, or route readable rule-program rendering [render_pyrel].
+- verbs: export PyRel, standalone Python, embed model, copy runtime, script dependencies, offline rendering, DuckDB config, connection option, temporal refusal, compile source, render_pyrel, render_pyrel_rules, render_pyrel_rules_report, not checked rule ids, guarded clause refusal, membership refusal, validate before export, refuse invalid model, reference files beside the original, source_path
 - in: Model path and optional local database/connection configuration or rule target.
 - out: Python source string; callers own publication.
 - status: canonical
 - modules: src/gnd/export/emit.py
-- uses: export.include_roots, export.pyrel_rules, export.pyrel_runtime, infra.errors, model.loading, model.scalar_terms, model.validation
+- uses: export.include_roots, export.pyrel_rules, export.pyrel_runtime, infra.errors, model.loading, model.scalar_terms
 - used_by: cli.export_command, export.applications
-- tests: tests/test_pyrel_export.py, tests/test_pyrel_native_seam.py
-- notes: The checker runtime is embedded verbatim without importing the foreign runtime during export; render_pyrel_rules delegates to export.pyrel_rules. An include root is exported through its flat model (export.include_roots); other models keep the one-read path.
+- tests: tests/test_pyrel_export.py, tests/test_pyrel_export_validation.py, tests/test_pyrel_native_seam.py
+- notes: The checker runtime is embedded verbatim without importing the foreign runtime during export; render_pyrel_rules delegates to export.pyrel_rules. An include root is exported through its flat model (export.include_roots). Any other model is validated from the bytes that are embedded; one that declares reference populations is also loaded from its original path, so its files are checked.
 
 
 ### export.include_roots
@@ -1801,9 +1801,9 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - modules: src/gnd/export/applications.py
 - uses: export.pyrel_emit, export.pyrel_runtime, infra.bounded_json, infra.bounded_process, infra.errors, infra.safe_filesystem, model.loading
 - used_by: examples.book_recommendations, examples.expense_application
-- tests: tests/test_pyrel_application_driver.py, tests/test_pyrel_application_publication.py, tests/test_pyrel_proposal_check.py, tests/test_pyrel_interpreter_env.py, tests/test_pyrel_application_guards.py, tests/test_pyrel_native_seam.py
-- notes: Query and checker use separate temporary stages; the parent checks complete digest-bound reports and rereads sources before atomic publication. format_result also formats proposal, policy, witness and publication summaries in this module.
-- reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
+- tests: tests/test_pyrel_application_driver.py, tests/test_pyrel_application_publication.py, tests/test_pyrel_proposal_check.py, tests/test_pyrel_interpreter_env.py, tests/test_pyrel_application_guards.py, tests/test_pyrel_native_seam.py, tests/test_pyrel_export_validation.py
+- notes: Query and checker use separate temporary stages; the parent checks complete digest-bound reports and rereads sources before atomic publication. The PyRel program is rendered from a private copy, with reference files looked up beside the original model. format_result also formats proposal, policy, witness and publication summaries in this module.
+- reread: 2026-12-23, with the #489 change to where reference files are looked up; notes updated.
 
 
 ### export.souffle_lowering
@@ -1958,7 +1958,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model/_validation.py, src/gnd/model/_induction.py, src/gnd/model/_unattended.py, src/gnd/model/_guarded.py, src/gnd/model/_parsing.py
 - uses: check.universe, infra.errors, infra.exact_numbers, infra.graphs, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
-- used_by: check.decisions, check.needs_round_trip, check.question_rules, evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, infra.data_file, … +4 more (graph.md)
+- used_by: check.decisions, check.needs_round_trip, check.question_rules, evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, extract.service, infra.data_file, model.loading, … +3 more (graph.md)
 - tests: tests/test_model_validation.py, tests/test_model_v2.py, tests/test_induced_provenance.py, tests/test_derivation_rule.py, tests/test_go1_evolve_parse_once.py, tests/test_validation_hints.py, tests/test_structural_scope.py
 - checked: partial
 - notes: The parsing module's parse scope (GO1, #228) keys a parsed document by the sha256 of its bytes and the strict-JSON reader bit and shares it, uncopied, for one `gnd evolve` command; tests switch on its write check (`set_parse_scope_verify`) through an autouse fixture. The unattended module holds the MG5 rule family and the `--document` span walk, which also counts the spans it re-hashed (UG3). The induction module supplies registered provenance rules, sharing a provenance walker injected by validation to avoid a reverse import. The validation module also owns derivation graph and aggregate analyses exposed through gnd.model; these are potential separate homes, not separately assignable modules today.

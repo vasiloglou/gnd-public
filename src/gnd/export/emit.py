@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from importlib.resources import files
 from pathlib import Path
 
@@ -16,34 +17,57 @@ SCRIPT_HEADER = (
 )
 
 
-def render_pyrel(
-    model_path: Path, *, duckdb_path: str = ":memory:", connection: str | None = None
-) -> str:
-    """Render from one bounded input read; no checker or foreign-runtime import.
+def _refuse_invalid(data: bytes, source: Path) -> None:
+    """Refuse what ``gnd validate`` rejects, with its message (issue 489).
 
-    That holds for a model without includes. An include root is first
-    composed and flattened (``flatten_for_export``) and its flat model is
-    rendered, with two constants recording the flattening.
+    The bytes to be exported are validated, not a second read of them. Only a
+    model that declares reference populations is also loaded from ``source``,
+    because binding reads the files beside it; that load must see the same bytes.
+    """
+    from gnd.errors import ModelValidationError
+    from gnd.model import load_model, load_model_bytes
+
+    from .pyrel_runtime import ExportInputError
+    try:
+        model = load_model_bytes(data, source=source)
+        if not model.reference_populations:
+            return
+        bound = load_model(source)
+    except ModelValidationError as error:
+        raise ExportInputError(model_validation_message(error)) from error
+    except Exception as error:  # gnd validate refuses every loader failure with exit 3
+        raise ExportInputError(str(error)) from error
+    if bound._authored_sha256 != hashlib.sha256(data).hexdigest():
+        raise ExportInputError("the model changed while it was read")
+
+
+def render_pyrel(
+    model_path: Path, *, duckdb_path: str = ":memory:", connection: str | None = None,
+    source_path: Path | None = None,
+) -> str:
+    """Validate and render one bounded input read; no checker or foreign-runtime import.
+
+    A model ``gnd validate`` rejects raises ``ExportInputError``. An include
+    root is first composed and flattened (``flatten_for_export``), which
+    validates it, and its flat model is rendered with two constants recording
+    the flattening. ``source_path`` names the original of a private copy at
+    ``model_path``: declared reference files are looked up beside it.
     """
     text = _read_text(model_path)
     flat = flatten_for_export(model_path, text.encode("utf-8"))
     if flat is not None:
         text = flat.model_bytes.decode("utf-8")
     document = _parse_document(text)
-    from gnd.errors import ModelLoadError, ModelValidationError, ReferenceInputError
-    from gnd.model import load_model_bytes
+    from gnd.errors import ModelValidationError
     from gnd.model._includes import guard_document
-    from gnd.model._unattended import _unattended_source
 
     from .pyrel_runtime import ExportInputError, ProfileRefusal
     try:
         guard_document(document, "export.pyrel")
-        if flat is None and _unattended_source(document) is not None:
-            load_model_bytes(text.encode("utf-8"), source=model_path)
     except ModelValidationError as error:
         raise ExportInputError(model_validation_message(error)) from error
-    except (ModelLoadError, ReferenceInputError) as error:
-        raise ExportInputError(str(error)) from error
+    if flat is None:
+        _refuse_invalid(text.encode("utf-8"), Path(source_path or model_path))
     from gnd.model import iter_derivation_clauses
     from gnd.terms import guarded_clause_refusal, uses_temporal, where_uses_membership
 

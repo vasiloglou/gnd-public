@@ -12,6 +12,72 @@ tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
+## Unreleased: PyRel export validates the model first
+
+`gnd export pyrel` in its default mode now refuses every model that
+`gnd validate` rejects, with exit 3, the same message and no output file. It
+used to export such a model with exit 0. A misspelled or unknown key, for
+example, was ignored without a warning, at the top level or inside an
+operation. The `--rules duckdb` and `--rules lqp` modes already refused these
+models. Programs exported from valid models are byte-identical to before.
+
+**A flat model moved away from its reference files used to export and is now
+refused.** If the model declares `reference_populations`, keep those files
+beside it, at the relative paths it declares. The error names the missing file
+or folder. A reference file that changed since the model recorded its SHA-256
+is refused too.
+
+## Unreleased: stop a tool call that breaks a policy
+
+The new Python module `gnd.gate` asks GND before each tool call of an agent and
+runs the tool only on a clear yes. It is experimental. The guide
+[Stop a tool call that breaks a policy](how-to/gate-tool-calls.md) shows one
+blocked and one allowed call with a packaged example, `gated_agent`.
+
+**It does not cover a whole policy.** Of the 32 airline rules that GND can
+check, 6 fit the gate. `gnd check` judges the others only after the calls were
+made. Rules for the gate cannot count, add up amounts, or accept one of several
+reasons. The gate sees only the calls that your program sends through it, and it
+can block a correct call. It runs on macOS and Linux.
+
+Enforcing such rules while an agent runs is the subject of the
+[Soteria](https://arxiv.org/abs/2611.17880) paper by Mike He, Ankush Desai,
+Sharad Malik and Aarti Gupta. The airline policy and the recorded sessions we
+measured on are from [τ²-bench](https://github.com/sierra-research/tau2-bench)
+by Sierra Research.
+
+## Unreleased: audit the order of an agent's tool calls
+
+`gnd check` can now judge a log of tool calls. A model with `version: 7` may
+have `trace_rules` of three types: a call needs an earlier one, a call needs a
+later one, or a call's answer must match the current facts. The guide
+[Audit an agent's tool calls](how-to/audit-tool-calls.md) shows a clean, a
+broken and an undecidable session with a packaged example, `tool_audit`. In
+Python, use `api.transition` or `gnd.trace`.
+
+If a state rule reads a computed relation, list that relation under `covers`
+with its rows at the start. Otherwise the log is refused, or the exit code is 4
+although the agent did nothing wrong. Most other commands refuse a model with
+trace rules:
+[Rules over several steps](reference/trace-compatibility.md) lists each one.
+
+The idea of rules over an agent's tool calls is from the
+[Soteria](https://arxiv.org/abs/2611.17880) paper by Mike He, Ankush Desai,
+Sharad Malik and Aarti Gupta. The airline policy behind the example is from
+[τ²-bench](https://github.com/sierra-research/tau2-bench) by Sierra Research.
+
+## Unreleased: check an agent's tool calls against a policy
+
+A new guide shows how to check a recorded agent session against a written
+policy: [Check an agent's tool calls against a policy](how-to/check-tool-call-policies.md).
+It comes with a packaged example, `tool_policy`, and lists what GND cannot see
+in tool calls. The checker itself is unchanged.
+
+The approach and the airline rules come from the
+[Soteria](https://arxiv.org/abs/2611.17880) paper by Mike He, Ankush Desai,
+Sharad Malik and Aarti Gupta. The airline policy is from
+[τ²-bench](https://github.com/sierra-research/tau2-bench) by Sierra Research.
+
 ## 0.7.8 (tagged 2026-12-22, not published on PyPI)
 
 When you run `gnd extract --guidelines`, each Decimal role now shows how
@@ -93,7 +159,7 @@ supported derivations. The [approvals example](guides/data-and-transitions.md#ch
 shows how to check a specific constraint or an operation precondition
 at the step where it runs.
 
-A [batch example](../examples/prepared_derivations.py) shows how to query up to
+A [batch example](https://github.com/vasiloglou/gnd-public/blob/main/examples/prepared_derivations.py) shows how to query up to
 64 derived heads per call from one prepared model and population. The
 [Python API reference](reference/python-api.md#reusing-one-validated-pair-for-derivations)
 links the reproducible synthetic comparison at 6,200 and 620,000 asserted

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/trace-policy-coverage/notes/trace-policy-coverage-plan.md",
+    "sha256": "1800ba206acefaf619b9125a2599451ca83a86f54c4dd5cea9ef8fb574094f28",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md",
+    "sha256": "2ce616428be8b5ba1d0c4dbf66a0a3e4b4e1c1ac62e5478893316cceb522fb05",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/trace-policy-coverage/notes/close-delta-r1.md",
+    "sha256": "d1b43c7103910f3c3f143030f1d95d3913521bea438e2f5ad9a3e4e6e624e72b",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Close of milestone 19, trace-policy-coverage",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Judge whether C1, C2 and the documentation requirement in the plan are met by the results. No concerns is a valid answer.",
+      "Read the rules in short form. For a blocking concern about a rule, give a concrete legal history and the wrong verdict. Give most attention to the five repairs the delta lists as unread.",
+      "Check the public guide for false statements about GND, the printed formulas or the policy.",
+      "Out of scope: grammar changes, live agents, runtime blocking, Lean, Retail and Toolathlon replays, and defects already on origin/main."
+    ]
+  }
+}

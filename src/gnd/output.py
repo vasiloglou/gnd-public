@@ -14,6 +14,7 @@ from gnd import transition, verbalize
 from gnd.checker import CheckReport
 from gnd.checker import band as checker_band
 from gnd.model import Model, ValidationIssue, derivation_classifications
+from gnd.model._trace import rule_sentence, trace_rules_digest
 
 
 def _print_issues(issues: list[ValidationIssue]) -> None:
@@ -81,7 +82,7 @@ def _print_model_identity(model: Model) -> int:
     return 0
 
 
-def _print_trace(model: Model, model_path: str) -> None:
+def _print_trace(model: Model, model_path: str, trace_rules: Sequence[Any] = ()) -> None:
     """What a transition run WOULD evaluate. Reporting only (D6).
 
     It exists on `validate` and not on `check` because `check` returns a
@@ -93,6 +94,13 @@ def _print_trace(model: Model, model_path: str) -> None:
     print("TRACE")
     print(f"  model_digest      {transition.transition_model_identity(model)}")
     print(f"  operations_digest {transition.operations_digest(model.operations)}")
+    print(f"  trace_rules_digest {trace_rules_digest(list(trace_rules))}")
+
+    if trace_rules:
+        print("TRACE RULES")
+        for rule in trace_rules:
+            print(f"  [{rule['modality']}] {verbalize.path_segment(str(rule['id']))}: "
+                  f"{verbalize.line_text(rule_sentence(rule))}")
 
     print("COMPILED OBLIGATIONS")
     print("  Eligible standing subsets: snapshots check these only with --compiled-operations.")

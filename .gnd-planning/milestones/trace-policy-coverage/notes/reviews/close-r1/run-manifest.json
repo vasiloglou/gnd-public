@@ -1,0 +1,13 @@
+{
+ "run_sha256": "939bbc4f510d593e9ae35142657f73b94fd04254b5e19a65c53e90ed94b7f6ac",
+ "note": "The full run stays outside Git. This lists each seat.",
+ "quorum_met": true,
+ "seats": {
+  "claude": "success",
+  "codex": "success",
+  "qwen": "success",
+  "gemini": "nonzero",
+  "kimi": "nonzero",
+  "glm": "timeout"
+ }
+}

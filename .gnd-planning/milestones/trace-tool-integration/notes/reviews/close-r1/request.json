@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/trace-tool-integration/notes/trace-tool-integration-plan.md",
+    "sha256": "cf598444909ec491f94ff4748024e4cd072e78965bbe925849c7e8b3d3c37a50",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/trace-tool-integration/evidence/close/results-r1.md",
+    "sha256": "859a9eef5bbfd16bdb0ee174dfca95d5f02d0c9d0a2c743fec61b1e1b9cccbaf",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/trace-tool-integration/evidence/close/delta-r1.md",
+    "sha256": "fc45ac761b0c9f7598e1e1c114e65fd38005e75ae2e0d86e0f5fcd00688de9a4",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Trace tool compatibility close",
+    "criteria": [
+      "MVP first: distinguish blocking, hardening and completeness. A blocking concern shows that criterion C1, C2 or C3 is unmet or that a delivered statement is false. No concerns is a valid answer.",
+      "Check docs/reference/trace-compatibility.md, notes/tool-compatibility.md and tests/fixtures/trace-compatibility against the source. Cite a concrete false statement about a GND command, a refusal or an exit code.",
+      "Check that pending expectations are not presented as shipped behaviour, that each excluded consumer and gap has an owner, and that the upgrade and rollback steps can be followed.",
+      "Restrict concerns to this milestone. Repairing the gaps, choosing a trace rule format and running native engines are out of scope.",
+      "Return the required JSON Lines schema exactly; one head line with no concern_id field, then one object per concern. No prose outside JSON objects."
+    ]
+  }
+}

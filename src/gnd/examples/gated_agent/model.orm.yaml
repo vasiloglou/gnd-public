@@ -1,0 +1,71 @@
+# What an airline agent may do, and one rule about the order of its calls.
+# The quoted sentence is from tau2-bench (MIT), as copied in Soteria (Apache-2.0). See README.md.
+version: 7
+model_id: urn:gnd-example:gated-agent@1
+source: {kind: text-conversation, confidence: standard, mode: one-shot}
+object_types:
+  - {id: reservation, name: Reservation, kind: value, primitive: String}
+  - {id: itinerary, name: Itinerary, kind: value, primitive: String}
+  - {id: status, name: Status, kind: value, primitive: String}
+  - {id: flown, name: Flown, kind: value, primitive: Boolean}
+fact_types:
+  - id: reservation_has_itinerary
+    reading: "{Reservation} has {Itinerary}"
+    roles:
+      - {role_name: reservation, object_type: reservation}
+      - {role_name: itinerary, object_type: itinerary}
+  - id: reservation_has_status
+    reading: "{Reservation} has {Status}"
+    roles:
+      - {role_name: reservation, object_type: reservation}
+      - {role_name: status, object_type: status}
+constraints: []
+operations:
+  - id: check_flown
+    reading: "look up whether a flight of {Reservation} has been flown"
+    parameters: [{name: reservation, object_type: reservation}]
+    results:
+      - {name: itinerary, object_type: itinerary}
+      - {name: flown, object_type: flown}
+    effects: []
+    frame: {modality: alethic}
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "If any portion of the flight has already been flown, the agent cannot help"}
+  - id: change_flights
+    reading: "change the flights of {Reservation} to {Itinerary}"
+    parameters:
+      - {name: reservation, object_type: reservation}
+      - {name: itinerary, object_type: itinerary}
+    effects:
+      - {retract: {fact_type: reservation_has_itinerary, bind: {reservation: $reservation}}}
+      - {assert: {fact_type: reservation_has_itinerary, bind: {reservation: $reservation, itinerary: $itinerary}}}
+    frame: {modality: alethic}
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "If any portion of the flight has already been flown, the agent cannot help"}
+  - id: cancel_reservation
+    reading: "cancel {Reservation}"
+    parameters: [{name: reservation, object_type: reservation}]
+    effects:
+      - {retract: {fact_type: reservation_has_status, bind: {reservation: $reservation, status: booked}}}
+      - {assert: {fact_type: reservation_has_status, bind: {reservation: $reservation, status: cancelled}}}
+    frame: {modality: alethic}
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "If any portion of the flight has already been flown, the agent cannot help"}
+trace_rules:
+  - id: check_before_cancelling
+    type: requires-earlier
+    when: {op: cancel_reservation}
+    earlier:
+      op: check_flown
+      match: {reservation: $reservation}
+      result: {flown: false}
+      current:
+        - {fact_type: reservation_has_itinerary, bind: {reservation: $reservation, itinerary: $result.itinerary}}
+    invalidated_by: []
+    modality: alethic
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "If any portion of the flight has already been flown, the agent cannot help"}

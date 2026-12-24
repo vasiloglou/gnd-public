@@ -21,6 +21,21 @@ gnd export pyrel release-governance/policy/model.orm.json --out release-policy.p
 The export embeds the model and translation runtime. It imports no GND module at
 execution time. Open `release-policy.py` to inspect its PEP 723 dependency header
 and its supported constraint translation. Export alone requires no PyRel runtime.
+
+The export first validates the model as `gnd validate` does. A model that
+`gnd validate` rejects exits 3 with the same message, and no program is written.
+If the model declares `reference_populations`, keep those files beside it, at
+the paths it declares. A flat model moved away from its reference files used to
+export and is now refused; the error names the missing file or folder.
+
+| Exit | `gnd export pyrel MODEL --out PROGRAM` |
+|---|---|
+| 0 | the program was written |
+| 3 | `gnd validate` rejects the model, or this export does not support it |
+| 66 | the model file is missing |
+| 11 | the output path already exists |
+| 70 | the output could not be written, or an internal fault |
+
 The following two commands need the isolated **PyRel 1.30.1** interpreter:
 
 <!-- gnd-run expect=0 lane=pyrel -->

@@ -1,0 +1,18 @@
+{
+ "steps_schema": 2,
+ "model": "model.orm.yaml",
+ "session_id": "S3",
+ "model_digest": "sha256:7cb1acd0008b67345be9b869c169db008a8f02ecddf0a3998e17902732220856",
+ "operations_digest": "sha256:302ad60748c5685f5f4476dcf28a6804f3c406b716f9ae5507d46ad7647ae72c",
+ "trace_rules_digest": "sha256:35c84bf3c7d1cdf658f2e2d6da17845c537b4e88fb9a452bf7de61e90e7acfd7",
+ "history": "complete",
+ "events": [
+  {"event": "call", "call_id": "c1", "op": "check_flown", "bindings": {"reservation": "R1"}},
+  {"event": "outcome", "call_id": "c1", "status": "succeeded", "result": {"flight": "F100 06-01"}},
+  {"event": "call", "call_id": "c2", "op": "cancel", "bindings": {"reservation": "R1"}},
+  {"event": "outcome", "call_id": "c2", "status": "succeeded"},
+  {"event": "call", "call_id": "c3", "op": "look_up", "bindings": {"reservation": "R1"}},
+  {"event": "outcome", "call_id": "c3", "status": "succeeded", "result": {"status": "cancelled"}},
+  {"event": "end", "session": "completed"}
+ ]
+}

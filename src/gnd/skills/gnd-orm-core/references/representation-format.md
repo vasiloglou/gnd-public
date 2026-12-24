@@ -609,6 +609,8 @@ from the coverage-omission rule for mandatory constraints. An `exists`
 consequent first passes when there are zero antecedent bindings. Otherwise,
 every exists relation must be listed in the source population's `covers`; an
 omitted relation makes the result `unchecked`, never an assumed empty relation.
+This includes a `semiderived` relation. To read its calculated rows without
+claiming any, put the `exists` in an [`any_of`](#disjunctive-consequents).
 Each antecedent binding must have one joint assignment satisfying every exists
 atom and every `where` comparison. Disconnected exists components are
 conjunctions evaluated under the named work ceiling, not refused as
@@ -2103,6 +2105,33 @@ The rooted consumers listed for v5 also authenticate the v6 tree. The same close
 A v6 include root writes `gnd-flattening/2`. The flat model keeps version 6. The record binds the raw root hash, the flat model hash and every authenticated edge in breadth-first order. Each edge gives its local `id`, ordered `id_path`, file-local `declared_path`, root-relative `path`, raw `sha256` and `source_mode`. Each origin gives the declaring `id_path`, `owner_sha256` and `source_mode` alongside its original and composed addresses. The root has an empty id path. A missing source mode is null. A version-5 root still writes the original record.
 
 Saved v6 evolution snapshots carry the full id path, root-relative path, digest and authenticated content. Historical reads require the exact complete closure. Publication still authenticates the live candidate. Consolidation retains descendant file bytes and their relative paths when packaging the result.
+
+## Trace rules and results (version 7)
+
+Version 7 adds rules over several calls. It has no `includes` and no `reference_populations`. Only `gnd validate`, `gnd check` and `gnd.trace` read it. Every other command refuses it with `trace:unsupported-reader`, so use version 7 only when the user needs a trace rule, and say which commands stop working.
+
+An operation may declare what its tool returns, and may have no effects:
+
+```yaml
+- id: check_flown
+  parameters: [{name: reservation, object_type: reservation}]
+  results:
+    - {name: flight, object_type: flight}
+    - {name: flown, object_type: flown}      # `nullable: true` allows null, `many: true` makes a list
+  effects: []
+```
+
+`trace_rules` is a top-level list. Each rule has `id`, `type`, `when: {op: ...}`, `modality`, `source`, `status` and `provenance`, like other rules.
+
+| `type` | Its own keys | Meaning |
+|---|---|---|
+| `requires-earlier` | `earlier` (`op`, `match`, optional `result` and `current`), `invalidated_by` | The call needs this earlier call about the same thing |
+| `requires-later` | `later` (`op`, `match`, optional `result`), `released_by` | A call that succeeds needs this later call |
+| `result-matches-state` | `current` | What the call returned must agree with the facts before it |
+
+In `match` and `result` a value is a literal or `$parameter` of the call under `when`. `$result.field` is allowed only under `current`. There it names a field of the earlier call, or of the call itself in `result-matches-state`. `invalidated_by` and `released_by` are required and may be `[]`. Ask the user which calls end the evidence; an empty list that should not be empty gives a wrong pass. Trace rules cannot count, add, measure time or accept alternatives.
+
+The rules are judged over a call log (`steps_schema: 2`) with `gnd check MODEL --pre POP --steps LOG`. `gnd validate MODEL --trace` prints the digests that the log needs and every rule as a sentence.
 
 ## Relational mapping (Rmap)
 

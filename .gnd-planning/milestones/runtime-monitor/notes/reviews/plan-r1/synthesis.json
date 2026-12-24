@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "run_sha256": "23d6abb2d3ecce74e9490bda9c7f3d67c799b0c67ecf06d3e8f86427fac67e01",
+  "summary": "Three valid reviews: Claude and Qwen ask for a revision, Codex approves without findings. Fourteen concerns, thirteen distinct. Gemini, Kimi and GLM gave no usable response.",
+  "agreed_concerns": [
+    {
+      "group_id": "G1",
+      "severity": "high",
+      "title": "C2 cannot be met without the download",
+      "summary": "C2 requires recorded runs whose arguments are in a file that the plan does not download without the owner's yes.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "c2-needs-the-unapproved-download"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "c2-recorded-runs-no-fallback"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "state-half-failure-kinds-unlisted"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "no-source-for-rule-roster-and-effects"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "reopen-ignores-population-and-settings"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "recover-on-a-live-call"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "staging-leftovers-refuse-reopen"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "deontic-unchecked-or-pending"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "denials-not-replayable-from-record"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "dispatch-after-finish-ordering"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "earlier-violation-deontic-scope"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "unknown-state-bullet-vs-row5"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "journal-create-primitive-unpicked"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "criteria-test-file-attribution"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Read every mandatory entry of the state walk",
+      "action": "Let every mandatory entry of the call's step decide, whatever its kind.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "state-half-failure-kinds-unlisted"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "state-half-failure-kinds-unlisted",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Get a public list of rules and operations",
+      "action": "Request it from milestone 21 and hold part 1b until it exists.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "no-source-for-rule-roster-and-effects"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "no-source-for-rule-roster-and-effects",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "Make permits stale at the end of a session",
+      "action": "State that every journal entry changes the history.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "dispatch-after-finish-ordering"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "dispatch-after-finish-ordering",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "title": "Give C2 a fallback",
+      "action": "Written cases only unless the download is approved.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "c2-needs-the-unapproved-download"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "c2-recorded-runs-no-fallback"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "c2-needs-the-unapproved-download",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "c2-recorded-runs-no-fallback",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ]
+}

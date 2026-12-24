@@ -1,0 +1,17 @@
+{
+ "schema_version": 1,
+ "reason": "trace-audit phase 1",
+ "predecessor": ".gnd-planning/maintenance/2026-12-15-integrated-ci/definition-successors.json",
+ "predecessor_sha256": "f9447d858693579f18d0f20604cdf5cb060fbdf48c32b004b8aedc9d3d61d18c",
+ "successors": [
+  {
+   "kind": "RF6b",
+   "module": "gnd.model",
+   "name": "_rule_temporal_language",
+   "home": "gnd.model._validation",
+   "before": "5a7b92761baea299a4024d72d836b0fad5176517d7a676cf8d59ade7de08d86d",
+   "after": "c3d74bddf7d1d10a265c25f6fb13c7c54c7760167f23cc6a60db3efda606dea8",
+   "reason": "Version 7 admits the same temporal syntax as versions 3 through 6."
+  }
+ ]
+}

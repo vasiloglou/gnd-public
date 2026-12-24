@@ -118,7 +118,9 @@ def _clone(value):
 
 
 def include_reason(error) -> str | None:
-    return next((i.rule_id for i in error.issues if i.rule_id.startswith('include:')), None)
+    """The rule ID a reader repeats when its own refusal has room for one reason code."""
+    return next((i.rule_id for i in error.issues
+                 if i.rule_id.startswith('include:') or i.rule_id == 'trace:unsupported-reader'), None)
 
 def _ids(document):
     """One shared id-bearing-kind walk, including anonymous constraint origins."""
@@ -364,6 +366,10 @@ def refuse_unsupported(route: str) -> NoReturn:
 
 
 def guard_document(document, route):
+    """Refuse a parsed model whose includes or trace rules this route would drop."""
+    from gnd.model._trace import refuse_trace_document
+
+    refuse_trace_document(document)
     if declares_includes(document):
         refuse_unsupported(route)
 

@@ -1,0 +1,1443 @@
+{
+ "lookup-then-cancel": {
+  "exit": 0,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 2
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "empty-log": {
+  "exit": 0,
+  "session": "open",
+  "calls": [],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "recorded-values": {
+  "exit": 0,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "none",
+    "step": 2
+   },
+   {
+    "call_id": "c3",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "none",
+    "step": 3
+   },
+   {
+    "call_id": "c4",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "none",
+    "step": 4
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": [],
+  "recorded": {
+   "c1": {},
+   "c2": {
+    "flown": false
+   },
+   "c3": {
+    "note": null
+   },
+   "c4": {
+    "flown_flights": []
+   }
+  }
+ },
+ "equal-calls": {
+  "exit": 0,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "none",
+    "step": 2
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "failed-write-changes-nothing": {
+  "exit": 0,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "failed",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 2
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "failed-call-is-still-judged": {
+  "exit": 1,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "failed",
+    "start_state": "known",
+    "effects": "none",
+    "step": 2
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": [
+   [
+    2,
+    "only_booked"
+   ]
+  ]
+ },
+ "lookup-times-out": {
+  "exit": 0,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "unknown",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "none",
+    "step": 2
+   },
+   {
+    "call_id": "c3",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 3
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "write-times-out-and-succeeded": {
+  "exit": 1,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "unknown",
+    "effects": "none",
+    "step": null
+   },
+   {
+    "call_id": "c3",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 2
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": [
+   [
+    2,
+    "only_booked"
+   ]
+  ]
+ },
+ "write-times-out-and-failed": {
+  "exit": 0,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "failed",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "unknown",
+    "effects": "none",
+    "step": null
+   },
+   {
+    "call_id": "c3",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 2
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "judged-call-during-timeout": {
+  "exit": 4,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "failed",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "unknown",
+    "effects": "none",
+    "step": null
+   },
+   {
+    "call_id": "c3",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "none",
+    "step": 2
+   }
+  ],
+  "state": {
+   "complete": false,
+   "reason_code": "trace:unsettled-call",
+   "about": "c2"
+  },
+  "failed_preconditions": []
+ },
+ "two-writes-overlap": {
+  "exit": 4,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "not-applied",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "unknown",
+    "effects": "not-applied",
+    "step": null
+   },
+   {
+    "call_id": "c3",
+    "status": "succeeded",
+    "start_state": "unknown",
+    "effects": "none",
+    "step": null
+   }
+  ],
+  "state": {
+   "complete": false,
+   "reason_code": "trace:overlapping-calls",
+   "about": "c2"
+  },
+  "failed_preconditions": []
+ },
+ "two-writes-overlap-one-failed": {
+  "exit": 4,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "failed",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "unknown",
+    "effects": "not-applied",
+    "step": null
+   }
+  ],
+  "state": {
+   "complete": false,
+   "reason_code": "trace:overlapping-calls",
+   "about": "c2"
+  },
+  "failed_preconditions": []
+ },
+ "write-sent-after-unknown-write": {
+  "exit": 4,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "unknown",
+    "start_state": "known",
+    "effects": "unknown",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "unknown",
+    "effects": "not-applied",
+    "step": null
+   }
+  ],
+  "state": {
+   "complete": false,
+   "reason_code": "trace:overlapping-calls",
+   "about": "c2"
+  },
+  "failed_preconditions": []
+ },
+ "lookup-overlaps-write": {
+  "exit": 0,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 2
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "unsettled-write-at-end": {
+  "exit": 4,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "unknown",
+    "start_state": "known",
+    "effects": "unknown",
+    "step": 1
+   }
+  ],
+  "state": {
+   "complete": false,
+   "reason_code": "trace:unsettled-call",
+   "about": "c1"
+  },
+  "failed_preconditions": []
+ },
+ "running-write": {
+  "exit": 4,
+  "session": "open",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "running",
+    "start_state": "known",
+    "effects": "unknown",
+    "step": 1
+   }
+  ],
+  "state": {
+   "complete": false,
+   "reason_code": "trace:awaiting-result",
+   "about": "c1"
+  },
+  "failed_preconditions": []
+ },
+ "running-lookup": {
+  "exit": 0,
+  "session": "open",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "running",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "running-write-at-end": {
+  "exit": 4,
+  "session": "aborted",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "running",
+    "start_state": "known",
+    "effects": "unknown",
+    "step": 1
+   }
+  ],
+  "state": {
+   "complete": false,
+   "reason_code": "trace:unsettled-call",
+   "about": "c1"
+  },
+  "failed_preconditions": []
+ },
+ "budget-exhausted": {
+  "exit": 0,
+  "session": "budget-exhausted",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 1
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "settled-after-end": {
+  "exit": 0,
+  "session": "aborted",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 1
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "end-repeated": {
+  "exit": 0,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "proposed-is-judged": {
+  "exit": 1,
+  "session": "open",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "proposed",
+    "start_state": "known",
+    "effects": "assumed",
+    "step": 2
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": [
+   [
+    2,
+    "only_booked"
+   ]
+  ]
+ },
+ "proposed-after-settlement": {
+  "exit": 4,
+  "session": "open",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "failed",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "unknown",
+    "effects": "none",
+    "step": null
+   },
+   {
+    "call_id": "c3",
+    "status": "proposed",
+    "start_state": "known",
+    "effects": "assumed",
+    "step": 2
+   }
+  ],
+  "state": {
+   "complete": false,
+   "reason_code": "trace:unsettled-call",
+   "about": "c2"
+  },
+  "failed_preconditions": []
+ },
+ "proposed-while-write-runs": {
+  "exit": 4,
+  "session": "open",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "running",
+    "start_state": "known",
+    "effects": "unknown",
+    "step": 1
+   },
+   {
+    "call_id": "c2",
+    "status": "proposed",
+    "start_state": "unknown",
+    "effects": "assumed",
+    "step": null
+   }
+  ],
+  "state": {
+   "complete": false,
+   "reason_code": "trace:awaiting-result",
+   "about": "c1"
+  },
+  "failed_preconditions": []
+ },
+ "partial-history": {
+  "exit": 4,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "unknown",
+    "effects": "not-applied",
+    "step": null
+   },
+   {
+    "call_id": "c2",
+    "status": "succeeded",
+    "start_state": "unknown",
+    "effects": "none",
+    "step": null
+   }
+  ],
+  "state": {
+   "complete": false,
+   "reason_code": "trace:partial-history",
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "post-matches": {
+  "exit": 0,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 1
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "post-differs": {
+  "exit": 1,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "applied",
+    "step": 1
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "shape-no-call-id": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:steps-shape",
+    "path": "$.events[1]",
+    "call_id": null
+   }
+  ]
+ },
+ "shape-bad-status": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:steps-shape",
+    "path": "$.events[2].status",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "shape-extra-key": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:steps-shape",
+    "path": "$.events[2]",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "shape-bad-end": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:steps-shape",
+    "path": "$.events[3].session",
+    "call_id": null
+   }
+  ]
+ },
+ "shape-nested-argument": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:steps-shape",
+    "path": "$.events[1].bindings.reservation",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "shape-unknown-event": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:steps-shape",
+    "path": "$.events[1].event",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "shape-no-history": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:steps-shape",
+    "path": "$",
+    "call_id": null
+   }
+  ]
+ },
+ "shape-bad-history": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:steps-shape",
+    "path": "$.history",
+    "call_id": null
+   }
+  ]
+ },
+ "shape-unknown-key": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:steps-shape",
+    "path": "$",
+    "call_id": null
+   }
+  ]
+ },
+ "digest-model": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:model-digest-mismatch",
+    "path": "$.model_digest",
+    "call_id": null
+   }
+  ]
+ },
+ "digest-operations": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:operations-digest-mismatch",
+    "path": "$.operations_digest",
+    "call_id": null
+   }
+  ]
+ },
+ "digest-trace-rules": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:trace-rules-digest-mismatch",
+    "path": "$.trace_rules_digest",
+    "call_id": null
+   }
+  ]
+ },
+ "digest-pre": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:pre-digest-mismatch",
+    "path": "$.pre_digest",
+    "call_id": null
+   }
+  ]
+ },
+ "duplicate-call-id": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:duplicate-call-id",
+    "path": "$.events[3].call_id",
+    "call_id": "c1"
+   },
+   {
+    "rule_id": "trace:outcome-conflict",
+    "path": "$.events[4].status",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "outcome-without-call": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:unknown-call-id",
+    "path": "$.events[2].call_id",
+    "call_id": "c2"
+   }
+  ]
+ },
+ "outcome-twice": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:outcome-conflict",
+    "path": "$.events[3].status",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "unknown-twice": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:outcome-conflict",
+    "path": "$.events[3].status",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "end-differs": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:end-conflict",
+    "path": "$.events[2].session",
+    "call_id": null
+   }
+  ]
+ },
+ "call-after-end": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:end-conflict",
+    "path": "$.events[2]",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "result-on-failed-call": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:inconsistent-status",
+    "path": "$.events[2].result",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "result-on-unknown-call": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:inconsistent-status",
+    "path": "$.events[2].result",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "unknown-operation": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:unknown-operation",
+    "path": "$.events[1].op",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "argument-missing": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:bindings-mismatch",
+    "path": "$.events[1].bindings",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "argument-type": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:binding-type",
+    "path": "$.events[1].bindings.reservation",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "result-unknown-field": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:unknown-result-field",
+    "path": "$.events[2].result.gate",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "result-wrong-type": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:result-type",
+    "path": "$.events[2].result.flown",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "result-number-for-text": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:result-type",
+    "path": "$.events[2].result.flight",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "result-fraction-for-integer": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:result-type",
+    "path": "$.events[2].result.seats",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "result-null": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:result-null",
+    "path": "$.events[2].result.flown",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "result-null-list": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:result-null",
+    "path": "$.events[2].result.flown_flights",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "result-value-for-list": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:result-type",
+    "path": "$.events[2].result.flown_flights",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "result-null-in-list": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:result-type",
+    "path": "$.events[2].result.flown_flights",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "result-list-for-value": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:result-type",
+    "path": "$.events[2].result.flight",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "result-of-operation-without-results": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:unknown-result-field",
+    "path": "$.events[2].result.ok",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "effects-not-covered": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:frame-coverage",
+    "path": "$.pre.covers",
+    "call_id": null
+   }
+  ]
+ },
+ "precondition-not-covered": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:precondition-inputs-uncovered",
+    "path": "$.pre.covers",
+    "call_id": null
+   }
+  ]
+ },
+ "precondition-not-covered-and-unused": {
+  "exit": 2,
+  "session": "completed",
+  "calls": [
+   {
+    "call_id": "c1",
+    "status": "succeeded",
+    "start_state": "known",
+    "effects": "none",
+    "step": 1
+   }
+  ],
+  "state": {
+   "complete": true,
+   "reason_code": null,
+   "about": null
+  },
+  "failed_preconditions": []
+ },
+ "post-with-unsettled-call": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:post-not-comparable",
+    "path": "$.post",
+    "call_id": null
+   }
+  ]
+ },
+ "post-with-overlap": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:post-not-comparable",
+    "path": "$.post",
+    "call_id": null
+   }
+  ]
+ },
+ "post-with-proposed": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:post-not-comparable",
+    "path": "$.post",
+    "call_id": null
+   }
+  ]
+ },
+ "post-with-partial-history": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:post-not-comparable",
+    "path": "$.post",
+    "call_id": null
+   }
+  ]
+ },
+ "proposed-id-in-use": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:duplicate-call-id",
+    "path": "$.proposed.call_id",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "proposed-after-end": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:end-conflict",
+    "path": "$.proposed",
+    "call_id": "c2"
+   }
+  ]
+ },
+ "proposed-argument-type": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:binding-type",
+    "path": "$.proposed.bindings.reservation",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "proposed-shape": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:steps-shape",
+    "path": "$.proposed",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "order-shape-before-digest": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:steps-shape",
+    "path": "$.events[2].status",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "order-digest-before-events": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:model-digest-mismatch",
+    "path": "$.model_digest",
+    "call_id": null
+   }
+  ]
+ },
+ "order-events-before-arguments": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:unknown-call-id",
+    "path": "$.events[2].call_id",
+    "call_id": "c2"
+   }
+  ]
+ },
+ "order-arguments-before-results": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:unknown-operation",
+    "path": "$.events[3].op",
+    "call_id": "c2"
+   }
+  ]
+ },
+ "order-results-before-coverage": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "trace:unknown-result-field",
+    "path": "$.events[2].result.gate",
+    "call_id": "c1"
+   }
+  ]
+ },
+ "group-reports-every-issue": {
+  "exit": 3,
+  "issues": [
+   {
+    "rule_id": "transition:unknown-operation",
+    "path": "$.events[1].op",
+    "call_id": "c1"
+   },
+   {
+    "rule_id": "transition:bindings-mismatch",
+    "path": "$.events[2].bindings",
+    "call_id": "c2"
+   },
+   {
+    "rule_id": "transition:binding-type",
+    "path": "$.events[3].bindings.reservation",
+    "call_id": "c3"
+   }
+  ]
+ },
+ "model:legal-clean-check": {
+  "exit": 0
+ },
+ "model:legal-true-read": {
+  "exit": 0
+ },
+ "model:legal-read-back": {
+  "exit": 0
+ },
+ "model:unknown-trigger": {
+  "exit": 3,
+  "rule_id": "trace:unknown-operation",
+  "path": "$.trace_rules[id=clean_check].when.op"
+ },
+ "model:unknown-earlier-operation": {
+  "exit": 3,
+  "rule_id": "trace:unknown-operation",
+  "path": "$.trace_rules[id=clean_check].earlier.op"
+ },
+ "model:unknown-invalidator": {
+  "exit": 3,
+  "rule_id": "trace:unknown-operation",
+  "path": "$.trace_rules[id=clean_check].invalidated_by[0].op"
+ },
+ "model:unknown-releaser": {
+  "exit": 3,
+  "rule_id": "trace:unknown-operation",
+  "path": "$.trace_rules[id=read_back].released_by[0].op"
+ },
+ "model:unknown-match-key": {
+  "exit": 3,
+  "rule_id": "trace:unknown-parameter",
+  "path": "$.trace_rules[id=clean_check].invalidated_by[0].match.booking"
+ },
+ "model:unknown-trigger-parameter": {
+  "exit": 3,
+  "rule_id": "trace:unknown-parameter",
+  "path": "$.trace_rules[id=clean_check].earlier.match.reservation"
+ },
+ "model:unknown-when-key": {
+  "exit": 3,
+  "rule_id": "trace:unknown-parameter",
+  "path": "$.trace_rules[id=clean_check].when.match.booking"
+ },
+ "model:unknown-parameter-in-result": {
+  "exit": 3,
+  "rule_id": "trace:unknown-parameter",
+  "path": "$.trace_rules[id=read_back].later.result.flight"
+ },
+ "model:unknown-parameter-in-state": {
+  "exit": 3,
+  "rule_id": "trace:unknown-parameter",
+  "path": "$.trace_rules[id=true_read].current[0].bind.reservation"
+ },
+ "model:unknown-result-key": {
+  "exit": 3,
+  "rule_id": "trace:unknown-field",
+  "path": "$.trace_rules[id=clean_check].earlier.result.gate"
+ },
+ "model:unknown-result-in-state": {
+  "exit": 3,
+  "rule_id": "trace:unknown-field",
+  "path": "$.trace_rules[id=clean_check].earlier.current[0].bind.flight"
+ },
+ "model:literal-type-in-match": {
+  "exit": 3,
+  "rule_id": "trace:value-type",
+  "path": "$.trace_rules[id=clean_check].earlier.match.reservation"
+ },
+ "model:literal-type-in-result": {
+  "exit": 3,
+  "rule_id": "trace:value-type",
+  "path": "$.trace_rules[id=clean_check].earlier.result.flown"
+ },
+ "model:literal-type-in-state": {
+  "exit": 3,
+  "rule_id": "trace:value-type",
+  "path": "$.trace_rules[id=clean_check].earlier.current[0].bind.flight"
+ },
+ "model:parameter-type": {
+  "exit": 3,
+  "rule_id": "trace:value-type",
+  "path": "$.trace_rules[id=read_back].later.result.flown"
+ },
+ "model:field-type-in-state": {
+  "exit": 3,
+  "rule_id": "trace:value-type",
+  "path": "$.trace_rules[id=clean_check].earlier.current[0].bind.flight"
+ },
+ "model:empty-on-single-field": {
+  "exit": 3,
+  "rule_id": "trace:value-type",
+  "path": "$.trace_rules[id=clean_check].earlier.result.flown"
+ },
+ "model:value-on-list-field": {
+  "exit": 3,
+  "rule_id": "trace:value-type",
+  "path": "$.trace_rules[id=clean_check].earlier.result.flown_flights"
+ },
+ "model:list-field-in-state": {
+  "exit": 3,
+  "rule_id": "trace:value-type",
+  "path": "$.trace_rules[id=clean_check].earlier.current[0].bind.flight"
+ },
+ "model:legal-empty": {
+  "exit": 0
+ },
+ "model:legal-integer-literal": {
+  "exit": 0
+ },
+ "model:fraction-literal-for-integer": {
+  "exit": 3,
+  "rule_id": "trace:value-type",
+  "path": "$.trace_rules[id=clean_check].earlier.result.seats"
+ },
+ "model:parameter-in-when": {
+  "exit": 3,
+  "rule_id": "trace:value-place",
+  "path": "$.trace_rules[id=clean_check].when.match.reservation"
+ },
+ "model:result-in-match": {
+  "exit": 3,
+  "rule_id": "trace:value-place",
+  "path": "$.trace_rules[id=clean_check].earlier.match.reservation"
+ },
+ "model:result-in-result": {
+  "exit": 3,
+  "rule_id": "trace:value-place",
+  "path": "$.trace_rules[id=clean_check].earlier.result.flown"
+ },
+ "model:unknown-fact": {
+  "exit": 3,
+  "rule_id": "trace:unknown-fact",
+  "path": "$.trace_rules[id=clean_check].earlier.current[0].fact_type"
+ },
+ "model:unknown-role": {
+  "exit": 3,
+  "rule_id": "trace:unknown-fact",
+  "path": "$.trace_rules[id=clean_check].earlier.current[0].bind.booking"
+ },
+ "model:rule-id-in-use": {
+  "exit": 3,
+  "rule_id": "semantic:id-unique",
+  "path": "$.trace_rules[id=one_reservation_has_flight]"
+ },
+ "model:proposed-explicit-rule": {
+  "exit": 3,
+  "rule_id": "semantic:status-source",
+  "path": "$.trace_rules[id=clean_check]"
+ },
+ "model:shape-no-invalidated-by": {
+  "exit": 3,
+  "rule_id": "schema:",
+  "path": null
+ },
+ "model:shape-no-released-by": {
+  "exit": 3,
+  "rule_id": "schema:",
+  "path": null
+ },
+ "model:shape-no-modality": {
+  "exit": 3,
+  "rule_id": "schema:",
+  "path": null
+ },
+ "model:shape-no-provenance": {
+  "exit": 3,
+  "rule_id": "schema:",
+  "path": null
+ },
+ "model:shape-empty-match": {
+  "exit": 3,
+  "rule_id": "schema:",
+  "path": null
+ },
+ "model:shape-empty-current": {
+  "exit": 3,
+  "rule_id": "schema:",
+  "path": null
+ },
+ "model:shape-unknown-type": {
+  "exit": 3,
+  "rule_id": "schema:",
+  "path": null
+ },
+ "model:shape-null-literal": {
+  "exit": 3,
+  "rule_id": "schema:",
+  "path": null
+ },
+ "model:shape-unknown-key": {
+  "exit": 3,
+  "rule_id": "schema:",
+  "path": null
+ },
+ "model:shape-later-with-current": {
+  "exit": 3,
+  "rule_id": "schema:",
+  "path": null
+ }
+}

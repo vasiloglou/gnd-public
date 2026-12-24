@@ -480,7 +480,7 @@ def _parse_document_bytes(
 
 
 def _normalize_exact_population(doc, model):
-    from gnd.exact_numbers import KINDS, parse
+    from gnd.exact_numbers import KINDS, normalized
     from gnd.model_index import ModelIndex
 
     if not any(obj.get("primitive") in KINDS for obj in model.object_types):
@@ -489,13 +489,7 @@ def _normalize_exact_population(doc, model):
     roles = index.role_object_types()
 
     def cell(value, object_id):
-        primitive = index.primitive(object_id, variant="strict")
-        if primitive in KINDS and isinstance(value, str):
-            try:
-                return str(parse(primitive, value))
-            except ValueError:
-                pass  # The ordinary role validator reports the exact source location.
-        return value
+        return normalized(index.primitive(object_id, variant="strict"), value)
 
     facts = {name: [{key: cell(value, roles.get(name, {}).get(key)) for key, value in row.items()} for row in rows]
              for name, rows in doc.get("facts", {}).items()}

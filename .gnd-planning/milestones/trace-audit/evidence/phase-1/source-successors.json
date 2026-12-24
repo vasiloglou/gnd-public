@@ -1,0 +1,79 @@
+{
+ "schema_version": 1,
+ "reason": "trace-audit phase-1",
+ "predecessor": ".gnd-planning/milestones/compiled-snapshot-obligations/evidence/CI/source-successors.json",
+ "predecessor_sha256": "bc74b5b0b46fcef779c3d7e8b6247013801174f0478db4667f1a8b549411a7fa",
+ "successors": [
+  {
+   "kind": "RF5",
+   "old": "gnd.cli",
+   "name": "_cmd_check",
+   "home": "gnd.commands.checking",
+   "reason": "gnd check accepts a model with trace rules and says that they were not judged.",
+   "before": {
+    "raw_sha256": "24242df1c4d8093157da3a25405994972307bdd3dd2bda0df648e0ab4ba22362",
+    "algorithm_sha256": "f9d2d457817dd20b08f34b8b3555d0e0c65ed531b9487e765c87a3a70f5881da"
+   },
+   "after": {
+    "algorithm_sha256": "4cf81328d867c1ccc523c5a40ffb20678f3458421ed58521ea3e9024949a1d13"
+   }
+  },
+  {
+   "kind": "RF5",
+   "old": "gnd.cli",
+   "name": "_cmd_validate",
+   "home": "gnd.commands.checking",
+   "reason": "gnd validate accepts a model with trace rules.",
+   "before": {
+    "algorithm_sha256": "51507dff19c3294cbd1970cef2c80fa3210349d39b25ab4aecb8a2d971aaad1e",
+    "raw_sha256": "7f7d4fa6b6d298c3895f2118149d899f1fd15daa42072572fb3497969620baa2"
+   },
+   "after": {
+    "algorithm_sha256": "1b7e1dc166247f888a7a205448d577ee56a39ea748070e8bc1ffe59cd5d72057", "raw_sha256": "ad901d46c1226d8526f5312f3517caef1b1c6bb805f7264f22d85a188296e5ca"
+   }
+  },
+  {
+   "kind": "RF5",
+   "old": "gnd.cli",
+   "name": "_cmd_transition",
+   "home": "gnd.commands.checking",
+   "reason": "gnd check --steps prints the call log lines of report 18.",
+   "before": {
+    "raw_sha256": "4d4fc50136808f2e47089ca50e63990f18942a8ffdcb0c0e5b294d99d11f2dfd",
+    "algorithm_sha256": "4e412262752fe02b9389890cbc86fcd5a5b7fb6952ed70a902c2a525a937f5f5"
+   },
+   "after": {
+    "algorithm_sha256": "83d569339f535baeabb76bcf3c88e364f92febfa4f2258e81a8baaae2a9223b7"
+   }
+  },
+  {
+   "kind": "RF5",
+   "old": "gnd.cli",
+   "name": "_print_trace",
+   "home": "gnd.output",
+   "reason": "gnd validate --trace prints the digest of the trace rules.",
+   "before": {
+    "raw_sha256": "5e2b9ec46324cd73a8c44ee50cdd47b8708a9d93e58e38be890aa81c5489ec6c",
+    "algorithm_sha256": "679b87cf35897b8d04dec6dbcd21afad21af20b9b82e85ed2efe2b7f320d2b3a"
+   },
+   "after": {
+    "algorithm_sha256": "135820a4d4ab37cf68e058133fa61ee50f24d35aef673d5afebb4056520e821e"
+   }
+  },
+  {
+   "kind": "RF4",
+   "old": "gnd.api",
+   "name": "_RunResult",
+   "home": "gnd.checking_service",
+   "reason": "A result carries the trace rules of its model for the text output.",
+   "before": {
+    "algorithm_sha256": "5d8da83bb4d2f6b628413c02ffc7a7c3f726b815e0659ed98f03fb1b98812304",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "5af5500ba1d02bb2ad0fd3f65916497f414593c955a5a7b6de9ce41725e93f8e",
+    "imports": []
+   }
+  }
+ ]
+}

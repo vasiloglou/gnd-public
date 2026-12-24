@@ -1,0 +1,248 @@
+{
+ "_comment": "What later milestones owe, and what they delivered. done: the named test exists and passes. Names of pending tests are proposals; the owner updates them in the same change. names_the_rule false: the refusal is one reason code, which names the cause and not the rule.",
+ "refusals": [
+  {
+   "consumer": "coverage",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[coverage]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "verbalize-model",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[verbalize-model]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "extract",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[extract]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "compose",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[compose]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "verify",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[verify]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "verbalize-population",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[verbalize-population]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "why-not",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[why-not]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": false
+  },
+  {
+   "consumer": "diff",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[diff]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-pyrel",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-pyrel]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-pyrel-rules-duckdb",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-pyrel-rules-duckdb]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-pyrel-rules-lqp",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-pyrel-rules-lqp]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-souffle",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-souffle]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": false
+  },
+  {
+   "consumer": "export-lean",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-lean]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": false
+  },
+  {
+   "consumer": "export-lean-operation-free",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-lean-operation-free]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": false
+  },
+  {
+   "consumer": "export-ossie",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-ossie]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "export-ilp",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[export-ilp]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "codegen",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[codegen]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "conformance",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[conformance]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "synth",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal[synth]",
+   "status": "done",
+   "exit": 3,
+   "names_the_rule": true
+  },
+  {
+   "consumer": "coverage-transition",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal_in_process[coverage-transition]",
+   "status": "done",
+   "how": "exit 3",
+   "names_the_rule": true
+  },
+  {
+   "consumer": "evolve-preview",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal_in_process[evolve-preview]",
+   "status": "done",
+   "how": "a refused proposal",
+   "names_the_rule": true
+  },
+  {
+   "consumer": "exp-run",
+   "owner": "runtime-monitor",
+   "target_test": "tests/test_runtime_monitor.py::test_refusal[exp-run]",
+   "status": "pending",
+   "how": "a refused contract",
+   "names_the_rule": true
+  },
+  {
+   "consumer": "session-replay",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal_in_process[session-replay]",
+   "status": "done",
+   "how": "ValueError",
+   "names_the_rule": true
+  },
+  {
+   "consumer": "check-operations-result",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal_in_process[check-operations-result]",
+   "status": "done",
+   "how": "status refused",
+   "names_the_rule": true
+  },
+  {
+   "consumer": "plan-apps",
+   "owner": "trace-audit",
+   "target_test": "tests/test_trace_audit.py::test_refusal_in_process[plan-apps]",
+   "status": "done",
+   "how": "ModelValidationError or a refused plan",
+   "names_the_rule": true
+  }
+ ],
+ "gaps": [
+  {
+   "gap": "G2",
+   "owner": "trace-audit",
+   "needed_before": "walk evidence is cited in coverage",
+   "expect": "gnd coverage --transition accepts the report that gnd check writes, and keeps its rule IDs",
+   "target_test": "tests/test_trace_audit.py::test_coverage_reads_walk_reports",
+   "status": "done"
+  },
+  {
+   "gap": "G3",
+   "owner": "runtime-monitor",
+   "needed_before": "a generated application is said to pass through a monitor",
+   "expect": "codegen or conformance names the operations whose rules the project does not hold",
+   "target_test": "tests/test_runtime_monitor.py::test_generated_project_names_missing_rules",
+   "status": "pending"
+  },
+  {
+   "gap": "G4",
+   "owner": "trace-audit",
+   "also": "vasiloglou/gnd-public#490; proposed owner, not yet decided",
+   "needed_before": "policy versions are compared with gnd diff",
+   "expect": "gnd diff says that operations differ",
+   "target_test": "tests/test_trace_tool_compatibility.py::test_diff_and_evolve_treat_a_changed_operation_differently",
+   "status": "pending"
+  },
+  {
+   "gap": "G5",
+   "owner": "trace-repair-feedback",
+   "needed_before": "repair feedback cites policy text",
+   "expect": "a step finding leads to the source and quote of its rule, or says that it has no rule",
+   "target_test": "tests/test_trace_repair_feedback.py::test_finding_names_its_source",
+   "status": "pending"
+  },
+  {
+   "gap": "G6",
+   "owner": "trace-audit",
+   "needed_before": "errors are mapped to events",
+   "expect": "a shape error and a binding error on one step map to the same event",
+   "target_test": "tests/test_trace_audit.py::test_errors_map_to_events",
+   "status": "done"
+  }
+ ]
+}

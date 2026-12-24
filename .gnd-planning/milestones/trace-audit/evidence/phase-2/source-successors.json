@@ -1,0 +1,21 @@
+{
+ "schema_version": 1,
+ "reason": "trace-audit phase-2",
+ "predecessor": ".gnd-planning/milestones/compiled-snapshot-obligations/evidence/CI/source-successors.json",
+ "predecessor_sha256": "bc74b5b0b46fcef779c3d7e8b6247013801174f0478db4667f1a8b549411a7fa",
+ "successors": [
+  {
+   "kind": "RF5",
+   "old": "gnd.cli",
+   "name": "_print_trace",
+   "home": "gnd.output",
+   "reason": "gnd validate --trace prints each trace rule in words.",
+   "before": {
+    "algorithm_sha256": "135820a4d4ab37cf68e058133fa61ee50f24d35aef673d5afebb4056520e821e"
+   },
+   "after": {
+    "algorithm_sha256": "e93acb6c3b0f083e5f79ccde6ae2f7e09231a59d79707059ed7159bd50c39f5f"
+   }
+  }
+ ]
+}

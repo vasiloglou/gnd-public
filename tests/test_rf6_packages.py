@@ -99,7 +99,8 @@ def mc1_definition(module, name):
              '.gnd-planning/maintenance/2026-11-16-main-ci-repair/definition-successors.json',
              '.gnd-planning/maintenance/2026-11-24-loader-single-parse/definition-successors.json',
              '.gnd-planning/milestones/nested-includes/evidence/definition-successors.json',
-             '.gnd-planning/maintenance/2026-12-15-integrated-ci/definition-successors.json')
+             '.gnd-planning/maintenance/2026-12-15-integrated-ci/definition-successors.json',
+             '.gnd-planning/milestones/trace-audit/evidence/phase-1/definition-successors.json')
     predecessor = path
     for successor_name in chain:
         successor_path = ROOT / successor_name
@@ -174,6 +175,8 @@ def split_homes():
     return {ROOT / 'src/gnd' / name for name in (
         'model/__init__.py', 'model/_validation.py', 'model/_operations.py',
         'model/_includes.py', 'model/_paths.py',
+        # Trace audit (2026-12-23): version 7, results and trace rules, and their refusal.
+        'model/_trace.py',
         # IK2 (2026-10-24): induced-provenance rules, split out at the size ceiling.
         'model/_induction.py',
         # Evolve-loading follow-up r2 (2026-10-27): the shared JSON-value walk.

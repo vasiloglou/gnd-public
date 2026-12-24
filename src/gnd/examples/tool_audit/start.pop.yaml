@@ -1,0 +1,11 @@
+population:
+  model: tool_audit
+  model_id: tool_audit
+  source: fixture
+  covers: [has_flight, has_status]
+
+facts:
+  has_flight:
+    - {reservation: R1, flight: "F100 06-01"}
+  has_status:
+    - {reservation: R1, status: booked}

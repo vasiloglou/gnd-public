@@ -28,6 +28,7 @@ for a process. It is accepted only at the root.
 | `gnd check MODEL POPULATION --admission --format json` | The check plus an asserted-occurrence admission partition |
 | `gnd check MODEL --populations DIR` | Batch checking of population files |
 | `gnd check MODEL --pre PRE --steps STEPS --post POST --format json` | Audit of a declared operation walk |
+| `gnd check MODEL --pre PRE --steps LOG --format json` | Judges a log of tool calls, with the trace rules of the model ([how-to](../how-to/audit-tool-calls.md), [exits](formats.md#call-logs-and-trace-rules)) |
 | `gnd compose` with a `resolution` entry | Verify source evidence and cross-source identity decisions ([resolution](composition.md#resolution)) |
 | `gnd check MODEL COMPOSED --composition RECORD --sources DIR` | Re-derive a composition, then check it with lineage ([composition](composition.md)) |
 | `gnd verbalize population MODEL POPULATION --format jsonl` | Deterministic sentences for supplied facts |
@@ -119,6 +120,11 @@ prerequisites and credentials are separate from deterministic tutorial runs.
 | `gnd doctor --project` | Diagnose installed skills and shadowing across scopes |
 | `gnd install --sync` | Refresh standard roots with existing installation receipts |
 | `gnd uninstall --project` | Remove managed skills while preserving user edits |
+
+`gnd export pyrel` exits `3`, with no output file, for every model that
+`gnd validate` rejects, in all three modes. That includes a model whose
+reference population files are missing or changed: keep them beside the model.
+See [PyRel export exits](../runtimes/pyrel.md#export-a-standalone-policy-audit).
 
 The readable PyRel rules profiles (`gnd export pyrel --rules duckdb` and
 `--rules lqp`) lower simple guarded antecedent filters and finite membership

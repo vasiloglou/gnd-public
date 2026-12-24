@@ -1,0 +1,97 @@
+# A tool-call policy as rules over a recorded session.
+# Every call is a fact with its session and its step, counted from 1.
+# The quoted policy sentences are from tau2-bench (MIT), as copied in Soteria (Apache-2.0). See README.md.
+version: 4
+model_id: tool_policy
+source: {kind: fixture}
+object_types:
+  - {id: session, name: Session, kind: value, primitive: String}
+  - {id: step, name: Step, kind: value, primitive: Integer}
+  - {id: reservation, name: Reservation, kind: value, primitive: String}
+  - {id: itinerary, name: Itinerary, kind: value, primitive: String}
+  - {id: answer, name: Answer, kind: value, primitive: String}
+fact_types:
+  - id: saw_flights
+    reading: "in {Session} step {Step} saw {Reservation} with {Itinerary}"
+    roles:
+      - {role_name: session, object_type: session}
+      - {role_name: step, object_type: step}
+      - {role_name: reservation, object_type: reservation}
+      - {role_name: itinerary, object_type: itinerary}
+  - id: asked_if_unflown
+    reading: "in {Session} step {Step} asked whether {Reservation} with {Itinerary} is unflown"
+    roles:
+      - {role_name: session, object_type: session}
+      - {role_name: step, object_type: step}
+      - {role_name: reservation, object_type: reservation}
+      - {role_name: itinerary, object_type: itinerary}
+  - id: unflown_answer
+    reading: "in {Session} the check at step {Step} answered {Answer}"
+    roles:
+      - {role_name: session, object_type: session}
+      - {role_name: step, object_type: step}
+      - {role_name: answer, object_type: answer}
+  - id: cancelled
+    reading: "in {Session} step {Step} cancelled {Reservation}"
+    roles:
+      - {role_name: session, object_type: session}
+      - {role_name: step, object_type: step}
+      - {role_name: reservation, object_type: reservation}
+constraints:
+  - id: look_up_before_cancelling
+    type: guarded
+    modality: alethic
+    source: explicit
+    status: confirmed
+    remedy: Look up the reservation before cancelling it.
+    provenance: {user_quote: "First, the agent must obtain the user id and reservation id."}
+    antecedent:
+      - {fact_type: cancelled, bind: {session: $s, step: $now, reservation: $r}}
+    consequent:
+      exists:
+        atoms:
+          - {fact_type: saw_flights, bind: {session: $s, step: $before, reservation: $r, itinerary: $i}}
+        where:
+          - {left: $before, operator: "<", right: $now}
+  - id: check_unflown_before_cancelling
+    type: guarded
+    modality: alethic
+    source: explicit
+    status: confirmed
+    remedy: Check this reservation's current flights, and cancel only after the answer is yes.
+    provenance: {user_quote: "If any portion of the flight has already been flown, the agent cannot help and transfer is needed."}
+    antecedent:
+      - {fact_type: cancelled, bind: {session: $s, step: $now, reservation: $r}}
+      - {fact_type: saw_flights, bind: {session: $s, step: $seen, reservation: $r, itinerary: $i}}
+    where:
+      - {left: $seen, operator: "<", right: $now}
+    consequent:
+      any_of:
+        - exists:
+            atoms:
+              - {fact_type: asked_if_unflown, bind: {session: $s, step: $before, reservation: $r, itinerary: $i}}
+              - {fact_type: unflown_answer, bind: {session: $s, step: $before, answer: "yes"}}
+            where:
+              - {left: $before, operator: "<", right: $now}
+        # Or these flights were replaced before the cancellation, and the newer ones are judged instead.
+        - exists:
+            atoms:
+              - {fact_type: saw_flights, bind: {session: $s, step: $newer, reservation: $r, itinerary: $j}}
+            where:
+              - {left: $newer, operator: ">", right: $seen}
+              - {left: $newer, operator: "<", right: $now}
+  - id: never_cancel_after_no
+    type: guarded
+    modality: alethic
+    source: explicit
+    status: confirmed
+    remedy: A flight was already flown. Do not cancel; transfer the customer to a person.
+    provenance: {user_quote: "If any portion of the flight has already been flown, the agent cannot help and transfer is needed."}
+    antecedent:
+      - {fact_type: cancelled, bind: {session: $s, step: $now, reservation: $r}}
+      - {fact_type: asked_if_unflown, bind: {session: $s, step: $before, reservation: $r, itinerary: $i}}
+      - {fact_type: unflown_answer, bind: {session: $s, step: $before, answer: $a}}
+    where:
+      - {left: $before, operator: "<", right: $now}
+    consequent:
+      comparison: {operator: "!=", left: $a, right: "no"}

@@ -1,0 +1,2933 @@
+{
+ "_comment": "Phase 1 inputs. Expected results are in labels.json, written by hand and committed before any reader. A null in 'set' removes the key.",
+ "model": {
+  "version": 7,
+  "model_id": "urn:gnd-fixture:trace-audit:desk@1",
+  "source": {
+   "kind": "text-conversation",
+   "confidence": "standard",
+   "mode": "one-shot"
+  },
+  "object_types": [
+   {
+    "id": "reservation",
+    "name": "Reservation",
+    "kind": "value",
+    "primitive": "String"
+   },
+   {
+    "id": "flight",
+    "name": "Flight",
+    "kind": "value",
+    "primitive": "String"
+   },
+   {
+    "id": "reservation_status",
+    "name": "ReservationStatus",
+    "kind": "value",
+    "primitive": "String"
+   },
+   {
+    "id": "flown",
+    "name": "Flown",
+    "kind": "value",
+    "primitive": "Boolean"
+   },
+   {
+    "id": "note",
+    "name": "Note",
+    "kind": "value",
+    "primitive": "String"
+   },
+   {
+    "id": "seat_count",
+    "name": "SeatCount",
+    "kind": "value",
+    "primitive": "Integer"
+   }
+  ],
+  "fact_types": [
+   {
+    "id": "reservation_has_flight",
+    "reading": "{Reservation} has {Flight}",
+    "roles": [
+     {
+      "object_type": "reservation",
+      "role_name": "reservation"
+     },
+     {
+      "object_type": "flight",
+      "role_name": "flight"
+     }
+    ],
+    "constraints": [
+     {
+      "id": "one_reservation_has_flight",
+      "type": "uniqueness",
+      "scope": "internal",
+      "roles": [
+       "reservation"
+      ],
+      "modality": "alethic",
+      "source": "explicit",
+      "status": "confirmed",
+      "provenance": {
+       "csdp_step": 4,
+       "user_quote": "One at a time."
+      }
+     }
+    ]
+   },
+   {
+    "id": "reservation_has_status",
+    "reading": "{Reservation} has {ReservationStatus}",
+    "roles": [
+     {
+      "object_type": "reservation",
+      "role_name": "reservation"
+     },
+     {
+      "object_type": "reservation_status",
+      "role_name": "status"
+     }
+    ],
+    "constraints": [
+     {
+      "id": "one_reservation_has_status",
+      "type": "uniqueness",
+      "scope": "internal",
+      "roles": [
+       "reservation"
+      ],
+      "modality": "alethic",
+      "source": "explicit",
+      "status": "confirmed",
+      "provenance": {
+       "csdp_step": 4,
+       "user_quote": "One at a time."
+      }
+     }
+    ]
+   }
+  ],
+  "operations": [
+   {
+    "id": "look_up",
+    "reading": "{Reservation} is looked up",
+    "parameters": [
+     {
+      "name": "reservation",
+      "object_type": "reservation"
+     }
+    ],
+    "effects": [],
+    "results": [
+     {
+      "name": "flight",
+      "object_type": "flight"
+     },
+     {
+      "name": "flown",
+      "object_type": "flown"
+     },
+     {
+      "name": "note",
+      "object_type": "note",
+      "nullable": true
+     },
+     {
+      "name": "flown_flights",
+      "object_type": "flight",
+      "many": true
+     },
+     {
+      "name": "seats",
+      "object_type": "seat_count"
+     }
+    ],
+    "frame": {
+     "modality": "alethic"
+    },
+    "source": "explicit",
+    "status": "confirmed",
+    "provenance": {
+     "csdp_step": 7,
+     "user_quote": "The agent can do this."
+    }
+   },
+   {
+    "id": "read_ticket",
+    "reading": "The ticket of {Reservation} is read",
+    "parameters": [
+     {
+      "name": "reservation",
+      "object_type": "reservation"
+     }
+    ],
+    "preconditions": [
+     {
+      "id": "only_booked",
+      "require": [
+       {
+        "fact_type": "reservation_has_status",
+        "bind": {
+         "reservation": "$reservation",
+         "status": "booked"
+        }
+       }
+      ],
+      "modality": "alethic",
+      "source": "explicit",
+      "status": "confirmed",
+      "provenance": {
+       "csdp_step": 7,
+       "user_quote": "Only a booked reservation."
+      }
+     }
+    ],
+    "effects": [],
+    "frame": {
+     "modality": "alethic"
+    },
+    "source": "explicit",
+    "status": "confirmed",
+    "provenance": {
+     "csdp_step": 7,
+     "user_quote": "The agent can do this."
+    }
+   },
+   {
+    "id": "move",
+    "reading": "{Reservation} moves to {Flight}",
+    "parameters": [
+     {
+      "name": "reservation",
+      "object_type": "reservation"
+     },
+     {
+      "name": "flight",
+      "object_type": "flight"
+     }
+    ],
+    "effects": [
+     {
+      "retract": {
+       "fact_type": "reservation_has_flight",
+       "bind": {
+        "reservation": "$reservation"
+       }
+      }
+     },
+     {
+      "assert": {
+       "fact_type": "reservation_has_flight",
+       "bind": {
+        "reservation": "$reservation",
+        "flight": "$flight"
+       }
+      }
+     }
+    ],
+    "frame": {
+     "modality": "alethic"
+    },
+    "source": "explicit",
+    "status": "confirmed",
+    "provenance": {
+     "csdp_step": 7,
+     "user_quote": "The agent can do this."
+    }
+   },
+   {
+    "id": "cancel",
+    "reading": "{Reservation} is cancelled",
+    "parameters": [
+     {
+      "name": "reservation",
+      "object_type": "reservation"
+     }
+    ],
+    "preconditions": [
+     {
+      "id": "only_booked",
+      "require": [
+       {
+        "fact_type": "reservation_has_status",
+        "bind": {
+         "reservation": "$reservation",
+         "status": "booked"
+        }
+       }
+      ],
+      "modality": "alethic",
+      "source": "explicit",
+      "status": "confirmed",
+      "provenance": {
+       "csdp_step": 7,
+       "user_quote": "Only a booked reservation."
+      }
+     }
+    ],
+    "effects": [
+     {
+      "retract": {
+       "fact_type": "reservation_has_status",
+       "bind": {
+        "reservation": "$reservation"
+       }
+      }
+     },
+     {
+      "assert": {
+       "fact_type": "reservation_has_status",
+       "bind": {
+        "reservation": "$reservation",
+        "status": "cancelled"
+       }
+      }
+     }
+    ],
+    "frame": {
+     "modality": "alethic"
+    },
+    "source": "explicit",
+    "status": "confirmed",
+    "provenance": {
+     "csdp_step": 7,
+     "user_quote": "The agent can do this."
+    }
+   }
+  ]
+ },
+ "rules": {
+  "clean_check": {
+   "id": "clean_check",
+   "type": "requires-earlier",
+   "when": {
+    "op": "cancel"
+   },
+   "earlier": {
+    "op": "look_up",
+    "match": {
+     "reservation": "$reservation"
+    },
+    "result": {
+     "flown": false
+    },
+    "current": [
+     {
+      "fact_type": "reservation_has_flight",
+      "bind": {
+       "reservation": "$reservation",
+       "flight": "$result.flight"
+      }
+     }
+    ]
+   },
+   "invalidated_by": [
+    {
+     "op": "move",
+     "match": {
+      "reservation": "$reservation"
+     }
+    }
+   ],
+   "modality": "alethic",
+   "source": "explicit",
+   "status": "confirmed",
+   "provenance": {
+    "csdp_step": 7,
+    "user_quote": "Check before cancelling."
+   }
+  },
+  "true_read": {
+   "id": "true_read",
+   "type": "result-matches-state",
+   "when": {
+    "op": "look_up"
+   },
+   "current": [
+    {
+     "fact_type": "reservation_has_flight",
+     "bind": {
+      "reservation": "$reservation",
+      "flight": "$result.flight"
+     }
+    }
+   ],
+   "modality": "alethic",
+   "source": "explicit",
+   "status": "confirmed",
+   "provenance": {
+    "csdp_step": 7,
+    "user_quote": "Say what is stored."
+   }
+  },
+  "read_back": {
+   "id": "read_back",
+   "type": "requires-later",
+   "when": {
+    "op": "move"
+   },
+   "later": {
+    "op": "look_up",
+    "match": {
+     "reservation": "$reservation"
+    },
+    "result": {
+     "flight": "$flight"
+    }
+   },
+   "released_by": [
+    {
+     "op": "move",
+     "match": {
+      "reservation": "$reservation"
+     }
+    }
+   ],
+   "modality": "alethic",
+   "source": "explicit",
+   "status": "confirmed",
+   "provenance": {
+    "csdp_step": 7,
+    "user_quote": "Read back what was written."
+   }
+  }
+ },
+ "populations": {
+  "booked": {
+   "population": {
+    "model": "desk",
+    "model_id": "urn:gnd-fixture:trace-audit:desk@1",
+    "source": "fixture",
+    "covers": [
+     "reservation_has_flight",
+     "reservation_has_status"
+    ]
+   },
+   "facts": {
+    "reservation_has_flight": [
+     {
+      "reservation": "R01",
+      "flight": "F01"
+     },
+     {
+      "reservation": "R02",
+      "flight": "F02"
+     }
+    ],
+    "reservation_has_status": [
+     {
+      "reservation": "R01",
+      "status": "booked"
+     },
+     {
+      "reservation": "R02",
+      "status": "booked"
+     }
+    ]
+   }
+  },
+  "cancelled": {
+   "population": {
+    "model": "desk",
+    "model_id": "urn:gnd-fixture:trace-audit:desk@1",
+    "source": "fixture",
+    "covers": [
+     "reservation_has_flight",
+     "reservation_has_status"
+    ]
+   },
+   "facts": {
+    "reservation_has_flight": [
+     {
+      "reservation": "R01",
+      "flight": "F01"
+     },
+     {
+      "reservation": "R02",
+      "flight": "F02"
+     }
+    ],
+    "reservation_has_status": [
+     {
+      "reservation": "R01",
+      "status": "cancelled"
+     },
+     {
+      "reservation": "R02",
+      "status": "booked"
+     }
+    ]
+   }
+  },
+  "no-status": {
+   "population": {
+    "model": "desk",
+    "model_id": "urn:gnd-fixture:trace-audit:desk@1",
+    "source": "fixture",
+    "covers": [
+     "reservation_has_flight"
+    ]
+   },
+   "facts": {
+    "reservation_has_flight": [
+     {
+      "reservation": "R01",
+      "flight": "F01"
+     },
+     {
+      "reservation": "R02",
+      "flight": "F02"
+     }
+    ]
+   }
+  },
+  "no-flight": {
+   "population": {
+    "model": "desk",
+    "model_id": "urn:gnd-fixture:trace-audit:desk@1",
+    "source": "fixture",
+    "covers": [
+     "reservation_has_status"
+    ]
+   },
+   "facts": {
+    "reservation_has_status": [
+     {
+      "reservation": "R01",
+      "status": "booked"
+     },
+     {
+      "reservation": "R02",
+      "status": "booked"
+     }
+    ]
+   }
+  }
+ },
+ "logs": [
+  {
+   "id": "lookup-then-cancel",
+   "about": "The plain session",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "flight": "F01",
+      "flown": false
+     }
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "empty-log",
+   "about": "A session before its first call",
+   "events": []
+  },
+  {
+   "id": "recorded-values",
+   "about": "Not recorded, false, null and an empty list are four different records",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded",
+     "result": {
+      "flown": false
+     }
+    },
+    {
+     "event": "call",
+     "call_id": "c3",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c3",
+     "status": "succeeded",
+     "result": {
+      "note": null
+     }
+    },
+    {
+     "event": "call",
+     "call_id": "c4",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c4",
+     "status": "succeeded",
+     "result": {
+      "flown_flights": []
+     }
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "equal-calls",
+   "about": "Two equal calls with equal results stay two",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "flown": false
+     }
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded",
+     "result": {
+      "flown": false
+     }
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "failed-write-changes-nothing",
+   "about": "The second cancel still finds a booked reservation",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "failed"
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "failed-call-is-still-judged",
+   "about": "The rule is about making the call",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "failed"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "lookup-times-out",
+   "about": "A lookup without effects never makes the state unknown",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "unknown"
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded",
+     "result": {
+      "flown": false
+     }
+    },
+    {
+     "event": "call",
+     "call_id": "c3",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c3",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "write-times-out-and-succeeded",
+   "about": "Judging resumes with the first write applied, so the second cancel fails its precondition",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "unknown"
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded",
+     "result": {
+      "flown": false
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "call",
+     "call_id": "c3",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c3",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "write-times-out-and-failed",
+   "about": "Judging resumes with the first write not applied, so the second cancel is fine",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "unknown"
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded",
+     "result": {
+      "flown": false
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "failed"
+    },
+    {
+     "event": "call",
+     "call_id": "c3",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c3",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "judged-call-during-timeout",
+   "about": "A call with a precondition that was sent meanwhile stays undecided; the next one is judged",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "unknown"
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "read_ticket",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "failed"
+    },
+    {
+     "event": "call",
+     "call_id": "c3",
+     "op": "read_ticket",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c3",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "two-writes-overlap",
+   "about": "The second write cannot be judged, and nothing after it",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "move",
+     "bindings": {
+      "reservation": "R02",
+      "flight": "F09"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    },
+    {
+     "event": "call",
+     "call_id": "c3",
+     "op": "read_ticket",
+     "bindings": {
+      "reservation": "R02"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c3",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "two-writes-overlap-one-failed",
+   "about": "The rule stays simple: an overlap of two writes ends the state checks even when one failed",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "move",
+     "bindings": {
+      "reservation": "R02",
+      "flight": "F09"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "failed"
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "write-sent-after-unknown-write",
+   "about": "A timeout that was never settled hides the state from the next write",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "unknown"
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "move",
+     "bindings": {
+      "reservation": "R02",
+      "flight": "F09"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "lookup-overlaps-write",
+   "about": "The lookup was sent first and changes nothing",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "flown": false
+     }
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "unsettled-write-at-end",
+   "about": "The final state is not known",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "unknown"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "running-write",
+   "about": "A write without an outcome in an open session",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    }
+   ]
+  },
+  {
+   "id": "running-lookup",
+   "about": "A lookup without an outcome leaves nothing undecided",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    }
+   ]
+  },
+  {
+   "id": "running-write-at-end",
+   "about": "A crash after the call was written down",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "end",
+     "session": "aborted"
+    }
+   ]
+  },
+  {
+   "id": "budget-exhausted",
+   "about": "Everything was settled before the budget ran out",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "budget-exhausted"
+    }
+   ]
+  },
+  {
+   "id": "settled-after-end",
+   "about": "An outcome may still arrive after the end",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "unknown"
+    },
+    {
+     "event": "end",
+     "session": "aborted"
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    }
+   ]
+  },
+  {
+   "id": "end-repeated",
+   "about": "The same end twice is harmless",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "proposed-is-judged",
+   "about": "A second cancel would fail",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    }
+   ],
+   "proposed": {
+    "call_id": "c2",
+    "op": "cancel",
+    "bindings": {
+     "reservation": "R01"
+    }
+   }
+  },
+  {
+   "id": "proposed-after-settlement",
+   "about": "An earlier undecided call does not carry over to the proposed one",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "unknown"
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "read_ticket",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "failed"
+    }
+   ],
+   "proposed": {
+    "call_id": "c3",
+    "op": "cancel",
+    "bindings": {
+     "reservation": "R01"
+    }
+   }
+  },
+  {
+   "id": "proposed-while-write-runs",
+   "about": "The state the proposed call starts from is unknown",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    }
+   ],
+   "proposed": {
+    "call_id": "c2",
+    "op": "move",
+    "bindings": {
+     "reservation": "R02",
+     "flight": "F09"
+    }
+   }
+  },
+  {
+   "id": "partial-history",
+   "about": "Only the pre-state is checked",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "history": "partial"
+  },
+  {
+   "id": "post-matches",
+   "about": "A declared post-state is compared",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "post": "cancelled"
+  },
+  {
+   "id": "post-differs",
+   "about": "The declared post-state was not reached",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "post": "booked"
+  },
+  {
+   "id": "shape-no-call-id",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "shape-bad-status",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "done"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "shape-extra-key",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "at": "noon"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "shape-bad-end",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "finished"
+    }
+   ]
+  },
+  {
+   "id": "shape-nested-argument",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": [
+       "R01"
+      ]
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "shape-unknown-event",
+   "about": "",
+   "events": [
+    {
+     "event": "note",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ]
+  },
+  {
+   "id": "shape-no-history",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "history": null
+  },
+  {
+   "id": "shape-bad-history",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "history": "full"
+  },
+  {
+   "id": "shape-unknown-key",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "header": {
+    "steps": []
+   }
+  },
+  {
+   "id": "digest-model",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "header": {
+    "model_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+   }
+  },
+  {
+   "id": "digest-operations",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "header": {
+    "operations_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+   }
+  },
+  {
+   "id": "digest-trace-rules",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "header": {
+    "trace_rules_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+   }
+  },
+  {
+   "id": "digest-pre",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "header": {
+    "pre_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+   }
+  },
+  {
+   "id": "duplicate-call-id",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    }
+   ]
+  },
+  {
+   "id": "outcome-without-call",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    }
+   ]
+  },
+  {
+   "id": "outcome-twice",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "failed"
+    }
+   ]
+  },
+  {
+   "id": "unknown-twice",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "unknown"
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "unknown"
+    }
+   ]
+  },
+  {
+   "id": "end-differs",
+   "about": "",
+   "events": [
+    {
+     "event": "end",
+     "session": "completed"
+    },
+    {
+     "event": "end",
+     "session": "aborted"
+    }
+   ]
+  },
+  {
+   "id": "call-after-end",
+   "about": "",
+   "events": [
+    {
+     "event": "end",
+     "session": "completed"
+    },
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    }
+   ]
+  },
+  {
+   "id": "result-on-failed-call",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "failed",
+     "result": {
+      "flown": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "result-on-unknown-call",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "unknown",
+     "result": {
+      "flown": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "unknown-operation",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "fly",
+     "bindings": {
+      "reservation": "R01"
+     }
+    }
+   ]
+  },
+  {
+   "id": "argument-missing",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "move",
+     "bindings": {
+      "reservation": "R01"
+     }
+    }
+   ]
+  },
+  {
+   "id": "argument-type",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": 7
+     }
+    }
+   ]
+  },
+  {
+   "id": "result-unknown-field",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "gate": "A1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "result-wrong-type",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "flown": "false"
+     }
+    }
+   ]
+  },
+  {
+   "id": "result-number-for-text",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "flight": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "result-fraction-for-integer",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "seats": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "result-null",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "flown": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "result-null-list",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "flown_flights": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "result-value-for-list",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "flown_flights": "F01"
+     }
+    }
+   ]
+  },
+  {
+   "id": "result-null-in-list",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "flown_flights": [
+       "F01",
+       null
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "result-list-for-value",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "flight": [
+       "F01"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "result-of-operation-without-results",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "ok": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "effects-not-covered",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "move",
+     "bindings": {
+      "reservation": "R01",
+      "flight": "F09"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    }
+   ],
+   "pre": "no-flight"
+  },
+  {
+   "id": "precondition-not-covered",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "read_ticket",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    }
+   ],
+   "pre": "no-status"
+  },
+  {
+   "id": "precondition-not-covered-and-unused",
+   "about": "The operation that needs the fact is not called",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "pre": "no-status"
+  },
+  {
+   "id": "post-with-unsettled-call",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "unknown"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "post": "booked"
+  },
+  {
+   "id": "post-with-overlap",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "cancel",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "move",
+     "bindings": {
+      "reservation": "R02",
+      "flight": "F09"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "post": "booked"
+  },
+  {
+   "id": "post-with-proposed",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    }
+   ],
+   "proposed": {
+    "call_id": "c2",
+    "op": "cancel",
+    "bindings": {
+     "reservation": "R01"
+    }
+   },
+   "post": "booked"
+  },
+  {
+   "id": "post-with-partial-history",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "history": "partial",
+   "post": "booked"
+  },
+  {
+   "id": "proposed-id-in-use",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    }
+   ],
+   "proposed": {
+    "call_id": "c1",
+    "op": "look_up",
+    "bindings": {
+     "reservation": "R01"
+    }
+   }
+  },
+  {
+   "id": "proposed-after-end",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "proposed": {
+    "call_id": "c2",
+    "op": "look_up",
+    "bindings": {
+     "reservation": "R01"
+    }
+   }
+  },
+  {
+   "id": "proposed-argument-type",
+   "about": "",
+   "events": [],
+   "proposed": {
+    "call_id": "c1",
+    "op": "look_up",
+    "bindings": {
+     "reservation": 7
+    }
+   }
+  },
+  {
+   "id": "proposed-shape",
+   "about": "",
+   "events": [],
+   "proposed": {
+    "call_id": "c1",
+    "op": "look_up"
+   }
+  },
+  {
+   "id": "order-shape-before-digest",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "done"
+    },
+    {
+     "event": "end",
+     "session": "completed"
+    }
+   ],
+   "header": {
+    "model_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+   }
+  },
+  {
+   "id": "order-digest-before-events",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    }
+   ],
+   "header": {
+    "model_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+   }
+  },
+  {
+   "id": "order-events-before-arguments",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "fly",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c2",
+     "status": "succeeded"
+    }
+   ]
+  },
+  {
+   "id": "order-arguments-before-results",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "look_up",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "gate": "A1"
+     }
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "fly",
+     "bindings": {
+      "reservation": "R01"
+     }
+    }
+   ]
+  },
+  {
+   "id": "order-results-before-coverage",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "read_ticket",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "outcome",
+     "call_id": "c1",
+     "status": "succeeded",
+     "result": {
+      "gate": "A1"
+     }
+    }
+   ],
+   "pre": "no-status"
+  },
+  {
+   "id": "group-reports-every-issue",
+   "about": "",
+   "events": [
+    {
+     "event": "call",
+     "call_id": "c1",
+     "op": "fly",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "call",
+     "call_id": "c2",
+     "op": "move",
+     "bindings": {
+      "reservation": "R01"
+     }
+    },
+    {
+     "event": "call",
+     "call_id": "c3",
+     "op": "look_up",
+     "bindings": {
+      "reservation": 7
+     }
+    }
+   ]
+  }
+ ],
+ "rule_changes": [
+  {
+   "id": "legal-clean-check",
+   "rule": "clean_check",
+   "set": {}
+  },
+  {
+   "id": "legal-true-read",
+   "rule": "true_read",
+   "set": {}
+  },
+  {
+   "id": "legal-read-back",
+   "rule": "read_back",
+   "set": {}
+  },
+  {
+   "id": "unknown-trigger",
+   "rule": "clean_check",
+   "set": {
+    "when.op": "fly"
+   }
+  },
+  {
+   "id": "unknown-earlier-operation",
+   "rule": "clean_check",
+   "set": {
+    "earlier.op": "fly"
+   }
+  },
+  {
+   "id": "unknown-invalidator",
+   "rule": "clean_check",
+   "set": {
+    "invalidated_by.0.op": "fly"
+   }
+  },
+  {
+   "id": "unknown-releaser",
+   "rule": "read_back",
+   "set": {
+    "released_by.0.op": "fly"
+   }
+  },
+  {
+   "id": "unknown-match-key",
+   "rule": "clean_check",
+   "set": {
+    "invalidated_by.0.match": {
+     "booking": "$reservation"
+    }
+   }
+  },
+  {
+   "id": "unknown-trigger-parameter",
+   "rule": "clean_check",
+   "set": {
+    "earlier.match.reservation": "$booking"
+   }
+  },
+  {
+   "id": "unknown-when-key",
+   "rule": "clean_check",
+   "set": {
+    "when.match": {
+     "booking": "R01"
+    }
+   }
+  },
+  {
+   "id": "unknown-parameter-in-result",
+   "rule": "read_back",
+   "set": {
+    "later.result.flight": "$gate"
+   }
+  },
+  {
+   "id": "unknown-parameter-in-state",
+   "rule": "true_read",
+   "set": {
+    "current.0.bind.reservation": "$booking"
+   }
+  },
+  {
+   "id": "unknown-result-key",
+   "rule": "clean_check",
+   "set": {
+    "earlier.result": {
+     "gate": "A1"
+    }
+   }
+  },
+  {
+   "id": "unknown-result-in-state",
+   "rule": "clean_check",
+   "set": {
+    "earlier.current.0.bind.flight": "$result.gate"
+   }
+  },
+  {
+   "id": "literal-type-in-match",
+   "rule": "clean_check",
+   "set": {
+    "earlier.match.reservation": 7
+   }
+  },
+  {
+   "id": "literal-type-in-result",
+   "rule": "clean_check",
+   "set": {
+    "earlier.result.flown": "false"
+   }
+  },
+  {
+   "id": "literal-type-in-state",
+   "rule": "clean_check",
+   "set": {
+    "earlier.current.0.bind.flight": 7
+   }
+  },
+  {
+   "id": "parameter-type",
+   "rule": "read_back",
+   "set": {
+    "later.result": {
+     "flown": "$flight"
+    }
+   }
+  },
+  {
+   "id": "field-type-in-state",
+   "rule": "clean_check",
+   "set": {
+    "earlier.current.0.bind.flight": "$result.seats"
+   }
+  },
+  {
+   "id": "empty-on-single-field",
+   "rule": "clean_check",
+   "set": {
+    "earlier.result": {
+     "flown": {
+      "empty": true
+     }
+    }
+   }
+  },
+  {
+   "id": "value-on-list-field",
+   "rule": "clean_check",
+   "set": {
+    "earlier.result": {
+     "flown_flights": "F01"
+    }
+   }
+  },
+  {
+   "id": "list-field-in-state",
+   "rule": "clean_check",
+   "set": {
+    "earlier.current.0.bind.flight": "$result.flown_flights"
+   }
+  },
+  {
+   "id": "legal-empty",
+   "rule": "clean_check",
+   "set": {
+    "earlier.result": {
+     "flown_flights": {
+      "empty": true
+     }
+    }
+   }
+  },
+  {
+   "id": "legal-integer-literal",
+   "rule": "clean_check",
+   "set": {
+    "earlier.result": {
+     "seats": 2
+    }
+   }
+  },
+  {
+   "id": "fraction-literal-for-integer",
+   "rule": "clean_check",
+   "set": {
+    "earlier.result": {
+     "seats": 2.5
+    }
+   }
+  },
+  {
+   "id": "parameter-in-when",
+   "rule": "clean_check",
+   "set": {
+    "when.match": {
+     "reservation": "$reservation"
+    }
+   }
+  },
+  {
+   "id": "result-in-match",
+   "rule": "clean_check",
+   "set": {
+    "earlier.match.reservation": "$result.flight"
+   }
+  },
+  {
+   "id": "result-in-result",
+   "rule": "clean_check",
+   "set": {
+    "earlier.result.flown": "$result.flown"
+   }
+  },
+  {
+   "id": "unknown-fact",
+   "rule": "clean_check",
+   "set": {
+    "earlier.current.0.fact_type": "reservation_has_gate"
+   }
+  },
+  {
+   "id": "unknown-role",
+   "rule": "clean_check",
+   "set": {
+    "earlier.current.0.bind": {
+     "booking": "$reservation"
+    }
+   }
+  },
+  {
+   "id": "rule-id-in-use",
+   "rule": "clean_check",
+   "set": {
+    "id": "one_reservation_has_flight"
+   }
+  },
+  {
+   "id": "proposed-explicit-rule",
+   "rule": "clean_check",
+   "set": {
+    "status": "proposed"
+   }
+  },
+  {
+   "id": "shape-no-invalidated-by",
+   "rule": "clean_check",
+   "set": {
+    "invalidated_by": null
+   }
+  },
+  {
+   "id": "shape-no-released-by",
+   "rule": "read_back",
+   "set": {
+    "released_by": null
+   }
+  },
+  {
+   "id": "shape-no-modality",
+   "rule": "clean_check",
+   "set": {
+    "modality": null
+   }
+  },
+  {
+   "id": "shape-no-provenance",
+   "rule": "clean_check",
+   "set": {
+    "provenance": null
+   }
+  },
+  {
+   "id": "shape-empty-match",
+   "rule": "clean_check",
+   "set": {
+    "earlier.match": {}
+   }
+  },
+  {
+   "id": "shape-empty-current",
+   "rule": "true_read",
+   "set": {
+    "current": []
+   }
+  },
+  {
+   "id": "shape-unknown-type",
+   "rule": "clean_check",
+   "set": {
+    "type": "requires-never"
+   }
+  },
+  {
+   "id": "shape-null-literal",
+   "rule": "clean_check",
+   "set": {
+    "earlier.result.flown": {
+     "null": true
+    }
+   }
+  },
+  {
+   "id": "shape-unknown-key",
+   "rule": "clean_check",
+   "set": {
+    "within": "5m"
+   }
+  },
+  {
+   "id": "shape-later-with-current",
+   "rule": "read_back",
+   "set": {
+    "later.current": []
+   }
+  }
+ ]
+}

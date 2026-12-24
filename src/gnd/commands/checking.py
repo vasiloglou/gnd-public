@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import json
 import sys
 from pathlib import Path
@@ -26,7 +27,8 @@ from gnd.commands._output import (
     print_vacuous_acceptance,
 )
 from gnd.exits import EXIT_COLLISION, EXIT_INTERNAL, EXIT_IO, EXIT_NO_INPUT, EXIT_USAGE
-from gnd.model import ModelLoadError, ModelValidationError, load_model
+from gnd.model import ModelLoadError, ModelValidationError, ValidationIssue, load_model
+from gnd.trace_service import accepting, trace_lines
 
 _DEFAULT_CHECK = check
 
@@ -132,7 +134,7 @@ def _cmd_validate(
     identity: bool = False,
     require_documents: bool = False,
 ) -> int:
-    result = api_module._run_validate(model_path, unredacted=unredacted)
+    result = accepting(lambda model: api_module._run_validate(model, unredacted=unredacted), model_path)
     if identity and result.exit_code == 0 and result.model is not None:
         return _print_model_identity(result.model)
     if result.exit_code == 0 and result.model is not None and (
@@ -160,7 +162,7 @@ def _cmd_validate(
     mechanical_payload = result.payload.get("report", result.payload)
     if "redaction" in mechanical_payload:
         if trace and result.model is not None and not result.issues and result.error is None:
-            _print_trace(result.model, model_path)
+            _print_trace(result.model, model_path, result.trace_rules)
         if result.exit_code == 0:
             _print_include_attribution(result.model)
         _print_projected_check_text(mechanical_payload)
@@ -175,7 +177,7 @@ def _cmd_validate(
         print(f"{prefix}: {result.error}")
         return result.exit_code
     if trace:
-        _print_trace(result.model, model_path)
+        _print_trace(result.model, model_path, result.trace_rules)
     _print_include_attribution(result.model)
     print(f"OK: {model_path} is a valid GND ORM model")
     return result.exit_code
@@ -269,11 +271,11 @@ def _cmd_transition(
             prepare_execution(result.execution)
         report_module.emit(result.payload)
         return result.exit_code
-    mechanical_payload = result.payload.get("report", result.payload)
+    trace = result.payload.get("trace")
+    mechanical_payload = result.payload.get("report") or result.payload
     if "redaction" in mechanical_payload:
         _print_projected_transition_text(mechanical_payload)
-        return result.exit_code
-    if result.report is not None:
+    elif result.report is not None:
         _print_transition(
             result.report,
             list(result.warnings),
@@ -281,6 +283,20 @@ def _cmd_transition(
                 mechanical_payload["transition"]["computed_post"] if post_path is None else None
             ),
         )
+    if trace is not None:
+        print("\n".join(trace_lines(trace)))
+    if "redaction" in mechanical_payload or result.report is not None:
+        return result.exit_code
+    if "trace" in result.payload:
+        # A refused call log. The payload is what redaction left of its messages.
+        issues = [ValidationIssue(
+            path=verbalize.line_text(row["path"]), rule_id=row["rule_id"], severity=row["severity"],
+            message=verbalize.line_text(row["message"]) + (f" (call {verbalize.line_text(row['call_id'])})" if row.get("call_id") else ""))
+            for row in result.payload["issues"]]
+        if issues:
+            _print_issues(issues)
+        elif result.payload["error"] is not None:
+            print(f"ERROR: {result.payload['error']['message']}")
         return result.exit_code
     for warning in result.warnings:
         print(f"WARNING at {warning.path}: {warning.message} [{warning.rule_id}]")
@@ -320,9 +336,9 @@ def _cmd_check(
     allow_vacuous: bool = False,
     guarded_diagnostics: bool = False,
 ) -> int:
-    result = api_module._run_check(
-        model_path,
-        population_path,
+    run_check = functools.partial(
+        api_module._run_check,
+        population_input=population_path,
         unredacted=unredacted,
         evaluator=check if check is not _DEFAULT_CHECK else None,
         anchors=anchors_path,
@@ -335,6 +351,8 @@ def _cmd_check(
         **({"allow_vacuous": True} if allow_vacuous else {}),
         **({"guarded_diagnostics": True} if guarded_diagnostics else {}),
     )
+    # A composition is re-derived from the model file, so it keeps the loader's refusal.
+    result = run_check(model_path) if composition is not None else accepting(run_check, model_path, judges=False)
     if output_format == "json":
         if result.execution is not None:
             from gnd.assurance_transport import prepare_execution

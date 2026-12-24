@@ -1,0 +1,15 @@
+# The check on R1 has no recorded answer, and the answers are not declared complete.
+format_version: 2
+population:
+  model: model.orm.yaml
+  model_id: tool_policy
+  source: synthetic
+  covers: [saw_flights, asked_if_unflown, cancelled]
+instances: {}
+facts:
+  saw_flights:
+    - {session: S1, step: 1, reservation: R1, itinerary: "F100 06-01, F200 06-02"}
+  asked_if_unflown:
+    - {session: S1, step: 2, reservation: R1, itinerary: "F100 06-01, F200 06-02"}
+  cancelled:
+    - {session: S1, step: 3, reservation: R1}

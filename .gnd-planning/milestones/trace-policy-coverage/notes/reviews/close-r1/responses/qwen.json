@@ -1,0 +1,41 @@
+{
+ "artifact_reads": [
+  {
+   "digest_matched": true,
+   "path": ".gnd-planning/milestones/trace-policy-coverage/notes/trace-policy-coverage-plan.md"
+  },
+  {
+   "digest_matched": true,
+   "path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md"
+  },
+  {
+   "digest_matched": true,
+   "path": ".gnd-planning/milestones/trace-policy-coverage/notes/close-delta-r1.md"
+  }
+ ],
+ "concerns": [
+  {
+   "concern_id": "c1-anomaly-detection-undocumented",
+   "evidence": [
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/notes/trace-policy-coverage-plan.md",
+     "location": "section 4, phase 1 exit evidence C1",
+     "observation": "\"Detect a duplicate ordinal and a missing span even when totals agree.\""
+    },
+    {
+     "artifact_path": ".gnd-planning/milestones/trace-policy-coverage/evidence/close/results-r1.md",
+     "location": "criterion table, C1 row",
+     "observation": "\"Phase 1 record 003, verification note | 98 formulas and 128 clauses reconciled with the sources; two separate reader sessions; labels frozen at 2edeec16… before any checker ran\" -- the C1 evidence summary states reconciliation totals and reader independence but says nothing about the duplicate-ordinal/missing-span detection the plan names as exit evidence; the close-delta-r1.md residuals and 'Not claimed' sections also do not mention it."
+    }
+   ],
+   "recommendation": "In the C1 row of results-r1.md, restate the outcome of the duplicate-ordinal and missing-span detection check, or point to the exact section of phase-1 record 003 / the verification note where it is recorded, so the close packet shows every C1 sub-requirement was demonstrated.",
+   "relevance": "completeness",
+   "severity": "low",
+   "title": "C1 close evidence omits the plan's duplicate-ordinal/missing-span detection requirement"
+  }
+ ],
+ "disposition": "revise",
+ "reviewer_id": "qwen",
+ "schema_version": 2,
+ "summary": "Read all three artifacts. Cross-checked results-r1.md against plan criteria C1, C2 and section 5: the 71 case verdicts are mutually consistent with the short-form rules (checked a01-a24, covered_eligibility, keyed_unflown, seen_unflown_first, never_seen_flown, flown_then_transfer, and the H01-H10 rows against their frozen labels), all five repairs the delta marks unread are visibly present (a10_methods_incomplete leaving a07/a09/a10/a11 unchecked, the flight-number+date identification guidance, the seen_unflown_first cases, never_cancel_after_no with the later_no session, and both H02 cabin readings), and the guide's statements about GND, the printed formulas and the policy are consistent with the results, including the formula-weaker/stricter table and the 22/66 clause split. No blocking issue found. One completeness gap: the plan's C1 exit evidence requires detecting a duplicate ordinal and a missing span even when totals agree, and no outcome of that check appears anywhere in the close packet."
+}

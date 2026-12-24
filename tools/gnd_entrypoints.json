@@ -344,6 +344,11 @@
     },
     {
       "source": "gnd.commands.checking",
+      "target": "gnd.trace_service",
+      "reason": "Validate and check hand a model with trace rules to the one service that judges or reports them."
+    },
+    {
+      "source": "gnd.commands.checking",
       "target": "gnd.needs",
       "reason": "The needs round-trip check is an entry-layer reader over the public check API; the command adapter only prints its report."
     },

@@ -361,6 +361,26 @@ The function returns the versioned transition report dictionary. Frame checks
 cover fact types touched by the walk, so audit application changes outside that
 set separately. See [data and transitions](../guides/data-and-transitions.md).
 
+`steps` may also be a call log (`steps_schema: 2`). The report is then version 18,
+with the trace rules under `trace` and the walk report under `report`. Two more
+arguments apply only to call logs: `proposed`, one call that has not been sent,
+and `max_work`, a limit on the work for trace rules.
+
+### `gnd.trace`: rules over several calls
+
+| Call | What it does |
+|---|---|
+| `load_trace_model(path)` | Loads a model of any version, with its trace rules |
+| `load_trace_population(model, path)` | Loads the starting facts for it |
+| `check_trace(model, pre, log, proposed=None, max_work=1_000_000)` | Judges the trace rules of a log. Returns `exit_code`, `issues` and `trace` |
+| `TraceSession(model, pre, session_id=...)` | The same, one event at a time: `record(event)`, `preview(call)`, `pending` |
+| `log_digest(events)`, `call_digest(op, bindings)` | Digests that show whether a log or a call changed |
+
+`check_trace` and `TraceSession` skip preconditions and the rules about single
+states; `api.transition` runs everything. `TraceSession.record` raises
+`gnd.errors.TraceLogError` for a refused event and stays as it was.
+[Audit an agent's tool calls](../how-to/audit-tool-calls.md) has a worked example.
+
 ## `witness`: explain one derived fact with a finite proof
 
 The dispatch catalog includes a route from `WH-A` through intermediate
@@ -525,6 +545,9 @@ assurance for this new mode. `admission=True` cannot be combined with it. Use
 and returns `(payload, receipt)`. The payload is the same as `check` produces.
 Pass the receipt as `transition(..., pre_receipt=receipt)` to skip the pre-state
 check. Intermediate and post checks still run.
+
+A receipt says that a state was checked. It can be used any number of times, so do
+not treat it as permission for one action.
 
 The `CheckReceipt` docstring defines the receipt contract. GND alone mints these
 opaque values. Reuse binds the same model object and unchanged model content,
@@ -752,7 +775,7 @@ For Soufflé select `backend="souffle"` and optionally specify the trusted
 executable path. The exception from `evaluate` is the signal to stop an
 unsupported translation and obtain a provably equivalent rule.
 
-The [prepared derivations comparison](../../.gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md)
+The [prepared derivations comparison](https://github.com/vasiloglou/gnd-public/blob/main/.gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md)
 reports the fixed synthetic workload and paired timing arms. Each repetition
 compares 20 individually loaded single-head models, one full combined model,
 one prepared snapshot queried one head at a time, and one prepared snapshot

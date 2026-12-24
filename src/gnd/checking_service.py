@@ -59,6 +59,8 @@ class _RunResult:
     error: BaseException | None = None
     steps: tuple[dict[str, Any], ...] = ()
     execution: Any = None
+    #: The rules of a trace model. ``model`` itself never carries them.
+    trace_rules: tuple[dict[str, Any], ...] = ()
 
 
 def _path(value: object, *, name: str) -> str:

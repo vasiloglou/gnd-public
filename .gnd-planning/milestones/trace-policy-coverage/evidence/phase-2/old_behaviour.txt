@@ -1,0 +1,4 @@
+F1 missing method excused: caught by ['a10_balance_only_in_older_lookup', 'a11_balance_only_in_older_lookup']
+F2 flight number only: caught by ['other date']
+F3 every old itinerary: caught by ['replaced', 'policy_replaced_only_new_checked']
+F4 newer evidence ignored: caught by ['flown since', 'policy_flown_since']

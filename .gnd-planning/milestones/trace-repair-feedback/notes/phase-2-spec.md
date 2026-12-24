@@ -1,6 +1,6 @@
 # Phase 2 · Trial protocol and dry run
 
-r3 · December 23, 2026 · ruled in [phase-2-gate.md](phase-2-gate.md).
+r4 · December 23, 2026 · ruled in [phase-2-gate.md](phase-2-gate.md).
 
 ## 1. Goal
 
@@ -23,19 +23,19 @@ Plan r3 sections 4 to 6. The world is the shipped example `src/gnd/examples/tool
 
 **Task.** A user request, a table of tool results, the required end state and a family name. The agent returns a list of calls. The runner looks each result up in the table; the agent never supplies one. The calls and results become a population, and `gnd.api.check` judges it.
 
-**Success.** Every rule passes and the end state equals the task's goal. A rule that does not apply is fine. The end state is the set of cancelled reservations and whether the customer was transferred. The runner derives it from the calls, because the model has no fact for a transfer. An empty session fails every task, because every goal requires an action.
+**Success.** Every rule passes and the end state equals the task's goal. A rule that does not apply is fine. The end state is the set of changed and cancelled reservations and whether the customer was transferred. The runner derives it from the calls, because the model has no fact for a transfer. A cancelled reservation cannot be changed or cancelled again. A transfer counts only after a check of every reservation that stays, without the answer yes. So an empty session, a refusal and a blind transfer fail every task.
 
 **Arms.** A receives the current open fields of each failed rule: address, message and offending facts. B adds the candidate hints. C adds one notice when a rule has failed in two attempts in a row. The arms differ in nothing else, which a test checks byte by byte.
 
-**Pools.** Six development tasks ship. The evaluation pool is empty on purpose: 153 independent tasks are needed and none exist. The runner refuses the evaluation split until the pool meets the protocol's number, and refuses a family that appears in both splits.
+**Pools.** Six development tasks ship. The evaluation pool is empty on purpose: 153 independent tasks are needed and none exist. The runner refuses the evaluation split until the pool meets the protocol's number, and refuses a family that appears in both splits. It also refuses a task that repeats another under other names. Whether different tasks are independent is a person's decision.
 
-**Model calls.** The runner takes an adapter: `(prompt, max_output_tokens) -> (text, usage)`. Only the scripted adapter ships. A live run also needs an approval file that names the protocol digest, model, split and spend cap. The protocol's approved spend is 0, so no approval file exists and the refusal is tested. No network code is included.
+**Model calls.** The runner takes an adapter: `(prompt, max_input_tokens, max_output_tokens) -> (text, usage)`, with the name of its model. It must refuse a longer prompt before sending it. Only the scripted adapter ships. A live run also needs an approval file that names the trial digest, model, split and spend cap. The digest covers the protocol, the tasks, the policy model, the runner and all of GND's code. No task runs without the approval, and the adapter's model must match it. The protocol's approved spend is 0, so no approval file exists and the refusal is tested. No network code is included.
 
-**Budgets.** The reservation before each call is the output cap plus an upper bound for the prompt: its UTF-8 byte count, since a token holds at least one byte. A run stops at 4 attempts or 40,000 tokens. A call that could pass the run or spend limit is not made, and the run counts as a failure.
+**Budgets.** The reservation before each call is the output cap plus an upper bound for the prompt: its UTF-8 byte count, since a token holds at least one byte. A run stops at 4 attempts or 40,000 tokens. A call that could pass the run or spend limit is not made, and the run counts as a failure. If a provider reports more tokens than were reserved, the limits did not hold and the whole trial stops.
 
 **Result file.** Kind, protocol digest, per-run rows and `evidence_of_benefit: false` for a dry run. A dry run prints no rate and no comparison.
 
-**Cost.** Tasks × arms × the most one run may cost. That is 4 × 4,096 output tokens and the rest of the 40,000 as input, at list price with its date. Prices for each candidate model are shown; choosing one is the owner's decision. It is an upper bound, not a forecast.
+**Cost.** Tasks × arms × the most one run may cost. Retries count: 4 attempts with one retry each are 8 calls, so 8 × 4,096 output tokens and the rest of the 40,000 as input, at list price with its date. Prices for each candidate model are shown; choosing one is the owner's decision. It is an upper bound, not a forecast.
 
 ## 5. Tests
 

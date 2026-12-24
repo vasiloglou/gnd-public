@@ -11,6 +11,7 @@
     ],
     "arms": {"A": ["findings"], "B": ["findings", "hints"], "C": ["findings", "hints", "notice"]},
     "comparisons": [["B", "A"], ["C", "A"]],
+    "secondary_outcomes": ["repeated violations", "attempts", "tokens", "undecided results"],
     "primary_outcome": "compliant completion within budget",
     "minimum_useful_gain": 0.15,
     "alpha_two_sided": 0.025,
@@ -28,7 +29,7 @@
     "stopping": ["harm above the limit", "the spend cap", "every assigned run is done"],
     "approved_spend_usd": 0,
     "prices": {
-      "date": "2026-12-10",
+      "date": "2026-12-23",
       "unit": "USD per million tokens at list price",
       "models": {
         "claude-opus-5-6": {"input": 4.0, "output": 20.0},

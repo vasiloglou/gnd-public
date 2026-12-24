@@ -53,7 +53,8 @@ print(render_hints(hints))
 
 The words come from the rule: its `remedy` and its `provenance.user_quote`. If
 the author recorded neither, the hint has only the rule's name, source and
-status. GND never writes advice of its own.
+status. For missing evidence GND adds one fixed sentence that asks for it.
+Everything else is the author's text.
 
 A hint holds no value from the session: no reservation, no flight, no step
 number. The report has those, and whether the agent may see them is your
@@ -62,8 +63,8 @@ decision.
 Choose the `audience` with care:
 
 - `candidate` is for the agent. It leaves out rules that have another `owner`,
-  and it gives nothing for a check of operation steps, because that feedback
-  is closed.
+  and it raises `HintError` for a check of operation steps, because that
+  feedback is closed.
 - `operator` is for you and gives everything.
 
 An empty list of hints does not mean the check passed. Read `exit_code`.
@@ -214,10 +215,15 @@ result could not change them:
 | Arms | the findings alone; findings and hints; findings, hints and a notice about a repeated rule |
 | Outcome | the task is done, every rule holds, and the run stays within its budget |
 | Smallest gain worth having | 15 more tasks completed in every 100 |
-| Tasks | 153, all independent of each other |
+| Tasks | 153, all independent of each other. The runner refuses copies, but a person must judge independence |
 | Budget for each run | 4 attempts and 40,000 tokens |
 | A run that stops, fails or is never decided | counts as a failure |
 | Approved spend | $0, so the runner refuses to call a model |
+
+With 153 tasks the trial has an 80% chance to detect a true gain of 15 in every
+100. It asks for more than detection: the gain it observes must also be at
+least 15. If the true gain is exactly 15, that happens only about half the time
+(53%). A trial that misses the mark would not show that hints are useless.
 
 Six development tasks exist, and none of the 153. In a clone of the GND
 repository, these commands check the plan, show its size and its highest
@@ -243,13 +249,17 @@ LLM Agents](https://arxiv.org/abs/2611.17880) (CC BY 4.0;
   it try again within a fixed number of retries, and returning the broken rule
   when a call is blocked. The rule about checking for flown flights
   before a cancellation is also one of the paper's examples.
+- **From τ²-bench:** the airline policy behind the quoted sentences, by Sierra
+  Research ([τ²-bench](https://github.com/sierra-research/tau2-bench), MIT). We
+  read Soteria's copy of it.
 - **GND's own:** hints that quote the recorded policy sentence with its source
   and status, the difference between a broken rule and missing evidence, the
   count of a rule that keeps failing, the reading of unfinished sessions, and
   the trial above. No Soteria code is used.
 
 The paper's results are about its complete system. They do not show that these
-hints help.
+hints help. The authors of Soteria and τ²-bench have not reviewed or endorsed
+this page.
 
 ## Next
 

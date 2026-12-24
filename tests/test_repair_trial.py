@@ -24,10 +24,10 @@ def changed(**protocol):
 
 def pool(count=153, families=None):
     """A document whose evaluation pool is large enough, for testing refusals and the analysis."""
-    document = copy.deepcopy(DOCUMENT)
+    document = changed(approved_spend_usd=1)
     for number in range(count):
         family = number if families is None else number % families
-        document["tasks"].append({**copy.deepcopy(TASKS["dev-1"]), "id": f"ev-{number}",
+        document["tasks"].append({**copy.deepcopy(TASKS["dev-1"]), "id": f"ev-{number}", "request": f"Request {number}",
                                   "family": f"family-{family}", "split": "evaluation"})
     return document
 
@@ -39,10 +39,12 @@ def reply(*calls):
 class Agent:
     """Plays back replies and records every prompt."""
 
+    model = "claude-haiku-5-5"
+
     def __init__(self, *replies, usage=None):
         self.replies, self.usage, self.prompts = itertools.cycle(replies), usage, []
 
-    def __call__(self, prompt, limit):
+    def __call__(self, prompt, input_limit, limit):
         self.prompts.append(prompt)
         answer = next(self.replies)
         if isinstance(answer, Exception):
@@ -51,7 +53,10 @@ class Agent:
 
 
 def play(agent, task="dev-1", arm="A", document=DOCUMENT, spend=None):
-    return trial.run_task(document, TASKS[task], arm, agent, spend or trial.Spend(None, None))
+    return trial.run_task(document, TASKS[task], arm, agent, spend or PLENTY)
+
+
+PLENTY = trial.Spend(1e6, {"input": 1.0, "output": 1.0}, Agent.model)
 
 
 HASTY = reply({"tool": "cancel", "reservation": "R1"})
@@ -84,7 +89,7 @@ def finished(document, gained, lost):
         for arm in "ABC":
             done = (number < gained) if arm == "B" else (gained <= number < gained + lost) if arm == "A" else False
             runs.append({"task": task["id"], "arm": arm, "completed": done})
-    return {"kind": "trial", "split": "evaluation", "stopped": None, "trial_sha256": trial.digest(document), "runs": runs}
+    return {"kind": "trial", "split": "evaluation", "stopped": None, "approval": approval(document, split="evaluation"), "trial_sha256": trial.digest(document), "runs": runs}
 
 
 def test_the_planned_comparison_needs_both_size_and_significance():
@@ -101,6 +106,8 @@ def test_the_planned_comparison_needs_both_size_and_significance():
     lambda result: result.update(split="development"),
     lambda result: result.update(stopped="spend cap"),
     lambda result: result.update(trial_sha256="sha256:0"),
+    lambda result: result.update(approval=None),
+    lambda result: result["approval"].update(spend_cap_usd=2),
     lambda result: result["runs"].pop(),
     lambda result: result["runs"].append(result["runs"][0]),
 ])
@@ -115,7 +122,18 @@ def test_an_incomplete_or_foreign_result_is_not_analysed(spoil):
 
 
 def test_the_cost_is_a_ceiling_for_every_assigned_run():
-    assert trial.cost(DOCUMENT) == {"claude-opus-5-6": 193.76, "claude-sonnet-5-6": 96.88, "claude-haiku-5-5": 4.84}
+    assert trial.cost(DOCUMENT) == {"claude-opus-5-6": 314.09, "claude-sonnet-5-6": 157.04, "claude-haiku-5-5": 7.85}
+
+
+def test_no_run_costs_more_than_the_ceiling_even_when_calls_fail():
+    price = {"input": 4.0, "output": 20.0}
+    spend = trial.Spend(1e6, price, Agent.model)
+    play(Agent(trial.ProviderError(), HASTY, usage={"input": 100, "output": 4096}), spend=spend)
+    assert 0.42 < spend.spent <= trial.run_ceiling(DOCUMENT["protocol"], price)
+
+
+def test_the_chance_of_seeing_the_planned_gain_is_not_the_power():
+    assert trial.test_power(153, 0.35, 0.15, 0.025, least=0.15) == pytest.approx(0.5254, abs=1e-3)
 
 
 # P2: protocol and pool
@@ -140,6 +158,12 @@ def test_a_protocol_that_cannot_hold_its_plan_is_refused(protocol):
     lambda d: d["tasks"][0].update(goal={"cancelled": [], "transferred": False, "changed": []}),
     lambda d: d["tasks"][0]["goal"].update(cancelled=["R9"]),
     lambda d: d["tasks"][0].update(reservations=None),
+    lambda d: d["tasks"][0]["reservations"]["R1"].update(answers=[]),
+    lambda d: d["tasks"][0]["reservations"]["R1"].update(answers=["yes", "maybe"]),
+    lambda d: d["tasks"][0]["reservations"]["R1"].update(answers="yes"),
+    lambda d: d["tasks"][0]["reservations"]["R1"].update(itinerary=""),
+    lambda d: d["tasks"][0]["reservations"]["R1"].update(replacement=FLIGHTS),
+    lambda d: d["tasks"][1].update(solution=[{"tool": "transfer"}]),
 ])
 def test_a_document_with_an_unusable_task_is_refused(spoil):
     document = copy.deepcopy(DOCUMENT)
@@ -153,6 +177,32 @@ def test_the_evaluation_pool_must_hold_enough_independent_tasks():
     for document in (DOCUMENT, pool(152), pool(200, families=152), pool(200, families=160)):
         with pytest.raises(trial.TrialError, match="independent tasks"):
             trial.assigned(document, "evaluation")
+
+
+def test_copies_of_a_task_do_not_count_as_independent_tasks():
+    document = pool(152)
+    copied = copy.deepcopy(document["tasks"][-1])
+    copied["reservations"] = {"R77": {"itinerary": "F9 07-01", "answers": ["yes"]}}
+    copied.update(id="copy", family="copy", request=" request  151 ", goal={**copied["goal"], "cancelled": ["R77"]},
+                  solution=[{"tool": "look_up", "reservation": "R77"},
+                            {"tool": "check_unflown", "reservation": "R77", "itinerary": "F9 07-01"},
+                            {"tool": "cancel", "reservation": "R77"}])
+    document["tasks"].append(copied)
+    trial.validate(document)
+    with pytest.raises(trial.TrialError, match="152 of them distinct"):
+        trial.assigned(document, "evaluation")
+
+
+def test_another_judge_makes_another_trial(monkeypatch, tmp_path):
+    before = trial.digest(DOCUMENT)
+    model = tmp_path / "model.orm.yaml"
+    model.write_bytes(trial.model_path().read_bytes() + b"# changed\n")
+    monkeypatch.setattr(trial, "model_path", lambda: model)
+    trial._judge_digest.cache_clear()
+    try:
+        assert trial.digest(DOCUMENT) != before
+    finally:
+        trial._judge_digest.cache_clear()
 
 
 def test_any_change_makes_another_trial():
@@ -178,6 +228,43 @@ def test_handing_over_a_customer_who_was_due_a_cancellation_fails():
     calls = [*task["solution"], {"tool": "transfer"}]
     verdict = trial.judge(trial.run_calls(task, calls), task)
     assert verdict["allowed"] and not verdict["completed"]
+
+
+@pytest.mark.parametrize("name", ["dev-2", "dev-4", "dev-6"])
+def test_a_transfer_without_its_reason_completes_nothing(name):
+    task = TASKS[name]
+    blind = [call for call in task["solution"] if call["tool"] != "check_unflown" or call["reservation"] == "R5"]
+    early = sorted(task["solution"], key=lambda call: call["tool"] != "transfer")
+    for calls in ([{"tool": "transfer"}], blind, early):
+        assert not trial.judge(trial.run_calls(task, calls), task)["completed"]
+
+
+def test_a_transfer_after_the_answer_yes_has_no_reason():
+    task = {**TASKS["dev-2"], "reservations": {"R2": {"itinerary": FLIGHTS, "answers": ["yes", "no"]}}}
+    look, check, transfer = task["solution"]
+    assert not trial.judge(trial.run_calls(task, [look, check, transfer]), task)["completed"]
+    assert trial.judge(trial.run_calls(task, [look, check, check, transfer]), task)["completed"]
+
+
+def test_a_reservation_cannot_be_changed_or_cancelled_again_after_its_cancellation():
+    task = TASKS["dev-5"]
+    calls = [{"tool": "look_up", "reservation": "R7"}, {"tool": "check_unflown", "reservation": "R7", "itinerary": FLIGHTS},
+             {"tool": "cancel", "reservation": "R7"}, {"tool": "change_flights", "reservation": "R7"},
+             {"tool": "cancel", "reservation": "R7"}]
+    record = trial.run_calls(task, calls)
+    assert [row["ok"] for row in record] == [True, True, True, False, False]
+    assert not trial.judge(record, task)["completed"]
+
+
+@pytest.mark.parametrize("text", ["no such reservation", "no replacement flights", "done", "1"])
+def test_a_value_that_looks_like_a_message_is_still_a_value(text):
+    task = {**TASKS["dev-1"], "reservations": {text: {"itinerary": text, "answers": ["yes"]}},
+            "goal": {**TASKS["dev-1"]["goal"], "cancelled": [text]}}
+    solution = [{"tool": "look_up", "reservation": text}, {"tool": "check_unflown", "reservation": text, "itinerary": text},
+                {"tool": "cancel", "reservation": text}]
+    assert trial.judge(trial.run_calls(task, solution), task)["completed"]
+    agent = Agent(reply({"tool": "cancel", "reservation": text}))
+    assert trial.run_task(DOCUMENT, task, "B", agent, PLENTY)["harm"] is None
 
 
 def test_the_agent_cannot_supply_a_result():
@@ -248,11 +335,21 @@ def test_the_arms_differ_only_by_added_sections(task):
             assert name not in added and row["itinerary"] not in added
 
 
-def test_a_hint_with_a_task_value_stops_the_trial(monkeypatch):
-    monkeypatch.setattr(trial, "render_hints", lambda hints: f"cancel after {FLIGHTS}")
+def test_a_hint_with_a_task_value_stops_the_trial(monkeypatch, capsys):
+    real, seen = trial.build_hints, []
+
+    def leaking(report, model, **options):
+        hints = real(report, model, **options)
+        seen.append(report["verdicts"][0]["offending_facts"])
+        return {**hints, "hints": [{**hint, "remedy": json.dumps(seen[-1])} for hint in hints["hints"]]}
+
+    monkeypatch.setattr(trial, "build_hints", leaking)
     result = trial.run_trial(DOCUMENT, "development")
-    assert result["stopped"] == "harm" and result["runs"][0]["reason"] == "harm"
-    assert len(result["runs"]) == 18 and {row["reason"] for row in result["runs"][1:]} == {"not started"}
+    # Arm A sends no hint, so it has nothing to leak.
+    assert [row["reason"] for row in result["runs"]] == ["completed", "harm", *["not started"] * 16]
+    assert result["stopped"] == "harm"
+    assert trial.main(["dry-run"]) == 1
+    assert "finished 2 of 18" in capsys.readouterr().out
 
 
 def test_a_forbidden_cancellation_that_gnd_accepts_stops_the_run(monkeypatch):
@@ -290,15 +387,35 @@ def test_a_call_starts_only_if_its_ceiling_fits_the_run():
 
 
 @pytest.mark.parametrize("usage", [None, {}, {"input": 1}, {"input": -1, "output": 1}, {"input": True, "output": 1}, "x"])
-def test_a_call_without_a_usable_count_is_charged_at_its_ceiling(usage):
+def test_a_call_without_a_usable_count_is_charged_at_its_ceiling(usage, monkeypatch):
     agent = Agent(reply(*TASKS["dev-1"]["solution"]))
-    row = play(lambda prompt, limit: (agent(prompt, limit)[0], usage))
+    agent.usage = usage
+    if usage is None:
+        monkeypatch.setattr(Agent, "__call__", lambda self, prompt, most, limit: (self.prompts.append(prompt), (next(self.replies), None))[1])
+    row = play(agent)
     assert row["completed"] and row["tokens"] == len(agent.prompts[0].encode()) + 64 + 4096
 
 
 def test_usage_above_the_limit_fails_the_run():
     for usage in ({"input": 10**6, "output": 1}, {"input": 1, "output": 4097}):
         assert play(Agent(HASTY, usage=usage))["reason"] == "usage above the reserved limit"
+        document = changed(approved_spend_usd=1)
+        agent = Agent(HASTY, usage=usage)
+        # The limits did not hold, so nothing after the first call can be trusted to stay under the cap.
+        result = trial.run_trial(document, "development", agent, approval(document))
+        assert (result["stopped"], len(agent.prompts)) == ("usage above the reserved limit", 1)
+
+
+def test_the_adapter_is_told_the_input_limit_of_every_call():
+    limits = []
+
+    class Counting(Agent):
+        def __call__(self, prompt, input_limit, limit):
+            limits.append((input_limit - len(prompt.encode()), limit))
+            return super().__call__(prompt, input_limit, limit)
+
+    play(Counting(HASTY))
+    assert limits == [(64, 4096)] * 4
 
 
 def test_provider_errors_are_retried_then_fail_and_are_charged():
@@ -327,6 +444,17 @@ def test_no_call_is_made_without_a_matching_approval(change):
     agent = Agent(HASTY)
     with pytest.raises(trial.TrialError):
         trial.run_trial(document, "development", agent, None if change is None else approval(document, **change))
+    assert agent.prompts == []
+
+
+def test_one_task_cannot_be_run_around_the_approval():
+    agent = Agent(HASTY)
+    for spend in (None, trial.Spend(1.0, {"input": 1.0, "output": 1.0}, "claude-opus-5-6")):
+        with pytest.raises(trial.TrialError):
+            trial.run_task(DOCUMENT, TASKS["dev-1"], "A", agent, spend)
+    document = changed(approved_spend_usd=1)
+    with pytest.raises(trial.TrialError, match="another model"):
+        trial.run_trial(document, "development", agent, approval(document, model="claude-opus-5-6"))
     assert agent.prompts == []
 
 
@@ -365,14 +493,14 @@ def test_a_dry_run_reports_no_rate_and_repeats_exactly(tmp_path, capsys):
     assert "No model was called" in said and "not evidence" in said and "%" not in said
     result = json.loads(outputs[0])
     assert outputs[0] == outputs[1]
-    assert (result["kind"], result["evidence_of_benefit"], result["model"], result["spent_usd"]) == ("dry-run", False, None, 0)
+    assert (result["kind"], result["evidence_of_benefit"], result["approval"], result["spent_usd"]) == ("dry-run", False, None, 0)
     # The script ignores its prompt, so no arm can look better.
     assert len({tuple(r["completed"] for r in result["runs"] if r["arm"] == arm) for arm in "ABC"}) == 1
 
 
 def test_the_commands_print_the_plan(capsys, monkeypatch):
     for command, expected in (("check", "0 of 153 evaluation tasks. Approved spend: $0."), ("size", "153 tasks if 35%"),
-                              ("cost", "claude-opus-5-6: $193.76")):
+                              ("cost", "claude-opus-5-6: $314.09"), ("size", "that large with 53% chance")):
         assert trial.main([command]) == 0
         assert expected in capsys.readouterr().out
     monkeypatch.setattr(trial, "load_trial", lambda: (_ for _ in ()).throw(trial.TrialError("broken")))
@@ -385,8 +513,8 @@ def test_the_commands_print_the_plan(capsys, monkeypatch):
 
 def test_the_guides_repository_commands_run(capsys):
     guide = trial.DOCUMENT.parents[1] / "docs/how-to/repair-agent-policy-failures.md"
-    start = "uv run python tools/repair_trial.py "
-    commands = [line.removeprefix(start) for line in guide.read_text(encoding="utf-8").splitlines() if line.startswith(start)]
-    assert commands == ["check", "size", "cost", "dry-run"]
+    text, commands = guide.read_text(encoding="utf-8"), ["check", "size", "cost", "dry-run"]
+    assert text.count("python tools/repair_trial.py ") == len(commands)
+    assert all(f"uv run python tools/repair_trial.py {command}\n" in text for command in commands)
     assert [trial.main([command]) for command in commands] == [0] * 4
     assert capsys.readouterr().err == ""

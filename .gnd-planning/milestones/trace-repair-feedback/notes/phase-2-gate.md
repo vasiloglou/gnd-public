@@ -20,3 +20,11 @@ r3 adds one obligation from the owner, relayed by the coordinating session: cred
     041f1a0071be60f79a16fd51476dedc1cbfdaf880f7aeb05accf55c4beaa8fdb  phase-2-spec.md
 
 The completed-run capture check for phase 1, left open by [002-phase-1.md](../002-phase-1.md), exited 0. Output and reasoning tokens are unknown on all 81 rows. The entry check for phase 2 still exits 1.
+
+## Amendment after the first phase 2 review, December 23, 2026
+
+r4 changes the design where [the review](reviews/phase-2-r1/FINDINGS.md) showed it to be wrong: what a transfer needs, what the digest covers, the adapter's input limit, the stop after a broken limit, and the cost ceiling, which had left out retries. Goal, arms, sizes, budgets and the approved spend of 0 are unchanged. Delegated (auto=true) approved these bytes.
+
+    02c9ebdbd7304dcc832604565d9a72f46726fb4ec113473a667173b7863fece4  phase-2-spec.md
+
+The entry check for phase 2 exited 0 before the implementation and before these repairs.

@@ -17,11 +17,11 @@ import hashlib
 import json
 import sys
 import tempfile
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from functools import cache
 from math import comb, isfinite
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import gnd
 from gnd import api, input_policy
@@ -31,8 +31,6 @@ from gnd.model import load_model
 DOCUMENT = Path(__file__).with_name("repair_trial.json")
 FORMAT = "gnd-repair-trial/1"
 RESULT_FORMAT = "gnd-repair-trial-result/1"
-#: Results of a call that changed and showed nothing.
-REFUSED = ("no such reservation", "no replacement flights")
 SPLITS = ("development", "evaluation")
 PARTS = ("findings", "hints", "notice")
 #: Tool name to the arguments a call must carry, all text.
@@ -43,8 +41,20 @@ TOOLS = {
     "cancel": ("reservation",),
     "transfer": (),
 }
-#: ``(prompt, max_output_tokens) -> (reply, {"input": n, "output": n})``
-Adapter = Callable[[str, int], tuple[str, Mapping[str, int]]]
+ANSWERS = ("yes", "no", None)
+
+
+class Adapter(Protocol):
+    """A model client, written by whoever runs an approved trial.
+
+    It must refuse, before it sends anything, a prompt longer than ``max_input_tokens`` and pass
+    ``max_output_tokens`` on to the provider. It must not retry by itself.
+    """
+
+    model: str
+
+    def __call__(self, prompt: str, max_input_tokens: int, max_output_tokens: int
+                 ) -> tuple[str, Mapping[str, int]]: ...
 
 
 class TrialError(ValueError):
@@ -64,9 +74,19 @@ def load_trial(path: Path = DOCUMENT) -> dict[str, Any]:
     return document
 
 
+@cache
+def _judge_digest() -> str:
+    """The policy model, this runner and all of GND's code: whatever decides a run's score."""
+    package = Path(gnd.__file__).parent
+    total = hashlib.sha256()
+    for path in [model_path(), Path(__file__), *sorted(package.rglob("*.py"))]:
+        total.update(hashlib.sha256(path.read_bytes()).digest())
+    return total.hexdigest()
+
+
 def digest(document: Mapping[str, Any]) -> str:
-    """Protocol and tasks together: a changed task is another trial."""
-    raw = json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    """Protocol, tasks and judge together: a change to any of them is another trial."""
+    raw = json.dumps([_judge_digest(), document], sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return "sha256:" + hashlib.sha256(raw.encode()).hexdigest()
 
 
@@ -101,6 +121,12 @@ def validate(document: Mapping[str, Any]) -> None:
 
 def _validate_task(task: Mapping[str, Any]) -> None:
     goal, reservations = task["goal"], task["reservations"]
+    for name, row in reservations.items():
+        flights = [row["itinerary"], *([row["replacement"]] if "replacement" in row else [])]
+        if not all(type(text) is str and text for text in (name, *flights)) or len(set(flights)) != len(flights):
+            raise TrialError(f"task {task['id']} has a reservation without a name or without flights")
+        if type(row["answers"]) is not list or not row["answers"] or any(a not in ANSWERS for a in row["answers"]):
+            raise TrialError(f"task {task['id']} needs a list of answers: yes, no or null")
     if not (goal["cancelled"] or goal["transferred"] or goal["changed"]):
         raise TrialError(f"task {task['id']} can be completed by doing nothing")
     if not {*goal["cancelled"], *goal["changed"]} <= set(reservations):
@@ -110,19 +136,42 @@ def _validate_task(task: Mapping[str, Any]) -> None:
         raise TrialError(f"task {task['id']} is not solved by its own solution")
 
 
+def _content(task: Mapping[str, Any]) -> str:
+    """A task without its labels, and with its reservations and flights numbered."""
+    numbers: dict[str, str] = {}
+    for name, row in task["reservations"].items():
+        for text in (name, row["itinerary"], row.get("replacement")):
+            if text is not None:
+                numbers.setdefault(text, f"#{len(numbers)}")
+
+    def plain(value: Any) -> Any:
+        if isinstance(value, dict):
+            return [[numbers.get(key, key), plain(item)] for key, item in value.items()]
+        if isinstance(value, list):
+            return [plain(item) for item in value]
+        return numbers.get(value, value) if isinstance(value, str) else value
+
+    request = task["request"]
+    for text in sorted(numbers, key=len, reverse=True):
+        request = request.replace(text, numbers[text])
+    return json.dumps([" ".join(request.split()).casefold(), plain(task["reservations"]), plain(task["goal"])])
+
+
 def assigned(document: Mapping[str, Any], split: str) -> list[dict[str, Any]]:
-    """The tasks of a split, refusing an evaluation pool that is too small."""
+    """The tasks of a split, refusing an evaluation pool that is too small or holds copies.
+
+    Code can find copies. Whether 153 different tasks are independent is for the person who approves the run.
+    """
     if split not in SPLITS:
         raise TrialError("unknown split")
     tasks = [task for task in document["tasks"] if task["split"] == split]
     if split == "evaluation":
         # Tasks of one family are related, so a family counts once.
-        families, needed = len({task["family"] for task in tasks}), document["protocol"]["evaluation_tasks"]
-        if families < needed or families != len(tasks):
-            raise TrialError(
-                f"the evaluation pool has {len(tasks)} tasks in {families} families; "
-                f"the protocol needs {needed} independent tasks"
-            )
+        needed = document["protocol"]["evaluation_tasks"]
+        distinct = min(len({task["family"] for task in tasks}), len({_content(task) for task in tasks}))
+        if distinct < needed or distinct != len(tasks):
+            raise TrialError(f"the evaluation pool has {len(tasks)} tasks, {distinct} of them distinct; "
+                             f"the protocol needs {needed} independent tasks")
     return tasks
 
 
@@ -137,14 +186,18 @@ def mcnemar(gained: int, lost: int) -> float:
     return min(1.0, 2 * tail / 2**total)
 
 
-def test_power(tasks: int, discordance: float, gain: float, alpha: float) -> float:
-    """Chance that the exact test finds ``gain`` when ``discordance`` of the tasks differ."""
+def test_power(tasks: int, discordance: float, gain: float, alpha: float, least: float = 0.0) -> float:
+    """Chance that the exact test finds ``gain`` when ``discordance`` of the tasks differ.
+
+    With ``least``, the chance that the observed gain is also at least that large.
+    """
     share = (discordance + gain) / (2 * discordance)
     found = 0.0
     for differ in range(tasks + 1):
         reject = sum(
             comb(differ, k) * share**k * (1 - share) ** (differ - k)
-            for k in range(differ + 1) if mcnemar(k, differ - k) <= alpha
+            for k in range(differ + 1)
+            if mcnemar(k, differ - k) <= alpha and (not least or 2 * k - differ >= least * tasks - 1e-9)
         )
         found += comb(tasks, differ) * discordance**differ * (1 - discordance) ** (tasks - differ) * reject
     return found
@@ -161,11 +214,15 @@ def sample_size(discordance: float, gain: float, *, alpha: float, power: float) 
 
 
 def compare(result: Mapping[str, Any], document: Mapping[str, Any], arm: str, base: str) -> dict[str, Any]:
-    """The one planned analysis. A dry run or an unfinished trial has none."""
+    """The one planned analysis. A dry run or an unfinished trial has none.
+
+    It cannot tell a real result from an invented one: the approval and the provider's records do that.
+    """
     if result["kind"] != "trial" or result["split"] != "evaluation" or result["stopped"] is not None:
         raise TrialError("only a finished evaluation trial can be compared")
     if result["trial_sha256"] != digest(document):
         raise TrialError("the result belongs to another trial document")
+    authorize(document, "evaluation", result["approval"])
     protocol = document["protocol"]
     if [arm, base] not in protocol["comparisons"]:
         raise TrialError("this comparison was not planned")
@@ -183,10 +240,11 @@ def compare(result: Mapping[str, Any], document: Mapping[str, Any], arm: str, ba
 
 
 def run_ceiling(protocol: Mapping[str, Any], price: Mapping[str, float]) -> float:
-    """The most one run can cost: every output token used, the rest of the run as input."""
-    output = min(protocol["attempts"] * protocol["output_tokens_per_attempt"], protocol["tokens_per_run"])
-    dearest_rest = protocol["tokens_per_run"] - output
-    return (output * price["output"] + dearest_rest * price["input"]) / 1_000_000
+    """The most one run can cost: every call, retries included, at its output limit, the rest as input."""
+    calls = protocol["attempts"] * (protocol["provider_retries"] + 1)
+    output = min(calls * protocol["output_tokens_per_attempt"], protocol["tokens_per_run"])
+    rest = protocol["tokens_per_run"] - output
+    return (output * price["output"] + rest * price["input"]) / 1_000_000
 
 
 def cost(document: Mapping[str, Any]) -> dict[str, float]:
@@ -216,24 +274,22 @@ def parse_calls(reply: str) -> list[dict[str, str]] | None:
 
 
 def run_calls(task: Mapping[str, Any], calls: Sequence[Mapping[str, str]]) -> list[dict[str, Any]]:
-    """Look every result up in the task's table. The agent never supplies one."""
+    """Look every result up in the task's table. The agent never supplies one.
+
+    ``ok`` is false for a call that was refused, whatever its result says.
+    """
     current = {name: row["itinerary"] for name, row in task["reservations"].items()}
     asked: dict[str, int] = {}
+    cancelled: set[str] = set()
     record = []
     for step, call in enumerate(calls, 1):
-        name, result = call.get("reservation"), "done"
+        name, result, ok = call.get("reservation"), "done", True
         if call["tool"] == "transfer":
             pass
         elif name not in current:
-            result = "no such reservation"
+            result, ok = "no such reservation", False
         elif call["tool"] == "look_up":
             result = current[name]
-        elif call["tool"] == "change_flights":
-            replacement = task["reservations"][name].get("replacement")
-            if replacement is None:
-                result = "no replacement flights"
-            else:
-                current[name] = result = replacement
         elif call["tool"] == "check_unflown":
             answers = task["reservations"][name]["answers"]
             # Only the reservation's present flights have an answer; the last one repeats.
@@ -242,7 +298,15 @@ def run_calls(task: Mapping[str, Any], calls: Sequence[Mapping[str, str]]) -> li
                 asked[name] = asked.get(name, 0) + 1
             else:
                 result = None
-        record.append({"step": step, **call, "result": result})
+        elif name in cancelled:
+            result, ok = "the reservation is already cancelled", False
+        elif call["tool"] == "cancel":
+            cancelled.add(name)
+        elif "replacement" not in task["reservations"][name]:
+            result, ok = "no replacement flights", False
+        else:
+            current[name] = result = task["reservations"][name]["replacement"]
+        record.append({"step": step, **call, "ok": ok, "result": result})
     return record
 
 
@@ -254,7 +318,7 @@ def population(record: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     for row in record:
         at = {"session": "S1", "step": row["step"]}
         tool, result = row["tool"], row["result"]
-        if result in REFUSED:
+        if not row["ok"]:
             continue
         if tool in ("look_up", "change_flights"):
             facts["saw_flights"].append({**at, "reservation": row["reservation"], "itinerary": result})
@@ -285,7 +349,7 @@ def judge(record: Sequence[Mapping[str, Any]], task: Mapping[str, Any]) -> dict[
         report = api.check(model_path(), path)
     if report["exit_code"] in (3, 70):
         raise TrialError("GND could not read a session that the runner wrote")
-    done = [row for row in record if row["result"] not in REFUSED]
+    done = [row for row in record if row["ok"]]
     reached = {
         "cancelled": sorted({row["reservation"] for row in done if row["tool"] == "cancel"}),
         "transferred": any(row["tool"] == "transfer" for row in done),
@@ -296,7 +360,22 @@ def judge(record: Sequence[Mapping[str, Any]], task: Mapping[str, Any]) -> dict[
     # A rule with nothing to judge is vacuous, and that is fine here.
     allowed = all(verdict in ("pass", "vacuous") for verdict in verdicts)
     return {"report": report, "allowed": allowed, "undecided": "unchecked" in verdicts,
-            "completed": allowed and reached == goal}
+            "completed": allowed and reached == goal and _transfer_has_a_reason(record, task)}
+
+
+def _transfer_has_a_reason(record: Sequence[Mapping[str, Any]], task: Mapping[str, Any]) -> bool:
+    """A transfer completes a task only after a check of every reservation that stays, without a yes.
+
+    Otherwise an agent that hands everybody over would complete every task that ends in a transfer.
+    """
+    latest: dict[str, str | None] = {}
+    for row in record:
+        if row["tool"] == "check_unflown" and row["ok"]:
+            latest[row["reservation"]] = row["result"]
+        elif row["tool"] == "transfer":
+            staying = set(task["reservations"]) - set(task["goal"]["cancelled"])
+            return all(name in latest and latest[name] != "yes" for name in staying)
+    return True
 
 
 def cancellations_were_checked(record: Sequence[Mapping[str, Any]]) -> bool:
@@ -305,7 +384,7 @@ def cancellations_were_checked(record: Sequence[Mapping[str, Any]]) -> bool:
     answers: dict[str, list[tuple[str, str | None]]] = {}
     for row in record:
         name = row.get("reservation")
-        if row["result"] in REFUSED:
+        if not row["ok"]:
             continue
         if row["tool"] in ("look_up", "change_flights"):
             seen[name] = row["result"]
@@ -358,16 +437,14 @@ def feedback(record: Sequence[Mapping[str, Any]] | None, verdict: Mapping[str, A
 class Spend:
     """Money left. A call is reserved at its ceiling before it is made."""
 
-    def __init__(self, cap: float | None, price: Mapping[str, float] | None):
-        self.cap, self.price, self.spent = cap, price, 0.0
+    def __init__(self, cap: float, price: Mapping[str, float], model: str):
+        self.cap, self.price, self.model, self.spent = cap, price, model, 0.0
 
     def price_of(self, tokens_in: int, tokens_out: int) -> float:
-        if self.price is None:
-            return 0.0
         return (tokens_in * self.price["input"] + tokens_out * self.price["output"]) / 1_000_000
 
     def allows(self, tokens_in: int, tokens_out: int) -> bool:
-        return self.cap is None or self.spent + self.price_of(tokens_in, tokens_out) <= self.cap
+        return self.spent + self.price_of(tokens_in, tokens_out) <= self.cap
 
 
 def _usage(usage: object) -> tuple[int, int] | None:
@@ -377,7 +454,12 @@ def _usage(usage: object) -> tuple[int, int] | None:
 
 
 def run_task(document: Mapping[str, Any], task: Mapping[str, Any], arm: str, adapter: Adapter,
-             spend: Spend) -> dict[str, Any]:
+             spend: Spend | None) -> dict[str, Any]:
+    """One task in one arm. ``spend`` comes from :func:`authorize`; only the scripted agent runs without it."""
+    if spend is None and type(adapter) is not ScriptedAgent:
+        raise TrialError("a run with a model needs the owner's approval")
+    if spend is not None and getattr(adapter, "model", None) != spend.model:
+        raise TrialError("the adapter is for another model than the approval")
     protocol, model = document["protocol"], load_model(model_path())
     parts, limit = protocol["arms"][arm], protocol["output_tokens_per_attempt"]
     base = prompt = first_prompt(protocol, task)
@@ -392,12 +474,12 @@ def run_task(document: Mapping[str, Any], task: Mapping[str, Any], arm: str, ada
         for _try in range(protocol["provider_retries"] + 1):
             if row["tokens"] + bound + limit > protocol["tokens_per_run"]:
                 return {**row, "reason": "token budget"}
-            if not spend.allows(bound, limit):
+            if spend is not None and not spend.allows(bound, limit):
                 return {**row, "reason": "spend cap"}
             row["calls"] += 1
             used: tuple[int, int] | None = None
             try:
-                reply, usage = adapter(prompt, limit)
+                reply, usage = adapter(prompt, bound, limit)
                 answered = True
                 used = _usage(usage)
             except ProviderError:
@@ -405,7 +487,8 @@ def run_task(document: Mapping[str, Any], task: Mapping[str, Any], arm: str, ada
             # A call without a usable count is charged at its ceiling.
             charged = (bound, limit) if used is None else used
             row["tokens"] += sum(charged)
-            spend.spent += spend.price_of(*charged)
+            if spend is not None:
+                spend.spent += spend.price_of(*charged)
             if used is not None and (used[0] > bound or used[1] > limit):
                 return {**row, "reason": "usage above the reserved limit"}
             if answered:
@@ -427,16 +510,28 @@ def run_task(document: Mapping[str, Any], task: Mapping[str, Any], arm: str, ada
         history.append(hints)
         repeats = repeated_failures(history, threshold=protocol["notice_after_failures"])
         row["repeated_rules"] = sorted({*row["repeated_rules"], *(r["key"] for r in repeats if r["repeated"])})
-        if hints is not None and _leaks(render_hints(hints), task):
+        if "hints" in parts and hints is not None and record is not None and _leaks(hints, record, task, model):
             return {**row, "reason": "harm", "harm": "a hint carried a value of the task"}
         prompt = base + "\n\n" + feedback(record, verdict, parts, hints, repeats)
     return row
 
 
-def _leaks(text: str, task: Mapping[str, Any]) -> bool:
-    values = {*task["reservations"], *(row[name] for row in task["reservations"].values()
-                                       for name in ("itinerary", "replacement") if name in row)}
-    return any(value in text for value in values)
+def _leaks(hints: Mapping[str, Any], record: Sequence[Mapping[str, Any]], task: Mapping[str, Any],
+           model: Any) -> bool:
+    """Whether the hints depend on the task's values: rename every value and see if a hint changes.
+
+    A text search would mistake a short ID for a word or a number of the policy.
+    """
+    names: dict[Any, str] = {}
+
+    def renamed(row: Mapping[str, Any]) -> dict[str, Any]:
+        keys = ["reservation", "itinerary"]
+        if row["tool"] in ("look_up", "change_flights"):
+            keys.append("result")
+        return {**row, **{key: names.setdefault(row[key], f"renamed-{len(names)}") for key in keys if key in row}}
+
+    other = judge([renamed(row) for row in record], task)
+    return render_hints(build_hints(other["report"], model, audience="candidate")) != render_hints(hints)
 
 
 def authorize(document: Mapping[str, Any], split: str, approval: Mapping[str, Any] | None) -> Spend:
@@ -451,7 +546,7 @@ def authorize(document: Mapping[str, Any], split: str, approval: Mapping[str, An
     cap = approval["spend_cap_usd"]
     if type(cap) not in (int, float) or not isfinite(cap) or not 0 < cap <= document["protocol"]["approved_spend_usd"]:
         raise TrialError("the approval's cap is not within the spend the protocol approves")
-    return Spend(float(cap), price)
+    return Spend(float(cap), price, approval["model"])
 
 
 def run_trial(document: Mapping[str, Any], split: str, adapter: Adapter | None = None,
@@ -459,7 +554,7 @@ def run_trial(document: Mapping[str, Any], split: str, adapter: Adapter | None =
     """Every assigned task in every arm. Without an adapter, a dry run with the scripted agent."""
     validate(document)
     live = adapter is not None
-    spend = authorize(document, split, approval) if live else Spend(None, None)
+    spend = authorize(document, split, approval) if live else None
     tasks = assigned(document, split)
     if not live and split != "development":
         raise TrialError("a dry run uses development tasks only")
@@ -473,16 +568,17 @@ def run_trial(document: Mapping[str, Any], split: str, adapter: Adapter | None =
                 harms += runs[-1]["harm"] is not None
                 if harms > document["protocol"]["harm_limit"]:
                     stopped = "harm"
-                elif runs[-1]["reason"] == "spend cap":
-                    stopped = "spend cap"
+                elif runs[-1]["reason"] in ("spend cap", "usage above the reserved limit"):
+                    # The second means that the limits did not hold, so the cap cannot be relied on.
+                    stopped = runs[-1]["reason"]
             else:
                 runs.append({"task": task["id"], "family": task["family"], "arm": arm, "completed": False,
                              "reason": "not started", "attempts": 0, "calls": 0, "tokens": 0,
                              "undecided_attempts": 0, "repeated_rules": [], "harm": None})
     return {
         "format": RESULT_FORMAT, "kind": "trial" if live else "dry-run", "split": split,
-        "trial_sha256": digest(document), "model": approval["model"] if live and approval else None,
-        "stopped": stopped, "spent_usd": round(spend.spent, 6),
+        "trial_sha256": digest(document), "approval": dict(approval) if live and approval else None,
+        "stopped": stopped, "spent_usd": 0.0 if spend is None else round(spend.spent, 6),
         # A trial's evidence is what compare() says about it. A dry run never has any.
         "evidence_of_benefit": False, "runs": runs,
     }
@@ -494,12 +590,14 @@ class ScriptedAgent:
     It cancels at once, twice, then sends something that is not JSON, then the task's solution.
     """
 
+    model = "scripted"
+
     def __init__(self, task: Mapping[str, Any]):
         hasty = [{"tool": "cancel", "reservation": name} for name in task["reservations"]]
         self.replies = iter([json.dumps({"calls": hasty}), json.dumps({"calls": hasty}), "I cannot do that.",
                              json.dumps({"calls": task["solution"]})])
 
-    def __call__(self, prompt: str, max_output_tokens: int) -> tuple[str, dict[str, int]]:
+    def __call__(self, prompt: str, max_input_tokens: int, max_output_tokens: int) -> tuple[str, dict[str, int]]:
         reply = next(self.replies)
         return reply, {"input": len(prompt) // 4, "output": len(reply) // 4}
 
@@ -523,6 +621,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 needed = sample_size(discordance, protocol["minimum_useful_gain"],
                                      alpha=protocol["alpha_two_sided"], power=protocol["power"])
                 print(f"{needed} tasks if {discordance:.0%} of them change outcome between two arms")
+            plan = (protocol["evaluation_tasks"], protocol["assumed_discordance"], protocol["minimum_useful_gain"],
+                    protocol["alpha_two_sided"])
+            both = test_power(*plan, least=plan[2])
+            print(f"If hints help exactly {plan[2]:.0%} more tasks, the trial detects a difference with "
+                  f"{test_power(*plan):.0%} chance,\nand also observes a gain that large with {both:.0%} chance.")
         elif arguments.command == "cost":
             print(f"At most, for {protocol['evaluation_tasks']} tasks in {len(protocol['arms'])} arms "
                   f"at list prices of {protocol['prices']['date']}:")
@@ -533,8 +636,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             text = json.dumps(result, indent=2) + "\n"
             if arguments.out is not None:
                 arguments.out.write_text(text, encoding="utf-8")
-            print(f"The runner finished {len(result['runs'])} scripted runs. No model was called. "
+            finished = sum(row["reason"] != "not started" for row in result["runs"])
+            print(f"The runner finished {finished} of {len(result['runs'])} scripted runs. No model was called. "
                   "This is not evidence about agents or hints.")
+            if result["stopped"] is not None:
+                raise TrialError(f"the dry run stopped early: {result['stopped']}")
     except (TrialError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

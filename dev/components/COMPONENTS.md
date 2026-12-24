@@ -1532,7 +1532,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: gnd-repair-hints/1 document, plain text, repeat rows, or a run description whose acceptance comes from the recorded result.
 - status: experimental
 - modules: src/gnd/exp/repair_hints.py, src/gnd/exp/incomplete_attempt.py
-- uses: check.compiled_obligations, exp.acceptance, exp.schema, exp.session_evidence, exp.session_replay, exp.session_store, infra.artifacts, infra.disclosure, infra.input_policy, model.address, model.document, model.query_index, model.scalar_identity, semantics.transitions
+- uses: check.branches, check.compiled_obligations, exp.acceptance, exp.schema, exp.session_evidence, exp.session_replay, exp.session_store, infra.artifacts, infra.disclosure, infra.input_policy, model.address, model.document, model.query_index, model.scalar_identity, semantics.transitions
 - used_by: (none)
 - tests: tests/test_repair_hints.py, tests/test_incomplete_attempt.py
 - notes: Reuses exp.session_replay for evidence checks and exp.acceptance for decisions. Never reads messages, facts, bindings or values of a finding, and changes no verdict, ranking or stop.
@@ -2254,7 +2254,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/branches.py, src/gnd/semantic_registry.py
 - uses: check.applicability, model.reference_resolution, semantics.snapshot_ir
-- used_by: assurance.evidence, assurance.policy, check.applicability, check.calculation_scope, check.incremental_reuse, check.service, check.snapshot_decision, checker.evaluate, checker.reports, cli.api, cli.dispatch, exp.acceptance, … +8 more (graph.md)
+- used_by: assurance.evidence, assurance.policy, check.applicability, check.calculation_scope, check.incremental_reuse, check.service, check.snapshot_decision, checker.evaluate, checker.reports, cli.api, cli.dispatch, exp.acceptance, … +9 more (graph.md)
 - tests: tests/test_v6_phase2_registry.py, tests/test_rf3_core.py
 - checked: partial
 - notes: Descriptor factories cover snapshot, applicability, composition, derivation, transition, projection, feedback and assurance surfaces. src/gnd/semantic_registry.py is a compatibility shim re-exporting this component.

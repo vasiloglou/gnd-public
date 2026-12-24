@@ -528,10 +528,15 @@ kept `gnd exp run` session (contract version 7 or 8) and describes it without
 writing anything.
 
 - `accepted` is true only when the recorded result says so and the replay agrees.
+  `accepted_attempt` then names the attempt that was accepted.
 - `disposition` is null when the session has no recorded result.
-- `best_attempt` names the best attempt. For each case it gives `accepted`, the
-  operator hints, and `missing_facts` or `unmet_operations` when the check
-  passed but the contract asked for more.
+- `best_attempt` names the attempt the contract's ranking puts first. A custom
+  ranking can prefer an attempt that was not accepted, so read `accepted_attempt`
+  for the accepted one.
+- Each case of the best attempt gives `accepted` and the operator hints. When the
+  check passed but the contract asked for more, `missing_facts`,
+  `unmet_operations` or `judgment_admitted: false` says what is missing.
+  `judgment_admitted` is null for a case without a judgment gate.
 
 It raises `RunRefused` for an unknown run, changed evidence, or a session that
 was stopped in the middle of an attempt. The output is for the operator: do not

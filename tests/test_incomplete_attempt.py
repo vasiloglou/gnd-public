@@ -166,3 +166,51 @@ def test_an_older_contract_is_refused(tmp_path, monkeypatch):
 def test_customer_mode_refuses(tmp_path):
     with disclosure.invocation("customer"), pytest.raises(disclosure.DisclosureRefused):
         describe_run(tmp_path, "run-0001")
+
+
+def test_an_accepted_session_whose_ranking_prefers_a_rejected_attempt(tmp_path):
+    source = v71.bundle("dispatch", tmp_path / "b")
+    source["contract"]["ranking"] = [{"metric": "alethic_failures", "direction": "min"}]
+    result = v71.session_case({"parameters": {}, "branch": "B00"}, source)
+    run = result["_run_root"]
+    described = describe_run(run.parent.parent, run.name)
+    assert (described["accepted"], described["accepted_attempt"], described["attempts"]) == (True, 2, 2)
+    assert described["best_attempt"]["attempt"] == 1
+    case, = described["best_attempt"]["cases"]
+    assert case["accepted"] is False
+
+
+def test_a_result_that_names_another_ending_is_refused(tmp_path):
+    root, run, result = finished("same-candidate", tmp_path)
+    assert result["disposition"] == "stagnation"
+    path = run / "result.json"
+    path.chmod(0o600)
+    path.write_text(json.dumps({**json.loads(path.read_bytes()), "disposition": "budget-exhausted"}))
+    with pytest.raises(RunRefused, match="does not agree"):
+        describe_run(root, run.name)
+
+
+def test_a_case_its_judges_rejected_is_not_accepted(tmp_path, monkeypatch):
+    import sys
+
+    import tests.support
+    from tests import test_public_v71_full_judgments as closure
+
+    for name, module in (("v71_judgment_cases", closure._JUDGMENTS), ("v71_session_cases", closure._SESSIONS)):
+        monkeypatch.setitem(sys.modules, "tests.support." + name, module)
+        monkeypatch.setattr(tests.support, name, module, raising=False)
+    built = closure._JUDGMENTS.session_case(
+        {"domain": "dispatch", "mode": "session", "parameters": {"variant": "policy-negative"}},
+        closure._JUDGMENTS.bundle("dispatch", tmp_path))
+    described = describe_run(built["_root"], built["_run"].name)
+    case, = described["best_attempt"]["cases"]
+    assert (case["payload_exit"], case["hints"]["hints"], case["missing_facts"]) == (0, [], [])
+    assert (described["accepted"], case["accepted"], case["judgment_admitted"]) == (False, False, False)
+
+
+def test_a_linked_run_directory_is_refused(session, tmp_path):
+    root, run = session(7)
+    (run / "attempts").rename(tmp_path / "elsewhere")
+    (run / "attempts").symlink_to(tmp_path / "elsewhere")
+    with pytest.raises(RunRefused, match="not a real directory"):
+        describe_run(root, run.name)

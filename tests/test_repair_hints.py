@@ -118,7 +118,7 @@ def broken_walk(model, operations_digest):
         finding("step", "retract-target", fact_type="ticket_status"),
         finding("step", "assert-redundant", "warning", fact_type="ticket_status", modality="deontic"),
         finding("step", "create-freshness"),
-        finding("step", "intermediate-unloadable", "unchecked", reason_code="intermediate-unloadable"),
+        finding("step", "intermediate-unloadable", "unchecked", reason_code="transition:intermediate-state-unloadable"),
     ]}, {"index": 2, "operation": "raise_score", "bindings": {}, "intermediate": {"verdicts": [
         {"constraint_ref": "fact_types[ticket_status].constraints[0]", "verdict": "fail", "modality": "alethic",
          "message": SECRET, "offending_facts": [SECRET], "reason_code": None}], "derivations": [
@@ -215,7 +215,7 @@ def test_a_compiled_rule_is_joined_through_its_declared_locator():
 
     report = {"exit_code": 1, "model_digest": f"sha256:{_model_digest(model)}", "verdicts": [], "transition": {
         "evaluated": True, "operations_digest": operations_digest(model.operations), "pre_snapshot": empty,
-        "steps": [], "post_snapshot": empty, "pre_snapshot_verdicts": [
+        "steps": [], "post_snapshot": empty, "frame_verdicts": [], "pre_snapshot_verdicts": [
             {"kind": "compiled-subset", "locator": entry["locator"], "obligation": entry["obligation"],
              "verdict": "fail", "modality": "alethic"}]}}
     hint, = build_hints(report, model, audience="operator")["hints"]
@@ -374,6 +374,7 @@ def damaged(report):
     yield {**report, "exit_code": True}
     yield {**report, "exit_code": 9}
     yield {**report, "verdicts": {}}
+    yield {**report, "verdicts": None}
     yield {**report, "verdicts": [3]}
     yield {**report, "transition": 3}
     yield {**report, "model_digest": None}
@@ -383,6 +384,7 @@ def damaged(report):
     for change in ({"verdict": "maybe"}, {"verdict": None}, {"constraint_ref": "constraints[99]"},
                    {"constraint_ref": ["x"]}, {"verdict": "unchecked", "reason_code": None},
                    {"verdict": "unchecked", "reason_code": "two words"},
+                   {"verdict": "unchecked", "reason_code": "reservation-314159"},
                    {"verdict": "fail", "modality": SECRET}):
         yield {**report, "verdicts": [{**row, **change}]}
     yield {**report, "derivations": [{"derivation_ref": "derivation:nope", "verdict": "fail"}]}
@@ -397,6 +399,41 @@ def test_damaged_reports_are_refused_without_quoting_them():
         with pytest.raises(HintError) as refused:
             build_hints(document, model, audience="operator")
         assert SECRET not in str(refused.value)
+
+
+@pytest.mark.parametrize("path", [
+    ("verdicts",), ("transition", "pre_snapshot"), ("transition", "pre_snapshot", "verdicts"),
+    ("transition", "pre_snapshot_verdicts"), ("transition", "steps"), ("transition", "steps", 0, "verdicts"),
+    ("transition", "steps", 0, "intermediate"), ("transition", "steps", 0, "intermediate", "verdicts"),
+    ("transition", "frame_verdicts"), ("transition", "post_snapshot"),
+], ids=lambda path: ".".join(map(str, path)))
+@pytest.mark.parametrize("damage", ["null", "missing"])
+def test_a_list_that_is_not_there_never_reads_as_no_findings(path, damage, walk_model, walk_report):
+    if path == ("verdicts",):
+        walk_report["transition"] = None
+    holder = walk_report
+    for name in path[:-1]:
+        holder = holder[name]
+    if damage == "null":
+        holder[path[-1]] = None
+    else:
+        del holder[path[-1]]
+    with pytest.raises(HintError):
+        build_hints(walk_report, walk_model, audience="operator")
+
+
+def test_a_computed_walk_whose_states_cannot_be_loaded_keeps_its_findings(walk_model, monkeypatch):
+    from gnd import population as population_module
+    from gnd.population import load_population
+
+    pre = load_population(WALKS / "populations/pre-open.pop.yaml", model=walk_model)
+    walk = json.loads((WALKS / "walks/ticket.steps.json").read_bytes())
+    monkeypatch.setattr(population_module, "MAX_POPULATION_BYTES", 10)
+    report = api.transition(walk_model, pre, walk)
+    assert report["transition"]["evaluated"] is True
+    assert report["transition"]["post_snapshot"] is None
+    states = {(hint["kind"], hint["state"]) for hint in build_hints(report, walk_model, audience="operator")["hints"]}
+    assert ("intermediate-unloadable", "undecided") in states
 
 
 def test_refusal_order():

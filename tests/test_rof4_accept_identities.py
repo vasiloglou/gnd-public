@@ -350,6 +350,8 @@ SITES = {
     ("measure/service.py", "_cmd_measure"),
     ("witness/kernel.py", "replay_witness"),
     ("measure/report.py", "build_measurement_report"),
+    # Trace repair phase 1: a hint cites a rule only from the model the report names.
+    ("exp/repair_hints.py", "_payload"),
 }
 # Exact coherence (X1, X2) and the in-process marker (P1): they keep one value.
 EXACT = {

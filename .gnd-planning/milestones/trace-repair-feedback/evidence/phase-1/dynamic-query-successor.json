@@ -1,0 +1,545 @@
+{
+ "schema_version": 1,
+ "reason": "Two new modules: repair hints and the description of a retained session. Syntax census only; no model-query exception is added.",
+ "predecessor": "tests/fixtures/ontology-from-questions/successors/consolidation-history-dynamic-query-successor.json",
+ "predecessor_sha256": "0c5deeb63b9a8070ebe0878a01aefe211e4c7b4040028c8a34d147f72d1fc6af",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/exp/incomplete_attempt.py",
+   "_cases",
+   "declared[case_id]",
+   1
+  ],
+  [
+   "src/gnd/exp/incomplete_attempt.py",
+   "_cases",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/incomplete_attempt.py",
+   "_cases",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/exp/incomplete_attempt.py",
+   "_cases",
+   "outcomes.get(case_id)",
+   1
+  ],
+  [
+   "src/gnd/exp/incomplete_attempt.py",
+   "_cases",
+   "payloads[case_id]",
+   1
+  ],
+  [
+   "src/gnd/exp/incomplete_attempt.py",
+   "_describe",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/incomplete_attempt.py",
+   "describe_run",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "<module>",
+   "Literal['candidate', 'operator']",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_Origin",
+   "Literal['rule', 'operation', 'derivation', 'none']",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_Origin",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_Origin",
+   "tuple[int, ...]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "__init__",
+   "declared.get(section)",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "__init__",
+   "dict[str, _Origin]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "__init__",
+   "dict[str, list[_Origin]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "__init__",
+   "dict[tuple[str, str, str], list[_Origin]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "__init__",
+   "list[_Origin]",
+   2
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "__init__",
+   "tuple[str, str, str]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_hint",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_ordered",
+   "Mapping[tuple[tuple[int, ...], str], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_ordered",
+   "TopologicalSorter[int]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_ordered",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_ordered",
+   "hints[key]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_ordered",
+   "list[dict[str, Any]]",
+   2
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_ordered",
+   "list[int]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_ordered",
+   "positions[key]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_ordered",
+   "remaining[at]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_ordered",
+   "tuple[int, ...]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_ordered",
+   "tuple[tuple[int, ...], str]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_payload",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_payload",
+   "tuple[Mapping[str, Any], int]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_places",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_places",
+   "Sequence[Mapping[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_places",
+   "steps[:5]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_prerequisites",
+   "Iterable[str]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_prerequisites",
+   "Mapping[str, Iterable[str]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_prerequisites",
+   "dict[str, list[str]]",
+   2
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_prerequisites",
+   "found[1:]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_prerequisites",
+   "list[str]",
+   2
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_prerequisites",
+   "origins.by_id.get(name, [])",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_reason",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_rows",
+   "Mapping[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_rows",
+   "container.get(name)",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_rows",
+   "list[Mapping[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_snapshot_findings",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_snapshot_findings",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_state",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_step_origin",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_step_origin",
+   "origins.compiled.get(_text(row, 'locator'))",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_step_origin",
+   "origins.fact_order[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_text",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_text",
+   "row.get(name)",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_unclaimed",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_walk_findings",
+   "Iterator[tuple[_Origin, Mapping[str, Any], dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_walk_findings",
+   "Mapping[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_walk_findings",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "_walk_findings",
+   "tuple[_Origin, Mapping[str, Any], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "build_hints",
+   "Iterable[str]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "build_hints",
+   "Iterable[tuple[_Origin, Mapping[str, Any], dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "build_hints",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "build_hints",
+   "Mapping[str, Iterable[str]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "build_hints",
+   "before.get(hint['key'], [])",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "build_hints",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "build_hints",
+   "dict[tuple[tuple[int, ...], str], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "build_hints",
+   "hint['where'][-1:]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "build_hints",
+   "tuple[_Origin, Mapping[str, Any], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "build_hints",
+   "tuple[int, ...]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "build_hints",
+   "tuple[tuple[int, ...], str]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "constraint",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "constraint",
+   "self.constraints.get(_text(row, 'constraint_ref'))",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "derivation",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "derivation",
+   "self.derivations.get(reference)",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "effect",
+   "self.fact_order[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "effect",
+   "self.operations[operation]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "render_hints",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "repeated_failures",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "repeated_failures",
+   "Sequence[Mapping[str, Any] | None]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "repeated_failures",
+   "checked[-1]",
+   2
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "repeated_failures",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "repeated_failures",
+   "dict[str, set[str]]",
+   2
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "repeated_failures",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "repeated_failures",
+   "list[tuple[int, dict[str, set[str]]]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "repeated_failures",
+   "set[str]",
+   2
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "repeated_failures",
+   "states.get(key)",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "repeated_failures",
+   "tuple[int, dict[str, set[str]]]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "repeated_failures",
+   "tuple[object, object]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "rule",
+   "self.rules.get((operation, kind, identifier), [])",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "snapshot",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "snapshot",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/exp/repair_hints.py",
+   "snapshot",
+   "holder.get(name)",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10422,
+ "result_occurrences": 12901
+}

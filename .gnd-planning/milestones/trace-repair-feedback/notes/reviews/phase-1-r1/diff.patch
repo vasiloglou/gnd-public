@@ -1,0 +1,1763 @@
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index a8717136..eea5da70 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -1282,7 +1282,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/exp/session_contract.py
+ - uses: exp.session_profile, extract.manifest, infra.artifacts, infra.bounded_json, infra.input_policy, model.loading, model.query_index, semantics.transitions
+-- used_by: cli.exp_command, exp.acceptance, exp.adapter_policy, exp.candidate_patch, exp.close, exp.command, exp.expectation_author, exp.service, exp.session_evidence, exp.session_replay, exp.session_runtime, exp.session_store, … +1 more (graph.md)
++- used_by: cli.exp_command, exp.acceptance, exp.adapter_policy, exp.candidate_patch, exp.close, exp.command, exp.expectation_author, exp.repair_hints, exp.service, exp.session_evidence, exp.session_replay, exp.session_runtime, … +2 more (graph.md)
+ - part_of: subsystem.experiment
+ - tests: tests/test_exp_session_contract.py, tests/test_public_local_adapter_policy_controls.py
+ - checked: partial
+@@ -1355,7 +1355,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/exp/session_eval.py
+ - uses: agent.invocation, assurance.evidence, assurance.policy, check.branches, checker.evaluate, exp.schema, exp.tests_runner, infra.artifacts, infra.input_policy, infra.report_payloads
+-- used_by: exp.close, exp.service, exp.session_evidence, exp.session_replay, exp.session_runtime, exp.session_store
++- used_by: exp.close, exp.repair_hints, exp.service, exp.session_evidence, exp.session_replay, exp.session_runtime, exp.session_store
+ - part_of: subsystem.experiment
+ - tests: tests/test_exp_session_eval.py, tests/test_exp_session_recurrence.py
+ - checked: partial
+@@ -1465,7 +1465,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/exp/session_records.py
+ - uses: agent.invocation, assurance.transport, exp.acceptance, exp.declared_invocation, exp.schema, infra.artifacts, infra.input_policy, infra.report_payloads
+-- used_by: exp.candidate_patch, exp.close, exp.session_judgments, exp.session_replay, exp.session_runtime, exp.session_store
++- used_by: exp.candidate_patch, exp.close, exp.repair_hints, exp.session_judgments, exp.session_replay, exp.session_runtime, exp.session_store
+ - tests: tests/test_exp_session_store.py, tests/test_exp_session_evidence_compat.py, tests/test_rf8_sessions.py, tests/test_public_session_wire_guards.py, tests/test_public_session_version_relabel.py
+ - notes: session_store.py preserves historical identity aliases for these moved types and helpers; qualification remains gnd.exp.session_store. This module also owns bounded descriptor-based candidate intake and exclusive evidence-file creation.
+ - reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at c304885); still accurate.
+@@ -1479,7 +1479,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/exp/session_store.py
+ - uses: agent.invocation, assurance.transport, exp.acceptance, exp.candidate_patch, exp.declared_invocation, exp.schema, exp.session_evidence, exp.session_replay, infra.artifacts, infra.input_policy, infra.report_payloads, semantics.transitions
+-- used_by: cli.exp_command, exp.close, exp.service, exp.session_runtime
++- used_by: cli.exp_command, exp.close, exp.repair_hints, exp.service, exp.session_runtime
+ - tests: tests/test_exp_session_store.py, tests/test_public_v72_session_staging_support.py, tests/test_public_retained_session_results.py, tests/test_rf8_sessions.py
+ - checked: partial
+ - notes: Re-exports the evidence types and intake helpers defined in session_records.py. Patch-enabled contracts delegate read_resume_state to session_replay.reconstruct; older contracts use the store's retained-evidence reader.
+@@ -1519,12 +1519,25 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/exp/session_replay.py
+ - uses: check.admission, exp.acceptance, exp.candidate_patch, exp.schema, exp.session_evidence, exp.session_judgments, infra.artifacts, infra.input_policy, infra.report_payloads, model.loading, model.population_loading, model.reference_binding, model.scalar_terms
+-- used_by: exp.close, exp.service, exp.session_runtime, exp.session_store
++- used_by: exp.close, exp.repair_hints, exp.service, exp.session_runtime, exp.session_store
+ - tests: tests/test_rf8_sessions.py, tests/test_v71_phase4_successors.py, tests/test_public_v71_judgment_successor_guards.py, tests/test_public_v72_ownership_direct.py, tests/test_rf8_structure.py
+ - notes: Also owns shared verifier evaluation and operator/candidate feedback projection used by session_runtime.py. Reconstruction reads evidence without repairing it and refreshes process-local best caches.
+ - reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
+ 
+ 
++### exp.repair_hints
++- does: Turn a check report into value-free repair hints that cite the model, count repeated failures and describe a retained session [build_hints].
++- verbs: repair hint, policy quote, remedy, cite source, repeated failure, escalation count, incomplete attempt, best attempt, describe run, declared repair order, candidate audience, operator audience, render hints, undecided result, missing facts
++- in: Check report JSON with its Model, audience and declared order; hint documents in attempt order; or an experiment root and run ID.
++- out: gnd-repair-hints/1 document, plain text, repeat rows, or a run description whose acceptance comes from the recorded result.
++- status: experimental
++- modules: src/gnd/exp/repair_hints.py, src/gnd/exp/incomplete_attempt.py
++- uses: check.compiled_obligations, exp.acceptance, exp.schema, exp.session_evidence, exp.session_replay, exp.session_store, infra.artifacts, infra.disclosure, infra.input_policy, model.address, model.document, model.query_index, model.scalar_identity, semantics.transitions
++- used_by: (none)
++- tests: tests/test_repair_hints.py, tests/test_incomplete_attempt.py
++- notes: Reuses exp.session_replay for evidence checks and exp.acceptance for decisions. Never reads messages, facts, bindings or values of a finding, and changes no verdict, ranking or stop.
++
++
+ ### exp.session_judgments
+ - does: Retain protected judgment authority and bind policy, receipts, sources and reports to session evaluations [evaluate].
+ - verbs: judgment authority, prepare authority, verify authority, saved opinions, judgment receipts, trusted sources, policy admission, judgment evidence, retained reports, replay judgments, redact policy, judgment feedback, protected policy, evaluate judgments, source digests
+@@ -2109,7 +2122,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/artifacts.py
+ - uses: (none)
+-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, … +93 more (graph.md)
++- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, … +94 more (graph.md)
+ - tests: tests/test_artifacts.py
+ - checked: partial
+ - notes: Canonical serialization and filesystem publication share this module. Single-leaf atomic publication accepts a file mode for private artifacts. Tree hashing and tracked roster snapshots are also exposed.
+@@ -2135,7 +2148,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/address.py
+ - uses: (none)
+-- used_by: check.admission, check.applicability, check.baseline, check.element_coverage, check.prepared_derivations, check.service, checker.evaluate, evolve.consolidation, evolve.population_check, infra.report_payloads, measure.report, model.diff, … +7 more (graph.md)
++- used_by: check.admission, check.applicability, check.baseline, check.element_coverage, check.prepared_derivations, check.service, checker.evaluate, evolve.consolidation, evolve.population_check, exp.repair_hints, infra.report_payloads, measure.report, … +8 more (graph.md)
+ - tests: tests/test_address.py
+ 
+ 
+@@ -2256,7 +2269,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/compiled_obligations.py
+ - uses: checker.reports, model.operation_obligations, model.query_index, model.scalar_identity, semantics.extensions
+-- used_by: check.prepared_derivations, check.service, checker.evaluate, infra.report_redaction, semantics.transitions
++- used_by: check.prepared_derivations, check.service, checker.evaluate, exp.repair_hints, infra.report_redaction, semantics.transitions
+ - tests: tests/test_compiled_snapshot_obligations.py, tests/test_m3_compiled_work.py, tests/test_m3_extension_preparation.py
+ 
+ 
+@@ -2429,7 +2442,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/input_policy.py
+ - uses: (none)
+-- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.derivation_pyrel, check.derivation_souffle, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, … +70 more (graph.md)
++- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.derivation_pyrel, check.derivation_souffle, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, … +71 more (graph.md)
+ - tests: tests/test_rf7_input_policy.py, tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py, tests/test_rf7_structure.py
+ - notes: This is the shared syntax policy; infra.bounded_json adds proposal-oriented scalar and numeric ceilings with Decimal decoding.
+ 
+@@ -2442,7 +2455,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/documents.py
+ - uses: infra.errors
+-- used_by: check.admission, check.catalogue, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, … +21 more (graph.md)
++- used_by: check.admission, check.catalogue, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, … +22 more (graph.md)
+ - tests: tests/test_rf3_core.py, tests/test_rf3_review_regressions.py, tests/test_v51_phase2_extraction_scope.py
+ - notes: IncludedFile privately retains exact raw bytes for authenticated evolution snapshots, with a default preserving six-positional construction and unchanged public serialization. Defining home for types and the structured-rule predicate exposed historically through gnd.model; attribute freezing does not freeze nested collections.
+ - reread: 2026-11-26, beside the diff of its modules since c7fc66d (code at a223ac7); still accurate.
+@@ -2551,7 +2564,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/disclosure.py
+ - uses: (none)
+-- used_by: agent.declared_adapter, agent.solve, api.graph_paths, check.acceptance, check.duckdb, check.prepared_derivations, check.question_rules, check.scoring, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, … +7 more (graph.md)
++- used_by: agent.declared_adapter, agent.solve, api.graph_paths, check.acceptance, check.duckdb, check.prepared_derivations, check.question_rules, check.scoring, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, … +8 more (graph.md)
+ - tests: tests/test_disclosure_mode.py, tests/test_disclosure_docs.py, tests/test_why_not_near_misses_public.py, tests/test_prepared_derivations.py
+ - notes: Customer mode wins over internal mode from either source. The surface registry includes both COUNT membership commands. Forward propagates only the restrictive customer setting.
+ - reread: 2026-12-15, checked the prepared query boundary and existing callers in phase 2.
+@@ -2687,7 +2700,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/model_index.py
+ - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
+-- used_by: api.graph_paths, check.acceptance, check.admission, check.batch, check.catalogue, check.compiled_obligations, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.extension_selection, check.gap_report, … +65 more (graph.md)
++- used_by: api.graph_paths, check.acceptance, check.admission, check.batch, check.catalogue, check.compiled_obligations, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.extension_selection, check.gap_report, … +66 more (graph.md)
+ - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
+ - in: Loaded Model and query identifiers.
+ - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows. Stable display iteration preserves live rows and equal-ID order.
+@@ -3214,7 +3227,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/values.py
+ - uses: infra.artifacts, infra.errors, infra.exact_numbers, infra.input_policy, model.document, semantics.snapshot_ir
+-- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, evolve.candidates, … +20 more (graph.md)
++- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, evolve.candidates, … +21 more (graph.md)
+ - tests: tests/test_population_load.py, tests/test_checker_families.py, tests/test_transition_report.py, tests/test_rf3_moves.py, tests/test_rof3_model_identity.py
+ - notes: Shared defining home for helpers exposed under historical checker, transition, population and references names; these aliases are not duplicate implementations. Population/model validation digests use repr (legacy); the canonical model identity (version 2 for plain models, version 1 for reference-bearing ones, defined in the gnd-orm-core representation format) uses canonical JSON and refuses an unrepresentable model with ModelIdentityError.
+ 
+@@ -3240,7 +3253,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/transition.py, src/gnd/transition_kernel.py
+ - uses: check.branches, check.compiled_obligations, check.population_structure, check.universe, checker.evaluate, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, semantics.extensions, semantics.ground_atoms
+-- used_by: assurance.policy, check.element_coverage, check.prepared_derivations, check.service, cli.api, cli.dispatch, examples.plan_apps, exp.schema, exp.service, exp.session_store, export.pyrel_rules, export.verification, … +2 more (graph.md)
++- used_by: assurance.policy, check.element_coverage, check.prepared_derivations, check.service, cli.api, cli.dispatch, examples.plan_apps, exp.repair_hints, exp.schema, exp.service, exp.session_store, export.pyrel_rules, … +3 more (graph.md)
+ - tests: tests/test_transition_report.py, tests/test_public_transition_walks.py, tests/test_public_transition_contract.py, tests/test_v62_phase2_intermediate.py, tests/test_v62_phase3_terms.py, tests/test_public_phase4_transition_support.py
+ - checked: partial
+ - notes: transition.py combines input validation, report models and evaluation; transition_kernel.py supplies pure primitive decisions also consumed by payloads. Failed preconditions produce findings while effects still apply; band combines embedded snapshot findings with transition findings.
+@@ -3953,7 +3966,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - author expectation: cli.exp_command, exp.command
+ - base64 feedback: examples.session_agents, exp.declared_invocation
+ - baseline seed: cli.synth_command, synth.service
+-- best attempt: exp.service, exp.session_runtime
++- best attempt: exp.repair_hints, exp.service, exp.session_runtime
+ - bind references: export.lean_bundle, model.loading, model.reference_binding
+ - bind_anchors: extract.source_anchors, model.anchors
+ - bind_population: model.loading, model.reference_binding
+@@ -4172,6 +4185,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - reject aliases: exp.frontmatter, model.architecture, skills.model_structure
+ - relative path: exp.evidence_paths, model.labels
+ - release governance: examples.governance_facts, examples.governance_reports
++- remedy: exp.repair_hints, infra.report_payloads
+ - render_verbalization: extract.vocabulary, model.extraction_vocabulary
+ - renderer obligations: cli.doccheck_command, fidelity.doccheck
+ - rendering seed: extract.vocabulary, model.extraction_vocabulary
+@@ -4243,6 +4257,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - typed identity: discover.population_view, model.anchor_identity
+ - typed projection: check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle
+ - typed scalar: semantics.snapshot_adapter, witness.schema
++- undecided result: exp.repair_hints, model.diff
+ - uninstall skills: cli.lifecycle_command, install.skill_lifecycle
+ - vacuity: discover.solver, synth.prediction
+ - vacuous rule: examples.book_rules, examples.expense_rules
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index 285d2cce..2aca9cd7 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -417,7 +417,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### check.compiled_obligations
+ - uses: checker.reports, model.operation_obligations, model.query_index, model.scalar_identity, semantics.extensions
+-- used_by: check.prepared_derivations, check.service, checker.evaluate, infra.report_redaction, semantics.transitions
++- used_by: check.prepared_derivations, check.service, checker.evaluate, exp.repair_hints, infra.report_redaction, semantics.transitions
+ 
+ #### check.compiled_obligations -> checker.reports
+ - `src/gnd/compiled_obligations.py -> src/gnd/checker/_reports.py`
+@@ -3260,7 +3260,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### exp.acceptance
+ - uses: agent.invocation, assurance.evidence, assurance.policy, check.branches, checker.evaluate, exp.schema, exp.tests_runner, infra.artifacts, infra.input_policy, infra.report_payloads
+-- used_by: exp.close, exp.service, exp.session_evidence, exp.session_replay, exp.session_runtime, exp.session_store
++- used_by: exp.close, exp.repair_hints, exp.service, exp.session_evidence, exp.session_replay, exp.session_runtime, exp.session_store
+ 
+ #### exp.acceptance -> agent.invocation
+ - `src/gnd/exp/session_eval.py -> src/gnd/agents.py`
+@@ -3479,9 +3479,56 @@ Generated by `scripts/components_index.py`.
+ - uses: (none)
+ - used_by: exp.tests_runner
+ 
++### exp.repair_hints
++- uses: check.compiled_obligations, exp.acceptance, exp.schema, exp.session_evidence, exp.session_replay, exp.session_store, infra.artifacts, infra.disclosure, infra.input_policy, model.address, model.document, model.query_index, model.scalar_identity, semantics.transitions
++- used_by: (none)
++
++#### exp.repair_hints -> check.compiled_obligations
++- `src/gnd/exp/repair_hints.py -> src/gnd/compiled_obligations.py`
++
++#### exp.repair_hints -> exp.acceptance
++- `src/gnd/exp/incomplete_attempt.py -> src/gnd/exp/session_eval.py`
++
++#### exp.repair_hints -> exp.schema
++- `src/gnd/exp/incomplete_attempt.py -> src/gnd/exp/session_contract.py`
++
++#### exp.repair_hints -> exp.session_evidence
++- `src/gnd/exp/incomplete_attempt.py -> src/gnd/exp/session_records.py`
++
++#### exp.repair_hints -> exp.session_replay
++- `src/gnd/exp/incomplete_attempt.py -> src/gnd/exp/session_replay.py`
++
++#### exp.repair_hints -> exp.session_store
++- `src/gnd/exp/incomplete_attempt.py -> src/gnd/exp/session_store.py`
++
++#### exp.repair_hints -> infra.artifacts
++- `src/gnd/exp/repair_hints.py -> src/gnd/artifacts.py`
++
++#### exp.repair_hints -> infra.disclosure
++- `src/gnd/exp/incomplete_attempt.py -> src/gnd/disclosure.py`
++- `src/gnd/exp/repair_hints.py -> src/gnd/disclosure.py`
++
++#### exp.repair_hints -> infra.input_policy
++- `src/gnd/exp/incomplete_attempt.py -> src/gnd/input_policy.py`
++
++#### exp.repair_hints -> model.address
++- `src/gnd/exp/repair_hints.py -> src/gnd/address.py`
++
++#### exp.repair_hints -> model.document
++- `src/gnd/exp/repair_hints.py -> src/gnd/documents.py`
++
++#### exp.repair_hints -> model.query_index
++- `src/gnd/exp/repair_hints.py -> src/gnd/model_index.py`
++
++#### exp.repair_hints -> model.scalar_identity
++- `src/gnd/exp/repair_hints.py -> src/gnd/values.py`
++
++#### exp.repair_hints -> semantics.transitions
++- `src/gnd/exp/repair_hints.py -> src/gnd/transition.py`
++
+ ### exp.schema
+ - uses: exp.session_profile, extract.manifest, infra.artifacts, infra.bounded_json, infra.input_policy, model.loading, model.query_index, semantics.transitions
+-- used_by: cli.exp_command, exp.acceptance, exp.adapter_policy, exp.candidate_patch, exp.close, exp.command, exp.expectation_author, exp.service, exp.session_evidence, exp.session_replay, exp.session_runtime, exp.session_store, exp.tests_runner
++- used_by: cli.exp_command, exp.acceptance, exp.adapter_policy, exp.candidate_patch, exp.close, exp.command, exp.expectation_author, exp.repair_hints, exp.service, exp.session_evidence, exp.session_replay, exp.session_runtime, exp.session_store, exp.tests_runner
+ 
+ #### exp.schema -> exp.session_profile
+ - `src/gnd/exp/session_contract.py -> src/gnd/exp/session_profile.py`
+@@ -3577,7 +3624,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### exp.session_evidence
+ - uses: agent.invocation, assurance.transport, exp.acceptance, exp.declared_invocation, exp.schema, infra.artifacts, infra.input_policy, infra.report_payloads
+-- used_by: exp.candidate_patch, exp.close, exp.session_judgments, exp.session_replay, exp.session_runtime, exp.session_store
++- used_by: exp.candidate_patch, exp.close, exp.repair_hints, exp.session_judgments, exp.session_replay, exp.session_runtime, exp.session_store
+ 
+ #### exp.session_evidence -> agent.invocation
+ - `src/gnd/exp/session_records.py -> src/gnd/agents.py`
+@@ -3631,7 +3678,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### exp.session_replay
+ - uses: check.admission, exp.acceptance, exp.candidate_patch, exp.schema, exp.session_evidence, exp.session_judgments, infra.artifacts, infra.input_policy, infra.report_payloads, model.loading, model.population_loading, model.reference_binding, model.scalar_terms
+-- used_by: exp.close, exp.service, exp.session_runtime, exp.session_store
++- used_by: exp.close, exp.repair_hints, exp.service, exp.session_runtime, exp.session_store
+ 
+ #### exp.session_replay -> check.admission
+ - `src/gnd/exp/session_replay.py -> src/gnd/admission_validation.py`
+@@ -3734,7 +3781,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### exp.session_store
+ - uses: agent.invocation, assurance.transport, exp.acceptance, exp.candidate_patch, exp.declared_invocation, exp.schema, exp.session_evidence, exp.session_replay, infra.artifacts, infra.input_policy, infra.report_payloads, semantics.transitions
+-- used_by: cli.exp_command, exp.close, exp.service, exp.session_runtime
++- used_by: cli.exp_command, exp.close, exp.repair_hints, exp.service, exp.session_runtime
+ 
+ #### exp.session_store -> agent.invocation
+ - `src/gnd/exp/session_store.py -> src/gnd/agents.py`
+@@ -4720,7 +4767,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### infra.artifacts
+ - uses: (none)
+-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.prepared_derivations, check.question_rules, check.run_record, check.scoring, check.service, cli.api, cli.checking_command, cli.exp_command, cli.export_command, cli.judgments_command, cli.snapshot_worker, conformance.architecture, conformance.integrity, conformance.report, conformance.service, conformance.structural, discover.fact_types, discover.reply_translation, discover.service, discover.type_evidence, evolve.candidates, evolve.command, evolve.consolidation, evolve.population_check, evolve.service, examples.expense_evolution, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, examples.literature_reading, examples.literature_reference_set, examples.literature_revision, examples.literature_verdict, exp.acceptance, exp.adapter_policy, exp.candidate_patch, exp.close, exp.command, exp.expectation_author, exp.schema, exp.session_evidence, exp.session_judgments, exp.session_replay, exp.session_runtime, exp.session_store, exp.tests_runner, export.lean_bundle, export.lean_compile, export.lean_lowering, export.ossie, export.ossie_relational, export.physical_binding, export.pyrel_rules, export.service, export.souffle_bundle, export.souffle_runtime, extract.flatten_service, extract.manifest, extract.service, fidelity.report, fidelity.service, infra.report_redaction, infra.safe_filesystem, install.skill_lifecycle, measure.labels, model.anchors, model.architecture, model.composition, model.diff, model.loading, model.ossie_import, model.query_index, model.rai_import, model.scalar_identity, recovery.inventory, recovery.schema, recovery.verify, review.command, review.schema, review.service, semantics.saved_judgments, semantics.transitions, skills.merge_sanity, skills.specification_replay, witness.command, witness.count_membership, witness.produce, witness.replay, witness.schema, witness.service, witness.why_not
++- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.prepared_derivations, check.question_rules, check.run_record, check.scoring, check.service, cli.api, cli.checking_command, cli.exp_command, cli.export_command, cli.judgments_command, cli.snapshot_worker, conformance.architecture, conformance.integrity, conformance.report, conformance.service, conformance.structural, discover.fact_types, discover.reply_translation, discover.service, discover.type_evidence, evolve.candidates, evolve.command, evolve.consolidation, evolve.population_check, evolve.service, examples.expense_evolution, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, examples.literature_reading, examples.literature_reference_set, examples.literature_revision, examples.literature_verdict, exp.acceptance, exp.adapter_policy, exp.candidate_patch, exp.close, exp.command, exp.expectation_author, exp.repair_hints, exp.schema, exp.session_evidence, exp.session_judgments, exp.session_replay, exp.session_runtime, exp.session_store, exp.tests_runner, export.lean_bundle, export.lean_compile, export.lean_lowering, export.ossie, export.ossie_relational, export.physical_binding, export.pyrel_rules, export.service, export.souffle_bundle, export.souffle_runtime, extract.flatten_service, extract.manifest, extract.service, fidelity.report, fidelity.service, infra.report_redaction, infra.safe_filesystem, install.skill_lifecycle, measure.labels, model.anchors, model.architecture, model.composition, model.diff, model.loading, model.ossie_import, model.query_index, model.rai_import, model.scalar_identity, recovery.inventory, recovery.schema, recovery.verify, review.command, review.schema, review.service, semantics.saved_judgments, semantics.transitions, skills.merge_sanity, skills.specification_replay, witness.command, witness.count_membership, witness.produce, witness.replay, witness.schema, witness.service, witness.why_not
+ 
+ ### infra.bounded_json
+ - uses: infra.input_policy
+@@ -4751,7 +4798,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### infra.disclosure
+ - uses: (none)
+-- used_by: agent.declared_adapter, agent.solve, api.graph_paths, check.acceptance, check.duckdb, check.prepared_derivations, check.question_rules, check.scoring, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, examples.literature_interop, exp.service, export.service, review.adapters, skills.merge_sanity, skills.specification_replay, witness.service
++- used_by: agent.declared_adapter, agent.solve, api.graph_paths, check.acceptance, check.duckdb, check.prepared_derivations, check.question_rules, check.scoring, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, examples.literature_interop, exp.repair_hints, exp.service, export.service, review.adapters, skills.merge_sanity, skills.specification_replay, witness.service
+ 
+ ### infra.errors
+ - uses: (none)
+@@ -4771,7 +4818,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### infra.input_policy
+ - uses: (none)
+-- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.derivation_pyrel, check.derivation_souffle, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, cli.api, cli.arguments, cli.checking_command, cli.exp_command, cli.snapshot_worker, codegen.manifest, conformance.report, discover.joined, discover.reply_translation, discover.service, discover.type_evidence, discover.type_judgements, evolve.candidates, evolve.consolidation, evolve.round_summary, evolve.schema, evolve.service, examples.literature_reading, exp.acceptance, exp.adapter_policy, exp.close, exp.expectation_author, exp.frontmatter, exp.schema, exp.session_evidence, exp.session_replay, exp.session_runtime, exp.session_store, export.ilp_service, export.ossie, export.ossie_relational, export.physical_binding, export.souffle_lowering, export.souffle_runtime, extract.manifest, extract.service, fidelity.doccheck, fidelity.report, fidelity.service, infra.bounded_json, infra.report_payloads, install.skill_lifecycle, measure.labels, measure.report, model.anchors, model.architecture, model.loading, model.ossie_import, model.population_loading, model.population_shape, model.query_index, model.rai_import, model.scalar_identity, model.validation, recovery.inventory, recovery.verify, review.schema, review.service, semantics.transitions, skills.merge_sanity, synth.assemble, synth.boundary, synth.constructive, synth.corpus, synth.pool, synth.provenance, synth.values, witness.count_membership, witness.schema, witness.service
++- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.derivation_pyrel, check.derivation_souffle, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, cli.api, cli.arguments, cli.checking_command, cli.exp_command, cli.snapshot_worker, codegen.manifest, conformance.report, discover.joined, discover.reply_translation, discover.service, discover.type_evidence, discover.type_judgements, evolve.candidates, evolve.consolidation, evolve.round_summary, evolve.schema, evolve.service, examples.literature_reading, exp.acceptance, exp.adapter_policy, exp.close, exp.expectation_author, exp.frontmatter, exp.repair_hints, exp.schema, exp.session_evidence, exp.session_replay, exp.session_runtime, exp.session_store, export.ilp_service, export.ossie, export.ossie_relational, export.physical_binding, export.souffle_lowering, export.souffle_runtime, extract.manifest, extract.service, fidelity.doccheck, fidelity.report, fidelity.service, infra.bounded_json, infra.report_payloads, install.skill_lifecycle, measure.labels, measure.report, model.anchors, model.architecture, model.loading, model.ossie_import, model.population_loading, model.population_shape, model.query_index, model.rai_import, model.scalar_identity, model.validation, recovery.inventory, recovery.verify, review.schema, review.service, semantics.transitions, skills.merge_sanity, synth.assemble, synth.boundary, synth.constructive, synth.corpus, synth.pool, synth.provenance, synth.values, witness.count_membership, witness.schema, witness.service
+ 
+ ### infra.output
+ - uses: infra.text_output
+@@ -5145,7 +5192,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.address
+ - uses: (none)
+-- used_by: check.admission, check.applicability, check.baseline, check.element_coverage, check.prepared_derivations, check.service, checker.evaluate, evolve.consolidation, evolve.population_check, infra.report_payloads, measure.report, model.diff, model.query_index, semantics.extensions, semantics.snapshot_adapter, synth.assemble, synth.constructive, synth.mutations, synth.service
++- used_by: check.admission, check.applicability, check.baseline, check.element_coverage, check.prepared_derivations, check.service, checker.evaluate, evolve.consolidation, evolve.population_check, exp.repair_hints, infra.report_payloads, measure.report, model.diff, model.query_index, semantics.extensions, semantics.snapshot_adapter, synth.assemble, synth.constructive, synth.mutations, synth.service
+ 
+ ### model.anchor_identity
+ - uses: (none)
+@@ -5261,7 +5308,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.document
+ - uses: infra.errors
+-- used_by: check.admission, check.catalogue, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, extract.guidelines, extract.service, infra.report_payloads, model.extraction_scope, model.growth_row_repair, model.loading, model.operation_obligations, model.population_loading, model.population_sentences, model.query_index, model.scalar_identity, model.validation, model.verbalization, semantics.extensions, semantics.phase1_slice, semantics.snapshot_adapter, semantics.transitions, synth.guarded, witness.service
++- used_by: check.admission, check.catalogue, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, exp.repair_hints, extract.guidelines, extract.service, infra.report_payloads, model.extraction_scope, model.growth_row_repair, model.loading, model.operation_obligations, model.population_loading, model.population_sentences, model.query_index, model.scalar_identity, model.validation, model.verbalization, semantics.extensions, semantics.phase1_slice, semantics.snapshot_adapter, semantics.transitions, synth.guarded, witness.service
+ 
+ #### model.document -> infra.errors
+ - `src/gnd/documents.py -> src/gnd/errors.py`
+@@ -5483,7 +5530,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.query_index
+ - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
+-- used_by: api.graph_paths, check.acceptance, check.admission, check.batch, check.catalogue, check.compiled_obligations, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.extension_selection, check.gap_report, check.incremental_reuse, check.needs_round_trip, check.population_structure, check.prepared_derivations, check.question_binding, check.question_rules, check.run_record, check.scoring, check.service, check.snapshot_decision, check.universe, checker.evaluate, cli.api, codegen.emit, discover.candidates, discover.fact_types, discover.population_view, discover.reply_translation, discover.service, discover.solver, discover.type_evidence, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, examples.plan_apps, exp.schema, export.ilp_neutral, export.lean_lowering, export.mined_rules, export.ossie, export.physical_binding, export.pyrel_rules, export.souffle_lowering, export.souffle_runtime, extract.guidelines, extract.manifest, extract.projection, measure.labels, measure.report, model.composition, model.composition_resolution, model.diff, model.extraction_vocabulary, model.growth_row_repair, model.population_loading, model.population_sentences, model.reference_schemes, model.relational_mapping, model.validation, model.verbalization, semantics.extensions, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.constructive, synth.frontier, synth.guarded, synth.pool, synth.service, synth.value_domain, witness.count_membership, witness.why_not
++- used_by: api.graph_paths, check.acceptance, check.admission, check.batch, check.catalogue, check.compiled_obligations, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.extension_selection, check.gap_report, check.incremental_reuse, check.needs_round_trip, check.population_structure, check.prepared_derivations, check.question_binding, check.question_rules, check.run_record, check.scoring, check.service, check.snapshot_decision, check.universe, checker.evaluate, cli.api, codegen.emit, discover.candidates, discover.fact_types, discover.population_view, discover.reply_translation, discover.service, discover.solver, discover.type_evidence, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, examples.plan_apps, exp.repair_hints, exp.schema, export.ilp_neutral, export.lean_lowering, export.mined_rules, export.ossie, export.physical_binding, export.pyrel_rules, export.souffle_lowering, export.souffle_runtime, extract.guidelines, extract.manifest, extract.projection, measure.labels, measure.report, model.composition, model.composition_resolution, model.diff, model.extraction_vocabulary, model.growth_row_repair, model.population_loading, model.population_sentences, model.reference_schemes, model.relational_mapping, model.validation, model.verbalization, semantics.extensions, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.constructive, synth.frontier, synth.guarded, synth.pool, synth.service, synth.value_domain, witness.count_membership, witness.why_not
+ 
+ #### model.query_index -> infra.artifacts
+ - `src/gnd/model_index.py -> src/gnd/artifacts.py`
+@@ -5562,7 +5609,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.scalar_identity
+ - uses: infra.artifacts, infra.errors, infra.exact_numbers, infra.input_policy, model.document, semantics.snapshot_ir
+-- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, evolve.candidates, evolve.consolidation, evolve.population_check, evolve.service, evolve.shape_matches, export.ossie, infra.text_output, measure.report, measure.service, model.composition, model.loading, model.ossie_import, model.population_loading, model.population_sentences, model.reference_binding, model.validation, semantics.extensions, semantics.snapshot_adapter, semantics.transitions, skills.merge_sanity, witness.replay
++- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, evolve.candidates, evolve.consolidation, evolve.population_check, evolve.service, evolve.shape_matches, exp.repair_hints, export.ossie, infra.text_output, measure.report, measure.service, model.composition, model.loading, model.ossie_import, model.population_loading, model.population_sentences, model.reference_binding, model.validation, semantics.extensions, semantics.snapshot_adapter, semantics.transitions, skills.merge_sanity, witness.replay
+ 
+ #### model.scalar_identity -> infra.artifacts
+ - `src/gnd/values.py -> src/gnd/artifacts.py`
+@@ -6084,7 +6131,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### semantics.transitions
+ - uses: check.branches, check.compiled_obligations, check.population_structure, check.universe, checker.evaluate, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, semantics.extensions, semantics.ground_atoms
+-- used_by: assurance.policy, check.element_coverage, check.prepared_derivations, check.service, cli.api, cli.dispatch, examples.plan_apps, exp.schema, exp.service, exp.session_store, export.pyrel_rules, export.verification, infra.report_payloads, infra.text_output
++- used_by: assurance.policy, check.element_coverage, check.prepared_derivations, check.service, cli.api, cli.dispatch, examples.plan_apps, exp.repair_hints, exp.schema, exp.service, exp.session_store, export.pyrel_rules, export.verification, infra.report_payloads, infra.text_output
+ 
+ #### semantics.transitions -> check.branches
+ - `src/gnd/transition.py -> src/gnd/branches.py`
+diff --git a/dev/components/modules/exp.md b/dev/components/modules/exp.md
+index e97c9e61..90481475 100644
+--- a/dev/components/modules/exp.md
++++ b/dev/components/modules/exp.md
+@@ -84,6 +84,15 @@ The ``---``-fenced YAML frontmatter reader/writer (plan 03-01).
+ | `read_frontmatter(path) -> tuple[dict[str, Any], str]` | function | 131 | Return ``(mapping, body)`` for a fenced document, or raise. |
+ | `render_frontmatter(mapping, body) -> str` | function | 180 | Render ``mapping`` as a fenced block above ``body``, byte-deterministically. |
+ 
++## gnd.exp.incomplete_attempt — `src/gnd/exp/incomplete_attempt.py`
++Components: exp.repair_hints
++Read a retained session without mistaking its best attempt for a success.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `RunRefused` | class(ValueError) | 23 | The retained run cannot be described. |
++| `describe_run(experiment_root, run_id) -> dict[str, Any]` | function | 27 | Describe a version 7 or 8 session: its end, best attempt and unmet rules. |
++
+ ## gnd.exp.junit — `src/gnd/exp/junit.py`
+ Components: exp.junit
+ Bounded, descriptor-relative JUnit reading for tests-mode experiments.
+@@ -111,6 +120,17 @@ The evidence-path validator — G-13′'s two-function fix (plan 03-01).
+ | `resolve_evidence_path(spec_path, value, *, field, rule_id) -> Path` | function | 100 | The resolved evidence file, or raise :class:`EvidencePathError`. |
+ | `resolve_experiment_directory(spec_path, value, *, field, rule_id) -> Path` | function | 163 | Resolve a symlink-free directory named by experiment metadata. |
+ 
++## gnd.exp.repair_hints — `src/gnd/exp/repair_hints.py`
++Components: exp.repair_hints
++Repair hints: what a failed check says, tied to the policy text it came from.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `HintError` | class(ValueError) | 39 | The report cannot be turned into hints; the message carries no value. |
++| `build_hints(report, model, *, audience, first) -> dict[str, Any]` | function | 272 | Turn a check report into hints that cite the rules of ``model``. |
++| `repeated_failures(documents, *, threshold) -> list[dict[str, Any]]` | function | 369 | Rules violated in the latest checked attempt, with how often in a row. |
++| `render_hints(document) -> str` | function | 415 | Plain text for a prompt or a terminal. |
++
+ ## gnd.exp.session — `src/gnd/exp/session.py`
+ Components: exp.service
+ Programmatic one-attempt controller for data-driven experiment sessions.
+diff --git a/docs/reference/capabilities.md b/docs/reference/capabilities.md
+index 036647d7..f7322fc0 100644
+--- a/docs/reference/capabilities.md
++++ b/docs/reference/capabilities.md
+@@ -22,6 +22,7 @@ operating system, Python version, provider, or native toolchain. See the
+ | Serve internal or customer readers | `GND_DISCLOSURE`, `--disclosure` | Customer mode refuses requests for values; a guard, not a lock, for code inside the process; some outputs are the same in every mode | [Disclosure](disclosure.md) |
+ | Compute derived relations | Structured clauses, joins, supported exact terms, stratified negation, recursion and aggregates | Resource bounds and construct-specific validation apply | [Data and transitions](../guides/data-and-transitions.md) |
+ | Check recorded tool calls against a policy | Guarded rules over call facts with session and step; `check` | Judges a finished record; does not watch or block calls. A missing result is unknown for a whole fact type, never for one call | [Check tool-call policies](../how-to/check-tool-call-policies.md) |
++| Turn a failed check into sourced hints | `gnd.exp.repair_hints`, `gnd.exp.incomplete_attempt`; Python only, experimental | Cites the model's own text; no command. Whether hints help an agent is not measured | [Python API](python-api.md#repair-hints-for-a-failed-check) |
+ | Check calendar deadlines | Date/Duration guarded comparisons | Calendar days only; no live clock, timezones, or business calendar | [Data and transitions](../guides/data-and-transitions.md) |
+ | Use a fixed catalog | Version-4 reference populations with path and byte-hash binding | Candidate/reference fact ownership is disjoint | [Data and transitions](../guides/data-and-transitions.md) |
+ | Audit an operation walk | `check --pre --steps --post`; `api.transition` | Frame checks cover the walk's touched fact types | [Python API](python-api.md) |
+diff --git a/docs/reference/formats.md b/docs/reference/formats.md
+index b67fd45e..1bf81fbb 100644
+--- a/docs/reference/formats.md
++++ b/docs/reference/formats.md
+@@ -54,6 +54,7 @@ a guide illustrates one construct and is not a complete loadable model.
+ | Session contracts and outcomes | [Session skill](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-dev-session/SKILL.md), [v7 contract](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-dev-session/references/session-v7-contract.md), [v8 judgments](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-dev-session/references/judgment-contract.md) |
+ | Finite witnesses and bounded native bundles | [Witness contract](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-export/references/witness-contract.md), [export contract](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-export/references/export-contract.md) |
+ | Why-not answers | [Why-not reference](why-not.md), [why-not schema](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/why-not.schema.json) (`gnd-why-not/2`) |
++| Repair hints (`gnd-repair-hints/1`, experimental) | [Python API](python-api.md#repair-hints-for-a-failed-check) |
+ | Which outputs carry values in each mode | [Disclosure](disclosure.md) |
+ 
+ Step numbers in errors start at two different values. A step with the wrong shape is
+diff --git a/docs/reference/python-api.md b/docs/reference/python-api.md
+index 5ed76fe4..6b5bf7ab 100644
+--- a/docs/reference/python-api.md
++++ b/docs/reference/python-api.md
+@@ -462,6 +462,81 @@ mode set, the Python result carries raw values; the CLI's default view removes
+ them. Under `customer` the function returns the redacted view. The
+ [why-not reference](why-not.md) defines the steps and the exit bands.
+ 
++## Repair hints for a failed check
++
++!!! warning "Experimental, and the benefit is not measured"
++
++    These functions may change in any release. Nobody has measured whether
++    hints help an agent repair its work. Verdicts, rankings and session
++    feedback do not use them.
++
++A hint says which rule failed and quotes the policy sentence that the rule's
++author recorded:
++
++<!-- gnd-run expect=0 -->
++```python
++from pathlib import Path
++
++import gnd
++from gnd import api
++from gnd.exp.repair_hints import build_hints, render_hints, repeated_failures
++from gnd.model import load_model
++
++policy = Path(gnd.__file__).parent / "examples/tool_policy"
++model = load_model(policy / "model.orm.yaml")
++report = api.check(policy / "model.orm.yaml", policy / "later_no.pop.yaml")
++
++hints = build_hints(report, model, audience="candidate")
++assert [hint["rule"] for hint in hints["hints"]] == ["never_cancel_after_no"]
++assert repeated_failures([hints, hints])[0]["failures"] == 2
++print(render_hints(hints))
++```
++
++`build_hints(report, model, *, audience, first=None)` takes the JSON document of
++`gnd check` or `api.check` and returns a `gnd-repair-hints/1` document. It
++refuses a report made with another model, or a walk made with other operations.
++
++| Field | Meaning |
++|---|---|
++| `exit_code` | The check's own code. An empty `hints` list with code 1 is still a failure |
++| `key` | What failed, without the step number, so it stays the same when a plan changes |
++| `state` | `violated` for a `fail` or `warning`. `undecided` for `unchecked`: evidence is missing, and nothing is known to be wrong |
++| `where` | The part of the report, with step and operation for a walk, and the reason for an undecided result |
++| `basis` | `rule`: the text is the rule's own. `operation`: the finding is about an effect, which has no text, so the operation's is shown. `derivation` and `none`: there is no text |
++| `rule`, `source`, `status`, `quote`, `remedy` | Copied from the model. Null when the model has none |
++| `repair_first` | Violated rules that the caller declared must come first |
++
++- **Values.** A hint never contains a population value. It does contain the text
++  your model's author wrote, so customer [disclosure mode](disclosure.md) refuses it.
++- **Audience.** `candidate` is for the agent under test. It gets no hints for an
++  operation walk, because that feedback is closed, and rules with another `owner`
++  are left out. `operator` gets everything.
++- **Order.** `first={"balance": ["known_card"]}` puts `known_card` before
++  `balance`. Hints otherwise follow the model. No order is guessed.
++- **Text.** `render_hints(document)` returns plain text for a prompt.
++
++`repeated_failures(documents, *, threshold=2)` takes one hint document per
++attempt, oldest first, with `None` for an attempt that was not checked. For each
++rule violated in the latest checked attempt it returns `key`, `failures` (how
++many times in a row), `first_attempt` and `repeated`. An undecided attempt
++neither adds to the count nor clears it. A `vacuous` result clears it.
++
++### Read a session that did not finish
++
++`gnd.exp.incomplete_attempt.describe_run(experiment_root, run_id)` replays a
++kept `gnd exp run` session (contract version 7 or 8) and describes it without
++writing anything.
++
++- `accepted` is true only when the recorded result says so and the replay agrees.
++- `disposition` is null when the session has no recorded result.
++- `best_attempt` names the best attempt. For each case it gives `accepted`, the
++  operator hints, and `missing_facts` or `unmet_operations` when the check
++  passed but the contract asked for more.
++
++It raises `RunRefused` for an unknown run, changed evidence, or a session that
++was stopped in the middle of an attempt. The output is for the operator: do not
++show it to the agent.
++
+ ## Under a disclosure mode
+ 
+ The functions read `GND_DISCLOSURE` when they are called. Under `customer`
+diff --git a/src/gnd/exp/incomplete_attempt.py b/src/gnd/exp/incomplete_attempt.py
+new file mode 100644
+index 00000000..9b104cef
+--- /dev/null
++++ b/src/gnd/exp/incomplete_attempt.py
+@@ -0,0 +1,139 @@
++"""Read a retained session without mistaking its best attempt for a success.
++
++Experimental. ``docs/reference/python-api.md`` owns the contract. The evidence
++is replayed with the session runner's own validation before anything is
++reported, and nothing is written.
++"""
++
++from __future__ import annotations
++
++import stat
++from pathlib import Path
++from typing import Any
++
++from gnd import disclosure, input_policy
++from gnd.exp.repair_hints import HintError, build_hints
++from gnd.exp.session_contract import read_session_contract_with_digest
++from gnd.exp.session_eval import case_decision, contract_accepts
++from gnd.exp.session_records import AttemptRecord, SessionOutcome, SessionResult
++from gnd.exp.session_replay import _model, _read, reconstruct
++from gnd.exp.session_store import SessionStore
++
++
++class RunRefused(ValueError):
++    """The retained run cannot be described."""
++
++
++def describe_run(experiment_root: str | Path, run_id: str) -> dict[str, Any]:
++    """Describe a version 7 or 8 session: its end, best attempt and unmet rules.
++
++    ``accepted`` is true only when the terminal result says so and the replayed
++    evidence agrees. For the operator: hints for transition cases are included.
++    """
++    if disclosure.resolve() == "customer":
++        raise disclosure.DisclosureRefused("a run description is refused in customer disclosure mode")
++    root = Path(experiment_root)
++    run = _existing_run(root, run_id)
++    try:
++        return _describe(root, run, run_id)
++    except RunRefused:
++        raise
++    except Exception as error:  # damaged evidence can fail anywhere in the replay
++        # A validation error can quote the input it refused, so only its type is named.
++        reason = str(error) if type(error) in (ValueError, HintError) else type(error).__name__
++        raise RunRefused(f"the retained evidence was refused: {reason}") from error
++
++
++def _existing_run(root: Path, run_id: str) -> Path:
++    """The run's directory. Checked first, because the store creates missing ones."""
++    if type(run_id) is not str or run_id in ("", ".", "..") or Path(run_id).name != run_id:
++        raise RunRefused("the run ID is not a directory name")
++    run = root / "runs" / run_id
++    for path in (run, run / "attempts", run / "launches", run / ".staging"):
++        try:
++            mode = path.lstat().st_mode
++        except (OSError, ValueError):
++            raise RunRefused("there is no such run, or it is incomplete") from None
++        if not stat.S_ISDIR(mode):
++            raise RunRefused("a run directory is not a real directory")
++    return run
++
++
++def _describe(root: Path, run: Path, run_id: str) -> dict[str, Any]:
++    contract, contract_sha256 = read_session_contract_with_digest(
++        root / "session.contract.json", experiment_root=root, experiment_id=root.name
++    )
++    if not contract.profile.patch:
++        raise RunRefused("only session contracts 7 and 8 can be described")
++    store = SessionStore(
++        run, run_id=run_id, contract_id=contract.experiment_id, portable_media=contract.portable_media
++    )
++    state = reconstruct(store, contract, allow_terminal=True)
++    best, identity = store.best_record(), store.best_identity()
++    attempts = state.next_attempt_index - 1
++    met = best is not None and contract_accepts(contract, best.evaluation)
++    result = None
++    if (run / "result.json").exists():
++        result = SessionResult.model_validate_json(_read(run, "result.json"))
++        accepted = result.disposition is SessionOutcome.accepted
++        observed = None if identity is None else (
++            identity.attempt_index, identity.attempt_manifest_sha256, identity.candidate_sha256
++        )
++        named = None if result.best_attempt is None else (
++            result.best_attempt, result.best_attempt_manifest_sha256, result.best_candidate_sha256
++        )
++        if (
++            result.run_id != run_id
++            or result.contract_sha256 != contract_sha256
++            or result.attempt_count != attempts
++            or observed != named
++            or accepted != met
++        ):
++            raise RunRefused("the terminal result does not agree with the replayed attempts")
++    return {
++        "run_id": run_id,
++        "disposition": None if result is None else result.disposition.value,
++        "terminal_reason": None if result is None else result.terminal_reason,
++        "accepted": result is not None and met,
++        "attempts": attempts,
++        "best_attempt": None if best is None else {
++            "attempt": identity.attempt_index,
++            "candidate_sha256": identity.candidate_sha256,
++            "cases": _cases(root, run, contract, best),
++        },
++    }
++
++
++def _cases(root: Path, run: Path, contract: Any, best: AttemptRecord) -> list[dict[str, Any]]:
++    declared = {case.case_id: case for case in contract.cases}
++    outcomes = {row.case_id: row for row in best.evaluation.results}
++    payloads = {leaf.case_id: leaf.path for leaf in best.raw_verifier_payloads}
++    rows = []
++    for case_id in sorted(declared):
++        case = declared[case_id]
++        hints = None
++        if case.verify is not None and case_id in payloads:
++            model, _references = _model(case, root)
++            raw = _read(run / "attempts" / f"{best.attempt_index:04d}", payloads[case_id])
++            hints = build_hints(input_policy.loads(raw), model, audience="operator")
++        outcome = outcomes.get(case_id)
++        decision = None if outcome is None else case_decision(case, outcome)
++        rows.append({
++            "case_id": case_id,
++            "role": case.role.value,
++            "accepted": decision is not None and decision.accepted,
++            "payload_exit": None if outcome is None else outcome.payload_exit,
++            # A check can pass while the contract asks for more than it checks.
++            "missing_facts": [] if decision is None else [
++                {"fact_type": gap.fact_type, "required": gap.required, "observed": gap.observed}
++                for gap in decision.coverage_gaps
++            ],
++            "unmet_operations": [] if decision is None else [
++                {"kind": gap.kind, "operation": gap.operation_id} for gap in decision.walk_floor_gaps
++            ],
++            "hints": hints,
++        })
++    return rows
++
++
++__all__ = ["RunRefused", "describe_run"]
+diff --git a/src/gnd/exp/repair_hints.py b/src/gnd/exp/repair_hints.py
+new file mode 100644
+index 00000000..b73b284f
+--- /dev/null
++++ b/src/gnd/exp/repair_hints.py
+@@ -0,0 +1,471 @@
++"""Repair hints: what a failed check says, tied to the policy text it came from.
++
++Experimental. ``docs/reference/python-api.md`` owns the contract. A hint holds
++text the model's author wrote and positions, never a population value: this
++module does not read ``message``, ``offending_facts``, ``value``, ``bindings``
++or a finding's ``locator`` text beyond an exact match with a declared one.
++"""
++
++from __future__ import annotations
++
++from collections.abc import Iterable, Iterator, Mapping, Sequence
++from dataclasses import dataclass
++from graphlib import CycleError, TopologicalSorter
++from typing import Any, Literal
++
++from gnd import disclosure
++from gnd.address import constraint_address, declared_constraint_address, derivation_address
++from gnd.artifacts import canonical_json_bytes, sha256_hex
++from gnd.compiled_obligations import compiled_entries
++from gnd.documents import Model
++from gnd.model_index import ModelIndex
++from gnd.transition import operations_digest
++from gnd.values import model_identity_matches
++
++FORMAT = "gnd-repair-hints/1"
++Audience = Literal["candidate", "operator"]
++
++_VIOLATED = frozenset({"fail", "warning"})
++_SETTLED = frozenset({"pass", "vacuous"})
++_EXIT_CODES = frozenset({0, 1, 2, 3, 4, 70})
++_RULE_KINDS = {"precondition": "preconditions", "dynamic-rule": "dynamic_rules"}
++_EFFECT_KINDS = frozenset(
++    {"create-freshness", "retract-target", "assert-redundant", "intermediate-unloadable"}
++)
++_DIRECTIONS = frozenset({"undeclared-assert", "undeclared-retract"})
++_MODALITIES = frozenset({"alethic", "deontic"})
++
++
++class HintError(ValueError):
++    """The report cannot be turned into hints; the message carries no value."""
++
++
++@dataclass(frozen=True)
++class _Origin:
++    """Where a finding comes from in the model, in model order."""
++
++    order: tuple[int, ...]
++    key: str
++    basis: Literal["rule", "operation", "derivation", "none"]
++    kind: str
++    rule: str | None = None
++    declared: Mapping[str, Any] | None = None
++    owner: str = "candidate"
++
++
++class _Origins:
++    """Every place a finding can point to, built once per report."""
++
++    def __init__(self, model: Model):
++        index = ModelIndex.for_model(model)
++        self.constraints: dict[str, _Origin] = {}
++        self.by_id: dict[str, list[_Origin]] = {}
++        for order, (ref, row, _fact) in enumerate(index.iter_constraints_shared()):
++            identifier = row.get("id")
++            origin = _Origin(
++                (0, order), declared_constraint_address(ref, row)[0], "rule", str(row.get("type")),
++                None if identifier is None else str(identifier), row, row.get("owner", "candidate"),
++            )
++            self.constraints[ref] = origin
++            if origin.rule is not None:
++                self.by_id.setdefault(origin.rule, []).append(origin)
++        self.fact_types = {
++            str(row["id"]): order for order, row in enumerate(index.iter_fact_types_shared())
++        }
++        self.derivations = {
++            derivation_address(name): order for name, order in self.fact_types.items()
++        }
++        self.operations = {
++            str(row["id"]): (order, row) for order, row in enumerate(model.operations or [])
++        }
++        self.rules: dict[tuple[str, str, str], list[_Origin]] = {}
++        for operation, (position, declared) in self.operations.items():
++            for rank, (kind, section) in enumerate(_RULE_KINDS.items()):
++                for order, row in enumerate(declared.get(section) or []):
++                    identifier = str(row.get("id"))
++                    self.rules.setdefault((operation, kind, identifier), []).append(_Origin(
++                        (1, position, rank, order), f"operation:{operation}/{kind}:{identifier}",
++                        "rule", kind, identifier, row,
++                    ))
++        self.compiled = {
++            str(entry["locator"]): (str(operation["id"]), str(entry["obligation"]))
++            for operation, entry in compiled_entries(model)
++        }
++
++    def constraint(self, row: Mapping[str, Any]) -> _Origin:
++        origin = self.constraints.get(_text(row, "constraint_ref"))
++        if origin is None:
++            raise HintError("a finding names a constraint the model does not have")
++        return origin
++
++    def derivation(self, row: Mapping[str, Any]) -> _Origin:
++        reference = _text(row, "derivation_ref")
++        order = self.derivations.get(reference)
++        if order is None:
++            raise HintError("a finding names a derivation the model does not have")
++        return _Origin((2, order), reference, "derivation", "derivation")
++
++    def rule(self, operation: str, kind: str, identifier: str) -> _Origin:
++        found = self.rules.get((operation, kind, identifier), [])
++        if len(found) != 1:
++            raise HintError(f"a finding names a {kind} the operation does not declare once")
++        return found[0]
++
++    def effect(self, operation: str, kind: str, fact_type: str | None) -> _Origin:
++        position, declared = self.operations[operation]
++        suffix = "" if fact_type is None else f":{fact_type}"
++        return _Origin(
++            (1, position, len(_RULE_KINDS), sorted(_EFFECT_KINDS).index(kind),
++             -1 if fact_type is None else self.fact_types[fact_type]),
++            f"operation:{operation}/{kind}{suffix}", "operation", kind, None, declared,
++        )
++
++
++def _text(row: Mapping[str, Any], name: str) -> str:
++    value = row.get(name)
++    if type(value) is not str:
++        raise HintError(f"a finding has no text in {name!r}")
++    return value
++
++
++def _rows(container: Mapping[str, Any], name: str) -> list[Mapping[str, Any]]:
++    value = container.get(name)
++    if value is None:
++        return []
++    if type(value) is not list or any(type(row) is not dict for row in value):
++        raise HintError(f"report member {name!r} is not a list of objects")
++    return value
++
++
++def _walk_findings(
++    walk: Mapping[str, Any], origins: _Origins
++) -> Iterator[tuple[_Origin, Mapping[str, Any], dict[str, Any]]]:
++    def snapshot(name: str, holder: Mapping[str, Any], where: dict[str, Any]):
++        value = holder.get(name)
++        if type(value) is not dict:
++            raise HintError(f"report member {name!r} is not an object")
++        yield from _snapshot_findings(value, origins, where)
++
++    yield from snapshot("pre_snapshot", walk, {"family": "pre_snapshot"})
++    for row in _rows(walk, "pre_snapshot_verdicts"):
++        yield _step_origin(row, origins, None), row, {"family": "pre_snapshot"}
++    for step in _rows(walk, "steps"):
++        number, operation = step.get("index"), _text(step, "operation")
++        if type(number) is not int or number < 1:
++            raise HintError("a step has no number")
++        if operation not in origins.operations:
++            raise HintError("a step names an operation the model does not have")
++        where = {"step": number, "operation": operation}
++        for row in _rows(step, "verdicts"):
++            yield _step_origin(row, origins, operation), row, {"family": "step", **where}
++        yield from snapshot("intermediate", step, {"family": "after_step", **where})
++    for row in _rows(walk, "frame_verdicts"):
++        yield _step_origin(row, origins, None), row, {"family": "frame"}
++    yield from snapshot("post_snapshot", walk, {"family": "post_snapshot"})
++
++
++def _snapshot_findings(report: Mapping[str, Any], origins: _Origins, where: dict[str, Any]):
++    for row in _rows(report, "verdicts"):
++        yield origins.constraint(row), row, where
++    for row in _rows(report, "derivations"):
++        yield origins.derivation(row), row, where
++
++
++def _step_origin(row: Mapping[str, Any], origins: _Origins, operation: str | None) -> _Origin:
++    """The one place that says what each kind of walk finding is about."""
++    kind = _text(row, "kind")
++    if kind == "compiled-subset":
++        found = origins.compiled.get(_text(row, "locator"))
++        if found is None or found[1] != row.get("obligation"):
++            raise HintError("a finding names a compiled rule the model does not have")
++        return origins.rule(found[0], "precondition", found[1])
++    if operation is not None and kind in _RULE_KINDS:
++        return origins.rule(operation, kind, _text(row, "obligation"))
++    fact_type = row.get("fact_type")
++    if fact_type is not None and (type(fact_type) is not str or fact_type not in origins.fact_types):
++        raise HintError("a finding names a fact type the model does not have")
++    if operation is not None and kind in _EFFECT_KINDS:
++        return origins.effect(operation, kind, fact_type)
++    if operation is None and kind == "frame-delta" and fact_type is not None:
++        direction = _text(row, "direction")
++        if direction in _DIRECTIONS:
++            order = (3, origins.fact_types[fact_type], sorted(_DIRECTIONS).index(direction))
++            return _Origin(order, f"frame:{fact_type}/{direction}", "none", kind)
++    raise HintError("a finding has a kind this version cannot explain")
++
++
++def _state(row: Mapping[str, Any]) -> str | None:
++    verdict = _text(row, "verdict")
++    if verdict in _VIOLATED:
++        return "violated"
++    if verdict == "unchecked":
++        return "undecided"
++    if verdict in _SETTLED:
++        return None
++    raise HintError("a finding has an unknown verdict")
++
++
++def _reason(row: Mapping[str, Any]) -> str:
++    """A reason code is a flat token of lower-case letters, digits, ``-`` and ``:``."""
++    code = _text(row, "reason_code")
++    if not code.isascii() or not code.replace("-", "").replace(":", "").isalnum() or code != code.lower():
++        raise HintError("an undecided finding has no reason code")
++    return code
++
++
++def _payload(report: object, model: Model, audience: str) -> tuple[Mapping[str, Any], int]:
++    """Check the report's shape and that it describes exactly this model."""
++    if type(report) is not dict:
++        raise HintError("the report is not a JSON object")
++    inner = report.get("report", report)
++    if type(inner) is not dict or inner.get("tool", "gnd") != "gnd" or "verdicts" not in inner:
++        raise HintError("the report is not a GND check report")
++    code = inner.get("exit_code")
++    if type(code) is not int or code not in _EXIT_CODES:
++        raise HintError("the report has no GND exit code")
++    walk = inner.get("transition")
++    if walk is not None and type(walk) is not dict:
++        raise HintError("report member 'transition' is not an object")
++    if walk is not None and audience == "candidate":
++        raise HintError("transition feedback is closed: a candidate gets no hints for a walk")
++    if any(
++        model_identity_matches(holder.get("model_digest"), model) is None
++        for holder in ((report,) if inner is report else (report, inner))
++    ):
++        raise HintError("the report does not carry this model's digest")
++    if (
++        walk is not None
++        and walk.get("evaluated") is True
++        and walk.get("operations_digest") != operations_digest(model.operations)
++    ):
++        raise HintError("the report does not carry the digest of this model's operations")
++    return inner, code
++
++
++def _prerequisites(
++    first: Mapping[str, Iterable[str]] | None, origins: _Origins, audience: str
++) -> dict[str, list[str]]:
++    """Rule key to the keys to repair before it; a hidden rule is never named."""
++    declared: dict[str, list[_Origin]] = {}
++    if first is not None and not isinstance(first, Mapping):
++        raise HintError("the declared order must map a rule ID to the rule IDs before it")
++    for rule, before in (first or {}).items():
++        if isinstance(before, str) or not isinstance(before, Iterable):
++            raise HintError("the declared order must map a rule ID to the rule IDs before it")
++        names = [rule, *before]
++        found = [origins.by_id.get(name, []) if isinstance(name, str) else [] for name in names]
++        if any(len(rows) != 1 for rows in found):
++            raise HintError("the declared order names a rule ID the model does not have exactly once")
++        declared[found[0][0].key] = [rows[0] for rows in found[1:]]
++    try:
++        TopologicalSorter(
++            {key: [row.key for row in rows] for key, rows in declared.items()}
++        ).prepare()
++    except CycleError:
++        raise HintError("the declared order has a cycle") from None
++    return {
++        key: [row.key for row in rows if audience == "operator" or row.owner == "candidate"]
++        for key, rows in declared.items()
++    }
++
++
++def build_hints(
++    report: object,
++    model: Model,
++    *,
++    audience: Audience,
++    first: Mapping[str, Iterable[str]] | None = None,
++) -> dict[str, Any]:
++    """Turn a check report into hints that cite the rules of ``model``.
++
++    ``report`` is the JSON document of ``gnd check`` or ``gnd.api.check``.
++    ``first`` maps a constraint ID to the IDs that must be repaired before it.
++    Raises :class:`HintError`, or ``DisclosureRefused`` in customer mode.
++    """
++    if disclosure.resolve() == "customer":
++        raise disclosure.DisclosureRefused("repair hints are refused in customer disclosure mode")
++    if audience not in ("candidate", "operator"):
++        raise HintError("audience must be 'candidate' or 'operator'")
++    inner, code = _payload(report, model, audience)
++    origins = _Origins(model)
++    before = _prerequisites(first, origins, audience)
++    walk = inner.get("transition")
++    if code in (3, 70) or (walk is not None and walk.get("evaluated") is not True):
++        findings: Iterable[tuple[_Origin, Mapping[str, Any], dict[str, Any]]] = ()
++    elif walk is not None:
++        findings = _walk_findings(walk, origins)
++    else:
++        findings = _snapshot_findings(inner, origins, {"family": "snapshot"})
++    hints: dict[tuple[tuple[int, ...], str], dict[str, Any]] = {}
++    for origin, row, where in findings:
++        state = _state(row)
++        if state is None or (audience == "candidate" and origin.owner != "candidate"):
++            continue
++        modality = _text(row, "modality")
++        if modality not in _MODALITIES:
++            raise HintError("a finding has an unknown modality")
++        place = dict(where)
++        if state == "undecided":
++            place["reason"] = _reason(row)
++        hint = hints.setdefault((origin.order, state), _hint(origin, state, modality))
++        if place not in hint["where"][-1:]:
++            hint["where"].append(place)
++    violated = {hint["key"] for hint in hints.values() if hint["state"] == "violated"}
++    for hint in hints.values():
++        hint["repair_first"] = [key for key in before.get(hint["key"], []) if key in violated]
++    try:
++        report_sha256 = sha256_hex(canonical_json_bytes(report))
++    except (TypeError, ValueError, RecursionError):
++        raise HintError("the report is not a JSON document") from None
++    return {
++        "format": FORMAT,
++        "audience": audience,
++        "model_digest": inner["model_digest"],
++        "report_sha256": report_sha256,
++        "exit_code": code,
++        "hints": _ordered(hints),
++    }
++
++
++def _hint(origin: _Origin, state: str, modality: str) -> dict[str, Any]:
++    declared = origin.declared or {}
++    provenance = declared.get("provenance")
++    quote = provenance.get("user_quote") if isinstance(provenance, Mapping) else None
++    remedy = declared.get("remedy")
++    return {
++        "key": origin.key,
++        "state": state,
++        "kind": origin.kind,
++        "modality": modality,
++        "where": [],
++        "basis": origin.basis,
++        "rule": origin.rule,
++        "source": declared.get("source"),
++        "status": declared.get("status"),
++        "quote": quote if isinstance(quote, str) else None,
++        "remedy": remedy if isinstance(remedy, str) and origin.basis == "rule" else None,
++        "repair_first": [],
++    }
++
++
++def _ordered(hints: Mapping[tuple[tuple[int, ...], str], dict[str, Any]]) -> list[dict[str, Any]]:
++    """Model order, with a hint moved behind the ones to repair first."""
++    remaining = [hints[key] for key in sorted(hints)]
++    sorter: TopologicalSorter[int] = TopologicalSorter()
++    positions = {hint["key"]: at for at, hint in enumerate(remaining) if hint["state"] == "violated"}
++    for at, hint in enumerate(remaining):
++        sorter.add(at, *(positions[key] for key in hint["repair_first"]))
++    sorter.prepare()
++    ordered: list[dict[str, Any]] = []
++    ready: list[int] = []
++    while sorter.is_active():
++        ready = sorted([*ready, *sorter.get_ready()])
++        at = ready.pop(0)
++        ordered.append(remaining[at])
++        sorter.done(at)
++    return ordered
++
++
++def repeated_failures(
++    documents: Sequence[Mapping[str, Any] | None], *, threshold: int = 2
++) -> list[dict[str, Any]]:
++    """Rules violated in the latest checked attempt, with how often in a row.
++
++    ``documents`` are hint documents in attempt order, ``None`` for an attempt
++    that was not checked. An attempt that left a rule undecided, or was not
++    checked, neither adds to its count nor clears it. The result changes no
++    verdict, ranking or stop.
++    """
++    if type(threshold) is not int or threshold < 1:
++        raise HintError("threshold must be a whole number of at least 1")
++    checked: list[tuple[int, dict[str, set[str]]]] = []
++    identity: tuple[object, object] | None = None
++    for attempt, document in enumerate(documents, 1):
++        if document is None:
++            continue
++        if not isinstance(document, Mapping) or document.get("format") != FORMAT:
++            raise HintError("an attempt is not a repair-hint document")
++        if identity not in (None, (document["model_digest"], document["audience"])):
++            raise HintError("the attempts differ in model or audience")
++        identity = document["model_digest"], document["audience"]
++        if document["exit_code"] in (3, 70):
++            continue
++        states: dict[str, set[str]] = {}
++        for hint in document["hints"]:
++            states.setdefault(hint["key"], set()).add(hint["state"])
++        checked.append((attempt, states))
++    if not checked:
++        return []
++    rows = []
++    for key, latest in checked[-1][1].items():
++        if "violated" not in latest:
++            continue
++        failures, since = 0, checked[-1][0]
++        for attempt, states in reversed(checked):
++            state = states.get(key)
++            if state is None:
++                break
++            if "violated" in state:
++                failures, since = failures + 1, attempt
++        rows.append({"key": key, "failures": failures, "first_attempt": since,
++                     "repeated": failures >= threshold})
++    return rows
++
++
++def render_hints(document: Mapping[str, Any]) -> str:
++    """Plain text for a prompt or a terminal."""
++    if not isinstance(document, Mapping) or document.get("format") != FORMAT:
++        raise HintError("not a repair-hint document")
++    code = document["exit_code"]
++    if not document["hints"]:
++        if code == 0:
++            return "The check found nothing to repair. A passed check is not yet an accepted task.\n"
++        if code in (3, 70):
++            return "The input was not checked. Fix the reported input error first.\n"
++        return "The check did not pass, and there is no hint for it here.\n"
++    lines = []
++    unclaimed = [hint for hint in document["hints"] if _unclaimed(hint)]
++    for number, hint in enumerate((row for row in document["hints"] if not _unclaimed(row)), 1):
++        subject = hint["rule"] or hint["key"]
++        verb = "is violated" if hint["state"] == "violated" else "could not be decided"
++        lines.append(f"{number}. {subject} {verb}{_places(hint['where'])}.")
++        if hint["quote"] is not None:
++            origin = "Policy" if hint["basis"] == "rule" else "Policy for the operation"
++            lines.append(f"   {origin}: \"{hint['quote']}\"")
++        if hint["source"] is not None:
++            lines.append(f"   Source: {hint['source']}, {hint['status']}.")
++        if hint["state"] == "undecided":
++            reasons = sorted({place["reason"] for place in hint["where"]})
++            lines.append(f"   This is not a violation. Supply the missing evidence ({', '.join(reasons)}).")
++        elif hint["remedy"] is not None:
++            lines.append(f"   Remedy: {hint['remedy']}")
++        else:
++            lines.append("   No remedy is written in the model.")
++        if hint["repair_first"]:
++            names = ", ".join(key.removeprefix(constraint_address("")) for key in hint["repair_first"])
++            lines.append(f"   Repair first: {names}.")
++    if unclaimed:
++        names = ", ".join(hint["key"].removeprefix(derivation_address("")) for hint in unclaimed)
++        lines.append(f"Computed, with no claim to compare: {names}.")
++        lines.append("   This is not a violation, and these results must not be written by hand.")
++    return "\n".join(lines) + "\n"
++
++
++def _unclaimed(hint: Mapping[str, Any]) -> bool:
++    """A computed relation that nobody claimed: undecided, but nothing is missing."""
++    return hint["basis"] == "derivation" and hint["state"] == "undecided" and all(
++        place["reason"] == "derivation-not-covered" for place in hint["where"]
++    )
++
++
++def _places(where: Sequence[Mapping[str, Any]]) -> str:
++    steps = list(dict.fromkeys(
++        f"{place['step']} ({place['operation']})" for place in where if "step" in place
++    ))
++    if not steps:
++        return ""
++    shown = ", ".join(steps[:5]) + (f" and {len(steps) - 5} more" if len(steps) > 5 else "")
++    return f" at step {shown}"
++
++
++__all__ = ["FORMAT", "HintError", "build_hints", "render_hints", "repeated_failures"]
+diff --git a/tests/test_incomplete_attempt.py b/tests/test_incomplete_attempt.py
+new file mode 100644
+index 00000000..250a2b70
+--- /dev/null
++++ b/tests/test_incomplete_attempt.py
+@@ -0,0 +1,168 @@
++"""A finished or stopped session is described without softening its rejection."""
++import json
++import shutil
++
++import pytest
++from support import v71_session_cases as v71
++from test_rf1_session_pins import _fresh
++
++from gnd import disclosure
++from gnd.exp.incomplete_attempt import RunRefused, describe_run
++
++
++def tree(root):
++    return {path.relative_to(root): path.read_bytes() if path.is_file() else None for path in root.rglob("*")}
++
++
++def finished(variant, folder):
++    """A real session of the shared v7 corpus, with the evidence it kept."""
++    result = v71.session_case({"parameters": {"variant": variant}, "branch": "B00"}, v71.bundle("dispatch", folder / "b"))
++    run = result["_run_root"]
++    return run.parent.parent, run, result
++
++
++@pytest.mark.parametrize("variant", ["tie", "distinct-rejected", "earlier-better", "a-b-a", "same-candidate"])
++def test_a_rejected_session_stays_rejected_and_a_tie_keeps_the_earliest(variant, tmp_path):
++    root, run, result = finished(variant, tmp_path)
++    before = tree(root)
++    described = describe_run(root, run.name)
++    assert tree(root) == before
++    assert described["accepted"] is False
++    assert described["disposition"] == result["disposition"] != "accepted"
++    assert described["best_attempt"]["attempt"] == 1
++    case, = described["best_attempt"]["cases"]
++    assert case["payload_exit"] == case["hints"]["exit_code"]
++    assert case["accepted"] is False
++    assert case["hints"]["hints"] or case["missing_facts"]
++
++
++def test_a_walk_and_a_reference_model_are_described(tmp_path):
++    root, run, _result = finished("transition-reference", tmp_path)
++    case, = describe_run(root, run.name)["best_attempt"]["cases"]
++    assert case["hints"]["audience"] == "operator"
++
++
++def test_the_unmet_rule_of_a_rejected_session_is_cited(tmp_path):
++    source = v71.bundle("dispatch", tmp_path / "b")
++    source["ids"]["row1"]["units"] = 0
++    result = v71.session_case({"parameters": {"variant": "same-candidate"}, "branch": "B00"}, source)
++    run = result["_run_root"]
++    described = describe_run(run.parent.parent, run.name)
++    assert (described["accepted"], described["disposition"]) == (False, "stagnation")
++    case, = described["best_attempt"]["cases"]
++    assert (case["accepted"], case["payload_exit"]) == (False, 1)
++    hint, = case["hints"]["hints"]
++    assert (hint["rule"], hint["state"]) == ("dispatch_positive", "violated")
++    assert hint["quote"]
++
++
++@pytest.mark.parametrize("content", [b"{}", b"[]", b"", b"{", b'{"invocation":3}', b"null"])
++def test_a_damaged_attempt_record_is_refused(content, session):
++    root, run = session(7)
++    attempt = run / "attempts/0001/attempt.json"
++    attempt.chmod(0o600)
++    attempt.write_bytes(content)
++    with pytest.raises(RunRefused):
++        describe_run(root, run.name)
++
++
++@pytest.fixture(scope="module")
++def sessions(tmp_path_factory):
++    """One finished session of each supported contract, built once."""
++    built = {}
++    for version in (7, 8):
++        with pytest.MonkeyPatch.context() as patch:
++            bundle, run, _ = _fresh(version, tmp_path_factory.mktemp(f"v{version}"), patch)
++            built[version] = bundle.root, run.name
++    return built
++
++
++@pytest.fixture
++def session(sessions, tmp_path):
++    def copy(version):
++        root, run = sessions[version]
++        target = tmp_path / root.name
++        shutil.copytree(root, target, symlinks=True)
++        return target, target / "runs" / run
++    return copy
++
++
++@pytest.mark.parametrize("version", [7, 8])
++def test_a_finished_session_is_described_and_untouched(version, session):
++    root, run = session(version)
++    result = json.loads((run / "result.json").read_bytes())
++    before = tree(root)
++    described = describe_run(root, run.name)
++    assert tree(root) == before
++    assert described["disposition"] == result["disposition"]
++    assert described["accepted"] is (result["disposition"] == "accepted")
++    assert described["attempts"] == result["attempt_count"]
++    assert described["best_attempt"]["attempt"] == result["best_attempt"]
++    assert described["best_attempt"]["cases"]
++
++
++@pytest.mark.parametrize("version", [7, 8])
++def test_a_session_without_a_result_is_never_accepted(version, session):
++    root, run = session(version)
++    (run / "result.json").unlink()
++    described = describe_run(root, run.name)
++    assert (described["disposition"], described["accepted"]) == (None, False)
++    assert described["best_attempt"] is not None
++
++
++def test_an_edited_result_is_refused(session):
++    root, run = session(7)
++    path = run / "result.json"
++    original = json.loads(path.read_bytes())
++    other = "budget-exhausted" if original["disposition"] == "accepted" else "accepted"
++    for change in ({"disposition": other}, {"best_candidate_sha256": "0" * 64}, {"contract_sha256": "0" * 64},
++                   {"attempt_count": original["attempt_count"] + 1}):
++        path.write_text(json.dumps({**original, **change}))
++        with pytest.raises(RunRefused):
++            describe_run(root, run.name)
++
++
++def test_changed_evidence_and_a_session_stopped_during_an_attempt_are_refused(session):
++    root, run = session(7)
++    launch = run / "launches" / "9999.json"
++    launch.write_text("{}")
++    with pytest.raises(RunRefused, match="uncommitted launch intent"):
++        describe_run(root, run.name)
++    launch.unlink()
++    (run / ".staging" / "0002").mkdir()
++    with pytest.raises(RunRefused, match="staging"):
++        describe_run(root, run.name)
++    (run / ".staging" / "0002").rmdir()
++    attempt = run / "attempts/0001/attempt.json"
++    attempt.chmod(0o600)
++    attempt.write_bytes(attempt.read_bytes().replace(b"0001", b"0009", 1))
++    with pytest.raises(RunRefused):
++        describe_run(root, run.name)
++
++
++@pytest.mark.parametrize("name", ["run-9999", "", ".", "..", "../runs/run-0001", "a/b", "a\0b", 3])
++def test_an_unknown_run_is_refused_and_not_created(name, session):
++    root, _run = session(7)
++    before = tree(root)
++    with pytest.raises(RunRefused):
++        describe_run(root, name)
++    assert tree(root) == before
++
++
++def test_a_partial_run_is_not_completed(session):
++    root, run = session(7)
++    (run / ".staging").rmdir()
++    with pytest.raises(RunRefused):
++        describe_run(root, run.name)
++    assert not (run / ".staging").exists()
++
++
++def test_an_older_contract_is_refused(tmp_path, monkeypatch):
++    built, run, _ = _fresh(2, tmp_path, monkeypatch)
++    with pytest.raises(RunRefused, match="contracts 7 and 8"):
++        describe_run(built.root, run.name)
++
++
++def test_customer_mode_refuses(tmp_path):
++    with disclosure.invocation("customer"), pytest.raises(disclosure.DisclosureRefused):
++        describe_run(tmp_path, "run-0001")
+diff --git a/tests/test_repair_hints.py b/tests/test_repair_hints.py
+new file mode 100644
+index 00000000..9db59af3
+--- /dev/null
++++ b/tests/test_repair_hints.py
+@@ -0,0 +1,435 @@
++"""Repair hints cite the model, carry no population value and change no verdict."""
++import copy
++import json
++import subprocess
++import sys
++import time
++from pathlib import Path
++
++import pytest
++
++from gnd import api, disclosure
++from gnd.exp.repair_hints import HintError, build_hints, render_hints, repeated_failures
++from gnd.model import load_model
++
++ROOT = Path(__file__).resolve().parents[1]
++POLICY = ROOT / "tests/fixtures/trace_policy"
++WALKS = ROOT / "tests/fixtures/v62-phase2"
++TOOL = ROOT / "src/gnd/examples/tool_policy"
++CASES = json.loads((POLICY / "cases.json").read_bytes())
++SECRET = "SECRET-TICKET-314159"
++
++
++def rows_population(model, facts, covers=None):
++    names = [row["id"] for row in model["fact_types"] if "derivation" not in row]
++    return {"format_version": 2, "instances": {}, "facts": facts, "population": {
++        "model": "model.orm.json", "model_id": model["model_id"], "source": "synthetic",
++        "covers": names if covers is None else covers}}
++
++
++@pytest.fixture(scope="module")
++def policy():
++    return load_model(POLICY / "model.orm.json")
++
++
++@pytest.fixture(scope="module")
++def policy_reports(tmp_path_factory):
++    """The report of every written policy case, checked once."""
++    folder = tmp_path_factory.mktemp("cases")
++    model = json.loads((POLICY / "model.orm.json").read_bytes())
++    roles = {row["id"]: [role["role_name"] for role in row["roles"]] for row in model["fact_types"]}
++    reports = {}
++    for case in CASES["cases"]:
++        rows = {**CASES["base"], **case["facts"]}
++        facts = {row["id"]: [dict(zip(roles[row["id"]], ["trace", *values], strict=True))
++                             for values in rows.get(row["id"], [])]
++                 for row in model["fact_types"] if "derivation" not in row}
++        uncovered = set(case.get("uncovered", ()))
++        document = rows_population(model, {k: v for k, v in facts.items() if k not in uncovered},
++                                   [name for name in facts if name not in uncovered])
++        path = folder / f"{case['id']}.pop.json"
++        path.write_text(json.dumps(document))
++        reports[case["id"]] = api.check(POLICY / "model.orm.json", path)
++    return reports
++
++
++def violated(document):
++    return [hint["rule"] for hint in document["hints"] if hint["state"] == "violated"]
++
++
++@pytest.mark.parametrize("case", [case for case in CASES["cases"] if case["fails"]], ids=lambda case: case["id"])
++def test_every_failing_policy_case_names_its_rules_and_quotes(case, policy, policy_reports):
++    document = build_hints(policy_reports[case["id"]], policy, audience="candidate")
++    declared = {row["id"]: row for row in policy.constraints}
++    assert set(violated(document)) == set(case["fails"])
++    for hint in document["hints"]:
++        if hint["basis"] == "derivation":
++            assert hint["state"] == "undecided"
++            continue
++        rule = declared[hint["rule"]]
++        assert (hint["quote"], hint["source"], hint["status"]) == (
++            rule["provenance"]["user_quote"], rule["source"], rule["status"])
++
++
++def test_a_declared_order_names_the_missing_payment_method_first(policy, policy_reports):
++    report = policy_reports["a10_unknown_card"]
++    plain = build_hints(report, policy, audience="candidate")
++    assert set(violated(plain)) == {"a09", "a10"}
++    assert all(hint["repair_first"] == [] for hint in plain["hints"])
++    ordered = build_hints(report, policy, audience="candidate", first={"a10": ["a09"]})
++    assert violated(ordered) == ["a09", "a10"]
++    assert ordered["hints"][1]["repair_first"] == ["constraint:a09"]
++    assert "Repair first: a09." in render_hints(ordered)
++    assert "Supply the missing evidence" not in render_hints(ordered)
++    assert "Computed, with no claim to compare: listed, " in render_hints(ordered)
++    turned = build_hints(report, policy, audience="candidate", first={"a09": ["a10"]})
++    assert violated(turned) == ["a10", "a09"]
++
++
++@pytest.mark.parametrize("first", [
++    {"a10": ["nope"]}, {"nope": ["a10"]}, {"a10": ["a10"]}, {"a09": ["a10"], "a10": ["a09"]},
++    {"a10": "a09"}, {"a10": 3}, ["a10"], {"a10": [["a09"]]}, {3: ["a09"]},
++])
++def test_a_bad_declared_order_is_refused(first, policy, policy_reports):
++    with pytest.raises(HintError):
++        build_hints(policy_reports["a10_unknown_card"], policy, audience="candidate", first=first)
++
++
++# Walks ---------------------------------------------------------------------
++
++
++@pytest.fixture(scope="module")
++def walk_model():
++    return load_model(WALKS / "models/dynamic.orm.yaml")
++
++
++def broken_walk(model, operations_digest):
++    """One hand-written finding of every kind, in the shape of a real report."""
++    snapshot = {"verdicts": [], "coverage": {}, "derivations": []}
++
++    def finding(family, kind, verdict="fail", **extra):
++        return {"family": family, "locator": f"$.steps[9].{SECRET}", "kind": kind, "modality": "alethic",
++                "verdict": verdict, "message": SECRET, "offending_facts": [{"ticket": SECRET}],
++                "reason_code": None, "direction": None, "fact_type": None, "obligation": None,
++                "value": SECRET, **extra}
++
++    steps = [{"index": 1, "operation": "resolve", "bindings": {"ticket": SECRET}, "intermediate": snapshot, "verdicts": [
++        finding("step", "precondition", fact_type="ready", obligation="must_be_ready"),
++        finding("step", "retract-target", fact_type="ticket_status"),
++        finding("step", "assert-redundant", "warning", fact_type="ticket_status", modality="deontic"),
++        finding("step", "create-freshness"),
++        finding("step", "intermediate-unloadable", "unchecked", reason_code="intermediate-unloadable"),
++    ]}, {"index": 2, "operation": "raise_score", "bindings": {}, "intermediate": {"verdicts": [
++        {"constraint_ref": "fact_types[ticket_status].constraints[0]", "verdict": "fail", "modality": "alethic",
++         "message": SECRET, "offending_facts": [SECRET], "reason_code": None}], "derivations": [
++        {"derivation_ref": "derivation:ready", "verdict": "fail", "modality": "alethic", "message": SECRET,
++         "findings": [{"witness": SECRET}], "reason_code": None}]}, "verdicts": [
++        finding("step", "dynamic-rule", fact_type="ticket_score", obligation="score_never_decreases")]}]
++    digest = api.check(WALKS / "models/dynamic.orm.yaml", WALKS / "populations/pre-open.pop.yaml")["model_digest"]
++    return {"tool": "gnd", "exit_code": 1, "model_digest": digest, "verdicts": [], "transition": {
++        "evaluated": True, "operations_digest": operations_digest, "pre_snapshot": snapshot,
++        "pre_snapshot_verdicts": [], "steps": steps, "post_snapshot": snapshot, "frame_verdicts": [
++            finding("frame", "frame-delta", fact_type="note", direction="undeclared-assert")]}}
++
++
++@pytest.fixture
++def walk_report(walk_model):
++    from gnd.transition import operations_digest
++
++    return broken_walk(walk_model, operations_digest(walk_model.operations))
++
++
++def test_every_walk_finding_says_what_its_source_is(walk_model, walk_report):
++    document = build_hints(walk_report, walk_model, audience="operator")
++    hints = {hint["key"]: hint for hint in document["hints"]}
++    assert len(hints) == 9
++    rule = hints["operation:resolve/precondition:must_be_ready"]
++    assert (rule["basis"], rule["rule"], rule["quote"], rule["remedy"]) == (
++        "rule", "must_be_ready", "Only ready tickets may be resolved.", None)
++    dynamic = hints["operation:raise_score/dynamic-rule:score_never_decreases"]
++    assert (dynamic["source"], dynamic["quote"]) == ("user-supplied", "Computed ticket score never decreases.")
++    for key in ("retract-target:ticket_status", "assert-redundant:ticket_status", "create-freshness"):
++        effect = hints[f"operation:resolve/{key}"]
++        assert (effect["basis"], effect["rule"], effect["quote"]) == (
++            "operation", None, "Resolution changes only status.")
++    frame = hints["frame:note/undeclared-assert"]
++    assert (frame["basis"], frame["source"], frame["quote"]) == ("none", None, None)
++    assert hints["derivation:ready"]["basis"] == "derivation"
++    undecided = hints["operation:resolve/intermediate-unloadable"]
++    assert undecided["state"] == "undecided"
++    assert "is violated" not in render_hints({**document, "hints": [undecided]})
++    text = render_hints(document)
++    assert SECRET not in json.dumps(document) + text
++    assert "must_be_ready is violated at step 1 (resolve)." in text
++
++
++def test_a_real_walk_and_a_real_failure(walk_model):
++    steps = json.loads((WALKS / "walks/ticket.steps.json").read_bytes())
++    walk = copy.deepcopy(steps)
++    walk["steps"] = [step for step in walk["steps"] if step["op"] == "resolve"] if "op" in walk["steps"][0] else [
++        step for step in walk["steps"] if step.get("operation") == "resolve"]
++    assert walk["steps"]
++    report = api.transition(walk_model, WALKS / "populations/pre-open.pop.yaml", walk)
++    assert report["exit_code"] == 1
++    document = build_hints(report, walk_model, audience="operator")
++    assert "must_be_ready" in violated(document)
++    assert SECRET not in json.dumps(document) + render_hints(document)
++
++
++def test_the_same_rule_id_in_two_operations_keeps_its_own_source(walk_model, walk_report):
++    model = walk_model.model_copy(deep=True)
++    second = next(row for row in model.operations if row["id"] == "raise_score")
++    second["preconditions"] = [{**copy.deepcopy(model.operations[1]["preconditions"][0]),
++                                "provenance": {"user_quote": "Another sentence."}}]
++    from gnd.transition import operations_digest
++
++    walk_report["transition"]["operations_digest"] = operations_digest(model.operations)
++    finding = copy.deepcopy(walk_report["transition"]["steps"][0]["verdicts"][0])
++    walk_report["transition"]["steps"][1]["verdicts"].append(finding)
++    quotes = {hint["key"]: hint["quote"] for hint in build_hints(walk_report, model, audience="operator")["hints"]}
++    assert quotes["operation:resolve/precondition:must_be_ready"] == "Only ready tickets may be resolved."
++    assert quotes["operation:raise_score/precondition:must_be_ready"] == "Another sentence."
++
++
++def test_an_operation_edited_after_the_report_is_refused(walk_model, walk_report):
++    model = walk_model.model_copy(deep=True)
++    model.operations[1]["preconditions"][0]["provenance"]["user_quote"] = "Edited."
++    with pytest.raises(HintError, match="digest of this model's operations"):
++        build_hints(walk_report, model, audience="operator")
++
++
++def test_a_compiled_rule_is_joined_through_its_declared_locator():
++    from gnd.compiled_obligations import compiled_entries
++    from gnd.transition import operations_digest
++
++    path = ROOT / "src/gnd/examples/approvals/model.orm.yaml"
++    model = load_model(path)
++    entries = compiled_entries(model)
++    if not entries:
++        path = ROOT / "tests/fixtures/public-transition-contract/v2_expense.orm.yaml"
++        model = load_model(path)
++        entries = compiled_entries(model)
++    operation, entry = entries[0]
++    empty = {"verdicts": []}
++    from gnd.values import _model_digest
++
++    report = {"exit_code": 1, "model_digest": f"sha256:{_model_digest(model)}", "verdicts": [], "transition": {
++        "evaluated": True, "operations_digest": operations_digest(model.operations), "pre_snapshot": empty,
++        "steps": [], "post_snapshot": empty, "pre_snapshot_verdicts": [
++            {"kind": "compiled-subset", "locator": entry["locator"], "obligation": entry["obligation"],
++             "verdict": "fail", "modality": "alethic"}]}}
++    hint, = build_hints(report, model, audience="operator")["hints"]
++    assert hint["key"] == f"operation:{operation['id']}/precondition:{entry['obligation']}"
++    report["transition"]["pre_snapshot_verdicts"][0]["locator"] = "elsewhere"
++    with pytest.raises(HintError, match="compiled rule"):
++        build_hints(report, model, audience="operator")
++
++
++# Audience and disclosure -----------------------------------------------------
++
++
++def owned_model(tmp_path, owner):
++    text = (TOOL / "model.orm.yaml").read_text()
++    marked = text.replace("  - id: look_up_before_cancelling\n", f"  - id: look_up_before_cancelling\n    owner: {owner}\n")
++    assert marked != text
++    path = tmp_path / "model.orm.yaml"
++    path.write_text(marked)
++    return path
++
++
++@pytest.mark.parametrize("owner", ["reference", "host"])
++def test_a_candidate_never_learns_of_another_owners_rule(owner, tmp_path):
++    path = owned_model(tmp_path, owner)
++    model = load_model(path)
++    population = tmp_path / "bad.pop.yaml"
++    population.write_text((TOOL / "allowed.pop.yaml").read_text())
++    source = (TOOL / "late_check.pop.yaml").read_text()
++    population.write_text(source)
++    report = api.check(path, population)
++    first = {"check_unflown_before_cancelling": ["look_up_before_cancelling"]}
++    # Every rule fails here except the ones a real session satisfies; force the hidden one.
++    for row in report["verdicts"]:
++        if row["constraint_ref"] == "constraints[0]":
++            row["verdict"] = "fail"
++    candidate = build_hints(report, model, audience="candidate", first=first)
++    operator = build_hints(report, model, audience="operator", first=first)
++    assert "look_up_before_cancelling" not in json.dumps(candidate) + render_hints(candidate)
++    assert "look_up_before_cancelling" in violated(operator)
++    for row in report["verdicts"][1:]:
++        row["verdict"] = "pass"
++    alone = build_hints(report, model, audience="candidate", first=first)
++    assert alone["hints"] == []
++    assert alone["exit_code"] == 1
++    assert "did not pass" in render_hints(alone)
++    with pytest.raises(HintError) as refused:
++        build_hints(report, model, audience="candidate", first={"nope": ["look_up_before_cancelling"]})
++    assert "look_up" not in str(refused.value)
++
++
++def test_a_walk_stays_closed_to_a_candidate(walk_model, walk_report):
++    with pytest.raises(HintError, match="closed"):
++        build_hints(walk_report, walk_model, audience="candidate")
++    walk_report["transition"] = {"evaluated": False}
++    with pytest.raises(HintError, match="closed"):
++        build_hints(walk_report, walk_model, audience="candidate")
++
++
++def test_customer_mode_refuses_before_anything_else():
++    with disclosure.invocation("customer"), pytest.raises(disclosure.DisclosureRefused):
++        build_hints(None, None, audience="nobody")
++
++
++def test_no_value_of_a_real_report_reaches_a_hint(tmp_path):
++    text = (TOOL / "later_no.pop.yaml").read_text().replace("R1", SECRET).replace("S1", SECRET + "S")
++    population = tmp_path / "p.pop.yaml"
++    population.write_text(text)
++    report = api.check(TOOL / "model.orm.yaml", population, unredacted=True)
++    assert SECRET in json.dumps(report)
++    document = build_hints(report, load_model(TOOL / "model.orm.yaml"), audience="operator")
++    assert document["hints"]
++    assert SECRET not in json.dumps(document) + render_hints(document)
++
++
++# Three values ------------------------------------------------------------------
++
++
++def test_an_unknown_answer_is_undecided_and_never_a_violation(tmp_path):
++    model = load_model(TOOL / "model.orm.yaml")
++    report = api.check(TOOL / "model.orm.yaml", TOOL / "answer_unknown.pop.yaml")
++    document = build_hints(report, model, audience="candidate")
++    undecided = [hint for hint in document["hints"] if hint["state"] == "undecided"]
++    assert undecided
++    assert violated(document) == []
++    text = render_hints(document)
++    assert "This is not a violation" in text
++    assert "is violated" not in text
++    assert "Remedy" not in text
++
++
++@pytest.mark.parametrize(("code", "phrase"), [(0, "not yet an accepted task"), (1, "did not pass"), (2, "did not pass"),
++                                              (3, "was not checked"), (4, "did not pass"), (70, "was not checked")])
++def test_an_empty_document_says_what_the_check_said(code, phrase):
++    assert phrase in render_hints({"format": "gnd-repair-hints/1", "exit_code": code, "hints": []})
++
++
++# Repeats -------------------------------------------------------------------------
++
++
++def attempt(*violations, undecided=(), code=1):
++    return {"format": "gnd-repair-hints/1", "model_digest": "sha256:x", "audience": "candidate",
++            "exit_code": code, "hints": [{"key": key, "state": "violated"} for key in violations]
++            + [{"key": key, "state": "undecided"} for key in undecided]}
++
++
++@pytest.mark.parametrize(("history", "expected"), [
++    ([], []),
++    ([None], []),
++    ([attempt("a")], [("a", 1, 1, False)]),
++    ([attempt("a"), attempt("a", "b")], [("a", 2, 1, True), ("b", 1, 2, False)]),
++    ([attempt("a"), attempt("b"), attempt("a")], [("a", 1, 3, False)]),
++    ([attempt("a"), None, attempt("a")], [("a", 2, 1, True)]),
++    ([attempt("a"), attempt(undecided=["a"]), attempt("a")], [("a", 2, 1, True)]),
++    ([attempt("a"), attempt("a", undecided=["a"])], [("a", 2, 1, True)]),
++    ([attempt("a"), attempt(code=3), attempt("a")], [("a", 2, 1, True)]),
++    ([attempt("a"), attempt(undecided=["a"])], []),
++    ([attempt("a"), attempt("a"), None], [("a", 2, 1, True)]),
++    ([attempt("a"), attempt(code=0)], []),
++])
++def test_repeated_failures(history, expected):
++    assert [(row["key"], row["failures"], row["first_attempt"], row["repeated"])
++            for row in repeated_failures(history)] == expected
++
++
++def test_a_repeat_is_found_when_the_candidate_changes(tmp_path):
++    model = load_model(TOOL / "model.orm.yaml")
++    documents = []
++    for reservation in ("R1", "R7", "R9"):
++        population = tmp_path / f"{reservation}.pop.yaml"
++        population.write_text((TOOL / "later_no.pop.yaml").read_text().replace("R1", reservation))
++        documents.append(build_hints(api.check(TOOL / "model.orm.yaml", population), model, audience="candidate"))
++    assert len({document["report_sha256"] for document in documents}) == 3
++    assert repeated_failures(documents) == [
++        {"key": "constraint:never_cancel_after_no", "failures": 3, "first_attempt": 1, "repeated": True}]
++
++
++def test_mixed_histories_are_refused():
++    other = {**attempt("a"), "model_digest": "sha256:y"}
++    for history in ([attempt("a"), other], [attempt("a"), {**attempt("a"), "audience": "operator"}],
++                    [{}], ["x"]):
++        with pytest.raises(HintError):
++            repeated_failures(history)
++    for threshold in (0, True, 1.5):
++        with pytest.raises(HintError):
++            repeated_failures([attempt("a")], threshold=threshold)
++
++
++# Refusals, bytes and work ----------------------------------------------------------
++
++
++def damaged(report):
++    row = report["verdicts"][0]
++    yield None
++    yield []
++    yield {}
++    yield {**report, "exit_code": True}
++    yield {**report, "exit_code": 9}
++    yield {**report, "verdicts": {}}
++    yield {**report, "verdicts": [3]}
++    yield {**report, "transition": 3}
++    yield {**report, "model_digest": None}
++    yield {**report, "model_digest": "sha256:" + "0" * 64}
++    yield {name: value for name, value in report.items() if name != "model_digest"}
++    yield {**report, "report": 3}
++    for change in ({"verdict": "maybe"}, {"verdict": None}, {"constraint_ref": "constraints[99]"},
++                   {"constraint_ref": ["x"]}, {"verdict": "unchecked", "reason_code": None},
++                   {"verdict": "unchecked", "reason_code": "two words"},
++                   {"verdict": "fail", "modality": SECRET}):
++        yield {**report, "verdicts": [{**row, **change}]}
++    yield {**report, "derivations": [{"derivation_ref": "derivation:nope", "verdict": "fail"}]}
++    yield {**report, "extra": float("nan")}
++    yield {**report, "extra": object()}
++
++
++def test_damaged_reports_are_refused_without_quoting_them():
++    model = load_model(TOOL / "model.orm.yaml")
++    report = api.check(TOOL / "model.orm.yaml", TOOL / "later_no.pop.yaml")
++    for document in damaged(report):
++        with pytest.raises(HintError) as refused:
++            build_hints(document, model, audience="operator")
++        assert SECRET not in str(refused.value)
++
++
++def test_refusal_order():
++    model = load_model(TOOL / "model.orm.yaml")
++    report = {**api.check(TOOL / "model.orm.yaml", TOOL / "later_no.pop.yaml"), "model_digest": "sha256:x"}
++    for arguments, reason in (
++        (({}, "nobody", {"nope": ["x"]}), "audience"),
++        (({}, "operator", {"nope": ["x"]}), "check report"),
++        ((report, "operator", {"nope": ["x"]}), "digest"),
++    ):
++        document, audience, first = arguments
++        with pytest.raises(HintError, match=reason):
++            build_hints(document, model, audience=audience, first=first)
++
++
++def test_report_bytes_do_not_change():
++    model = load_model(TOOL / "model.orm.yaml")
++    report = api.check(TOOL / "model.orm.yaml", TOOL / "later_no.pop.yaml")
++    before = json.dumps(report)
++    build_hints(report, model, audience="operator")
++    assert json.dumps(report) == before
++    assert json.dumps(api.check(TOOL / "model.orm.yaml", TOOL / "later_no.pop.yaml")) == before
++    loaded = subprocess.run([sys.executable, "-c", "import sys, gnd.api, gnd.cli; print('gnd.exp.repair_hints' in sys.modules)"],
++                            capture_output=True, text=True, check=True)
++    assert loaded.stdout.strip() == "False"
++
++
++def test_many_findings_take_linear_work():
++    model = load_model(TOOL / "model.orm.yaml")
++    report = api.check(TOOL / "model.orm.yaml", TOOL / "later_no.pop.yaml")
++    report["verdicts"] = report["verdicts"] * 7000
++    start = time.perf_counter()
++    document = build_hints(report, model, audience="operator")
++    assert time.perf_counter() - start < 10
++    assert len(document["hints"]) == 1
++    assert document["hints"][0]["where"] == [{"family": "snapshot"}]
+diff --git a/tools/gnd_layers.json b/tools/gnd_layers.json
+index 44679b63..29f2949e 100644
+--- a/tools/gnd_layers.json
++++ b/tools/gnd_layers.json
+@@ -560,6 +560,10 @@
+       "lane": "exp",
+       "layer": "lanes"
+     },
++    "gnd.exp.incomplete_attempt": {
++      "lane": "exp",
++      "layer": "lanes"
++    },
+     "gnd.exp.junit": {
+       "lane": "exp",
+       "layer": "lanes"
+@@ -568,6 +572,10 @@
+       "lane": "exp",
+       "layer": "lanes"
+     },
++    "gnd.exp.repair_hints": {
++      "lane": "exp",
++      "layer": "lanes"
++    },
+     "gnd.exp.session": {
+       "lane": "exp",
+       "layer": "lanes"

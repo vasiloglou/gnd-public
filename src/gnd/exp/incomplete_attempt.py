@@ -14,8 +14,8 @@ from typing import Any
 from gnd import disclosure, input_policy
 from gnd.exp.repair_hints import HintError, build_hints
 from gnd.exp.session_contract import read_session_contract_with_digest
-from gnd.exp.session_eval import case_decision, contract_accepts
-from gnd.exp.session_records import AttemptRecord, SessionOutcome, SessionResult
+from gnd.exp.session_eval import case_decision
+from gnd.exp.session_records import AttemptRecord, SessionResult
 from gnd.exp.session_replay import _model, _read, reconstruct
 from gnd.exp.session_store import SessionStore
 
@@ -71,11 +71,12 @@ def _describe(root: Path, run: Path, run_id: str) -> dict[str, Any]:
     state = reconstruct(store, contract, allow_terminal=True)
     best, identity = store.best_record(), store.best_identity()
     attempts = state.next_attempt_index - 1
-    met = best is not None and contract_accepts(contract, best.evaluation)
+    # The session ends on its last attempt, which a declared ranking need not call the best.
+    feedback = state.prior_feedback_bytes
+    ended = None if feedback is None else input_policy.loads(feedback)["disposition"]
     result = None
     if (run / "result.json").exists():
         result = SessionResult.model_validate_json(_read(run, "result.json"))
-        accepted = result.disposition is SessionOutcome.accepted
         observed = None if identity is None else (
             identity.attempt_index, identity.attempt_manifest_sha256, identity.candidate_sha256
         )
@@ -87,14 +88,15 @@ def _describe(root: Path, run: Path, run_id: str) -> dict[str, Any]:
             or result.contract_sha256 != contract_sha256
             or result.attempt_count != attempts
             or observed != named
-            or accepted != met
+            or result.disposition.value != ended
         ):
             raise RunRefused("the terminal result does not agree with the replayed attempts")
+    accepted = result is not None and ended == "accepted"
     return {
         "run_id": run_id,
         "disposition": None if result is None else result.disposition.value,
-        "terminal_reason": None if result is None else result.terminal_reason,
-        "accepted": result is not None and met,
+        "accepted": accepted,
+        "accepted_attempt": attempts if accepted else None,
         "attempts": attempts,
         "best_attempt": None if best is None else {
             "attempt": identity.attempt_index,
@@ -102,6 +104,15 @@ def _describe(root: Path, run: Path, run_id: str) -> dict[str, Any]:
             "cases": _cases(root, run, contract, best),
         },
     }
+
+
+def _judgment(case: Any, outcome: Any) -> bool | None:
+    """Whether the saved judgments admit the case; None when it asks for none."""
+    if case.judgment_gate is None:
+        return None
+    report = None if outcome is None else outcome._judgment_report
+    policy = None if report is None else report["judgment_policy"]
+    return policy is not None and bool(policy["admission"])
 
 
 def _cases(root: Path, run: Path, contract: Any, best: AttemptRecord) -> list[dict[str, Any]]:
@@ -118,10 +129,12 @@ def _cases(root: Path, run: Path, contract: Any, best: AttemptRecord) -> list[di
             hints = build_hints(input_policy.loads(raw), model, audience="operator")
         outcome = outcomes.get(case_id)
         decision = None if outcome is None else case_decision(case, outcome)
+        admitted = _judgment(case, outcome)
         rows.append({
             "case_id": case_id,
             "role": case.role.value,
-            "accepted": decision is not None and decision.accepted,
+            "accepted": decision is not None and decision.accepted and admitted is not False,
+            "judgment_admitted": admitted,
             "payload_exit": None if outcome is None else outcome.payload_exit,
             # A check can pass while the contract asks for more than it checks.
             "missing_facts": [] if decision is None else [

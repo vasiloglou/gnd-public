@@ -1,0 +1,79 @@
+{
+  "base": "8086eb1d",
+  "base_commit": "8086eb1d03ae94b471e49ac522ee9407fb411470",
+  "claims": [
+    "No population value, closed transition feedback or rule with another owner can reach a candidate hint, its rendered text or an error message",
+    "An undecided finding is never presented as a violation, and a rejected or unfinished session is never presented as accepted",
+    "Every finding kind of a real check or transition report is joined to the right rule or operation, or refused",
+    "describe_run writes nothing and refuses evidence that does not agree with its terminal result",
+    "The documentation matches the behaviour"
+  ],
+  "created": "2026-12-24T02:18:15.551200+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "aa892405f2446d060e4665f4817647b06d7f9a7ae0a8062e0e1272a0053d6992"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "3f6b9a4fad9c7f3ea06e098dad51ad54120324350f93ccc880d70afc01984010"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "9f9b9ab64050dcc3d5de56d8a4f09f96ca4d508a1e7abdfd84a5448c79e3dd7e"
+    },
+    {
+      "path": "dev/components/modules/exp.md",
+      "sha256": "dbf9e3d59e16edc6da5f83533316113d2402e93d0e959b8de2e88e86b8f56fdf"
+    },
+    {
+      "path": "docs/reference/capabilities.md",
+      "sha256": "e474107730b8726d505e38a9cce788ae3f953f473afe2a7f99b3a3b3ed15efac"
+    },
+    {
+      "path": "docs/reference/formats.md",
+      "sha256": "723670600c9f91e78559ca06710ce77869fafa96fa5fc9bfd65766686fcae677"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "fe8c7e9da5e0324c034997fc06edc3e7d7e25f198d9250d595670569409f19bd"
+    },
+    {
+      "path": "src/gnd/exp/incomplete_attempt.py",
+      "sha256": "8efbb9eebfc1e68b67dedf4de55b3eb8b003b0811cc3849826052f81bd38c4df"
+    },
+    {
+      "path": "src/gnd/exp/repair_hints.py",
+      "sha256": "2ad33d3723bfe707c4de6cdeaef3cde0fc1c042ae7259318303ec4371eec6939"
+    },
+    {
+      "path": "tests/test_incomplete_attempt.py",
+      "sha256": "bcda2f674218a05f836fc2fa377d2e1fdeaffef6ae2358c90af14e9eabd8db67"
+    },
+    {
+      "path": "tests/test_repair_hints.py",
+      "sha256": "7480191cfe2af4384503cae8ab6a42d1741921c4162385c2bd13ad783634f37c"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "6f32ce975f9b62fb1ca1487f98acba08067d01884192b6c479939be03c56799f"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/phase-1-spec.md",
+      "sha256": "b348decd73a091dbc42fa9e0352f1e3e58ac0eece3532753b5b8dd208a12502c"
+    },
+    {
+      "path": ".gnd-planning/milestones/trace-repair-feedback/notes/trace-repair-feedback-plan.md",
+      "sha256": "67e3e7028bf1a8c39b1676bb20888edc7e92b5849db69ad5df31f0b72bf84386"
+    }
+  ],
+  "head": "5df60b7f480f72c039a5d8ba199d3b4e4a26e1aa",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the diff deliver the phase 1 contract, and can any legal report, model or retained session make it produce a wrong or misleading result?",
+  "subject": "phase",
+  "version": 1
+}

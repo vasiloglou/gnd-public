@@ -126,10 +126,10 @@ Repair hints: what a failed check says, tied to the policy text it came from.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `HintError` | class(ValueError) | 39 | The report cannot be turned into hints; the message carries no value. |
-| `build_hints(report, model, *, audience, first) -> dict[str, Any]` | function | 272 | Turn a check report into hints that cite the rules of ``model``. |
-| `repeated_failures(documents, *, threshold) -> list[dict[str, Any]]` | function | 369 | Rules violated in the latest checked attempt, with how often in a row. |
-| `render_hints(document) -> str` | function | 415 | Plain text for a prompt or a terminal. |
+| `HintError` | class(ValueError) | 41 | The report cannot be turned into hints; the message carries no value. |
+| `build_hints(report, model, *, audience, first) -> dict[str, Any]` | function | 275 | Turn a check report into hints that cite the rules of ``model``. |
+| `repeated_failures(documents, *, threshold) -> list[dict[str, Any]]` | function | 373 | Rules violated in the latest checked attempt, with how often in a row. |
+| `render_hints(document) -> str` | function | 419 | Plain text for a prompt or a terminal. |
 
 ## gnd.exp.session — `src/gnd/exp/session.py`
 Components: exp.service

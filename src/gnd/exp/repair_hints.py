@@ -16,6 +16,7 @@ from typing import Any, Literal
 from gnd import disclosure
 from gnd.address import constraint_address, declared_constraint_address, derivation_address
 from gnd.artifacts import canonical_json_bytes, sha256_hex
+from gnd.branches import REGISTRY
 from gnd.compiled_obligations import compiled_entries
 from gnd.documents import Model
 from gnd.model_index import ModelIndex
@@ -28,6 +29,7 @@ Audience = Literal["candidate", "operator"]
 _VIOLATED = frozenset({"fail", "warning"})
 _SETTLED = frozenset({"pass", "vacuous"})
 _EXIT_CODES = frozenset({0, 1, 2, 3, 4, 70})
+_REASONS = frozenset(row.reason_code for row in REGISTRY if row.reason_code is not None)
 _RULE_KINDS = {"precondition": "preconditions", "dynamic-rule": "dynamic_rules"}
 _EFFECT_KINDS = frozenset(
     {"create-freshness", "retract-target", "assert-redundant", "intermediate-unloadable"}
@@ -69,11 +71,11 @@ class _Origins:
             self.constraints[ref] = origin
             if origin.rule is not None:
                 self.by_id.setdefault(origin.rule, []).append(origin)
-        self.fact_types = {
+        self.fact_order = {
             str(row["id"]): order for order, row in enumerate(index.iter_fact_types_shared())
         }
         self.derivations = {
-            derivation_address(name): order for name, order in self.fact_types.items()
+            derivation_address(name): order for name, order in self.fact_order.items()
         }
         self.operations = {
             str(row["id"]): (order, row) for order, row in enumerate(model.operations or [])
@@ -116,7 +118,7 @@ class _Origins:
         suffix = "" if fact_type is None else f":{fact_type}"
         return _Origin(
             (1, position, len(_RULE_KINDS), sorted(_EFFECT_KINDS).index(kind),
-             -1 if fact_type is None else self.fact_types[fact_type]),
+             -1 if fact_type is None else self.fact_order[fact_type]),
             f"operation:{operation}/{kind}{suffix}", "operation", kind, None, declared,
         )
 
@@ -128,9 +130,12 @@ def _text(row: Mapping[str, Any], name: str) -> str:
     return value
 
 
-def _rows(container: Mapping[str, Any], name: str) -> list[Mapping[str, Any]]:
+def _rows(
+    container: Mapping[str, Any], name: str, *, may_be_null: bool = False
+) -> list[Mapping[str, Any]]:
+    """The findings under ``name``. A missing list must not read as an empty one."""
     value = container.get(name)
-    if value is None:
+    if value is None and may_be_null:
         return []
     if type(value) is not list or any(type(row) is not dict for row in value):
         raise HintError(f"report member {name!r} is not a list of objects")
@@ -146,6 +151,8 @@ def _walk_findings(
             raise HintError(f"report member {name!r} is not an object")
         yield from _snapshot_findings(value, origins, where)
 
+    # A computed final state has no frame, and no snapshot when it could not be loaded.
+    computed = "computed_post" in walk
     yield from snapshot("pre_snapshot", walk, {"family": "pre_snapshot"})
     for row in _rows(walk, "pre_snapshot_verdicts"):
         yield _step_origin(row, origins, None), row, {"family": "pre_snapshot"}
@@ -159,15 +166,16 @@ def _walk_findings(
         for row in _rows(step, "verdicts"):
             yield _step_origin(row, origins, operation), row, {"family": "step", **where}
         yield from snapshot("intermediate", step, {"family": "after_step", **where})
-    for row in _rows(walk, "frame_verdicts"):
+    for row in _rows(walk, "frame_verdicts", may_be_null=computed):
         yield _step_origin(row, origins, None), row, {"family": "frame"}
-    yield from snapshot("post_snapshot", walk, {"family": "post_snapshot"})
+    if not computed or walk.get("post_snapshot") is not None:
+        yield from snapshot("post_snapshot", walk, {"family": "post_snapshot"})
 
 
 def _snapshot_findings(report: Mapping[str, Any], origins: _Origins, where: dict[str, Any]):
     for row in _rows(report, "verdicts"):
         yield origins.constraint(row), row, where
-    for row in _rows(report, "derivations"):
+    for row in _rows(report, "derivations", may_be_null=True):
         yield origins.derivation(row), row, where
 
 
@@ -182,14 +190,14 @@ def _step_origin(row: Mapping[str, Any], origins: _Origins, operation: str | Non
     if operation is not None and kind in _RULE_KINDS:
         return origins.rule(operation, kind, _text(row, "obligation"))
     fact_type = row.get("fact_type")
-    if fact_type is not None and (type(fact_type) is not str or fact_type not in origins.fact_types):
+    if fact_type is not None and (type(fact_type) is not str or fact_type not in origins.fact_order):
         raise HintError("a finding names a fact type the model does not have")
     if operation is not None and kind in _EFFECT_KINDS:
         return origins.effect(operation, kind, fact_type)
     if operation is None and kind == "frame-delta" and fact_type is not None:
         direction = _text(row, "direction")
         if direction in _DIRECTIONS:
-            order = (3, origins.fact_types[fact_type], sorted(_DIRECTIONS).index(direction))
+            order = (3, origins.fact_order[fact_type], sorted(_DIRECTIONS).index(direction))
             return _Origin(order, f"frame:{fact_type}/{direction}", "none", kind)
     raise HintError("a finding has a kind this version cannot explain")
 
@@ -206,10 +214,10 @@ def _state(row: Mapping[str, Any]) -> str | None:
 
 
 def _reason(row: Mapping[str, Any]) -> str:
-    """A reason code is a flat token of lower-case letters, digits, ``-`` and ``:``."""
+    """Only a reason the checker registers; any other text could be a value."""
     code = _text(row, "reason_code")
-    if not code.isascii() or not code.replace("-", "").replace(":", "").isalnum() or code != code.lower():
-        raise HintError("an undecided finding has no reason code")
+    if code not in _REASONS:
+        raise HintError("an undecided finding has no registered reason code")
     return code
 
 
@@ -243,10 +251,10 @@ def _payload(report: object, model: Model, audience: str) -> tuple[Mapping[str, 
 
 
 def _prerequisites(
-    first: Mapping[str, Iterable[str]] | None, origins: _Origins, audience: str
+    first: Mapping[str, Iterable[str]] | None, origins: _Origins
 ) -> dict[str, list[str]]:
-    """Rule key to the keys to repair before it; a hidden rule is never named."""
-    declared: dict[str, list[_Origin]] = {}
+    """Rule key to the keys to repair before it."""
+    declared: dict[str, list[str]] = {}
     if first is not None and not isinstance(first, Mapping):
         raise HintError("the declared order must map a rule ID to the rule IDs before it")
     for rule, before in (first or {}).items():
@@ -256,17 +264,12 @@ def _prerequisites(
         found = [origins.by_id.get(name, []) if isinstance(name, str) else [] for name in names]
         if any(len(rows) != 1 for rows in found):
             raise HintError("the declared order names a rule ID the model does not have exactly once")
-        declared[found[0][0].key] = [rows[0] for rows in found[1:]]
+        declared[found[0][0].key] = [rows[0].key for rows in found[1:]]
     try:
-        TopologicalSorter(
-            {key: [row.key for row in rows] for key, rows in declared.items()}
-        ).prepare()
+        TopologicalSorter(declared).prepare()
     except CycleError:
         raise HintError("the declared order has a cycle") from None
-    return {
-        key: [row.key for row in rows if audience == "operator" or row.owner == "candidate"]
-        for key, rows in declared.items()
-    }
+    return declared
 
 
 def build_hints(
@@ -288,7 +291,7 @@ def build_hints(
         raise HintError("audience must be 'candidate' or 'operator'")
     inner, code = _payload(report, model, audience)
     origins = _Origins(model)
-    before = _prerequisites(first, origins, audience)
+    before = _prerequisites(first, origins)
     walk = inner.get("transition")
     if code in (3, 70) or (walk is not None and walk.get("evaluated") is not True):
         findings: Iterable[tuple[_Origin, Mapping[str, Any], dict[str, Any]]] = ()
@@ -310,6 +313,7 @@ def build_hints(
         hint = hints.setdefault((origin.order, state), _hint(origin, state, modality))
         if place not in hint["where"][-1:]:
             hint["where"].append(place)
+    # Only rules this audience was shown can be named here.
     violated = {hint["key"] for hint in hints.values() if hint["state"] == "violated"}
     for hint in hints.values():
         hint["repair_first"] = [key for key in before.get(hint["key"], []) if key in violated]

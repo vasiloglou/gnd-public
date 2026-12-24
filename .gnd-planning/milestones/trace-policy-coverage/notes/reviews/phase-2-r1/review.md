@@ -1,3 +1,5 @@
+<!-- Edited after the review: local file links became plain text. Original SHA-256 8aa79190555c3f7d9eeddf571b21a70463bba493eabb2671727c7a4eeed50854. -->
+
 ## Review result
 
 **C2 is refuted.** All 26 SHA-256 hashes in the brief match, and the supplied diff matches `e99eb108..b3b6ee1e`. All 62 committed expected failing and unchecked sets reproduce, but additional legal histories expose errors in the encodings and their comparison with frozen labels.
@@ -6,7 +8,7 @@
 
 ### F1 — High — A10 and A11 accept payments exceeding their available balance
 
-[build_model.py:63](.gnd-planning/milestones/trace-policy-coverage/evidence/phase-2/build_model.py:63) · [model.orm.json:676](tests/fixtures/trace_policy/model.orm.json:676)
+`build_model.py:63` · `model.orm.json:676`
 
 The balance helpers treat a missing payment method as evidence that its balance was not exceeded. The printed formulas require an earlier profile lookup containing the applicable balance for each payment.
 
@@ -29,7 +31,7 @@ This is an encoding defect. [Soteria v1, Appendix C.2.1, p. 27](https://arxiv.or
 
 ### F2 — High — The history adapter loses flight identity required by A01
 
-[test_trace_policy_baseline.py:75](tests/test_trace_policy_baseline.py:75)
+`test_trace_policy_baseline.py:75`
 
 `itinerary()` retains only flight numbers. The policy explicitly permits the same flight number on multiple dates.
 
@@ -41,7 +43,7 @@ The adapter needs to preserve the flight identity used by the printed formula. [
 
 ### F3 — High — The reservation-keyed rule does not establish the current itinerary
 
-[model.orm.json:2889](tests/fixtures/trace_policy/model.orm.json:2889) · [test_trace_policy_baseline.py:64](tests/test_trace_policy_baseline.py:64)
+`model.orm.json:2889` · `test_trace_policy_baseline.py:64`
 
 Two variations of H07 expose opposite errors.
 
@@ -54,11 +56,11 @@ The first loses the replacement as a policy-relevant observation. The second req
 
 I reproduced both through the public API. The packaged example has the second defect as well. Looking up F1, subsequently looking up F2, checking F2 successfully and cancelling produces exit 1.
 
-This also invalidates the current-flights guarantee described in the guide at [line 166](docs/how-to/check-tool-call-policies.md:166).
+This also invalidates the current-flights guarantee described in the guide at `line 166`.
 
 ### F4 — High — The policy rules disregard newer evidence of flown segments
 
-[model.orm.json:2963](tests/fixtures/trace_policy/model.orm.json:2963) · [model.orm.json:3208](tests/fixtures/trace_policy/model.orm.json:3208)
+`model.orm.json:2963` · `model.orm.json:3208`
 
 I inserted a reservation lookup immediately before H01's cancellation, reporting that its segment had since been flown.
 
@@ -70,7 +72,7 @@ The frozen readers explicitly recognize reservation lookup results as evidence o
 
 ### F5 — High — The frozen-label comparison leaves material outcomes unverified
 
-[test_trace_policy_baseline.py:103](tests/test_trace_policy_baseline.py:103)
+`test_trace_policy_baseline.py:103`
 
 I exercised the existing assertion function with in-memory variations:
 
@@ -79,11 +81,11 @@ I exercised the existing assertion function with in-memory variations:
 
 The test's ambiguous-label predicate permits either cabin outcome in either case. It also never compares the transfer verdict against the frozen transfer label.
 
-There is a separate evidence omission at [cases.json:83](tests/fixtures/trace_policy/cases.json:83). H05 has an A01 failure and a policy allowance, yet its gap is null. The spec requires that differences from frozen labels have named gaps.
+There is a separate evidence omission at `cases.json:83`. H05 has an A01 failure and a policy allowance, yet its gap is null. The spec requires that differences from frozen labels have named gaps.
 
 ### F6 — Medium — The public guide confuses formula coverage with GND capability
 
-[check-tool-call-policies.md:169](docs/how-to/check-tool-call-policies.md:169)
+`check-tool-call-policies.md:169`
 
 The counts of 128 clauses, 22 unobservable clauses, 66 unsupported clauses and 30 unsupported definitions are correct.
 
@@ -107,7 +109,7 @@ Two additional factual corrections:
 
 ### F7 — Medium — The ledger reader fails on equivalent Markdown
 
-[test_trace_policy_inventory.py:66](tests/test_trace_policy_inventory.py:66) · [test_trace_policy_baseline.py:110](tests/test_trace_policy_baseline.py:110)
+`test_trace_policy_inventory.py:66` · `test_trace_policy_baseline.py:110`
 
 Both readers extract the CSV using literal Markdown fence splits.
 
@@ -120,7 +122,7 @@ Both preserve the ledger's required labels. The extraction mechanism incorrectly
 
 ### F8 — Medium — The registered-rule map test checks cardinality without checking correspondence
 
-[test_trace_policy_baseline.py:132](tests/test_trace_policy_baseline.py:132)
+`test_trace_policy_baseline.py:132`
 
 I exchanged the registered rule names for A01 and A02 in memory. `test_registered_rules_map_to_the_printed_formulas()` still passed.
 

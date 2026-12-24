@@ -1,5 +1,6 @@
 # A tool-call policy as rules over a recorded session.
 # Every call is a fact with its session and its step, counted from 1.
+# The quoted policy sentences are from tau2-bench (MIT), as copied in Soteria (Apache-2.0). See README.md.
 version: 4
 model_id: tool_policy
 source: {kind: fixture}

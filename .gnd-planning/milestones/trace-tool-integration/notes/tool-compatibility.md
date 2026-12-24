@@ -1,6 +1,6 @@
 # Tool compatibility contract
 
-Phase 1 of milestone 20 · December 23, 2026 · GND 0.7.8 at 92096d86 plus the process fix at 3e9a9bae.
+Phase 1 of milestone 20 · December 23, 2026 · GND 0.7.8 at 92096d86 plus the process fix at 3e9a9bae. Updated after the close for the fix of [issue #489](https://github.com/vasiloglou/gnd-public/issues/489) at 6ef2673b ([follow-up record](../006-export-pyrel-follow-up.md)). The released 0.7.8 does not have that fix.
 
 This page says what each GND tool does today with an operation walk, and what it does with a model that carries a rule it does not know. Milestones 21, 22 and 24 build on it. It changes no behaviour.
 
@@ -8,7 +8,7 @@ This page says what each GND tool does today with an operation walk, and what it
 
 1. **Walks work the same in the CLI and Python.** `gnd check` and `gnd.api.transition` return equal reports, equal refusals and equal error locations.
 2. **No tool supports trace rules.** Almost every tool refuses an unknown rule, but only because one shared schema refuses unknown keys. None has a check of its own. Once the schema accepts a trace rule, that protection disappears everywhere at the same moment.
-3. **`gnd export pyrel` already lacks the protection.** It exits 0 on a model that `gnd validate` rejects, and the exported program admits the model too. Two kinds of model are protected, because they go through the shared loader: include roots and models written by an unattended run.
+3. **An exported PyRel program lacks the protection.** Since 6ef2673b `gnd export pyrel` refuses a model that `gnd validate` rejects and writes no file. The program itself did not change: one that was exported earlier, or edited by hand, admits an unknown rule and says nothing. The released 0.7.8 still exports such a model with exit 0.
 4. **Eight rows never mention operations, two more drop the rules inside them, and one carries them unused.** `codegen` and `extract` list each operation's reading and parameters but not its preconditions, effects or dynamic rules. `export-pyrel` embeds the whole model and never reads its operations. These eleven will drop trace rules silently unless they get an explicit refusal first.
 5. **`gnd coverage --transition` cannot read the walk reports that `gnd check` writes.**
 
@@ -38,7 +38,7 @@ Every row was run by `tests/test_trace_tool_compatibility.py` against `tests/fix
 | B5 `why-not` | Missing derived fact | `src/gnd/witness/why_not.py` `explain` | `gnd-why-not/2` | silent | refuses, exit 3, `input-invalid` | Refuse with a cause |
 | B6 `diff` | Two models | `src/gnd/diff.py` `diff_models` | `gnd-diff/1` | silent: a changed precondition gives different model digests and only `implies` rows, exit 0 | refuses, exit 3, `diff:invalid-model` | **Gap G4** |
 | B6 `compose` | Several populations into one | `src/gnd/commands/checking.py` `_cmd_compose` | record | not applicable: its input is anchored facts. Run on the packaged composition model, which has no operations | A refuses, exit 3, "invalid model"; B was not run | Refuse with a cause |
-| B7 `export-pyrel` | Standalone checker | `src/gnd/export/emit.py` `render_pyrel`; `src/gnd/export/pyrel_runtime.py` `admit_model` | program | silent: the program embeds the model with its operations, never reads them, and says nothing | **accepts, exit 0 (A and B)**, and carries the unknown rule | **Gap G1** |
+| B7 `export-pyrel` | Standalone checker | `src/gnd/export/emit.py` `render_pyrel`; `src/gnd/export/pyrel_runtime.py` `admit_model` | program | silent: the program embeds the model with its operations, never reads them, and says nothing | refuses (loader), and writes no file. An older or edited program still admits the rule | Refuse. Decide whether the program should refuse too |
 | B7 `export-pyrel-rules-duckdb` | Rules program | `src/gnd/export/pyrel_rules.py` `_plan_checks` | program | operations only: holds every operation and precondition and accepts `--steps`. Only its argument handling was run, not PyRel | refuses (loader) | Refuse |
 | B7 `export-pyrel-rules-lqp` | Rules program | same | program | operations only: holds the same rules but rejects `--steps`, so it judges no walk. Only its argument handling was run | refuses (loader) | Refuse |
 | B7 `export-souffle` | Derivation bundle | `src/gnd/export/souffle.py` manifest `excluded` | bundle 1 | omits with notice: `"operations": "all"` in the bundle manifest. The console result does not say it | refuses, exit 3, `input-invalid` | Refuse with a cause |
@@ -115,22 +115,12 @@ Step locations count from 1 in binding and rule findings (`$.steps[1]`) and from
 
 | ID | Gap | Proposed owner | Needed before |
 |---|---|---|---|
-| G1 | `export pyrel` accepts a model GND rejects, and so does the exported program | [Issue #489](https://github.com/vasiloglou/gnd-public/issues/489), fixed on its own branch by the owner's choice | The model schema accepts trace rules (21) |
+| G1 | Closed by 6ef2673b for the export. Exported programs still admit unknown rules; no issue covers that | none | n/a |
 | G2 | `coverage --transition` accepts no report that `gnd check` writes for a walk | Milestone 21 | Walk evidence is cited in coverage |
 | G3 | Generated projects hold no operation rule, only a list of readings, and conformance does not say so | Milestone 22 | Any claim that a generated application passes through a monitor |
 | G4 | `gnd diff` ignores operations | [Issue #490](https://github.com/vasiloglou/gnd-public/issues/490). Milestone 21 is proposed; the owner has not decided | Policy versions are compared with it |
 | G5 | Step findings carry no source or status. A finding about an effect (`retract-target`) has no rule ID either | Milestone 24 | Repair feedback cites policy text |
 | G6 | Two step numbering bases | Milestone 21 | Errors are mapped to events |
-
-### When the fix for issue 489 lands
-
-These describe the behaviour before that fix. Its change must update them together:
-
-- `tests/fixtures/trace-compatibility/consumers.json`: row `export-pyrel`, `A` and `B` from exit 0 to exit 3 with the loader's message, and the `gnd export pyrel` line of `public_table`.
-- `tests/fixtures/trace-compatibility/v1/pending.json`: gap G1, and the `export-pyrel` refusal.
-- `tests/test_trace_tool_compatibility.py`: `test_exported_pyrel_program_carries_and_admits_the_unknown_rule`, and `test_every_excluded_consumer_and_gap_has_a_pending_expectation` once G1 is gone.
-- `docs/reference/trace-compatibility.md`: the warning at the top, the table line, "One command to watch" and the last rollback step.
-- This page: finding 3, row B7 `export-pyrel` and gap G1. The program would still carry operations it never reads.
 
 ## Decision on first-release support
 

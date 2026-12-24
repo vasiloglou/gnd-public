@@ -1,0 +1,18 @@
+Gate output on the tree of this commit
+
+$ uv run pytest -q tests/test_trace_policy_baseline.py tests/test_trace_policy_inventory.py --tb=short
+90 passed in 26.12s
+exit 0
+
+$ uv run python tools/run_tutorials.py --group tool-policy
+8 tutorial blocks passed
+exit 0
+
+$ uv run pytest -q tests/test_development_scaffold.py --tb=short
+156 passed, 1 deselected in 43.03s
+exit 0
+
+$ python3.13 scripts/components_index.py changed --base c9d6507e --strict
+changed against c9d6507e (c9d6507): 76 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+exit 0
+

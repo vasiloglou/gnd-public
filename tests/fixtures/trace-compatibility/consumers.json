@@ -205,7 +205,7 @@
   [
    "`gnd export pyrel`",
    "Carries the operations and never uses them",
-   "**Accepted, exit 0**"
+   "Refused"
   ],
   [
    "`gnd export pyrel --rules duckdb`",
@@ -580,12 +580,12 @@
     "Exported PyRel program"
    ],
    "A": [
-    0,
-    "Exported PyRel program"
+    3,
+    "Additional properties are not allowed ('trace_rules' was unexpected)"
    ],
    "B": [
-    0,
-    "Exported PyRel program"
+    3,
+    "Unevaluated properties are not allowed ('trace_rules' was unexpected)"
    ]
   },
   {

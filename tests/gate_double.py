@@ -85,8 +85,8 @@ class CheckerDouble:
     def state_rules(self):
         return {}
 
-    def uncovered(self):
-        return []
+    def unusable_facts(self):
+        return None
 
     def fact_count(self) -> int:
         return self.facts.count

@@ -13,6 +13,7 @@ import random
 import threading
 import time
 from pathlib import Path
+from unittest import mock
 
 import pytest
 from gate_scenarios import SCENARIOS, Run
@@ -487,6 +488,26 @@ def test_a_new_session_folder_is_flushed_to_the_disk(double, tmp_path, monkeypat
     monkeypatch.setattr(gate.os, "fsync", lambda handle: (flushed.append(gate.os.fstat(handle).st_ino), fsync(handle)))
     opened(tmp_path / "new" / "tree", desk(double))
     assert {folder.stat().st_ino for folder in (tmp_path, tmp_path / "new", tmp_path / "new" / "tree")} <= set(flushed)
+
+
+def test_a_first_open_that_was_killed_is_flushed_by_the_next(double, tmp_path, monkeypatch):
+    flushed, fsync = [], gate.os.fsync
+    monkeypatch.setattr(gate.os, "fsync", mock.Mock(side_effect=KeyboardInterrupt))
+    with pytest.raises(KeyboardInterrupt):
+        opened(tmp_path / "new" / "tree", desk(double))
+    monkeypatch.setattr(gate.os, "fsync", lambda handle: (flushed.append(gate.os.fstat(handle).st_ino), fsync(handle)))
+    opened(tmp_path / "new" / "tree", desk(double))
+    assert {folder.stat().st_ino for folder in (tmp_path, tmp_path / "new", tmp_path / "new" / "tree")} <= set(flushed)
+
+
+def test_a_session_continues_below_a_folder_that_cannot_be_listed(double, tmp_path):
+    (tmp_path / "shut").mkdir()
+    opened(tmp_path / "shut", desk(double))
+    (tmp_path / "shut").chmod(0o311)
+    try:
+        assert opened(tmp_path / "shut", desk(double)).preview(CALL).decision == "allow"
+    finally:
+        (tmp_path / "shut").chmod(0o755)
 
 
 @pytest.mark.parametrize("result", [[1], {"note": float("nan")}, {"note": object()}])

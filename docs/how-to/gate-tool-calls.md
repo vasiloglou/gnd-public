@@ -224,14 +224,18 @@ checker's own message.
 | Setting | Meaning | If you forget it |
 |---|---|---|
 | `read_only` | Tools that change nothing | The tool counts as a change and is blocked more often. It never runs more freely |
-| `audit_after` | For a rule about a lookup's own answer: the lookups that may run before the rule is judged | The lookup stays `undecided` |
+| `audit_after` | For a rule about a lookup's own answer: the lookups that may run before the rule is judged. If the answer lacks the field, the rule stays open, later calls go on, and `finish` lists it under `unchecked` | The lookup stays `undecided` |
 | `max_calls`, `max_facts` | 100 calls and 1,000 starting facts | The defaults apply |
 | `check_deadline` | 30 seconds. An answer that comes later counts as `undecided` | The default applies |
 
 List every fact type that a rule or an effect reads under `covers` in the
 starting facts. If a rule about facts reads one that is not listed, `Gate.open`
 refuses. A rule about all instances of an object type, and an operation that
-creates one, read every fact type where such an instance can appear. If only a precondition reads it, the answer is `undecided`.
+creates one, read every fact type where such an instance can appear. A computed
+fact type needs its inputs listed too. If only a precondition reads it, the
+answer is `undecided`. Do not list instances under `instances`: `Gate.open`
+refuses, because the checker forgets them after the first call. State a fact
+about each one.
 
 ### Write the tool function
 

@@ -825,17 +825,17 @@ The one connection between the runtime gate and the checker of trace rules.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Rule` | class | 31 | (no docstring) |
-| `Operation` | class | 37 | (no docstring) |
-| `Checker` | class | 42 | One policy with its starting facts, as the gate needs them. |
-| `Checker.header(self) -> dict[str, str]` | method | 50 | The fields of a call log that name the policy. |
-| `Checker.facts_digest(self) -> str` | method | 57 | Names the starting facts in the journal. A call log cannot carry it: its |
-| `Checker.roster(self) -> tuple[dict[str, Rule], dict[str, Operation]]` | method | 62 | Every trace rule and every operation of the model, by ID. |
-| `Checker.state_rules(self) -> dict[str, str]` | method | 68 | The ID of each rule about facts, by the place that a report names it with. |
-| `Checker.uncovered(self) -> list[str]` | method | 73 | Fact types that a check of the facts reads and the starting facts do not cover. |
-| `Checker.fact_count(self) -> int` | method | 96 | (no docstring) |
-| `Checker.log_digest(self, events) -> str` | method | 99 | (no docstring) |
-| `Checker.judge(self, log, proposed, max_work) -> dict[str, Any]` | method | 102 | Report 18 for this log and the proposed call. |
+| `Rule` | class | 34 | (no docstring) |
+| `Operation` | class | 40 | (no docstring) |
+| `Checker` | class | 45 | One policy with its starting facts, as the gate needs them. |
+| `Checker.header(self) -> dict[str, str]` | method | 93 | The fields of a call log that name the policy. |
+| `Checker.facts_digest(self) -> str` | method | 100 | Names the starting facts in the journal. A call log cannot carry it: its |
+| `Checker.roster(self) -> tuple[dict[str, Rule], dict[str, Operation]]` | method | 105 | Every trace rule and every operation of the model, by ID. |
+| `Checker.state_rules(self) -> dict[str, str]` | method | 111 | The ID of each rule about facts, by the place that a report names it with. |
+| `Checker.unusable_facts(self) -> tuple[str, str] \| None` | method | 116 | Why the gate cannot start from these facts, as a cause and a message. |
+| `Checker.fact_count(self) -> int` | method | 150 | (no docstring) |
+| `Checker.log_digest(self, events) -> str` | method | 153 | (no docstring) |
+| `Checker.judge(self, log, proposed, max_work) -> dict[str, Any]` | method | 156 | Report 18 for this log and the proposed call. |
 
 ## gnd.graph_snapshot — `src/gnd/graph_snapshot.py`
 Components: api.graph_paths
@@ -1831,7 +1831,8 @@ The call log: a steps document with ``steps_schema: 2``.
 | `CallLog.state_summary(self) -> dict[str, Any]` | method | 357 | Whether every logged call was judged and every effect is known. |
 | `refuse_unsupported(model) -> None` | function | 374 | (no docstring) |
 | `read_log(document, model, rules, pre_path) -> CallLog` | function | 381 | A legal log, or ``TraceLogError`` with the first group of issues in full. |
-| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 426 | Inputs that the state checks would read as absent although nobody claimed so. |
+| `asserted_inputs(model, fact_type) -> set[str]` | function | 426 | The facts that someone must supply before FACT_TYPE is known: itself, or what GND computes it from. |
+| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 436 | Inputs that the state checks would read as absent although nobody claimed so. |
 
 ## gnd.trace_rules — `src/gnd/trace_rules.py`
 Components: semantics.trace

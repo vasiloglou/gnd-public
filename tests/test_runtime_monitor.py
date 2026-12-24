@@ -354,3 +354,91 @@ def test_a_check_of_every_instance_needs_all_places_where_one_may_appear(tmp_pat
 def test_the_last_report_names_a_broken_rule_about_facts(tmp_path):
     opened = gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path / "files", *cases("value", ["K07"])), session="S1")
     assert opened.finish("completed")["fails"] == [{"call_id": None, "rule": "all_cases"}]
+
+
+NEEDS_A_PLAYER = {  # rules that somebody must fulfil
+    "mandatory": {"role": "case"},
+    "mandatory-disjunctive": ALL_CASES["mandatory-disjunctive"],
+    "exclusive-or": {"role_seqs": [[{"fact_type": "case_is_marked", "role": "case"}], [{"fact_type": "tagged", "role": "case"}]]},
+    "cardinality": {"scope": "role", "role_ref": {"fact_type": "case_is_marked", "role": "case"}, "bound": {"min": 1}}}
+
+
+def needs_a_player(kind, seen, modality="alethic"):
+    model, population = cases(None, seen)
+    rule = {"id": "somebody", "type": kind, "modality": modality, **NEEDS_A_PLAYER[kind], **gate_model.said("All.", 5)}
+    marked = next(row for row in model["fact_types"] if row["id"] == "case_is_marked")
+    (marked.setdefault("constraints", []) if kind == "mandatory" else model["constraints"]).append(rule)
+    return model, population
+
+
+@pytest.mark.parametrize("kind", NEEDS_A_PLAYER)
+def test_a_rule_that_somebody_must_fulfil_breaks_when_its_relations_become_empty(tmp_path, kind):
+    """K01 loses the only mark there is, and is still known where it was seen."""
+    close = {"call_id": "c1", "op": "close_case", "bindings": {"case": "K01"}}
+
+    def start(name, seen, modality="alethic", marks=True):
+        model, population = needs_a_player(kind, seen, modality)
+        population["facts"]["case_is_marked"] *= marks
+        return gate.Gate.open(tmp_path / name, *gate_model.load(tmp_path / f"{name}-files", model, population), session="S1")
+
+    answer = start("known", ["K01"]).preview(close)
+    assert (answer.decision, answer.reason, answer.rules) == ("block", "rule-failed", ("somebody",))
+    answer = start("advice", ["K01"], "deontic").preview(close)
+    assert (answer.decision, answer.warnings) == ("allow", ("somebody",))
+    assert start("gone", []).preview(close).decision == ("block" if kind == "cardinality" else "allow")
+    broken = start("broken", ["K01"], marks=False)
+    answer = broken.preview({"call_id": "c1", "op": "send_notice", "bindings": {"reservation": "R01"}})
+    assert (answer.decision, answer.reason, answer.rules) == ("block", "earlier-violation", ("somebody",))
+    assert broken.finish("completed")["fails"] == [{"call_id": None, "rule": "somebody"}]
+
+
+def test_instances_listed_apart_from_the_facts_are_refused(tmp_path):
+    model, population = gate_model.documents(())
+    population["instances"] = {"case": ["K09"]}
+    with pytest.raises(gate.GateError, match=r"facts-instances.*'case'"):
+        gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path / "files", model, population), session="S1")
+
+
+@pytest.mark.parametrize("derivation", ["derived", "semiderived"])
+@pytest.mark.parametrize("covered", [("seen", "marked_as"), ("seen",), ("marked_as",)])
+def test_an_instance_in_a_computed_relation_needs_its_inputs(tmp_path, derivation, covered):
+    model, population = cases(None, ["K07"] if "seen" in covered else None)
+    model["object_types"].append({"id": "hot", "name": "Hot", "kind": "entity", "subtype_of": ["case"], "inherits_reference": True})
+    computed = {"derivation": derivation, "derivation_rule": {"clauses": [
+        {"head": {"case": "$c", "mark": "$m"}, "body": [gate_model.atom("seen", case="$c", mark="$m")]}]}}
+    model["fact_types"] += [
+        gate_model.relation("marked_as", "{Hot} is marked {Word}", ("case", "hot"), ("mark", "word"), **computed),
+        gate_model.relation("checked", "{Hot} was checked by {Word}", ("case", "hot"), ("mark", "word"))]
+    model["operations"] = [row for row in model["operations"] if row["id"] != "open_case"]
+    model["operations"] += [gate_model.operation("make_hot", {"case": "hot"}, [
+        {"create": {"object_type": "hot", "param": "case"}}, {"assert": gate_model.atom("checked", case="$case", mark="x")}])]
+    population["population"]["covers"] += ["checked", *(name for name in covered if name == "marked_as")]
+    if covered == ("seen", "marked_as"):
+        population["facts"]["marked_as"] = [{"case": "K07", "mark": "x"}]
+        opened = gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path / "files", model, population), session="S1")
+        answers = [opened.preview({"call_id": "c1", "op": "make_hot", "bindings": {"case": case}}).decision
+                   for case in ("K07", "K09")]
+        assert answers == ["block", "allow"]
+        return
+    with pytest.raises(gate.GateError, match="facts-uncovered"):
+        gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path / "files", model, population), session="S1")
+
+
+@pytest.mark.parametrize("bags", [(1, 5), (5, 1)])
+def test_advice_does_not_prove_that_there_is_one_old_value(tmp_path, bags):
+    model, population = gate_model.documents(("bags_never_drop",))
+    next(row for row in model["fact_types"] if row["id"] == "reservation_has_bags")["constraints"][0]["modality"] = "deontic"
+    population["facts"]["reservation_has_bags"] = [{"reservation": "R01", "bags": count} for count in bags]
+    opened = gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path / "files", model, population), session="S1")
+    answer = opened.preview({"call_id": "c1", "op": "set_bags", "bindings": {"reservation": "R01", "bags": 2}})
+    assert (answer.decision, answer.reason, answer.rules) == ("undecided", "missing-evidence", ("bags_never_drop",))
+
+
+def test_a_value_rule_about_one_role_reads_only_that_role(tmp_path):
+    model, population = gate_model.documents(())
+    model["operations"] = [row for row in model["operations"] if row["id"] != "open_case"]  # it reads every case
+    model["fact_types"].append(gate_model.relation("noted", "{Flight} has note {Word}", ("flight", "flight"), ("note", "word")))
+    model["constraints"].append({
+        "id": "marks", "type": "value", "modality": "alethic", "object_type": "word", "allowed": ["open"],
+        "role_ref": {"fact_type": "case_is_marked", "role": "mark"}, **gate_model.said("Marks.", 5)})
+    gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path / "files", model, population), session="S1")

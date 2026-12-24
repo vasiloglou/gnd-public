@@ -499,6 +499,102 @@
   ],
   [
    "src/gnd/gate_checker.py",
+   "_instance_places",
+   "set[Any]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_instance_places",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_players_needed",
+   "dict[str, frozenset[str] | None]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_players_needed",
+   "frozenset[str]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_players_needed",
+   "index.role_object_types()[str(owner['id'])]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_players_needed",
+   "index.role_object_types()[str(owner['id'])][rule['role']]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_strict",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_strict",
+   "self._needs_a_player[row['constraint_ref']]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_strict",
+   "self._unproved[step['operation']]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_strict",
+   "state['coverage'][place]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_uncovered",
+   "index.role_object_types()[str(owner['id'])]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_uncovered",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_uncovered",
+   "own[rule['role']]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_unproved_changes",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_unproved_changes",
+   "dict[str, list[dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_unproved_changes",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
    "header",
    "dict[str, str]",
    1
@@ -547,23 +643,17 @@
   ],
   [
    "src/gnd/gate_checker.py",
-   "uncovered",
-   "index.role_object_types()[str(owner['id'])]",
+   "unusable_facts",
+   "tuple[str, str]",
    1
   ],
   [
-   "src/gnd/gate_checker.py",
-   "uncovered",
-   "list[str]",
-   1
-  ],
-  [
-   "src/gnd/gate_checker.py",
-   "uncovered",
-   "own[rule['role']]",
+   "src/gnd/trace_log.py",
+   "asserted_inputs",
+   "set[str]",
    1
   ]
  ],
- "result_distinct_rows": 10681,
- "result_occurrences": 13200
+ "result_distinct_rows": 10696,
+ "result_occurrences": 13216
 }

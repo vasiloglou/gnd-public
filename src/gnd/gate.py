@@ -176,19 +176,19 @@ class _Journal:
         return f"{position:06d}.json"
 
     def prepare(self) -> None:
-        missing = [folder for folder in self.folder.parents if not folder.exists()]
-        self.folder.parent.mkdir(parents=True, exist_ok=True)
-        with suppress(FileExistsError):
-            self.folder.mkdir(mode=0o700)
-        for folder in (self.folder, *missing):  # or a power cut could lose the whole session
-            parent = os.open(folder.parent, os.O_RDONLY)
-            try:
-                os.fsync(parent)
-            finally:
-                os.close(parent)
+        self.folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         found = self.folder.lstat()
         if not stat.S_ISDIR(found.st_mode) or stat.S_IMODE(found.st_mode) & 0o077 or found.st_uid != os.getuid():
             raise GateError("journal-refused", "the session folder must be a folder that only its owner can open")
+        # Flushed before the first entry, or a power cut could lose the whole session.
+        for folder in () if (self.folder / self.name(0)).exists() else self.folder.parents:
+            if folder != self.folder.parent and not os.access(folder, os.R_OK):
+                continue  # not made by a gate
+            handle = os.open(folder, os.O_RDONLY)
+            try:
+                os.fsync(handle)
+            finally:
+                os.close(handle)
 
     def verify_names(self) -> None:
         """Refuse a gap and any file the gate did not write."""
@@ -515,14 +515,14 @@ class Gate:
         gate._refuse_settings()
         if checker.fact_count() > settings.max_facts:
             raise GateError("max_facts", "the starting facts are more than the gate may check")
-        if uncovered := checker.uncovered():
-            raise GateError("facts-uncovered", f"the checks read {uncovered}, which the starting facts do not cover")
         try:
             _checked(gate._judge([], None)[0], gate._header, checker.log_digest([]))
         except _Refused as refusal:
             raise GateError(refusal.cause, refusal.detail) from None
         except Exception as error:
             raise GateError("check-failed", "the checker did not accept the empty session") from error
+        if problem := checker.unusable_facts():
+            raise GateError(*problem)
         journal, first = gate._journal, {"format": 1, "log": gate._header,
                                         "facts": checker.facts_digest(), "settings": settings._document()}
         try:

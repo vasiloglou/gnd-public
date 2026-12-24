@@ -3266,7 +3266,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: agent.tool_gate, cli.api, cli.checking_command
 - tests: tests/test_trace_audit.py, tests/test_trace_rules.py
 - notes: Reuses semantics.transitions for every state check; a call that failed or is unsettled is judged without its effects. gnd.trace is the public module.
-- reread: 2026-12-24, trace-audit close: a refusal for an uncovered relation in a call log says what to add; the verdicts are the same.
+- reread: 2026-12-24, trace-audit close: a refusal for an uncovered relation in a call log says what to add; the verdicts are the same. asserted_inputs is the shared answer to which facts a computed relation needs; the gate reuses it.
 
 
 ### semantics.transitions
@@ -4394,3 +4394,4 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: (none)
 - tests: tests/test_gate_journal.py, tests/test_runtime_monitor.py
 - notes: gate_checker is the only place that reaches the trace checker. test_gate_journal uses a test double, test_runtime_monitor the real checker. Not independently reviewed.
+- reread: 2026-12-24, review of the closing repairs: gate_checker makes two answers of the checker stricter (an emptied relation that somebody must play in; advice taken as proof of one old value) and refuses facts it cannot follow. The gate still does what `does` says.

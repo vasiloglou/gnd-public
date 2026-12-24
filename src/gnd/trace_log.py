@@ -423,24 +423,28 @@ def read_log(document: Any, model: Model, rules: list[dict[str, Any]], pre_path:
 COVER_ADVICE = "add each of these to `covers`, with its rows at the start under `facts`"
 
 
+def asserted_inputs(model: Model, fact_type: str) -> set[str]:
+    """The facts that someone must supply before FACT_TYPE is known: itself, or what GND computes it from."""
+    if fact_type not in structured_derivation_ids(model):
+        return {fact_type}
+    leaves, _, _ = derivation_dependency_closure(model.model_dump(), fact_type)
+    semiderived = any(str(ft["id"]) == fact_type and ft.get("derivation") == "semiderived"
+                      for ft in ModelIndex.for_model(model).iter_fact_types())
+    return set(leaves) | ({fact_type} if semiderived else set())
+
+
 def coverage_issues(model: Model, populations: Mapping[str, Population],
                     operations: list[dict[str, Any]]) -> list[TraceIssue]:
     """Inputs that the state checks would read as absent although nobody claimed so."""
     fact_types = list(ModelIndex.for_model(model).iter_fact_types())
-    document = model.model_dump()
-    computed = structured_derivation_ids(model)
-    semiderived = {str(ft["id"]) for ft in fact_types if ft.get("derivation") == "semiderived"}
 
     def inputs(fact_type: str) -> set[str]:
-        if fact_type not in computed:
-            return {fact_type}
-        leaves, _, _ = derivation_dependency_closure(document, fact_type)
-        return set(leaves) | ({fact_type} & semiderived)
+        return asserted_inputs(model, fact_type)
 
     issues = []
     rules = [[constraint for ft in fact_types for constraint in ft.get("constraints") or []], model.constraints]
     read = named_fact_types(rules) | {str(ft["id"]) for ft in fact_types if ft.get("constraints")}
-    heads = sorted(read & set(computed))
+    heads = sorted(read & set(structured_derivation_ids(model)))
     helpers = {leaf for fact_type in heads for leaf in inputs(fact_type)}
     for name, population in populations.items():
         gaps = sorted(helpers - set(population.covers or []))

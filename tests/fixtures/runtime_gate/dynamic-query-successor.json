@@ -254,7 +254,7 @@
   [
    "src/gnd/gate.py",
    "_read",
-   "Mapping[str, _Rule]",
+   "Mapping[str, Rule]",
    1
   ],
   [
@@ -373,32 +373,8 @@
   ],
   [
    "src/gnd/gate.py",
-   "header",
-   "dict[str, str]",
-   1
-  ],
-  [
-   "src/gnd/gate.py",
-   "judge",
-   "dict[str, Any]",
-   3
-  ],
-  [
-   "src/gnd/gate.py",
    "log",
    "dict[str, Any]",
-   1
-  ],
-  [
-   "src/gnd/gate.py",
-   "log_digest",
-   "dict[str, Any]",
-   1
-  ],
-  [
-   "src/gnd/gate.py",
-   "log_digest",
-   "list[dict[str, Any]]",
    1
   ],
   [
@@ -457,24 +433,6 @@
   ],
   [
    "src/gnd/gate.py",
-   "roster",
-   "dict[str, _Operation]",
-   1
-  ],
-  [
-   "src/gnd/gate.py",
-   "roster",
-   "dict[str, _Rule]",
-   1
-  ],
-  [
-   "src/gnd/gate.py",
-   "roster",
-   "tuple[dict[str, _Rule], dict[str, _Operation]]",
-   1
-  ],
-  [
-   "src/gnd/gate.py",
    "statuses",
    "dict[str, str]",
    2
@@ -495,6 +453,48 @@
    "src/gnd/gate.py",
    "verify_names",
    "entry.name[:6]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "header",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "judge",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "log_digest",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "log_digest",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "roster",
+   "dict[str, Operation]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "roster",
+   "dict[str, Rule]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "roster",
+   "tuple[dict[str, Rule], dict[str, Operation]]",
    1
   ]
  ],

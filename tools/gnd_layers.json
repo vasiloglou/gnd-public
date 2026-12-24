@@ -970,6 +970,9 @@
     "gnd.gate": {
       "layer": "entry"
     },
+    "gnd.gate_checker": {
+      "layer": "entry"
+    },
     "gnd.gapreport": {
       "layer": "entry"
     },

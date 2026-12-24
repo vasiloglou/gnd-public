@@ -1951,7 +1951,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model/__init__.py, src/gnd/model/_includes.py, src/gnd/model/_authoring.py, src/gnd/model/_paths.py, src/gnd/model/flattening.py
 - uses: infra.artifacts, infra.errors, infra.input_policy, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.trace_rules, model.validation
-- used_by: assurance.policy, check.acceptance, check.admission, check.applicability, check.batch, check.catalogue, check.derivation_souffle, check.duckdb, check.element_coverage, check.extension_selection, check.incremental_reuse, check.needs_round_trip, … +99 more (graph.md)
+- used_by: agent.tool_gate, assurance.policy, check.acceptance, check.admission, check.applicability, check.batch, check.catalogue, check.derivation_souffle, check.duckdb, check.element_coverage, check.extension_selection, check.incremental_reuse, … +100 more (graph.md)
 - part_of: subsystem.check, subsystem.codegen, subsystem.conformance, subsystem.evolve, subsystem.measure, subsystem.recovery, subsystem.synth
 - tests: tests/test_model_validation.py, tests/test_evolve_loading.py, tests/test_reference_population_corpus.py, tests/test_fu2_population_header.py, tests/test_nested_model_includes.py
 - notes: Private evolution history and analysis reuse the canonical compose worker without constructing invalid Models. Captured proposal input checks authored-byte identity, and candidate loading preserves the include-free byte resolver. The initializer owns loading and binding; _includes owns v5 direct composition, bounded v6 tree resolution and shared admission guards, and _paths owns retained roots and confined paths. Public moved names remain explicit identity aliases. Reference binding validates declared hashes and ownership using retained directory descriptors; reference-free loading retains a historical symlink fallback.
@@ -2292,7 +2292,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/api.py
 - uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.extension_selection, check.incremental_reuse, check.prepared_derivations, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.json_document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.trace, semantics.transitions, witness.service
-- used_by: check.needs_round_trip, cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
+- used_by: agent.tool_gate, check.needs_round_trip, cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
 - part_of: subsystem.check
 - tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py, tests/test_assurance_check_measurement.py, tests/test_prepared_derivations.py
 - checked: partial
@@ -2681,7 +2681,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/population.py
 - uses: check.population_structure, infra.errors, infra.exact_numbers, infra.input_policy, infra.safe_filesystem, infra.yaml_comments, model.document, model.population_shape, model.query_index, model.scalar_identity
-- used_by: check.acceptance, check.admission, check.batch, check.evaluation_feedback, check.needs_round_trip, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.snapshot_decision, checker.evaluate, cli.api, … +44 more (graph.md)
+- used_by: agent.tool_gate, check.acceptance, check.admission, check.batch, check.evaluation_feedback, check.needs_round_trip, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.snapshot_decision, checker.evaluate, … +45 more (graph.md)
 - part_of: subsystem.check
 - tests: tests/test_prepared_derivations.py, tests/test_population_load.py, tests/test_rf7_consumers.py, tests/test_fu2_population_header.py, tests/test_m3_generated_json.py, tests/test_transition_report.py
 - in: Population path or bytes; optional loaded Model and byte limit.
@@ -3225,7 +3225,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/values.py
 - uses: infra.artifacts, infra.errors, infra.exact_numbers, infra.input_policy, model.document, semantics.snapshot_ir
-- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, evolve.candidates, … +22 more (graph.md)
+- used_by: agent.tool_gate, check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, … +23 more (graph.md)
 - tests: tests/test_population_load.py, tests/test_checker_families.py, tests/test_transition_report.py, tests/test_rf3_moves.py, tests/test_rof3_model_identity.py
 - notes: Shared defining home for helpers exposed under historical checker, transition, population and references names; these aliases are not duplicate implementations. Population/model validation digests use repr (legacy); the canonical model identity (version 2 for plain models, version 1 for reference-bearing ones, defined in the gnd-orm-core representation format) uses canonical JSON and refuses an unrepresentable model with ModelIdentityError.
 
@@ -3251,7 +3251,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model/_trace.py
 - uses: check.population_structure, infra.artifacts, infra.errors, model.scalar_identity, model.validation
-- used_by: infra.text_output, model.loading, semantics.trace
+- used_by: agent.tool_gate, infra.text_output, model.loading, semantics.trace
 - tests: tests/test_trace_audit.py
 - notes: A TraceModel is not a Model, so a tool cannot take one and drop its rules. Decision: new, no component held rules over a session.
 
@@ -3264,7 +3264,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/trace.py, src/gnd/trace_log.py, src/gnd/trace_rules.py, src/gnd/trace_service.py
 - uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.ground_atoms, semantics.transitions
-- used_by: cli.api, cli.checking_command
+- used_by: agent.tool_gate, cli.api, cli.checking_command
 - tests: tests/test_trace_audit.py, tests/test_trace_rules.py
 - notes: Reuses semantics.transitions for every state check; a call that failed or is unsettled is judged without its effects. gnd.trace is the public module.
 
@@ -3277,7 +3277,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/transition.py, src/gnd/transition_kernel.py
 - uses: check.branches, check.compiled_obligations, check.population_structure, check.universe, checker.evaluate, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, semantics.extensions, semantics.ground_atoms
-- used_by: assurance.policy, check.element_coverage, check.prepared_derivations, check.service, cli.api, cli.dispatch, examples.plan_apps, exp.schema, exp.service, exp.session_store, export.pyrel_rules, export.verification, … +3 more (graph.md)
+- used_by: agent.tool_gate, assurance.policy, check.element_coverage, check.prepared_derivations, check.service, cli.api, cli.dispatch, examples.plan_apps, exp.schema, exp.service, exp.session_store, export.pyrel_rules, … +4 more (graph.md)
 - tests: tests/test_transition_report.py, tests/test_public_transition_walks.py, tests/test_public_transition_contract.py, tests/test_v62_phase2_intermediate.py, tests/test_v62_phase3_terms.py, tests/test_public_phase4_transition_support.py
 - checked: partial
 - notes: transition.py combines input validation, report models and evaluation; transition_kernel.py supplies pure primitive decisions also consumed by payloads. Failed preconditions produce findings while effects still apply; band combines embedded snapshot findings with transition findings.
@@ -4388,8 +4388,8 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - in: a policy model, starting facts, host settings and one proposed call at a time
 - out: allow, block or undecided with rule names; the outcome of a dispatched call; the history as a call log
 - status: experimental
-- modules: src/gnd/gate.py
-- uses: infra.artifacts, infra.input_policy
+- modules: src/gnd/gate.py, src/gnd/gate_checker.py
+- uses: cli.api, infra.artifacts, infra.input_policy, model.loading, model.population_loading, model.scalar_identity, model.trace_rules, semantics.trace, semantics.transitions
 - used_by: (none)
-- tests: tests/test_gate_journal.py
-- notes: No checker is connected yet, so Gate.open refuses every session. The tests use a test double and show the mechanics only.
+- tests: tests/test_gate_journal.py, tests/test_runtime_monitor.py
+- notes: gate_checker is the only place that reaches the trace checker. test_gate_journal uses a test double, test_runtime_monitor the real checker. Not independently reviewed.

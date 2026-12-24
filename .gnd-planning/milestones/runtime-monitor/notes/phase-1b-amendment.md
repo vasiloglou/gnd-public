@@ -13,6 +13,21 @@ December 23, 2026 · Changes [spec r6](phase-1-spec.md) for part 1b. Where the t
 | Name of the policy in the log | Model name | The model's ID. Models have no name |
 | A refusal with several causes | The first is named | Uncovered starting facts are named first, because the host can repair those |
 
+| Default limits | "Set from the first measurement" | 100 calls, 1,000 starting facts, a deadline of 10 s, `max_work` 1,000,000. Before: 200, 5,000, 5 s |
+
+The measurement: one check costs about 4.5 ms for each call in the history plus 0.036 ms for each call and starting fact. The old limits together would need about 37 s.
+
+| Calls | Facts | Seconds |
+|---|---|---|
+| 35 | 35 | 0.19 |
+| 100 | 35 | 0.49 |
+| 35 | 1,019 | 1.3 |
+| 100 | 1,019 | 3.5 |
+| 200 | 1,019 | 7.4 |
+| 35 | 5,018 | 6.5 |
+
+One Mac, best of three runs, made-up histories. Almost all of it is the replay of the state checks. The trace rules alone need 0.02 s and 105 units of `max_work` for 100 calls. A dispatched call is checked twice: before it runs and when its result is recorded.
+
 **Not settled here.** The 650-line limit of section 10 is exceeded and waits for the owner. So does the independent review. This amendment approves neither.
 
 ## What the first full run showed

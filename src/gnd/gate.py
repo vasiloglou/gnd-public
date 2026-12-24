@@ -52,16 +52,16 @@ class GateSettings:
     """What the host program states about its tools, and the limits of a check.
 
     ``read_only`` names tools that change nothing. ``audit_after`` maps a rule to
-    the read-only tools that may run before that rule can be judged. The default
-    limits are provisional until the real checker has been timed.
+    the read-only tools that may run before that rule can be judged. The time of a
+    check grows with calls times facts: about 4 seconds at both default limits.
     """
 
     read_only: frozenset[str] = frozenset()
     audit_after: Mapping[str, frozenset[str]] = field(default_factory=dict)
     max_work: int = 1_000_000
-    max_calls: int = 200
-    max_facts: int = 5_000
-    check_deadline: float = 5.0
+    max_calls: int = 100
+    max_facts: int = 1_000
+    check_deadline: float = 10.0
 
     def __post_init__(self) -> None:
         def names(value: Any, what: str) -> frozenset[str]:

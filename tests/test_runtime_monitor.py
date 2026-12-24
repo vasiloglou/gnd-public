@@ -189,3 +189,37 @@ def test_the_double_reports_what_the_real_checker_reports(tmp_path, monkeypatch,
         prepared, _ = found["double"][-1][1]
         prepared.remove(("retract-target", "fail"))
     assert found["double"] == found["real"]
+
+
+def test_a_check_at_the_default_limits_is_in_time(tmp_path, monkeypatch):
+    """The slowest session that the defaults accept is decided. One call more is not even checked."""
+    limits = gate.GateSettings()
+    model, population = gate_model.documents(["must_be_booked", "not_cancelled_twice", "notice_should_come_first",
+                                              "notice_after_cancel"])
+    rows, given = population["facts"], sum(map(len, population["facts"].values()))
+    rows["reservation_has_bags"] += [{"reservation": f"X{n}", "bags": n} for n in range(limits.max_facts - given)]
+    opened = gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path / "files", model, population), session="S1")
+    assert opened._checker.fact_count() == limits.max_facts
+    for number in range(limits.max_calls - 1):  # written without the gate, which would check every one of them
+        flight = {"flight": "F01"}
+        read = number == limits.max_calls - 2
+        opened._journal.append("call", reason="rules-hold", holds=[], warnings=[], audit_after=[], event={
+            "event": "call", "call_id": f"c{number}", "op": "check_no_flown" if read else "replace_flight",
+            "bindings": {"reservation": "R01", **({} if read else flight)}})
+        opened._journal.append("outcome", event={"event": "outcome", "call_id": f"c{number}", "status": "succeeded",
+                                                 "result": {**flight, **({"flown": False} if read else {})}})
+    call = {"call_id": "last", "op": "cancel_reservation", "bindings": {"reservation": "R01"}}
+    rows, answer = recorded(monkeypatch, gate_checker.Checker), opened.preview(call)
+    assert (answer.decision, answer.cause) == ("allow", None), answer
+    report = rows[-1][2]
+    step = next(row["step"] for row in report["trace"]["calls"] if row["call_id"] == "last")
+    assert report["report"]["transition"]["steps"][step - 1]["operation"] == "cancel_reservation"
+    assert opened.dispatch(answer.permit, call, lambda _call: {"status": "cancelled"}).recorded
+    rows.clear()
+    answer = opened.preview({**call, "call_id": "one more"})
+    assert (answer.decision, answer.cause, rows) == ("undecided", "max_calls", [])
+
+    rows = population["facts"]["reservation_has_bags"]
+    rows.append({"reservation": "one more", "bags": 1})
+    with pytest.raises(gate.GateError, match="max_facts"):
+        gate.Gate.open(tmp_path / "S2", *gate_model.load(tmp_path / "files", model, population), session="S2")

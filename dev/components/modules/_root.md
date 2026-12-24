@@ -819,7 +819,7 @@ Ask GND before each tool call, and run the tool only on a clear yes.
 | `Gate.log(self) -> dict[str, Any]` | method | 799 | The history as a call log for ``gnd check``. |
 
 ## gnd.gate_checker — `src/gnd/gate_checker.py`
-Components: unassigned
+Components: agent.tool_gate
 The one connection between the runtime gate and the checker of trace rules.
 
 | Symbol | Kind | Line | Summary |

@@ -3,16 +3,26 @@
 ``rule-labels.json`` is the answer key. It was committed before the evaluator existed."""
 from __future__ import annotations
 
+import copy
 import json
+import random
+import time
+from collections import Counter
+from itertools import product
+from types import SimpleNamespace
 
 import pytest
 import test_trace_audit as audit
+from support import trace_worlds
 from test_trace_audit import desk, valid, write  # noqa: F401 -- desk is a fixture
 
 from gnd import api
 from gnd.cli import main
+from gnd.errors import TraceLogError
 from gnd.model._trace import trace_rules_digest
 from gnd.trace import TraceSession, check_trace, load_trace_model, load_trace_population
+from gnd.trace_rules import DEFAULT_MAX_WORK
+from gnd.transition import evaluate_plan, operations_digest, transition_model_identity
 
 KEY = json.loads((audit.FIXTURES / "rule-cases.json").read_text())
 LABELS = json.loads((audit.FIXTURES / "rule-labels.json").read_text())["labels"]
@@ -113,3 +123,319 @@ def test_session_matches_the_key(ruled, name):
     assert sorted(found(rows)[0], key=str) == sorted(label["findings"], key=str)
     assert found(rows)[1] == label["pending"]
     accounted(rows, case)
+
+
+# --- a second evaluator --------------------------------------------------------------- #
+
+
+def more_rules():
+    """The rules of the key, and shapes the key lacks: facts matched by one role, two atoms, two ways to end."""
+    said = {key: KEY["rules"]["clean_check"][key] for key in ("modality", "source", "status", "provenance")}
+    flight = {"fact_type": "reservation_has_flight", "bind": {"reservation": "$reservation"}}
+    same = {"reservation": "$reservation"}
+    return [*KEY["rules"].values(),
+            {"id": "has_any", "type": "requires-earlier", "when": {"op": "cancel"},
+             "earlier": {"op": "look_up", "match": same, "current": [flight]},
+             "invalidated_by": [{"op": "drop", "match": same}], **said},
+            {"id": "has_f02", "type": "result-matches-state", "when": {"op": "look_up"},
+             "current": [{**flight, "bind": {**same, "flight": "F02"}}, flight], **said},
+            {"id": "reads_open", "type": "requires-earlier", "when": {"op": "look_up"},
+             "earlier": {"op": "move", "match": same,
+                         "current": [{**flight, "bind": {**same, "flight": "F02"}}]},
+             "invalidated_by": [{"op": "drop", "match": same}, {"op": "cancel", "match": same}], **said},
+            {"id": "dropped_or_cancelled", "type": "requires-later", "when": {"op": "look_up"},
+             "later": {"op": "drop", "match": same},
+             "released_by": [{"op": "cancel", "match": same}, {"op": "look_up", "match": same}], **said}]
+
+
+def drop(operations):
+    """An operation that only removes, and names one role."""
+    move = next(op for op in operations if op["id"] == "move")
+    return {**move, "id": "drop", "reading": "{Reservation} loses its flight",
+            "parameters": move["parameters"][:1], "effects": move["effects"][:1]}
+
+
+def random_events(rng, most):
+    """A legal session: calls overlap, stay open, fail, are settled late or lack results."""
+    events, unsettled = [], {}
+    for number in range(1, rng.randint(2, most) + 1):
+        op = rng.choice(("look_up", "look_up", "move", "move", "cancel", "drop"))
+        call = {"event": "call", "call_id": f"c{number}", "op": op,
+                "bindings": {"reservation": "R01" if rng.random() < .9 else "R02"}}
+        if op == "move":
+            call["bindings"]["flight"] = rng.choice(("F01", "F02", "F09"))
+        events.append(call)
+        unsettled[call["call_id"]] = call
+        for call_id in sorted(unsettled):
+            if rng.random() < .65:
+                events += outcome(rng, unsettled, call_id)
+    for call_id in sorted(unsettled):
+        if rng.random() < .4:
+            events += outcome(rng, unsettled, call_id)
+    return [*events, {"event": "end", "session": "completed"}]
+
+
+def outcome(rng, unsettled, call_id):
+    status = rng.choice(("succeeded", "succeeded", "succeeded", "succeeded", "failed", "unknown"))
+    call = unsettled[call_id]
+    if status == "unknown" and call.get("doubt"):
+        return []
+    if status == "unknown":
+        unsettled[call_id] = {**call, "doubt": True}
+        return [{"event": "outcome", "call_id": call_id, "status": status}]
+    del unsettled[call_id]
+    event = {"event": "outcome", "call_id": call_id, "status": status}
+    if status == "succeeded" and call["op"] == "look_up" and rng.random() < .9:
+        result = {"flight": rng.choice(("F01", "F02")), "flown": rng.random() < .3,
+                  "flown_flights": rng.choice(([], ["F01"]))}
+        event["result"] = {key: value for key, value in result.items() if rng.random() < .85}
+    return [event]
+
+
+@pytest.fixture(scope="module")
+def wide(tmp_path_factory):
+    """The model with one more operation and all rules, and two populations with their facts and coverage."""
+    root = tmp_path_factory.mktemp("wide")
+    operations = [*audit.CASES["model"]["operations"], drop(audit.CASES["model"]["operations"])]
+    document = {**audit.CASES["model"], "operations": operations, "trace_rules": more_rules()}
+    policy = load_trace_model(write(root / "wide.orm.json", document))
+    populations = {}
+    for name in ("booked", "no-flight"):
+        source = audit.CASES["populations"][name]
+        facts = {(kind, tuple(sorted(row.items()))) for kind, rows in source["facts"].items() for row in rows}
+        populations[name] = (load_trace_population(policy, write(root / f"{name}.json", source)), facts,
+                             set(source["population"]["covers"]))
+    return SimpleNamespace(policy=policy, populations=populations, rules={rule["id"]: rule for rule in document["trace_rules"]},
+                           operations={op["id"]: op for op in operations})
+
+
+def digests(policy, events, history="complete"):
+    return {"steps_schema": 2, "model": "wide", "session_id": "s-1", "history": history,
+            "model_digest": transition_model_identity(policy._model),
+            "operations_digest": operations_digest(policy._model.operations),
+            "trace_rules_digest": trace_rules_digest(policy.trace_rules), "events": events}
+
+
+def one_after_another(events, finding):
+    """Whether no other call was open or overlapped another one when the finding was fixed."""
+    if finding["judged_at"] == "end":
+        last = len(events)
+    else:
+        last = max(number for number, event in enumerate(events, start=1)
+                   if event.get("call_id") == finding["about"] and event["event"] == finding["judged_at"])
+    calls = [call for call in trace_worlds.calls_until(events, last)
+             if call["status"] != "failed" and call["call_id"] != finding["about"]]
+    return all(call["settled"] for call in calls) and not any(
+        one is not two and one["sent"] < two["settled"] and two["sent"] < one["settled"] for one in calls for two in calls)
+
+
+@pytest.mark.parametrize("block", range(4))
+def test_against_every_possible_history(wide, block):
+    """A pass holds in every history the log allows, and a failure in none.
+
+    ``unchecked`` is exact when calls come one after another. With open or overlapping calls it is cautious:
+    each condition is judged alone, although one unknown call can decide two of them."""
+    seen = Counter()
+    for seed in range(block * 1000, block * 1000 + 800):
+        rng = random.Random(seed)
+        partial = rng.random() < .15
+        population, facts, covered = wide.populations["no-flight" if rng.random() < .2 else "booked"]
+        events = random_events(rng, 3 if partial else 4)
+        session = TraceSession(wide.policy, population, session_id="s", history="partial" if partial else "complete")
+        for finding in [row for event in events for row in session.record(event)["findings"]]:
+            if finding["reason_code"] == "trace:unsettled-call" and not finding["evidence"]:
+                continue  # the judged call itself may not have happened
+            truths, always = trace_worlds.answers(wide.rules[finding["rule"]], finding, events, facts, covered,
+                                                  wide.operations, partial=partial)
+            verdict, where = finding["verdict"], (seed, finding)
+            seen[finding["type"], verdict] += 1
+            if verdict == "pass":
+                assert truths == {True}, where
+                if finding["type"] != "result-matches-state":
+                    assert set(finding["evidence"]) <= always, where
+            elif verdict in ("fail", "warning"):
+                assert truths == {False}, where
+            elif not partial and one_after_another(events, finding):
+                assert truths == {True, False}, where
+    kinds = {rule["type"] for rule in wide.rules.values()}
+    assert {(kind, verdict) for kind in kinds for verdict in ("pass", "fail", "unchecked")} <= set(seen)
+
+
+def test_one_call_at_a_time_equals_the_whole_log(wide):
+    """A preview equals the answer in every longer log, and nothing that comes later revises a finding."""
+    for seed in range(5000, 5200):
+        events = random_events(random.Random(seed), 6)
+        population = wide.populations["booked"][0]
+        session = TraceSession(wide.policy, population, session_id="s-1")
+        kept = []
+        for number, event in enumerate(events):
+            if event["event"] == "call":
+                looked = session.preview({key: event[key] for key in ("call_id", "op", "bindings")})
+                assert session.record(event) == looked
+                kept += looked["findings"]
+            else:
+                kept += session.record(event)["findings"]
+            if number % 5 == 0:
+                part = check_trace(wide.policy, population, digests(wide.policy, events[:number + 1]))["trace"]
+                assert sorted(part["findings"], key=str) == sorted(kept, key=str)
+                assert part["pending"] == session.pending
+        whole = check_trace(wide.policy, population, digests(wide.policy, events))
+        assert sorted(whole["trace"]["findings"], key=str) == sorted(kept, key=str)
+        accounted(whole["trace"], {"events": events, "rules": list(wide.rules)})
+        assert whole["trace"]["pending"] == []
+
+
+def test_the_facts_agree_with_the_replay_of_the_state_checks(wide):
+    """The evaluator and the walk compute the same state."""
+    population = wide.populations["booked"][0]
+    model = wide.policy._model
+    for seed in range(100):
+        rng = random.Random(seed)
+        calls = [("move", {"reservation": rng.choice(("R01", "R02")), "flight": rng.choice(("F01", "F02"))})
+                 if rng.random() < .6 else ("drop", {"reservation": rng.choice(("R01", "R02"))}) for _ in range(5)]
+        events = []
+        for number, (op, bindings) in enumerate(calls):
+            events += [{"event": "call", "call_id": f"c{number}", "op": op, "bindings": bindings},
+                       {"event": "outcome", "call_id": f"c{number}", "status": "succeeded"}]
+        end = evaluate_plan(model, population, [{"op": op, "bindings": bindings} for op, bindings in calls])
+        state = {(row["reservation"], row["flight"]) for row in end.computed_post["facts"].get("reservation_has_flight", [])}
+        session = TraceSession(wide.policy, population, session_id="s")
+        for event in events:
+            session.record(event)
+        for reservation, flight in product(("R01", "R02"), ("F01", "F02")):
+            session.record({"event": "call", "call_id": f"{reservation}{flight}", "op": "look_up",
+                            "bindings": {"reservation": reservation}})
+            rows = session.record({"event": "outcome", "call_id": f"{reservation}{flight}", "status": "succeeded",
+                                   "result": {"flight": flight}})["findings"]
+            verdict = next(row["verdict"] for row in rows if row["rule"] == "true_read")
+            assert verdict == ("pass" if (reservation, flight) in state else "fail")
+
+
+# --- bounds ------------------------------------------------------------------------------ #
+
+
+def busy(calls, objects):
+    """A long session: each object is moved, looked up and cancelled again and again."""
+    events = []
+    for number in range(calls):
+        op = ("move", "look_up", "cancel")[number % 3]
+        bindings = {"reservation": f"R{number // 3 % objects:05}"}
+        if op == "move":
+            bindings["flight"] = "F02"
+        result = {"result": {"flight": "F02", "flown": False, "flown_flights": []}} if op == "look_up" else {}
+        events += [{"event": "call", "call_id": f"c{number}", "op": op, "bindings": bindings},
+                   {"event": "outcome", "call_id": f"c{number}", "status": "succeeded", **result}]
+    return events
+
+
+def work(wide, events):
+    session = TraceSession(wide.policy, wide.populations["booked"][0], session_id="s")
+    for event in events:
+        session.record(event)
+    assert "trace:work-limit" not in {row["reason_code"] for row in session._findings}
+    return DEFAULT_MAX_WORK - session._left
+
+
+def test_a_long_log_stays_in_bounds(wide):
+    """With many objects the work grows with the log. Repeating one object is allowed to cost more."""
+    began = time.monotonic()
+    short, long = work(wide, busy(600, 200)), work(wide, busy(2400, 800))
+    assert long < 4.2 * short
+    assert work(wide, busy(2000, 5)) < DEFAULT_MAX_WORK
+    assert time.monotonic() - began < 20
+
+
+def test_too_little_work_never_gives_a_new_answer(wide):
+    events = [*busy(24, 2), {"event": "call", "call_id": "x", "op": "drop", "bindings": {"reservation": "R00001"}},
+              {"event": "end", "session": "completed"}]
+    population = wide.populations["booked"][0]
+    log = digests(wide.policy, events)
+    full = {(row["rule"], row["about"]): row for row in check_trace(wide.policy, population, log)["trace"]["findings"]}
+    limited = 0
+    for limit in (0, 1, 2, 3, 5, 8, 13, 40, 80, 150, 300):
+        report = check_trace(wide.policy, population, log, max_work=limit)
+        accounted(report["trace"], {"events": events, "rules": list(wide.rules)})
+        for row in report["trace"]["findings"]:
+            if row["reason_code"] == "trace:work-limit":
+                limited += 1
+                assert (row["verdict"], row["evidence"], row["missing"]) == ("unchecked", [], [])
+            else:
+                assert row == full[row["rule"], row["about"]]
+        assert limit > 5 or report["exit_code"] == 4
+    assert limited
+
+
+# --- a session ------------------------------------------------------------------------------ #
+
+
+LOOK = {"event": "call", "call_id": "c1", "op": "look_up", "bindings": {"reservation": "R01"}}
+
+
+@pytest.mark.parametrize("event", [
+    {}, {"event": "call"}, LOOK, {**LOOK, "call_id": "c2", "op": "nope"}, {**LOOK, "call_id": "c2", "bindings": {}},
+    {"event": "outcome", "call_id": "c9", "status": "failed"},
+    {"event": "outcome", "call_id": "c1", "status": "succeeded", "result": {"nope": 1}},
+    {"event": "outcome", "call_id": "c1", "status": "failed", "result": {}}, {"event": "end", "session": "open"},
+    {"event": "outcome", "call_id": "\ud800", "status": "failed"},
+], ids=range(10))
+def test_a_refused_event_changes_nothing(wide, event):
+    def later(session):
+        rows = [session.record(row) for row in (
+            {"event": "outcome", "call_id": "c1", "status": "succeeded", "result": {"flight": "F01", "flown": False}},
+            {"event": "call", "call_id": "c2", "op": "cancel", "bindings": {"reservation": "R01"}},
+            {"event": "end", "session": "completed"})]
+        return rows, session.pending
+
+    clean, other = (TraceSession(wide.policy, wide.populations["booked"][0], session_id="s") for _ in range(2))
+    clean.record(LOOK)
+    other.record(LOOK)
+    with pytest.raises(TraceLogError) as refused:
+        other.record(event)
+    assert refused.value.issues
+    assert later(other) == later(clean)
+
+
+def test_wrong_arguments_are_refused_at_once(wide):
+    population = wide.populations["booked"][0]
+    for change in ({"history": "some"}, {"max_work": -1}, {"max_work": True}, {"session_id": ""}):
+        with pytest.raises(ValueError):
+            TraceSession(wide.policy, population, **{"session_id": "s", **change})
+    with pytest.raises(TypeError):
+        TraceSession(wide.policy._model, population, session_id="s")
+    with pytest.raises(TypeError):
+        TraceSession(wide.policy, {}, session_id="s")
+
+
+def test_check_trace_reports_a_refused_log(wide):
+    """Exit 3 with issues, and the caller's documents stay as they were."""
+    population = wide.populations["booked"][0]
+    log = digests(wide.policy, [LOOK, LOOK])
+    before = copy.deepcopy(log)
+    report = check_trace(wide.policy, population, log)
+    assert (report["exit_code"], report["trace"], report["issues"][0]["rule_id"]) == (3, None, "trace:duplicate-call-id")
+    assert log == before
+    log = digests(wide.policy, [LOOK])
+    refused = check_trace(wide.policy, population, log, proposed={"call_id": "c1", "op": "drop", "bindings": {}})
+    assert refused["exit_code"] == 3
+    assert check_trace(wide.policy, population, "not a log")["exit_code"] == 3
+    # A state that is not known leaves this report alone: it judges trace rules only.
+    moves = [{"event": "call", "call_id": "c1", "op": "drop", "bindings": {"reservation": "R01"}}]
+    assert check_trace(wide.policy, population, digests(wide.policy, moves))["exit_code"] == 0
+
+
+def test_validate_prints_every_rule_in_words(tmp_path, capsys):
+    rules = more_rules()
+    operations = [*audit.CASES["model"]["operations"], drop(audit.CASES["model"]["operations"])]
+    model = write(tmp_path / "m.orm.json", {**audit.CASES["model"], "operations": operations, "trace_rules": rules})
+    assert main(["validate", str(model), "--trace"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    said = {rule["id"]: next(line for line in lines if f" {rule['id']}: " in line) for rule in rules}
+    assert said["clean_check"] == (
+        "  [alethic] clean_check: Each 'cancel' needs an earlier 'look_up' with reservation = the reservation of that "
+        "'cancel' that returned flown = false, and this must hold when 'cancel' is sent: "
+        "reservation_has_flight(reservation = the reservation of that 'cancel', flight = the flight that it returned). "
+        "This ends the evidence: a later 'move' with reservation = the reservation of that 'cancel'.")
+    assert said["checked_once"].endswith("No later call ends this evidence.")
+    assert said["read_back_each"].endswith("Nothing else ends this duty.")
+    assert "an empty flown_flights" in said["no_flown_list"]
+    assert "Each 'move' with flight = \"F09\" needs" in said["f09_needs_check"]

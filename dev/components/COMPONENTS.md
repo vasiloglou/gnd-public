@@ -3047,7 +3047,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: codegen.service, exp.command, export.verification, extract.flatten_service, extract.service, fidelity.doccheck, fidelity.service, infra.output, review.command
 - tests: tests/test_report_json.py, tests/test_transition_report.py, tests/test_rof1_projected_text.py, tests/test_rof2_projected_text.py, tests/test_extraction_feedback.py
 - notes: Projected text is rendered from the projected payload only: for an active redaction policy on check, validate, walks, `check --admission` and verify, and for temporal terms on check, validate and walks (temporal admission and verify are not projected and print plain text); the plain routes share the same row renderers (render_check_rows, render_transition_rows) and the one extraction_line. _print_projected_text is a dispatcher kept for the historical binding. The module also delegates live assurance construction and receipt preparation through _live_assurance; it is not only a string formatter.
-- reread: 2026-12-23, trace-audit phase 1: validate --trace prints the trace rules digest.
+- reread: 2026-12-23, trace-audit phase 2: the TRACE section also lists each trace rule in words; other text is unchanged.
 
 
 ### semantics.ground_atoms
@@ -3245,7 +3245,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### model.trace_rules
 - does: Check operation results and trace rules of a version 7 model, and refuse such a model in every reader that does not support them [trace_issues, refuse_traced, refuse_trace_document].
-- verbs: TraceModel, trace_rules_digest, refuse_trace_document, refuse_traced, untraced_fields, trace_issues, result_fields, variable, operation results, trace rules, session rules, version 7
+- verbs: rule_sentence, trace rule in words, TraceModel, trace_rules_digest, refuse_trace_document, refuse_traced, untraced_fields, trace_issues, result_fields, variable, operation results, trace rules, session rules, version 7
 - in: Parsed model document
 - out: Validation issues, or TraceModelUnsupportedError holding the loaded TraceModel
 - status: canonical
@@ -3267,6 +3267,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: cli.api, cli.checking_command
 - tests: tests/test_trace_audit.py, tests/test_trace_rules.py
 - notes: Reuses semantics.transitions for every state check; a call that failed or is unsettled is judged without its effects. gnd.trace is the public module.
+- reread: 2026-12-23, trace-audit phase 2: an uncovered fact type is known again once a call removes every match; the entry still holds.
 
 
 ### semantics.transitions

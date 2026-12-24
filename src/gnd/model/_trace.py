@@ -7,6 +7,7 @@ the contract; ``representation-format.md`` documents the format.
 """
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator, Mapping
 from copy import deepcopy
 from typing import Any
@@ -101,6 +102,45 @@ def refuse_traced(document: Mapping[str, Any], model: Any) -> Any:
     if issue is not None:
         raise TraceModelUnsupportedError(issue, TraceModel(model, list(document.get("trace_rules") or [])))
     return model
+
+
+def rule_sentence(rule: Mapping[str, Any]) -> str:
+    """One trace rule in words. Names and literals come from the rule as authored."""
+    trigger = f"'{rule['when']['op']}'"
+
+    def term(value: Any, source: str) -> str:
+        found = variable(value)
+        if found is None:
+            return json.dumps(value, ensure_ascii=False)
+        kind, name = found
+        return f"the {name} that {source} returned" if kind == "result" else f"the {name} of that {trigger}"
+
+    def call(part: Mapping[str, Any], *, returns: str = "that returned") -> str:
+        text = f"'{part['op']}' with " + " and ".join(
+            f"{name} = {term(value, '')}" for name, value in part["match"].items())
+        results = [f"{name} = {term(value, '')}" if not isinstance(value, dict)
+                   else f"{'an empty' if value['empty'] else 'a non-empty'} {name}"
+                   for name, value in (part.get("result") or {}).items()]
+        return text + (f" {returns} " + " and ".join(results) if results else "")
+
+    def facts(atoms: list[dict[str, Any]], source: str) -> str:
+        return " and ".join(f"{atom['fact_type']}({', '.join(f'{role} = {term(value, source)}' for role, value in atom['bind'].items())})"
+                            for atom in atoms)
+
+    def ends(parts: list[dict[str, Any]], none: str, some: str) -> str:
+        return f" {some}: a later " + ", or a later ".join(map(call, parts)) + "." if parts else f" {none}"
+
+    chosen = " and ".join(f"{name} = {term(value, '')}" for name, value in (rule["when"].get("match") or {}).items())
+    each = trigger + (f" with {chosen}" if chosen else "")
+    if rule["type"] == "requires-earlier":
+        part = rule["earlier"]
+        still = f", and this must hold when {trigger} is sent: {facts(part['current'], 'it')}" if "current" in part else ""
+        return (f"Each {each} needs an earlier {call(part)}{still}."
+                + ends(rule["invalidated_by"], "No later call ends this evidence.", "This ends the evidence"))
+    if rule["type"] == "requires-later":
+        return (f"Each {each} that succeeds needs a later {call(rule['later'])}."
+                + ends(rule["released_by"], "Nothing else ends this duty.", "This also ends the duty"))
+    return f"The result of each {each} must agree with the state before it: {facts(rule['current'], 'it')}."
 
 
 # --- semantic checks --------------------------------------------------------- #

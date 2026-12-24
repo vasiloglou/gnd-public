@@ -127,10 +127,9 @@ def _judge_read(calls: list[tuple], facts: dict) -> tuple[str, list[str]]:
 
 
 @pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
-def test_future_expectation_follows_from_its_events_and_is_pending(case: dict) -> None:
+def test_future_expectation_follows_from_its_events(case: dict) -> None:
     future = case["future"]
-    # The milestone that runs a case changes its status here, in the same change as its test.
-    assert (future["status"], future["owner"]) == ("pending", "trace-audit")
+    assert (future["status"], future["owner"]) == ("done", "trace-audit")
     assert future["target_test"] == f"tests/test_trace_audit.py::test_vector[{case['id']}]"
     steps = case["steps"]["plain"]
     assert [event["step"] for event in case["events"]] == list(range(1, len(steps) + 1))

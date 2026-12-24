@@ -120,6 +120,9 @@ class _Facts:
                     if kind == "assert" and changed == fact_type and patterns.matches(
                             bound, dict(roles), identity=identity_key):
                         candidates.setdefault(_key(bound), bound)
+            if fact_type not in self.covered:
+                # Any fact that nobody listed. Only a call that removes every match settles it.
+                candidates[_key(roles)] = dict(roles)
         unknown: list[Call] = []
         answer: bool | None = False
         for key, fact in candidates.items():
@@ -130,8 +133,6 @@ class _Facts:
             if held is None:
                 answer = None
                 unknown.extend(calls)
-        if answer is False and fact_type not in self.covered and not whole:
-            answer = None
         if answer is None:
             why.add("trace:state-unknown", unknown, [{"call_id": c.call_id} for c in unknown if not c.settled])
             if fact_type not in self.covered:

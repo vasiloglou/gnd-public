@@ -1072,11 +1072,11 @@ Components: infra.text_output
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `print_baseline(block) -> None` | function | 240 | The ``--baseline`` summary, with the warning for keys that move when rules are inserted. |
-| `print_vacuous_acceptance(payload) -> None` | function | 256 | The ``--allow-vacuous`` closing line, when the option accepted a vacuous rule. |
-| `render_check_rows(payload, declared, *, show_reason) -> list[str]` | function | 334 | The check layout from a payload's rows: the one home of this text. |
-| `render_transition_rows(block, *, post, show_reason) -> list[str]` | function | 514 | The walk layout from a ``transition`` block's rows: the one home of this text. |
-| `extraction_line(extraction) -> str` | function | 575 | ``EXTRACTION: state=<state>[ (<reason>)]``: the one home of verify's extraction line. |
+| `print_baseline(block) -> None` | function | 246 | The ``--baseline`` summary, with the warning for keys that move when rules are inserted. |
+| `print_vacuous_acceptance(payload) -> None` | function | 262 | The ``--allow-vacuous`` closing line, when the option accepted a vacuous rule. |
+| `render_check_rows(payload, declared, *, show_reason) -> list[str]` | function | 340 | The check layout from a payload's rows: the one home of this text. |
+| `render_transition_rows(block, *, post, show_reason) -> list[str]` | function | 520 | The walk layout from a ``transition`` block's rows: the one home of this text. |
+| `extraction_line(extraction) -> str` | function | 581 | ``EXTRACTION: state=<state>[ (<reason>)]``: the one home of verify's extraction line. |
 
 ## gnd.patterns — `src/gnd/patterns.py`
 Components: semantics.ground_atoms
@@ -1798,10 +1798,10 @@ Judge trace rules, one event at a time.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `TraceSession` | class | 198 | The trace rules of one session. It gives answers, not permissions, and it is not thread-safe. |
-| `TraceSession.pending(self) -> list[Entry]` | method | 241 | What is outstanding now. |
-| `TraceSession.preview(self, proposed) -> dict[str, list[Entry]]` | method | 245 | The answers about a call that has not been sent. Nothing is recorded. |
-| `TraceSession.record(self, event) -> dict[str, list[Entry]]` | method | 253 | Take one event and return what it decided. A refused event changes nothing. |
+| `TraceSession` | class | 199 | The trace rules of one session. It gives answers, not permissions, and it is not thread-safe. |
+| `TraceSession.pending(self) -> list[Entry]` | method | 242 | What is outstanding now. |
+| `TraceSession.preview(self, proposed) -> dict[str, list[Entry]]` | method | 246 | The answers about a call that has not been sent. Nothing is recorded. |
+| `TraceSession.record(self, event) -> dict[str, list[Entry]]` | method | 254 | Take one event and return what it decided. A refused event changes nothing. |
 
 ## gnd.trace_service — `src/gnd/trace_service.py`
 Components: semantics.trace

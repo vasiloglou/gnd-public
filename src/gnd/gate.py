@@ -165,6 +165,7 @@ class Decision(_NoTruthValue):
     warnings: tuple[str, ...] = ()
     audit_after: tuple[str, ...] = ()
     cause: str | None = None
+    detail: str | None = None
     revision: str | None = None
     permit: Permit | None = field(default=None, repr=False)
 
@@ -356,7 +357,7 @@ class _Refused(Exception):
 
     def __init__(self, issues: list[dict[str, Any]]) -> None:
         self.issues = issues
-        self.cause = str(issues[0]["rule_id"])
+        self.cause, self.detail = str(issues[0]["rule_id"]), str(issues[0]["message"])
         super().__init__(self.cause)
 
 
@@ -558,7 +559,7 @@ class Gate:
         try:
             _checked(gate._judge([], None)[0], gate._header, checker.log_digest([]))
         except _Refused as refusal:
-            raise GateError(refusal.cause, str(refusal.issues[0]["message"])) from None
+            raise GateError(refusal.cause, refusal.detail) from None
         except Exception as error:
             raise GateError("check-failed", "the checker did not accept the empty session") from error
         journal, first = gate._journal, {"format": 1, "log": gate._header, "settings": settings._document()}
@@ -639,7 +640,7 @@ class Gate:
         if call is None or call["op"] not in self._operations or call["call_id"] in statuses:
             return no("block", "invalid-request")
 
-        writes, reading, failure = self._writes(call["op"]), None, None
+        writes, reading, failure, detail = self._writes(call["op"]), None, None, None
         if len(statuses) >= self._settings.max_calls:
             failure = "max_calls"
         else:
@@ -653,8 +654,8 @@ class Gate:
             except _Refused as refusal:
                 if all(str(issue["path"]).split(".")[:2] == ["$", "proposed"] for issue in refusal.issues) \
                         and refusal.cause != "trace:precondition-inputs-uncovered":
-                    return no("block", "invalid-request", cause=refusal.cause)
-                failure = refusal.cause
+                    return no("block", "invalid-request", cause=refusal.cause, detail=refusal.detail)
+                failure, detail = refusal.cause, refusal.detail
             except Exception as error:  # noqa: BLE001 - any failure of the check means: not judged
                 failure = "not-understood" if isinstance(error, (_NotUnderstood, LookupError, TypeError, ValueError)) \
                     else "checker-error"
@@ -664,9 +665,9 @@ class Gate:
         if writes and reading is not None and reading.earlier:
             return no("block", "earlier-violation", reading.earlier)
         if failure == "trace:precondition-inputs-uncovered":
-            return no("undecided", "missing-evidence", cause=failure)
+            return no("undecided", "missing-evidence", cause=failure, detail=detail)
         if failure is not None or reading is None:
-            return no("undecided", "check-failed", cause=failure)
+            return no("undecided", "check-failed", cause=failure, detail=detail)
         warnings = tuple(dict.fromkeys(reading.warnings))
         if reading.fails:
             return no("block", "rule-failed", reading.fails, warnings=warnings)
@@ -793,7 +794,7 @@ class Gate:
             try:
                 self._accepted(event, call_id)
             except _Refused as refusal:
-                raise GateError(refusal.cause, str(refusal.issues[0]["message"])) from None
+                raise GateError(refusal.cause, refusal.detail) from None
             except Exception as error:
                 raise GateError("check-failed", "the outcome could not be checked") from error
             self._journal.append("settled", event=event, source=source)

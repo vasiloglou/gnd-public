@@ -90,17 +90,17 @@ Phase 2 ships a how-to guide: read a hint, handle a repeated failure, inspect an
 | Stopping | Harm, the spend cap, or all assigned tasks done. No early look at benefit |
 | Missing data | Every assigned task is counted. A provider error is retried once, then counts as failure |
 
-**Sample size.** With 35% of tasks changing outcome between two arms, 155 independent tasks give 80% power for a 15-point gain. The range is about 105 to 200 tasks as that share moves from 25% to 45%.
+**Sample size.** With 35% of tasks changing outcome between two arms, 153 independent tasks give 80% power for a 15-point gain (exact test). That becomes 108 tasks if the share is 25%, and 197 if it is 45%. The 35% is an assumption; nothing has measured it.
 
 **What exists.**
 
 | Pool | Independent tasks | Use |
 |---|---:|---|
 | τ²-Airline recordings on the local branch `codex/airline-research-archive` | 50, of which 34 broke a rule in at least one of four runs | A recorded run cannot be continued with new feedback. The simulator is outside this repository |
-| Failing cases in `tests/fixtures/trace_policy/cases.json` | 47 written cases around 25 rules | Written to test rules, and related to each other. Development only |
+| Failing cases in `tests/fixtures/trace_policy/cases.json` | 47 written cases over 31 rules | Written to test rules, and related to each other. Development only |
 | Six failures reported by Soteria | 6 | Pilot anecdotes only |
 
-Fifty tasks can show a gain only if it is about 25 points or more. **Recommendation: do not run a confirmatory trial until about 155 independent tasks exist.** A small paid pilot could measure the share of tasks that change and the real token use. It could not show that hints help.
+Fifty tasks reach 80% power only for a gain of about 26 points. **Recommendation: do not run a confirmatory trial until about 153 independent tasks exist.** A small paid pilot could measure the share of tasks that change and the real token use. It could not show that hints help.
 
 ## 7. Exclusions
 
@@ -129,7 +129,7 @@ dvt-close {"phases":["phase-1","phase-2"],"questions":["What improvement, sample
 
 | Question | Conservative answer used here |
 |---|---|
-| What improvement, sample size and spend would justify enabling hints? | 15 points, 155 independent tasks, spend not approved. Hints stay opt-in |
+| What improvement, sample size and spend would justify enabling hints? | 15 points, 153 independent tasks, spend not approved. Hints stay opt-in |
 | Should reports themselves carry source, status and quote (G5)? | No. A separate document; report bytes unchanged |
 | May a candidate see hints for transition cases? | No. That feedback stays closed |
 | Should the model declare that one rule comes before another? | Not now. The caller declares it |

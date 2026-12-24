@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/trace-repair-feedback/notes/trace-repair-feedback-plan.md",
+    "sha256": "94de7f2415639d0784a16c51c39aad4465d4916090ec47447862e83493447260",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Repair feedback and partial results plan",
+    "criteria": [
+      "MVP first: distinguish blocking, hardening and completeness. Only report a blocking issue if it prevents the scoped observable outcome. No concerns is a valid answer.",
+      "Check the plan against the source on this revision, including gnd.transition, gnd.exp.session_eval, gnd.exp.session_replay, gnd.exp.session_records, gnd.redaction and gnd.disclosure. Cite a concrete false statement about the code, or a named symbol, field or path that does not exist.",
+      "Look for a way a hint could disclose closed transition feedback, a population value or another owner's rule to a candidate, or make an incomplete or rejected attempt look accepted.",
+      "Check that criteria C1 and C2 can each be satisfied and can each fail without a paid model run, and that the plan never presents a dry run as evidence that hints help. The live trial has zero approved spend; do not ask for it to be run.",
+      "Check section 6: unit of analysis, split, outcome, budgets, stopping rules, minimum useful gain and the sample-size arithmetic for a paired exact McNemar test, and whether the stop recommendation follows.",
+      "Check phase dependencies, the documentation requirement, the treatment of C3 at close and the delegated answers in section 10. Restrict concerns to the named scope.",
+      "Return the required JSON Lines schema exactly; one head then concern objects. No prose outside JSON objects."
+    ]
+  }
+}

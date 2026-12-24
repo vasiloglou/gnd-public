@@ -1,9 +1,9 @@
-"""Run the lifecycle scenarios of the runtime gate against the test double.
+"""Run the lifecycle scenarios of the runtime gate, with the test double or the real checker.
 
-``SAYS`` is written by hand: what a checker would say about each call. The
-expected decisions are in ``scenarios.json`` and were committed first. This
-shows that the gate turns verdicts into the right decisions. It shows nothing
-about whether a checker gives those verdicts.
+The expected decisions are in ``scenarios.json`` and were committed before any
+checker ran. The real checker judges the policy of ``gate_model.py``. The
+double answers from ``SAYS``, written by hand: it shows that the gate turns
+verdicts into the right decisions, and nothing about the verdicts.
 """
 from __future__ import annotations
 
@@ -14,10 +14,12 @@ import os
 import shutil
 import threading
 import time
+from contextlib import nullcontext
 from pathlib import Path
 from unittest import mock
 
 import gate_double as double
+import gate_model
 
 from gnd import artifacts, gate
 
@@ -59,7 +61,6 @@ SAYS = {
     "answer_field_missing": {"c2": lacks("c1", "flown")},
     "one_missing_answer_stays_local": {"c4": lacks("c2", "flown")},
     "lookup_times_out": {"c2": lacks("c1")},
-    "checker_exit_zero_with_unchecked_rule": {"c2": lacks("c1", "flown")},
     "compliant_session_exits_four": {"c2": {"check_first": "pass", "exit": 4}},
     "duty_open_does_not_block": {call: {"check_first": "pass", "notice_after_cancel": {"pending": "fail"}}
                                  for call in ("c3", "c4")},
@@ -97,21 +98,29 @@ FAULTS = {
     "checker_is_late": _late,
     "checker_skips_a_rule": lambda report: report["trace"]["findings"].pop(),
     "checker_says_an_unknown_word": _set_first_finding(verdict="probably"),
-    "checker_exit_zero_with_unchecked_rule": lambda report: None,
+    "checker_exit_zero_with_unchecked_rule": lambda report: (
+        report.update(exit_code=0), _set_first_finding(verdict="unchecked", reason_code="trace:missing-result")(report), None)[-1],
     "state_half_unchecked": lambda report: report["trace"]["calls"][-1].update(start_state="unknown", step=None),
     "state_half_absent": lambda report: report.update(report=None),
     "must-not-start": _raise,
 }
 
 
+def checker(backend):
+    """The context in which ``backend`` is the checker: ``double`` or ``real``."""
+    return double.installed() if backend == "double" else nullcontext()
+
+
 class Desk:
     """The model, the tools and one folder for a scenario. Tool runs are counted in a file, so that
     a run in another process counts too."""
 
-    def __init__(self, scenario, folder: Path, *, rule_types: bool = True, crash: str | None = None) -> None:
-        self.scenario, self.folder, self.crash = scenario, folder, crash
+    def __init__(self, scenario, folder: Path, backend, *, rule_types: bool = True, crash: str | None = None) -> None:
+        self.scenario, self.folder, self.backend, self.crash = scenario, folder, backend, crash
         self.counter = folder / "tool-runs.txt"
         extra, settings = scenario.get("extra_rules", []), scenario.get("settings", {})
+        self.settings = self.read_settings(settings)
+        self.covered = settings.get("population") != "status-not-covered"
         booked = "must_be_booked" in extra
         operations = {
             name: {"arguments": tool["arguments"],
@@ -124,16 +133,23 @@ class Desk:
         says = {"cancel_reservation": {"check_first": "pass"}, **SAYS.get(scenario["id"], {})}
         self.policy = double.Policy(operations, rules, {name: STATE_RULES[name] for name in extra if name in STATE_RULES},
                                     says)
-        self.facts = double.Facts(refuse_preconditions=settings.get("population") == "status-not-covered")
-        self.settings = self.read_settings(settings)
 
     def read_settings(self, given):
         names = {**DOCUMENT["settings"], **{key: value for key, value in given.items() if key != "population"}}
         return gate.GateSettings(**names)
 
-    def open(self, session="S1", *, policy=None, facts=None, settings=None):
-        return gate.Gate.open(self.folder / session, policy or self.policy, facts or self.facts, session=session,
-                              settings=settings or self.settings)
+    def open(self, session="S1", *, version="1", facts_version="1", covered=None, settings=None):
+        covered = self.covered if covered is None else covered
+        if self.backend == "double":
+            policy = copy.copy(self.policy)
+            policy.version = version
+            facts = double.Facts(version=facts_version, refuse_preconditions=not covered, refuse_start=(
+                "trace:helper-inputs-uncovered" if not covered and self.policy.state_rules else None))
+        else:
+            policy, facts = gate_model.load(
+                self.folder / f"files-{os.getpid()}", *gate_model.documents(
+                    self.scenario.get("extra_rules", []), version=version, covered=covered, facts_version=facts_version))
+        return gate.Gate.open(self.folder / session, policy, facts, session=session, settings=settings or self.settings)
 
     def count(self):
         lines = self.counter.read_text().splitlines() if self.counter.exists() else []
@@ -184,10 +200,10 @@ def as_call(row):
     return {"call_id": row["id"], "op": row["op"], "bindings": dict(row["arguments"])}
 
 
-def crash_child(scenario_id, folder, row, script, point):
+def crash_child(backend, scenario_id, folder, row, script, point):
     """In a process of its own: preview, dispatch and die at ``point``."""
-    with double.installed():
-        desk = Desk(SCENARIOS[scenario_id], Path(folder), crash=point)
+    with checker(backend):
+        desk = Desk(SCENARIOS[scenario_id], Path(folder), backend, crash=point)
         opened = desk.open()
         call = as_call(row)
         answer = opened.preview(call)
@@ -197,9 +213,9 @@ def crash_child(scenario_id, folder, row, script, point):
     os._exit(3)  # it should have died earlier
 
 
-def race_child(scenario_id, folder, row, script, ready, answers):
-    with double.installed():
-        desk = Desk(SCENARIOS[scenario_id], Path(folder))
+def race_child(backend, scenario_id, folder, row, script, ready, answers):
+    with checker(backend):
+        desk = Desk(SCENARIOS[scenario_id], Path(folder), backend)
         opened, call = desk.open(), as_call(row)
         answer = opened.preview(call)
         ready.wait(30)
@@ -207,9 +223,9 @@ def race_child(scenario_id, folder, row, script, ready, answers):
         answers.put((answer.decision, outcome.started, outcome.reason))
 
 
-def host_child(scenario_id, folder, actions, answers):
-    with double.installed():
-        opened = Desk(SCENARIOS[scenario_id], Path(folder)).open()
+def host_child(backend, scenario_id, folder, actions, answers):
+    with checker(backend):
+        opened = Desk(SCENARIOS[scenario_id], Path(folder), backend).open()
         answers.put([host_action(opened, row) for row in actions])
 
 
@@ -237,9 +253,9 @@ def process(target, *arguments):
 class Run:
     """Play one scenario and compare every step."""
 
-    def __init__(self, scenario, folder, *, rule_types=True, mode="threads"):
+    def __init__(self, scenario, folder, backend="double", *, rule_types=True, mode="threads"):
         self.scenario, self.mode, self.rule_types = scenario, mode, rule_types
-        self.desk = Desk(scenario, folder, rule_types=rule_types)
+        self.desk = Desk(scenario, folder, backend, rule_types=rule_types)
         self.replaced = {} if rule_types else scenario["without_rule_types"]
         self.gate, self.permits = None, {}
 
@@ -266,7 +282,7 @@ class Run:
         if "host" in step:
             self.host(step)
         elif "crash" in step:
-            assert process(crash_child, self.scenario["id"], str(self.desk.folder), step["call"], step.get("tool"),
+            assert process(crash_child, self.desk.backend, self.scenario["id"], str(self.desk.folder), step["call"], step.get("tool"),
                            step["crash"]) == 9
         elif "race" in step:
             self.race(step)
@@ -286,19 +302,12 @@ class Run:
     def call(self, step):
         row, expected = step["call"], step["expect"]
         call, log = as_call(row), self.gate.log()
-        if step.get("checker"):
-            self.desk.policy.fault = double.changed(FAULTS[step["checker"]])
-            if step["checker"] == "checker_is_late":
-                object.__setattr__(self.gate._settings, "check_deadline", 0.01)
-        started = double.CheckerDouble.started
-        answer = self.gate.preview(call)
-        self.desk.policy.fault = None
-        if step.get("checker") == "must-not-start":
-            assert double.CheckerDouble.started == started
+        answer = self.preview(call, step.get("checker"))
         assert self.gate.log() == log, "a preview changed the history"
         assert answer.decision == step.get("preview", expected["decision"]), answer
         assert (answer.permit is not None) == (answer.decision == "allow")
-        assert list(answer.warnings) == step.get("warnings", [])
+        # The state walk also warns when a write asserts what already holds. That is not a rule of the scenario.
+        assert [name for name in answer.warnings if name != "assert-redundant"] == step.get("warnings", [])
         if answer.decision != "allow":
             self.compare(answer, step)
             return
@@ -322,6 +331,24 @@ class Run:
         if "fails" in after:
             assert list(outcome.fails) == after["fails"]
 
+    def preview(self, call, fault):
+        """Preview with a checker that fails in a named way, or as it is."""
+        if fault is None:
+            return self.gate.preview(call)
+        kind, started = type(self.gate._checker), []
+        real, change = kind.judge, double.changed(FAULTS[fault])
+
+        def judge(checker, log, proposed, max_work):
+            started.append(1)
+            return change(real(checker, log, proposed, max_work), proposed)
+        settings = copy.copy(self.gate._settings)
+        if fault == "checker_is_late":
+            object.__setattr__(settings, "check_deadline", 0.01)
+        with mock.patch.object(kind, "judge", judge), mock.patch.object(self.gate, "_settings", settings):
+            answer = self.gate.preview(call)
+        assert bool(started) == (fault != "must-not-start")
+        return answer
+
     def compare(self, answer, step):
         expected = step["expect"]
         assert answer.reason == expected["reason"], answer
@@ -341,7 +368,7 @@ class Run:
         if step.get("during_from") == "another process":
             context = multiprocessing.get_context("spawn")
             answers = context.Queue()
-            child = context.Process(target=host_child, args=(self.scenario["id"], str(self.desk.folder), rows, answers))
+            child = context.Process(target=host_child, args=(self.desk.backend, self.scenario["id"], str(self.desk.folder), rows, answers))
             child.start()
             found = answers.get(timeout=60)
             child.join(60)
@@ -377,17 +404,13 @@ class Run:
             for key, value in step.get("report", {}).items():
                 assert [row["rule"] if isinstance(row, dict) else row for row in report[key]] == value
             return
-        policy, facts = copy.copy(self.desk.policy), copy.copy(self.desk.facts)
-        if step.get("model") == "changed":
-            policy.version = "2"
-        if step.get("population") == "changed":
-            facts.version = "2"
-        if step.get("population") == "status-not-covered":
-            facts.refuse_start = "trace:helper-inputs-uncovered"
         self.damage(step.get("journal"))
         try:
-            opened = self.desk.open(policy=policy, facts=facts, settings=self.desk.read_settings(step.get("settings", {}))
-                                    if "settings" in step else None)
+            opened = self.desk.open(
+                version="2" if step.get("model") == "changed" else "1",
+                facts_version="2" if step.get("population") == "changed" else "1",
+                covered=False if step.get("population") == "status-not-covered" else None,
+                settings=self.desk.read_settings(step["settings"]) if "settings" in step else None)
         except gate.GateError as error:
             assert not accepted, error
             assert step.get("reason", error.cause) == error.cause
@@ -410,7 +433,7 @@ class Run:
             context = multiprocessing.get_context("spawn")
             ready, answers = context.Barrier(len(calls)), context.Queue()
             children = [context.Process(target=race_child, args=(
-                self.scenario["id"], str(self.desk.folder), row, step["tool"], ready, answers)) for row in calls]
+                self.desk.backend, self.scenario["id"], str(self.desk.folder), row, step["tool"], ready, answers)) for row in calls]
             for child in children:
                 child.start()
             found = [answers.get(timeout=60) for _ in children]

@@ -804,20 +804,36 @@ Ask GND before each tool call, and run the tool only on a clear yes.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `GateError` | class(Exception) | 35 | The host asked for something the gate refuses. ``cause`` is one word or a rule ID. |
-| `CheckerUnavailable` | class(GateError) | 43 | This revision of GND has no evaluator for trace rules. |
-| `ToolRefused` | class(Exception) | 47 | Raise this in a tool to say: nothing happened, and nothing will happen later. |
-| `GateSettings` | class | 95 | What the host program states about its tools, and the limits of a check. |
-| `Permit` | class | 139 | Permission for one call, once. Only ``Gate.preview`` makes one that works. |
-| `Decision` | class(_NoTruthValue) | 158 | The answer to one proposed call. It names rules, calls and fields, never values. |
-| `Outcome` | class(_NoTruthValue) | 174 | What ``dispatch`` did. ``started`` says whether the tool ran. |
-| `Gate` | class | 535 | One session. Open it with ``Gate.open``; several objects and processes may share a folder. |
-| `Gate.open(cls, folder, policy, population, *, session, settings) -> Gate` | method | 546 | Start a session, or continue one with the same model, facts and settings. |
-| `Gate.preview(self, call) -> Decision` | method | 606 | Judge one call ``{call_id, op, bindings}``. Changes nothing in the history. |
-| `Gate.dispatch(self, permit, call, tool) -> Outcome` | method | 681 | Use the permit: write the call down, run ``tool(bindings)`` once, record the outcome. |
-| `Gate.recover(self, call_id, *, source) -> None` | method | 767 | Record ``unknown`` for a call that a crash left open. This does not settle it. |
-| `Gate.reconcile(self, call_id, outcome, result, *, source) -> None` | method | 775 | Settle an unknown outcome, once. ``source`` says how the host knows. |
-| `Gate.finish(self, status) -> dict[str, Any]` | method | 799 | End the session and report what was broken or left open. |
-| `Gate.log(self) -> dict[str, Any]` | method | 837 | The history as a call log for ``gnd check``. |
+| `ToolRefused` | class(Exception) | 43 | Raise this in a tool to say: nothing happened, and nothing will happen later. |
+| `GateSettings` | class | 51 | What the host program states about its tools, and the limits of a check. |
+| `Permit` | class | 95 | Permission for one call, once. Only ``Gate.preview`` makes one that works. |
+| `Decision` | class(_NoTruthValue) | 114 | The answer to one proposed call. It names rules, calls and fields, never values. |
+| `Outcome` | class(_NoTruthValue) | 130 | What ``dispatch`` did. ``started`` says whether the tool ran. |
+| `Gate` | class | 494 | One session. Open it with ``Gate.open``; several objects and processes may share a folder. |
+| `Gate.open(cls, folder, policy, population, *, session, settings) -> Gate` | method | 505 | Start a session, or continue one with the same model, facts and settings. |
+| `Gate.preview(self, call) -> Decision` | method | 566 | Judge one call ``{call_id, op, bindings}``. Changes nothing in the history. |
+| `Gate.dispatch(self, permit, call, tool) -> Outcome` | method | 643 | Use the permit: write the call down, run ``tool(bindings)`` once, record the outcome. |
+| `Gate.recover(self, call_id, *, source) -> None` | method | 729 | Record ``unknown`` for a call that a crash left open. This does not settle it. |
+| `Gate.reconcile(self, call_id, outcome, result, *, source) -> None` | method | 737 | Settle an unknown outcome, once. ``source`` says how the host knows. |
+| `Gate.finish(self, status) -> dict[str, Any]` | method | 761 | End the session and report what was broken or left open. |
+| `Gate.log(self) -> dict[str, Any]` | method | 799 | The history as a call log for ``gnd check``. |
+
+## gnd.gate_checker — `src/gnd/gate_checker.py`
+Components: unassigned
+The one connection between the runtime gate and the checker of trace rules.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `WorkLimit` | class(Exception) | 20 | The trace rules need more work than the gate allows. Nothing was decided. |
+| `Rule` | class | 25 | (no docstring) |
+| `Operation` | class | 31 | (no docstring) |
+| `Checker` | class | 36 | One policy with its starting facts, as the gate needs them. |
+| `Checker.header(self) -> dict[str, str]` | method | 44 | The fields of a call log that name the policy. |
+| `Checker.facts_digest(self) -> str` | method | 51 | Names the starting facts in the journal. A call log cannot carry it: its |
+| `Checker.roster(self) -> tuple[dict[str, Rule], dict[str, Operation]]` | method | 56 | Every trace rule and every operation of the model, by ID. |
+| `Checker.fact_count(self) -> int` | method | 62 | (no docstring) |
+| `Checker.log_digest(self, events) -> str` | method | 65 | (no docstring) |
+| `Checker.judge(self, log, proposed, max_work) -> dict[str, Any]` | method | 68 | Report 18 for this log and the proposed call. |
 
 ## gnd.graph_snapshot — `src/gnd/graph_snapshot.py`
 Components: api.graph_paths

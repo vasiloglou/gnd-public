@@ -296,6 +296,7 @@ class _Journal:
 _UNDECIDED_REASONS = frozenset({
     "trace:missing-result", "trace:unsettled-call", "trace:overlapping-calls", "trace:state-unknown",
     "trace:partial-history", "trace:work-limit"})
+_UNCOVERED = ("trace:precondition-inputs-uncovered", "trace:helper-inputs-uncovered")
 _STEP_KINDS = frozenset({
     "precondition", "create-freshness", "retract-target", "assert-redundant", "dynamic-rule",
     "compiled-subset", "frame-delta", "intermediate-unloadable"})
@@ -313,7 +314,9 @@ class _Refused(Exception):
 
     def __init__(self, issues: list[dict[str, Any]]) -> None:
         self.issues = issues
-        self.cause, self.detail = str(issues[0]["rule_id"]), str(issues[0]["message"])
+        # One refusal can list several causes. Uncovered starting facts say what the host can repair.
+        named = next((issue for issue in issues if issue["rule_id"] in _UNCOVERED), issues[0])
+        self.cause, self.detail = str(named["rule_id"]), str(named["message"])
         super().__init__(self.cause)
 
 

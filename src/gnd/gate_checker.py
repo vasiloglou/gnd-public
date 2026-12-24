@@ -44,7 +44,7 @@ class Checker:
     def header(self) -> dict[str, str]:
         """The fields of a call log that name the policy."""
         model = self._policy._model
-        return {"model": model.name, "model_digest": transition_model_identity(model),
+        return {"model": self._policy.model_id or "model", "model_digest": transition_model_identity(model),
                 "operations_digest": operations_digest(model.operations),
                 "trace_rules_digest": trace_rules_digest(self._policy.trace_rules)}
 

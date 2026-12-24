@@ -1,6 +1,6 @@
 # Offline trace audit and completion obligations
 
-Draft r2 · December 23, 2026 · [Milestone 21](https://github.com/vasiloglou/gnd-public/milestone/21) · [Issue #476](https://github.com/vasiloglou/gnd-public/issues/476) · [Interface contract](trace-interface.md) · [Permissions](auto-intake.md). Draft r1 (December 13) is in history at e7549599. The owner delegated `auto=true` and selected the light panel.
+Draft r3 · December 23, 2026 · [Milestone 21](https://github.com/vasiloglou/gnd-public/milestone/21) · [Issue #476](https://github.com/vasiloglou/gnd-public/issues/476) · [Interface contract](trace-interface.md) · [Permissions](auto-intake.md). Draft r1 (December 13) is in history at e7549599. r2 (a05c08e1) had one record per call; its panel run was stopped before any result, because milestone 22's [needs](trace-interface.md#answers-to-milestone-22) changed the format. The owner delegated `auto=true` and selected the light panel.
 
 GND can check a session of tool calls today, but it cannot record what each call returned, and it has no rule that spans several calls. This milestone adds both: a call log format, three kinds of trace rule, and an offline check in `gnd check` and Python. Every other GND tool refuses a model with these features and says why.
 
@@ -18,9 +18,9 @@ The [interface contract](trace-interface.md) is the one home of formats, verdict
 
 | Measured gap | Answer here |
 |---|---|
-| One call's result cannot be marked unknown without making every such call undecided | Each call carries its own status and result. An unknown one clouds only what it could have changed. |
+| One call's result cannot be marked unknown without making every such call undecided | Each call has its own outcome and result. An unsettled one clouds only what it could have changed. |
 | A session that follows the policy exits 4 when a rule uses a computed helper | A trace rule needs no helper relation, so a compliant session exits 0. Snapshot rules with helpers keep today's exit code. |
-| A helper treats the facts it reads as complete | A trace rule that reads a fact type outside `covers` is `unchecked`. Helpers in snapshot rules are unchanged. |
+| A helper treats the facts it reads as complete | A trace rule that reads a fact type outside `covers` is `unchecked`. A call log whose population does not cover a helper's inputs is refused. Plain snapshot checks are unchanged. |
 
 **Milestone 20** ([contract](../../trace-tool-integration/notes/tool-compatibility.md)) fixed first-release support: `gnd check`, `gnd validate` and the Python API. It also found 11 rows that would drop trace rules silently once the schema accepts them.
 
@@ -37,6 +37,8 @@ The [interface contract](trace-interface.md) is the one home of formats, verdict
 | A separate `trace_rules_digest` | Same treatment as operations: a changed rule is named as the cause | Folding rules into `model_digest` |
 | Three rule types | Each is needed by a labelled case in the shared vectors or by #476's completion criterion. State facts carry the rest. | A temporal logic |
 | `invalidated_by` and `released_by` are required | See section 10 | Guessing from effects |
+| Separate `call`, `outcome` and `end` events | Every prefix is a legal log, a crash leaves the call on record, and an unknown outcome can be settled later | One record per call: it has no way to show a running call |
+| A call is judged on what was known when it was sent | The gate's answer and the audit's answer are the same, and evidence that arrived later does not excuse a call | Revising findings when an unknown call is settled |
 | One evaluator, `TraceSession`, used by batch and by call | The offline and call-by-call answers cannot differ | Two evaluators |
 
 Trace rules are not snapshot constraints, so they do not join `gnd.constraint_families.FAMILIES`. They get their own closed table of three rule types with the same shape: one entry per type, no per-type copies of the witness, unknown-value and bounding logic.
@@ -69,8 +71,8 @@ New modules enter `tools/gnd_layers.json` and `dev/components/`. A changed funct
 
 | Phase | Deliverable | Exit evidence |
 |---|---|---|
-| 1 · Call log and refusals | Version 7 with operation `results`; `load_trace_model`; the refusal in every other reader; schema 2 logs, report 18, session state, numbering | **C1** · Legacy walks replay byte for byte. Each refusal in section 2 of the contract has a case. Missing, `false`, `null` and `[]` give different records. Two equal calls stay two. **C2** · Every consumer on milestone 20's list refuses a version 7 model with exit 3 or its listed form, and names the cause. |
-| 2 · Rules over several calls | The three rule types, `TraceSession`, verbalized rules in `gnd validate --trace` | **C3** · The nine shared vectors and the labelled cases match in the CLI, in `api.transition` and in `TraceSession`. They cover wrong object, stale evidence, repeated writes, interruption and repeated finish. **C4** · On generated small histories the evaluator equals a simple exhaustive one, and a long history with repeated keys stays inside its time bound. |
+| 1 · Call log and refusals | Version 7 with operation `results`; `load_trace_model`; the refusal in every other reader; schema 2 logs, `proposed`, digests, report 18, state checks over a log, numbering | **C1** · Legacy walks replay byte for byte. Each refusal in section 2 of the contract has a case. Missing, `false`, `null` and `[]` give different records. Two equal calls stay two. Every prefix of a log is accepted. **C2** · Every consumer on milestone 20's list refuses a version 7 model with exit 3 or its listed form, and names the cause. |
+| 2 · Rules over several calls | The three rule types, `TraceSession`, `check_trace`, verbalized rules in `gnd validate --trace` | **C3** · The nine shared vectors and the labelled cases match in the CLI, in `api.transition` and in `TraceSession`. They cover wrong object, stale evidence, repeated writes, interruption and repeated finish. **C4** · On generated small histories, with overlaps and unsettled calls, the evaluator equals a simple exhaustive one. A proposed call gets the same findings as in every longer log. And a long history with repeated keys stays inside its time bound. |
 | 3 · Documentation and coverage input | Guide, reference pages, upgrade notes; gap G2 | **C5** · Every documented command ran and printed what the page shows. **C6** · `gnd coverage --transition` accepts the walk reports `gnd check` writes and keeps their rule IDs. |
 
 dvt-obligation {"id":"C1","producer":"phase-1","consumer":"phase-2"}
@@ -139,4 +141,6 @@ All were made under the delegation on December 23, 2026, choosing the cautious a
 | What does an aborted or out-of-budget session mean for open obligations? | Undecided, exit 4. Neither compliant nor a violation. |
 | What does an open session with pending obligations return? | Exit 0 with `pending` listed, because nothing is wrong so far. |
 | Is an attempted call judged when it failed? | Yes for `requires-earlier`: the rule is about making the call. |
+| Can a later event change a finding about an earlier call? | No, except for `requires-later`, which is pending until decided. |
+| Two calls overlap. Which came first? | Unknown, wherever the order matters. |
 | May other tools read a version 7 model that declares results but no rules? | No. One simple rule: version 7 is read only by check, validate and Python. |

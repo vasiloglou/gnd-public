@@ -21,3 +21,4 @@ Not authorized: merge, push, pull requests, GitHub posts, certification, release
 - December 23, 2026 · Component admission, `ontology_admission.py start --kind milestone --target trace-audit`, exited 2 with `ambiguous_scope`. It was not passed. Work continues under the owner's exception.
 - December 23, 2026 · `install.py --phase-readiness` exited 0 and reported the plugin's own hook check as missing from the installed hook file. The repository's earlier hook is the one in use.
 - December 23, 2026 · `usage_capture.py check` for phase 1 exited 1: capture is not armed for this worktree and phase. No implementation starts before it exits 0.
+- December 23, 2026 · A light panel run over plan r2 was started and stopped by the agent within minutes, before any reviewer result was read. Milestone 22's interface request arrived and changed the format. The one plan round runs over r3.

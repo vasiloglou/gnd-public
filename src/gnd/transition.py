@@ -46,6 +46,7 @@ from pydantic import BaseModel, Field, model_serializer, model_validator
 
 from gnd import artifacts, patterns, transition_kernel
 from gnd import input_policy as _rf7_input
+from gnd.atoms import atom_bind
 from gnd.branches import UnregisteredBranchError, branch, record_branch
 
 # D1: THE single import of the checker's private helpers, in this module and
@@ -61,6 +62,9 @@ from gnd.errors import (
     TransitionLoadError,
     ValidationIssue,
 )
+from gnd.exact_numbers import KINDS as _EXACT_KINDS
+from gnd.exact_numbers import ExactScalar as _ExactScalar
+from gnd.exact_numbers import normalized as _normalized
 from gnd.extensions import Wildcard as _Wildcard
 from gnd.extensions import calculation_scope, derivation_claims_against, structured_extension_view
 from gnd.extensions import partial_compatible as _partial_compatible
@@ -68,10 +72,13 @@ from gnd.model import derivation_classifications, dynamic_subject_is_functional
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles
 from gnd.population import Population, load_population_bytes
+from gnd.semantic_ir import Scalar as _Scalar
+from gnd.semantic_spec import comparison_pair_state
 from gnd.universe import descendant_closure as _descendant_closure
 from gnd.universe import resolve_primitive
 from gnd.values import ISO_TYPES as _ISO_TYPES  # noqa: F401 -- compatibility export
 from gnd.values import canonical as _canonical
+from gnd.values import canonical_scalar as _canonical_scalar
 from gnd.values import identity_key as _identity_key
 from gnd.values import model_digest as _model_digest
 from gnd.values import model_identity_matches
@@ -837,6 +844,75 @@ def _compare_values(op: str, new: Any, old: Any) -> bool:
     return result
 
 
+#: Texts that stand for a number or an instant: their order and identity are not those of the characters.
+_READ_AS_VALUES = _EXACT_KINDS | {"DateTime"}
+
+
+def _change_holds(op: str, new: Any, old: Any, primitive: str | None) -> bool:
+    """Compare two values of PRIMITIVE as the constraint checker compares them.
+
+    Two date-times of which only one names its offset have no order, so no
+    ordered comparison of them holds.
+    """
+    if primitive in _READ_AS_VALUES and op in _COMPARISONS:
+        pair = [_canonical_scalar(value, primitive) for value in (new, old)]
+        if all(isinstance(value, _Scalar) for value in pair):
+            return comparison_pair_state(*pair, op) == 1  # type: ignore[arg-type]
+    return _compare_values(op, new, old)
+
+
+def _as_loaded(value: Any) -> Any:
+    """A computed decimal or rational as the text that a loaded fact holds. Both have to match."""
+    return str(value) if isinstance(value, _ExactScalar) else value
+
+
+def _may_be(ground: Any, possible: Any) -> bool:
+    """Whether a value of an operation can be this value of a possible computed row."""
+    if isinstance(possible, _Wildcard) and possible.primitive in _EXACT_KINDS:
+        return isinstance(ground, str)
+    return _partial_compatible(ground, _as_loaded(possible))
+
+
+def _subject_primitive(subject: Mapping[str, Any], model: Model) -> str | None:
+    """The primitive of the values that a dynamic rule compares."""
+    index = ModelIndex.for_model(model)
+    player = index.role_object_type(str(subject.get("fact_type")), str(subject.get("value_role")))
+    return None if player is None else index.primitive(player, variant="strict")
+
+
+def _one_spelling(
+    model: Model, operation: dict[str, Any], step: dict[str, Any]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """OPERATION and STEP with every decimal and rational written as a loaded population writes it."""
+    if not any(row.get("primitive") in _EXACT_KINDS for row in model.object_types):
+        return operation, step
+    index = ModelIndex.for_model(model)
+    players = index.role_object_types()
+
+    def spelled(value: Any, object_type: Any) -> Any:
+        return _normalized(index.primitive(str(object_type), variant="strict"), value)
+
+    def atom(row: dict[str, Any]) -> dict[str, Any]:
+        roles = players.get(str(row.get("fact_type")), {})
+        return {**row, "bind": {role: spelled(term, roles.get(role)) for role, term in atom_bind(row).items()}}
+
+    kinds = {str(row.get("name")): row.get("object_type") for row in operation.get("parameters") or []}
+    return {
+        **operation,
+        "preconditions": [
+            {**row, "require": [atom(item) for item in row.get("require") or []]}
+            for row in operation.get("preconditions") or []
+        ],
+        "effects": [
+            {verb: atom(item) if verb in ("assert", "retract") else item for verb, item in effect.items()}
+            for effect in operation.get("effects") or []
+        ],
+        "dynamic_rules": [
+            {**rule, "subject": atom(rule["subject"])} for rule in operation.get("dynamic_rules") or []
+        ],
+    }, {**step, "bindings": {name: spelled(value, kinds.get(name)) for name, value in step["bindings"].items()}}
+
+
 _MISSING = object()
 
 
@@ -1201,7 +1277,9 @@ def _evaluate_step(
                 + ":vacuous",
             )
             continue
-        comparison_holds = _compare_values(str(rule.get("op")), new, old)
+        comparison_holds = _change_holds(
+            str(rule.get("op")), new, old, _subject_primitive(subject, model)
+        )
         dynamic_decision = transition_kernel.dynamic_verdict(
             True, True, True, True, comparison_holds, modality == "alethic"
         )
@@ -1515,7 +1593,10 @@ def _effective_extension_state(
         effective[fact_type_id] = (
             []
             if fact_type_id in unavailable
-            else [dict(row) for row in extensions.get(fact_type_id, ())]
+            else [
+                {role: _as_loaded(value) for role, value in row.items()}
+                for row in extensions.get(fact_type_id, ())
+            ]
         )
     return effective
 
@@ -1607,7 +1688,7 @@ def _unknown_precondition_verdicts(
                 continue
             roles = [str(row.get("role_name")) for row in fact_types[head].get("roles") or []]
             if any(
-                all(role not in ground or _partial_compatible(ground[role], row[roles.index(role)])
+                all(role not in ground or _may_be(ground[role], row[roles.index(role)])
                     for role in roles)
                 for row in possible.get(head, ())
             ):
@@ -1747,7 +1828,7 @@ def _evaluate_derived_dynamic_rules(
         ).get("roles") or []]
         uncertain = any(
             any(isinstance(value, _Wildcard) for value in row)
-            and all(role not in ground or _partial_compatible(ground[role], row[names.index(role)])
+            and all(role not in ground or _may_be(ground[role], row[names.index(role)])
                     for role in names)
             for patterns_for_state in (old_possible, new_possible)
             for row in patterns_for_state.get(subject_type, ())
@@ -1813,7 +1894,9 @@ def _evaluate_derived_dynamic_rules(
                 )
             )
             continue
-        comparison_holds = _compare_values(str(rule.get("op")), new, old)
+        comparison_holds = _change_holds(
+            str(rule.get("op")), new, old, _subject_primitive(subject, model)
+        )
         decision = transition_kernel.dynamic_verdict(
             True,
             True,
@@ -1989,7 +2072,7 @@ def _evaluate_to_state(
         row.stability == "dynamic" for row in derivation_classifications(model.model_dump())
     )
     for index, step in enumerate(steps, start=1):
-        operation = declared[str(step["op"])]
+        operation, step = _one_spelling(model, declared[str(step["op"])], step)
         if index in without_effects:
             operation = {**operation, "effects": [], "dynamic_rules": []}
         effective_state = _effective_extension_state(model, state, extensions, unavailable)

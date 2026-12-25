@@ -7,6 +7,7 @@ in the report: see ``_strict``.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import Any
 
@@ -19,7 +20,12 @@ from gnd.model_queries import named_fact_types, named_object_types
 from gnd.population import Population
 from gnd.trace import log_digest
 from gnd.trace_log import asserted_inputs
-from gnd.transition import _touched_by, operations_digest, transition_model_identity
+from gnd.transition import (
+    MAX_STEPS_BYTES,
+    _touched_by,
+    operations_digest,
+    transition_model_identity,
+)
 from gnd.universe import _constraint_role_refs, _universe_types
 from gnd.values import _content_digest
 
@@ -28,6 +34,18 @@ from gnd.values import _content_digest
 _READS_WHAT_IT_NAMES = frozenset({
     "uniqueness", "frequency", "exclusion", "subset", "equality", "ring", "value-comparison", "guarded", "textual",
     "value", "cardinality", "subtype-partition"})
+
+
+def log_fits(header: dict[str, Any], events: list[dict[str, Any]]) -> bool:
+    """Whether the written log can be read again, also after every call is settled and the session has ended.
+
+    ``json.dumps`` escapes most, so no other way of writing the log is longer.
+    An outcome without a result is short. Its room is kept from the start, twice:
+    a call can be unknown first and settled later.
+    """
+    kept = [event for event in events if event["event"] == "call" or event.get("result")]
+    settling = sum(2 * len(json.dumps(event["call_id"])) + 200 for event in kept if event["event"] == "call")
+    return len(json.dumps({**header, "events": kept})) + settling + 100 <= MAX_STEPS_BYTES
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +67,8 @@ class Checker:
         if not isinstance(policy, TraceModel) or not isinstance(population, Population):
             raise TypeError("the gate takes the results of load_trace_model and load_trace_population")
         self._policy, self._population = policy, population
+        self._computed = set(structured_derivation_ids(policy._model))
+        self._written = {row["id"]: _touched_by(row) for row in policy._model.operations or []}
         self._needs_a_player, self._unproved = self._players_needed(), self._unproved_changes()
 
     def _instance_places(self, kinds: set[Any]) -> set[str]:
@@ -84,7 +104,7 @@ class Checker:
         fact_types = [{**row, "constraints": [rule for rule, owner in firm if owner == row["id"]]}
                       for row in index.iter_fact_types()]
         for operation in model.operations or []:
-            changed = _touched_by(operation) | set(structured_derivation_ids(model))
+            changed = self._written[operation["id"]] | self._computed
             found[operation["id"]] = [rule for rule in operation.get("dynamic_rules") or []
                                       if rule["subject"]["fact_type"] in changed
                                       and dynamic_subject_is_functional(rule["subject"], fact_types) is False]
@@ -167,6 +187,8 @@ class Checker:
         walk = (report["report"] or {}).get("transition")
         if not walk:
             return report
+        if not self._computed:  # the report leaves out a list that must be empty
+            walk["pre_snapshot"].setdefault("derivations", [])
         for state in (walk["pre_snapshot"], *(step["intermediate"] for step in walk["steps"])):
             for row in state["verdicts"]:
                 if row["verdict"] == "vacuous" and row["constraint_ref"] in self._needs_a_player:
@@ -174,7 +196,9 @@ class Checker:
                     if places is None or any(state["coverage"][place]["facts"] for place in places):
                         row["verdict"] = "fail" if row["modality"] == "alethic" else "warning"
         for step in walk["steps"]:
-            unproved = {rule["id"]: rule["modality"] for rule in self._unproved[step["operation"]]}
+            same = self._computed - self._written[step["operation"]] - {row["fact_type"] for row in step.get("derived_changes") or []}
+            unproved = {rule["id"]: rule["modality"] for rule in self._unproved[step["operation"]]
+                        if rule["subject"]["fact_type"] not in same}
             step["verdicts"] = [row for row in step["verdicts"]
                                 if row["kind"] != "dynamic-rule" or row["obligation"] not in unproved]
             step["verdicts"] += [{"kind": "dynamic-rule", "obligation": name, "modality": modality,

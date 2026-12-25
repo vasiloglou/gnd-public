@@ -2,7 +2,14 @@
 
 December 24, 2026. Codex CLI 0.179.0, effort `high`, read and ran `gnd.gate` and its evaluator at e5c49b59 in a separate copy without network. It changed no existing file. Verdict: changes requested. Its own run of the four test files: 1,061 passed, 5 skipped.
 
-Every row was reproduced again from the reviewer's scripts. The classes are ours. **Nothing is fixed yet.**
+Every row was reproduced again from the reviewer's scripts. The classes are ours.
+
+**All ten are fixed** in the change that carries this file, on the owner's word of December 25, 2026 ("Yes, fix all ten"). Each code fix has a test that fails at e5c49b59: `tests/test_transition_values.py` and the last part of `tests/test_runtime_monitor.py`. F5 and F10 are corrections of the guide. For F5 the gate itself still cannot notice the change.
+
+Found while fixing, same cause as F2 and F3, fixed with them:
+
+- Date-times were compared as text as well, so 13:00+02:00 counted as later than 12:00Z.
+- A precondition on a computed decimal or rational never held.
 
 | Id | Finding | Class | What happens |
 |---|---|---|---|

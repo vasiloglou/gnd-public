@@ -11,6 +11,7 @@ from fractions import Fraction
 from typing import Any
 
 from gnd import exact_numbers
+from gnd.model_queries import ROLE_MAPS
 from gnd.semantic_ir import MembershipSet
 
 EXACT_FUNCTION_ARITY = {
@@ -76,8 +77,6 @@ def valid_date(value: object) -> bool:
 #: carried unchanged); a fact type's `sample_population`, whose rows are data keyed by role
 #: name, as a population's facts are (issue 286).
 _NOT_SYNTAX = frozenset({"provenance", "source", "rejected_proposals", "description", "sample_population"})
-#: Keys whose value is a map keyed by role name: an atom's `bind` and a derivation's `head`.
-_ROLE_MAPS = frozenset({"bind", "head"})
 
 
 def temporal_nodes(value: object):
@@ -100,7 +99,7 @@ def temporal_nodes(value: object):
                 continue
             yield path, node
             stack.extend(
-                (f"{path}.{key}", child, key in _ROLE_MAPS)
+                (f"{path}.{key}", child, key in ROLE_MAPS)
                 for key, child in node.items()
                 if key not in _NOT_SYNTAX
             )

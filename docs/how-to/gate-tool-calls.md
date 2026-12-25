@@ -224,7 +224,7 @@ checker's own message.
 | Setting | Meaning | If you forget it |
 |---|---|---|
 | `read_only` | Tools that change nothing | The tool counts as a change and is blocked more often. It never runs more freely |
-| `audit_after` | For a rule about a lookup's own answer: the lookups that may run before the rule is judged. If the answer lacks the field, the rule stays open, later calls go on, and `finish` lists it under `unchecked` | The lookup stays `undecided` |
+| `audit_after` | For a rule about a lookup's own answer: the lookups that may run before the rule is judged. If the answer lacks the field, the rule usually stays open: later calls go on, and `finish` lists it under `unchecked`. If no value of the field could satisfy the rule, the rule is broken, and later changes are blocked | The lookup stays `undecided` |
 | `max_calls`, `max_facts` | 100 calls and 1,000 starting facts | The defaults apply |
 | `check_deadline` | 30 seconds. An answer that comes later counts as `undecided` | The default applies |
 
@@ -233,7 +233,8 @@ starting facts. If a rule about facts reads one that is not listed, `Gate.open`
 refuses. A rule about all instances of an object type, and an operation that
 creates one, read every fact type where such an instance can appear. A computed
 fact type needs its inputs listed too. If only a precondition reads it, the
-answer is `undecided`.
+answer is `undecided`. If the starting facts state a computed fact that does not
+follow from the others, every change is blocked as `earlier-violation`.
 
 Do not list instances under `instances`: `Gate.open` refuses, because the
 checker forgets them after the first call. State a fact about each one.
@@ -241,7 +242,8 @@ checker forgets them after the first call. State a fact about each one.
 ### Write the tool function
 
 - Raise `gnd.gate.ToolRefused` only if nothing happened **and nothing can
-  happen later**. The gate then treats the call as if it had never been made.
+  happen later**. The gate then treats the call as if it had changed nothing. Its call
+  ID is used up: try again under a new one.
 - Any other exception counts as "unknown". For a change, that blocks later
   changes until you call `reconcile`.
 - Return the fields that the model declares. A missing field is recorded as
@@ -267,12 +269,16 @@ The agent has no way to call these two. Keep it that way.
 The session folder holds every argument and answer, so it holds your customers'
 data. Only its owner can read it. The gate never deletes it; that is up to you.
 
-The gate notices a changed or missing file. It cannot notice that the *last*
-files were deleted while it was not running, so keep the folder where the agent
-cannot reach it.
+An open gate notices a changed or missing file. A gate that opens the folder
+again cannot notice that the *last* file was changed, or that the last files
+were deleted. Someone who can write to the folder can also rewrite all of it.
+Keep it where the agent cannot reach it.
 
-All arguments and answers of a session may take 10 MiB together; an answer that
-goes beyond that is recorded as unknown. Use a local disk on macOS or Linux.
+All arguments and answers of a session may take 10 MiB together, counted as
+`json.dump` writes them: a letter such as é takes 6 bytes. A call that would go
+beyond that is `undecided`, with the cause `max_log`. An answer that goes beyond
+it is recorded as unknown; settle it with `reconcile` and leave out the large
+result. Use a local disk on macOS or Linux.
 Network disks were not tested, and the gate does not open on Windows.
 
 ## What it cannot do

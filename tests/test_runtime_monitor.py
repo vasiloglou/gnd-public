@@ -442,3 +442,135 @@ def test_a_value_rule_about_one_role_reads_only_that_role(tmp_path):
         "id": "marks", "type": "value", "modality": "alethic", "object_type": "word", "allowed": ["open"],
         "role_ref": {"fact_type": "case_is_marked", "role": "mark"}, **gate_model.said("Marks.", 5)})
     gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path / "files", model, population), session="S1")
+
+
+# --- the findings of the Codex review of December 24, 2026 ------------------------- #
+
+
+def opened_with(folder, model, population, **settings):
+    loaded = gate_model.load(folder / "files", model, population)
+    return gate.Gate.open(folder / "S1", *loaded, session="S1", settings=gate.GateSettings(**settings))
+
+
+def proposal(call_id, op="send_notice", **bindings):
+    return {"call_id": call_id, "op": op, "bindings": bindings or {"reservation": "R01"}}
+
+
+def ran(opened, call, answer=None):
+    return opened.dispatch(opened.preview(call).permit, call, lambda _: answer)
+
+
+def test_a_false_claim_in_the_starting_facts_blocks_every_change(tmp_path):
+    model, population = gate_model.documents(("not_cancelled_twice",))
+    population["facts"]["cancelled_as"] = [{"reservation": "R01", "status": "cancelled"}]
+    opened = opened_with(tmp_path, model, population)
+    answer = opened.preview(proposal("c1", "set_bags", reservation="R01", bags=3))
+    assert (answer.decision, answer.reason, answer.rules) == ("block", "earlier-violation", ("cancelled_as",))
+    assert opened.finish("completed")["fails"] == [{"call_id": None, "rule": "cancelled_as"}]
+
+
+def test_a_computed_relation_that_nobody_claimed_is_no_open_question(tmp_path):
+    model, population = gate_model.documents(())
+    row = {"flight": "$f", "listing": "$w"}
+    model["fact_types"].append(gate_model.relation(
+        "copied", "{Flight} is copied as {Word}", ("flight", "flight"), ("listing", "word"), derivation="derived",
+        derivation_rule={"clauses": [{"head": row, "body": [gate_model.atom("flight_is_listed_as", **row)]}]}))
+    assert opened_with(tmp_path, model, population).finish("completed")["unchecked"] == []
+
+
+def test_settings_cannot_be_changed_after_opening(tmp_path):
+    settings = gate.GateSettings(read_only={"check_no_flown"})
+    loaded = gate_model.load(tmp_path / "files", *gate_model.documents(("status_is_cancelled",)))
+    opened = gate.Gate.open(tmp_path / "S1", *loaded, session="S1", settings=settings)
+    ran(opened, proposal("c0", "check_no_flown"), {"flight": "F01", "flown": False})
+    cancel = proposal("c1", "cancel_reservation")
+    before = opened.preview(cancel)
+    settings.audit_after["status_is_cancelled"] = frozenset({"cancel_reservation"})
+    assert before.decision == "undecided" and opened.preview(cancel) == before
+
+
+MIB = 1024 ** 2
+
+
+def replayed(folder, opened):
+    """The exit code of ``gnd check`` on the log, written as the guide writes it."""
+    (folder / "log.json").write_text(json.dumps(opened.log()), encoding="utf-8")
+    return cli.main(["check", str(folder / "files/booking.orm.json"), "--pre", str(folder / "files/start.pop.json"),
+                     "--steps", str(folder / "log.json"), "--format", "json"])
+
+
+@pytest.mark.parametrize("letter", ["a", "\u00e9"])
+def test_a_call_that_would_make_the_log_too_long_does_not_run(tmp_path, capsys, letter):
+    opened = opened_with(tmp_path, *gate_model.documents())
+    size = 6 * MIB // (len(json.dumps(letter)) - 2)
+    assert ran(opened, proposal("c1", reservation=letter * size)).recorded
+    answer = opened.preview(proposal("c2", reservation="b" * (6 * MIB)))
+    assert (answer.decision, answer.reason, answer.cause) == ("undecided", "check-failed", "max_log")
+    assert opened.finish("completed")["judged"] and replayed(tmp_path, opened) == 0
+
+
+@pytest.mark.parametrize("letter", ["\U0001f600", "\u0001", "c"])
+def test_an_unknown_call_at_the_limit_can_still_be_settled(tmp_path, capsys, letter):
+    opened, name = opened_with(tmp_path, *gate_model.documents()), letter * 200
+    empty = len(json.dumps({**opened.log(), "events": [{"event": "call", **proposal(name, reservation="")}]}))
+    longest = 10 * MIB - empty - 2 * len(json.dumps(name)) - 300
+    assert opened.preview(proposal(name, reservation="b" * (longest + 1))).cause == "max_log"
+    call = proposal(name, reservation="b" * longest)
+    outcome = opened.dispatch(opened.preview(call).permit, call, lambda _: 1 / 0)
+    assert (outcome.status, outcome.recorded) == ("unknown", True)
+    opened.reconcile(name, "succeeded", source="a person")
+    assert opened.finish("completed")["judged"] and replayed(tmp_path, opened) == 0
+
+
+def test_one_large_answer_is_kept_and_a_larger_one_is_unknown(tmp_path):
+    opened = opened_with(tmp_path, *gate_model.documents())
+    assert ran(opened, proposal("c1"), {"note": "a" * (9 * MIB)}).status == "succeeded"
+    assert ran(opened, proposal("c2"), {"note": "a" * MIB}).status == "unknown"
+    opened.reconcile("c2", "succeeded", source="a person")
+
+
+def test_a_report_about_another_step_is_not_understood(tmp_path, monkeypatch):
+    opened = opened_with(tmp_path, *gate_model.documents(("bags_never_drop",)))
+    ran(opened, proposal("c1", "set_bags", reservation="R01", bags=3))
+    lower = proposal("c2", "set_bags", reservation="R01", bags=1)
+    assert opened.preview(lower).decision == "block"
+    real = gate_checker.Checker.judge
+
+    def misdirected(self, log, proposed, max_work):
+        report = real(self, log, proposed, max_work)
+        report["trace"]["calls"][-1]["step"] = 1
+        return report
+    monkeypatch.setattr(gate_checker.Checker, "judge", misdirected)
+    assert opened.preview(lower).cause == "not-understood"
+
+
+@pytest.mark.parametrize(("bags", "decision"), [(2, "allow"), (3, "undecided")])
+def test_a_computed_value_is_in_question_only_if_it_changed(tmp_path, bags, decision):
+    model, population = gate_model.documents(("bags_never_drop",))
+    row = {"reservation": "$r", "bags": "$n"}
+    model["fact_types"].append(gate_model.relation(
+        "counted", "{Reservation} counts {BagCount}", ("reservation", "reservation"), ("bags", "bag_count"),
+        derivation="derived",
+        derivation_rule={"clauses": [{"head": row, "body": [gate_model.atom("reservation_has_bags", **row)]}]}))
+    population["population"]["covers"].append("counted")
+    population["facts"]["counted"] = population["facts"]["reservation_has_bags"]
+    operation = next(row for row in model["operations"] if row["id"] == "set_bags")
+    operation["dynamic_rules"][0]["subject"]["fact_type"] = "counted"
+    opened = opened_with(tmp_path, model, population)
+    assert opened.preview(proposal("c1", "set_bags", reservation="R01", bags=bags)).decision == decision
+
+
+@pytest.mark.parametrize("role", ["fact_type", "fact_types", "object_type", "depends_on", "provenance", "bind"])
+def test_a_role_may_have_the_name_of_a_key(tmp_path, role):
+    model, population = gate_model.documents(())
+    model["fact_types"].append(gate_model.relation(
+        "labels", "{Reservation} is called {Word}", ("reservation", "reservation"), (role, "word")))
+    population["population"]["covers"].append("labels")
+    population["facts"]["labels"] = [{"reservation": "R01", role: "vip"}]
+    operation = next(row for row in model["operations"] if row["id"] == "send_notice")
+    operation["preconditions"] = [{
+        "id": "vip_only", "require": [gate_model.atom("labels", **{"reservation": "$reservation", role: "vip"})]
+        if role != "fact_type" else [{"fact_type": "labels", "bind": {"reservation": "$reservation", role: "vip"}}],
+        "modality": "alethic", **gate_model.said("Only VIP.")}]
+    opened = opened_with(tmp_path, model, population)
+    assert [opened.preview(proposal("c1", reservation=name)).decision for name in ("R01", "R02")] == ["allow", "block"]

@@ -155,6 +155,9 @@ _NAMES = {"object_types": (("object_type", "supertype", "objectified_as"), ("obj
 #: Keys whose values describe an element or hold its data; nothing under them is a reference the validator resolves.
 _DESCRIPTIVE = frozenset({"provenance", "rationale", "description", "sample_population"})
 
+#: Keys whose value is a map keyed by role name. A role may have any name, also ``fact_type``.
+ROLE_MAPS = frozenset({"bind", "head"})
+
 
 def named_elements(value: Any, section: str):
     """Every element of SECTION that VALUE names, under the keys that name one; descriptive keys are not read."""
@@ -162,6 +165,10 @@ def named_elements(value: Any, section: str):
     if isinstance(value, dict):
         for name, item in value.items():
             if name in _DESCRIPTIVE:
+                continue
+            if name in ROLE_MAPS and isinstance(item, dict):
+                for term in item.values():
+                    yield from named_elements(term, section)
                 continue
             if name in single and isinstance(item, str):
                 yield item

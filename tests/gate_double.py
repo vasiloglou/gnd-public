@@ -172,7 +172,7 @@ class CheckerDouble:
             "schema_version": 18, "command": "check", "exit_code": exit_code, "issues": [], "issues_total": 0,
             "warnings": [], "error": None,
             "report": {"schema_version": 8, "transition": {
-                "pre_snapshot": {"verdicts": self._snapshot({}), "coverage": {}}, "pre_snapshot_verdicts": [],
+                "pre_snapshot": {"verdicts": self._snapshot({}), "coverage": {}, "derivations": []}, "pre_snapshot_verdicts": [],
                 "steps": steps, "computed_post": {}}},
             "trace": {"steps_schema": 2, "session_id": log["session_id"], "session": session, "history": "complete",
                       **{key: value for key, value in head.items() if key != "model"},

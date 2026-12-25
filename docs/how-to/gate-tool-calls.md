@@ -233,7 +233,9 @@ starting facts. If a rule about facts reads one that is not listed, `Gate.open`
 refuses. A rule about all instances of an object type, and an operation that
 creates one, read every fact type where such an instance can appear. A computed
 fact type needs its inputs listed too. If only a precondition reads it, the
-answer is `undecided`. If the starting facts state a computed fact that does not
+answer is `undecided`.
+
+If the starting facts state a computed fact that does not
 follow from the others, every change is blocked as `earlier-violation`.
 
 Do not list instances under `instances`: `Gate.open` refuses, because the

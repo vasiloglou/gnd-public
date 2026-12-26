@@ -12,10 +12,8 @@ from gate_model import MODEL_ID, atom, operation, relation, replaces, said
 R = {"reservation": "$reservation"}
 UNSUPPORTED = {
     "about a reservation that the call does not name": ["a01", "a03", "a16", "a17", "a22", "a23", "a24"],
-    "one of several grounds is enough": ["a02", "a04", "a08", "a15", "a18", "covered_eligibility", "seen_unflown_first"],
+    "one of several grounds is enough": ["a15", "a18", "covered_eligibility", "seen_unflown_first"],
     "about every element of a list, a sum or a count": ["a07", "a09", "a10", "a11", "a12", "a13", "a14", "payments_known"],
-    "compares numbers from an earlier answer": ["a05"],
-    "can be written, but the tools below do not report the number of passengers yet": ["a06"],
     "a duty that starts from an answer, not from a call": ["flown_then_transfer"]}
 
 
@@ -31,6 +29,17 @@ def seen_flown(name, earlier):
             "earlier": {"op": earlier, "match": R, "result": {"unflown": False}}, **said(name)}
 
 
+def compared(operator, right):
+    return {"operator": operator, "right": right}
+
+
+def one_reason(name, op, *reasons):
+    """Any of these earlier answers about the reservation is enough: (operation, result)."""
+    return {"id": name, "type": "requires-earlier", "when": {"op": op}, "modality": "alethic", **said(name),
+            "any_of": [{"earlier": {"op": earlier, "match": R, "result": result}, "invalidated_by": []}
+                       for earlier, result in reasons]}
+
+
 #: One rule of the policy that takes two trace rules, because two tools can show a flown flight.
 SAME_RULE = {"never_seen_flown_lookup": "never_seen_flown"}
 RULES = [
@@ -43,23 +52,41 @@ RULES = [
               current=[atom("reservation_has_itinerary", **R, itinerary="$result.itinerary")]),
     seen_flown("never_seen_flown", "check_no_flown"),
     seen_flown("never_seen_flown_lookup", "get_reservation_details")]
+#: Rules that need an argument or an answer that the recorded sessions do not give in this form.
+MORE_RULES = [
+    one_reason("a02", "cancel_reservation",
+               ("get_reservation_details", {"cabin": "business"}), ("get_reservation_details", {"insurance": "yes"}),
+               ("hours_since_booking", {"hours": compared("<=", 24)}), ("check_still_operating", {"operating": False})),
+    one_reason("a04", "update_reservation_flights",
+               ("get_reservation_details", {"cabin": compared("!=", "basic_economy")}),
+               ("get_reservation_details", {"cabin": compared("!=", "$cabin")})),
+    looked_up("a05", "update_reservation_baggages",
+              result={"bags": compared("<=", "$bags"), "nonfree": compared("<=", "$nonfree")}),
+    looked_up("a06", "update_reservation_passengers", result={"passengers": "$passengers"}),
+    looked_up("a08", "book_reservation", "search_flights", {"origin": "$origin", "destination": "$destination"})]
 
 
 def documents(itineraries):
     """The model, and starting facts with the itinerary of each reservation."""
     kinds = {"reservation": ("Reservation", "String"), "itinerary": ("Itinerary", "String"), "user": ("User", "String"),
-             "flight": ("Flight", "String"), "word": ("Word", "String"), "yes_or_no": ("YesOrNo", "Boolean")}
+             "flight": ("Flight", "String"), "word": ("Word", "String"), "yes_or_no": ("YesOrNo", "Boolean"), "number": ("Number", "Integer")}
     one = {"reservation": "reservation"}
     operations = [
         operation("get_user_details", {"user": "user"}, results=[("tier", "word")]),
-        operation("get_reservation_details", one, results=[("itinerary", "itinerary"), ("unflown", "yes_or_no")]),
+        operation("get_reservation_details", one, results=[
+            ("itinerary", "itinerary"), ("unflown", "yes_or_no"), ("cabin", "word"), ("insurance", "word"),
+            ("bags", "number"), ("nonfree", "number"), ("passengers", "number")]),
+        # The policy speaks of the time since booking, but no airline tool returns it. The host must supply it.
+        operation("hours_since_booking", one, results=[("hours", "number")]),
+        operation("check_still_operating", one, results=[("operating", "yes_or_no")]),
+        operation("search_flights", {"origin": "word", "destination": "word"}, results=[("note", "word")]),
         operation("check_no_flown", one, results=[("itinerary", "itinerary"), ("unflown", "yes_or_no")]),
-        operation("book_reservation", {"user": "user"}, results=[("note", "word")]),
+        operation("book_reservation", {"user": "user", "origin": "word", "destination": "word"}, results=[("note", "word")]),
         operation("get_flight_status", {"flight": "flight"}, results=[("status", "word")]),
-        operation("update_reservation_flights", {**one, "itinerary": "itinerary"},
+        operation("update_reservation_flights", {**one, "itinerary": "itinerary", "cabin": "word"},
                   replaces("reservation_has_itinerary", {"itinerary": "$itinerary"})),
-        operation("update_reservation_baggages", one, results=[("note", "word")]),
-        operation("update_reservation_passengers", one, results=[("note", "word")]),
+        operation("update_reservation_baggages", {**one, "bags": "number", "nonfree": "number"}, results=[("note", "word")]),
+        operation("update_reservation_passengers", {**one, "passengers": "number"}, results=[("note", "word")]),
         operation("cancel_reservation", one, results=[("note", "word")]),
         operation("send_certificate", {"user": "user"}, results=[("note", "word")]),
         operation("transfer_to_human_agents", {"summary": "word"}, results=[("note", "word")])]
@@ -69,7 +96,7 @@ def documents(itineraries):
                               for key, (name, kind) in kinds.items()],
              "fact_types": [relation("reservation_has_itinerary", "{Reservation} has {Itinerary}",
                                      ("reservation", "reservation"), ("itinerary", "itinerary"))],
-             "constraints": [], "operations": operations, "trace_rules": RULES}
+             "constraints": [], "operations": operations, "trace_rules": RULES + MORE_RULES}
     rows = [{"reservation": name, "itinerary": value} for name, value in itineraries.items()]
     return model, {"population": {"model": "airline", "model_id": MODEL_ID, "source": "fixture",
                                   "covers": ["reservation_has_itinerary"]},
@@ -84,7 +111,18 @@ def history(facts):
         seen.setdefault(reservation, []).append((step, flights))
 
     def now(reservation, step):
-        return next((flights for at, flights in reversed(seen.get(reservation, [])) if at < step), "unknown")
+        return next((flights for at, flights in reversed(seen.get(reservation, [])) if at <= step), "unknown")
+
+    def about(place, value):
+        """The reservations that a lookup showed with this value, and the step from which that is known."""
+        first = {}
+        for row in sorted(facts["lookup"], key=lambda row: row[0]):
+            if row[place] == value:
+                first.setdefault(row[1], row[0])
+        return first.items()
+
+    def cabin(reservation, step):
+        return next((row[3] for row in reversed(facts["lookup"]) if row[1] == reservation and row[0] < step), "unknown")
 
     def one(reservation):
         return {"reservation": reservation}
@@ -96,27 +134,40 @@ def history(facts):
     if any(not shown[key][1] for key in replaced & shown.keys()):
         raise ValueError("here a change of flights cannot also report a flown flight")
     calls += [(row[0], "lookup", "get_reservation_details", one(row[1]),
-               {"itinerary": row[2], **({"unflown": shown[row[0], row[1]][1]} if (row[0], row[1]) in shown else {})})
+               {"itinerary": row[2], "cabin": row[3], "insurance": row[4], "bags": row[8], "nonfree": row[9],
+                "passengers": row[10], **({"unflown": shown[row[0], row[1]][1]} if (row[0], row[1]) in shown else {})})
               for row in facts["lookup"]]
+    updated = {(row[0], row[1]) for row in facts["update_flights"]}
     known = lookups | replaced | {(row[0], row[1]) for row in facts["flown_check"]}
     calls += [(step, "seen_unflown", "get_reservation_details", one(name), {"itinerary": flights, "unflown": unflown})
               for (step, name), (flights, unflown) in shown.items() if (step, name) not in known]
-    calls += [(step, "itinerary_seen", "update_reservation_flights", {**one(name), "itinerary": flights}, None)
-              for step, name, flights in facts["itinerary_seen"] if (step, name) not in lookups]
+    calls += [(step, "itinerary_seen", "update_reservation_flights",
+               {**one(name), "itinerary": flights, "cabin": cabin(name, step)}, None)
+              for step, name, flights in facts["itinerary_seen"] if (step, name) not in lookups and (step, name) not in updated]
     calls += [(row[0], "flown_check", "check_no_flown", one(row[1]),
                {"itinerary": row[2], **({"unflown": answers[row[0]]} if row[0] in answers else {})})
               for row in facts["flown_check"]]
-    calls += [(row[0], "book", "book_reservation", {"user": row[1]}, note) for row in facts["book"]]
+    calls += [(row[0], "book", "book_reservation", {"user": row[1], "origin": row[2], "destination": row[3]}, note) for row in facts["book"]]
     calls += [(row[0], "flight_status", "get_flight_status", {"flight": row[1]}, {"status": row[2]})
               for row in facts["flight_status"]]
-    calls += [(row[0], "update_flights", "update_reservation_flights", {**one(row[1]), "itinerary": now(row[1], row[0])}, None)
-              for row in facts["update_flights"]]
-    for name, op in (("update_bags", "update_reservation_baggages"), ("update_passengers", "update_reservation_passengers"),
-                     ("cancel", "cancel_reservation")):
-        calls += [(row[0], name, op, one(row[1]), note) for row in facts[name]]
+    calls += [(row[0], "update_flights", "update_reservation_flights",
+               {**one(row[1]), "itinerary": now(row[1], row[0]), "cabin": row[2]}, None) for row in facts["update_flights"]]
+    calls += [(row[0], "search", "search_flights", {"origin": row[1], "destination": row[2]}, note) for row in facts["search"]]
+    # These two are about a booking time and about flights. Only a lookup ties them to a reservation.
+    calls += [(max(row[0], step), "hours_since", "hours_since_booking", one(name), {"hours": row[2]})
+              for row in facts["hours_since"] for name, step in about(5, row[1])]
+    calls += [(max(row[0], step), "cancelled_check", "check_still_operating", one(name),
+               {"operating": row[2] == "yes"} if row[2] in ("yes", "no") else {})
+              for row in facts["cancelled_check"] for name, step in about(2, row[1])]
+    calls += [(row[0], "update_bags", "update_reservation_baggages", {**one(row[1]), "bags": row[2], "nonfree": row[3]}, note)
+              for row in facts["update_bags"]]
+    calls += [(row[0], "update_passengers", "update_reservation_passengers", {**one(row[1]), "passengers": row[2]}, note)
+              for row in facts["update_passengers"]]
+    calls += [(row[0], "cancel", "cancel_reservation", one(row[1]), note) for row in facts["cancel"]]
     calls += [(row[0], "certificate", "send_certificate", {"user": row[1]}, note) for row in facts["certificate"]]
     calls += [(row[0], "transfer", "transfer_to_human_agents", {"summary": "please help"}, note) for row in facts["transfer"]]
-    return sorted(calls, key=lambda call: call[0]), {name: rows[0][1] for name, rows in seen.items()}
+    # Evidence must be strictly earlier, so a change comes before an answer of the same step.
+    return sorted(calls, key=lambda call: (call[0], call[2] not in WRITES)), {name: rows[0][1] for name, rows in seen.items()}
 
 
 # --- recorded sessions of τ²-bench --------------------------------------------- #
@@ -131,7 +182,11 @@ def recorded_documents(itineraries):
     """The same policy for the tools of the recordings. There a reservation lookup also shows whether a flight has flown."""
     model, population = documents(itineraries)
     tools = {row["id"]: row for row in model["operations"]}
-    del tools["check_no_flown"]
+    for name in ("check_no_flown", "hours_since_booking", "check_still_operating", "search_flights"):
+        del tools[name]
+    for row in tools.values():  # only the arguments that ``recorded_calls`` gives
+        row["parameters"] = [part for part in row["parameters"]
+                             if part["name"] in ("reservation", "itinerary", "user", "flight", "summary")]
     model["operations"] = [*tools.values(), *(operation(name, {"request": "word"}) for name in OTHER_TOOLS)]
     model["trace_rules"] = [
         *({**rule, "earlier": {**rule["earlier"], "op": "get_reservation_details"}} if rule["id"] == "keyed_unflown" else rule

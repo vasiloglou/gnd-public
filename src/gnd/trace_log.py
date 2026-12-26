@@ -217,6 +217,11 @@ class CallLog:
         """The decimals and rationals among the ``parameters`` or ``results`` of an operation."""
         return self._exact.get(f"{kind}:{op_id}", {})
 
+    def result_primitives(self, op_id: str) -> dict[str, str | None]:
+        """The primitive of every result field of an operation."""
+        return {str(row["name"]): resolve_primitive(str(row["object_type"]), self.model)
+                for row in self._operations[op_id].get("results") or []}
+
     def one_spelling(self, kind: str, op_id: str, values: Mapping[str, Any]) -> dict[str, Any]:
         """``values`` with every decimal and rational written as a loaded population writes it."""
         exact = self.exact(kind, op_id)

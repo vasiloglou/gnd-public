@@ -24,6 +24,18 @@
   ],
   [
    "src/gnd/trace_rules.py",
+   "_one_spelling",
+   "rule[key]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_result",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
    "_sent",
    "self._calls[_index(call, names)]",
    1
@@ -85,9 +97,63 @@
    1
   ],
   [
+   "src/gnd/trace_log.py",
+   "result_primitives",
+   "dict[str, str | None]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "result_primitives",
+   "self._operations[op_id]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_agrees",
+   "(part.get('result') or {}).get(name)",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_agrees",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_agrees",
+   "part['primitives'][name]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_agrees",
+   "{'!=': order != 0, '<': order < 0, '<=': order <= 0, '>': order > 0, '>=': order >= 0}[term['operator']]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
+   "values[name]",
+   1
+  ],
+  [
    "src/gnd/trace_rules.py",
    "_index",
    "bindings[name]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_judge_any",
+   "dict[str, Any]",
    1
   ],
   [
@@ -116,9 +182,45 @@
   ],
   [
    "src/gnd/trace_rules.py",
+   "_rules_out",
+   "(wanted.get('primitives') or {}).get(name)",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_rules_out",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_rules_out",
+   "self._facts.kinds[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_rules_out",
+   "self._facts.kinds[fact_type][role]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
    "_sent",
    "self._calls[_index(call, names, self._log)]",
    1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "body",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "body",
+   "value[key]",
+   2
   ],
   [
    "src/gnd/transition.py",
@@ -187,6 +289,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10718,
- "result_occurrences": 13243
+ "result_distinct_rows": 10731,
+ "result_occurrences": 13257
 }

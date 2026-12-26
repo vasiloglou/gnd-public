@@ -3090,6 +3090,28 @@
                         "type": "boolean"
                       }
                     }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "operator",
+                      "right"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "operator": {
+                        "enum": [
+                          "!=",
+                          "<",
+                          "<=",
+                          ">",
+                          ">="
+                        ]
+                      },
+                      "right": {
+                        "$ref": "#/$defs/scalar"
+                      }
+                    }
                   }
                 ]
               }
@@ -3107,6 +3129,27 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/trace_call"
+          }
+        },
+        "any_of": {
+          "description": "requires-earlier only: one of these alternatives is enough.",
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "earlier",
+              "invalidated_by"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "earlier": {
+                "$ref": "#/$defs/trace_rule/properties/earlier"
+              },
+              "invalidated_by": {
+                "$ref": "#/$defs/trace_rule/properties/invalidated_by"
+              }
+            }
           }
         },
         "current": {
@@ -3139,30 +3182,7 @@
               }
             },
             "result": {
-              "type": "object",
-              "minProperties": 1,
-              "propertyNames": {
-                "$ref": "#/$defs/identifier"
-              },
-              "additionalProperties": {
-                "oneOf": [
-                  {
-                    "$ref": "#/$defs/scalar"
-                  },
-                  {
-                    "type": "object",
-                    "required": [
-                      "empty"
-                    ],
-                    "additionalProperties": false,
-                    "properties": {
-                      "empty": {
-                        "type": "boolean"
-                      }
-                    }
-                  }
-                ]
-              }
+              "$ref": "#/$defs/trace_rule/properties/earlier/properties/result"
             }
           }
         },
@@ -3222,14 +3242,27 @@
             ]
           },
           "then": {
-            "required": [
-              "earlier",
-              "invalidated_by"
-            ],
             "properties": {
               "current": false,
               "later": false,
               "released_by": false
+            },
+            "if": {
+              "required": [
+                "any_of"
+              ]
+            },
+            "then": {
+              "properties": {
+                "earlier": false,
+                "invalidated_by": false
+              }
+            },
+            "else": {
+              "required": [
+                "earlier",
+                "invalidated_by"
+              ]
             }
           }
         },
@@ -3257,7 +3290,8 @@
               "invalidated_by": false,
               "current": false,
               "later": false,
-              "released_by": false
+              "released_by": false,
+              "any_of": false
             }
           }
         },
@@ -3280,7 +3314,8 @@
               "earlier": false,
               "invalidated_by": false,
               "later": false,
-              "released_by": false
+              "released_by": false,
+              "any_of": false
             }
           }
         },
@@ -3303,7 +3338,8 @@
             "properties": {
               "earlier": false,
               "invalidated_by": false,
-              "current": false
+              "current": false,
+              "any_of": false
             }
           }
         }

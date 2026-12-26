@@ -18,6 +18,9 @@ from gnd.errors import TraceModelUnsupportedError, ValidationIssue
 from gnd.values import canonical
 
 TRACE_VERSION = 7
+#: The primitives whose values have an order, by the values they can be compared with.
+ORDERED = {"Integer": "number", "Float": "number", "Number": "number", "Decimal": "decimal", "Rational": "rational",
+           "Date": "date", "DateTime": "date-time"}
 
 
 class TraceModel:
@@ -120,6 +123,7 @@ def rule_sentence(rule: Mapping[str, Any]) -> str:
         text = f"'{part['op']}' with " + " and ".join(
             f"{name} = {term(value, '')}" for name, value in part["match"].items())
         results = [f"{name} = {term(value, '')}" if not isinstance(value, dict)
+                   else f"{name} {value['operator']} {term(value['right'], '')}" if "operator" in value
                    else f"{'an empty' if value['empty'] else 'a non-empty'} {name}"
                    for name, value in (part.get("result") or {}).items()]
         return text + (f" {returns} " + " and ".join(results) if results else "")
@@ -134,10 +138,15 @@ def rule_sentence(rule: Mapping[str, Any]) -> str:
     chosen = " and ".join(f"{name} = {term(value, '')}" for name, value in (rule["when"].get("match") or {}).items())
     each = trigger + (f" with {chosen}" if chosen else "")
     if rule["type"] == "requires-earlier":
-        part = rule["earlier"]
-        still = f", and this must hold when {trigger} is sent: {facts(part['current'], 'it')}" if "current" in part else ""
-        return (f"Each {each} needs an earlier successful {call(part)}{still}."
-                + ends(rule["invalidated_by"], "No later call ends this evidence.", "This ends the evidence"))
+        def needs(body: Mapping[str, Any]) -> str:
+            part = body["earlier"]
+            still = f", and this must hold when {trigger} is sent: {facts(part['current'], 'it')}" if "current" in part else ""
+            return (f"an earlier successful {call(part)}{still}."
+                    + ends(body["invalidated_by"], "No later call ends this evidence.", "This ends the evidence"))
+        if "any_of" in rule:
+            return f"Each {each} needs one of these. " + " ".join(
+                f"({number}) {needs(body)}" for number, body in enumerate(rule["any_of"], start=1))
+        return f"Each {each} needs {needs(rule)}"
     if rule["type"] == "forbids-earlier":
         return f"No {each} may come after a successful {call(rule['earlier'])}. No later call lifts this."
     if rule["type"] == "requires-later":
@@ -205,12 +214,14 @@ class _Checker:
         when = rule["when"]
         trigger = self.operation(f"{path}.when", when["op"])
         self.match(f"{path}.when.match", when.get("match") or {}, trigger, None)
-        for key in ("earlier", "later"):
-            if key in rule:
-                self.call(f"{path}.{key}", rule[key], trigger)
-        for key in ("invalidated_by", "released_by"):
-            for index, call in enumerate(rule.get(key) or []):
-                self.call(f"{path}.{key}[{index}]", call, trigger)
+        for where, body in [(path, rule), *((f"{path}.any_of[{index}]", body)
+                                            for index, body in enumerate(rule.get("any_of") or []))]:
+            for key in ("earlier", "later"):
+                if key in body:
+                    self.call(f"{where}.{key}", body[key], trigger)
+            for key in ("invalidated_by", "released_by"):
+                for index, call in enumerate(body.get(key) or []):
+                    self.call(f"{where}.{key}[{index}]", call, trigger)
         if "current" in rule:
             self.state(f"{path}.current", rule["current"], trigger, trigger)
 
@@ -225,15 +236,41 @@ class _Checker:
             if name not in fields:
                 self.add(where, "trace:unknown-field", f"'{name}' is not a result field of '{call['op']}'")
                 continue
-            field, emptiness = fields[name], isinstance(term, dict)
+            field, emptiness = fields[name], isinstance(term, dict) and "empty" in term
             if emptiness != bool(field.get("many")):
                 self.add(where, "trace:value-type",
                          f"'{name}' is a list, so only {{empty: true}} or {{empty: false}} applies" if not emptiness
                          else f"'{name}' is a single value and cannot be empty")
+            elif isinstance(term, dict) and not emptiness:
+                self.comparison(where, term, field["object_type"], trigger)
             elif not emptiness:
                 self.term(where, term, field["object_type"], trigger, None)
         if "current" in call:
             self.state(f"{path}.current", call["current"], trigger, operation)
+
+    def comparison(self, path: str, term: dict[str, Any], given: str, trigger: dict[str, Any] | None) -> None:
+        """Both sides must be of one kind, and that kind must have an order unless the operator is ``!=``."""
+        from gnd.popvalidate import accepts_population_scalar
+
+        right, found, kinds = term["right"], variable(term["right"]), [given]
+        if found is not None:
+            self.term(f"{path}.right", right, given, trigger, None)
+            if found[0] == "result" or trigger is None or found[1] not in _parameters(trigger):
+                return  # reported there
+            kinds.append(_parameters(trigger)[found[1]])
+        if not self.object_types.issuperset(kinds):
+            return  # reported where the type is declared
+        primitives = [self.primitives.get(kind) for kind in kinds]
+        order = ORDERED.get(str(primitives[0]))
+        if len({ORDERED.get(str(primitive), primitive) for primitive in primitives}) > 1 or (
+                order is None and term["operator"] != "!="):
+            self.add(path, "trace:incomparable-types", f"'{term['operator']}' cannot compare "
+                     + " and ".join(f"'{kind}' ({primitive or 'no primitive'})" for kind, primitive in zip(kinds, primitives, strict=True)))
+        elif found is None and order is None:
+            self.term(f"{path}.right", right, given, trigger, None)
+        elif found is None and not any(accepts_population_scalar(primitive, right)
+                                       for primitive, kind in ORDERED.items() if kind == order):
+            self.add(f"{path}.right", "trace:value-type", f"this literal is not a {order}")
 
     def match(self, path: str, match: dict[str, Any], operation: dict[str, Any] | None,
               trigger: dict[str, Any] | None) -> None:
@@ -267,23 +304,23 @@ class _Checker:
                 if role not in self.roles.get(fact_type, {}):
                     self.add(where, "trace:unknown-fact", f"'{role}' is not a role of '{fact_type}'")
                 else:
-                    self.term(where, term, self.roles[fact_type][role], trigger, source)
+                    self.term(where, term, self.roles[fact_type][role], trigger, source, current=True)
 
     def term(self, path: str, term: Any, wanted: str, trigger: dict[str, Any] | None,
-             source: dict[str, Any] | None) -> None:
+             source: dict[str, Any] | None, *, current: bool = False) -> None:
         """One value in a place played by object type ``wanted``. ``source`` is
-        the operation whose results ``$result.name`` may name here."""
+        the operation whose results ``$result.name`` may name here, under ``current`` only."""
         found = variable(term)
         if found is None:
             from gnd.popvalidate import accepts_population_scalar
 
             primitive = self.primitives.get(wanted)
-            if primitive is not None and not accepts_population_scalar(primitive, term):
+            if primitive is not None and (primitive.startswith("Composite:") or not accepts_population_scalar(primitive, term)):
                 self.add(path, "trace:value-type", f"this literal is not a value of '{wanted}' ({primitive})")
             return
         kind, name = found
         if kind == "result":
-            if not path.rpartition(".bind.")[0]:
+            if not current:
                 self.add(path, "trace:value-place", "$result.name is allowed under current only")
                 return
             if source is None:

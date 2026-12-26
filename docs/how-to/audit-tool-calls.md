@@ -16,7 +16,7 @@ Three pages cover tool calls. Pick by what you need:
 | You want to | Page |
 |---|---|
 | Judge the order of calls in a log | this page |
-| Count, add up, or accept one of several reasons | [Check tool calls against a policy](check-tool-call-policies.md) |
+| Count, add up, or look at every item of a list | [Check tool calls against a policy](check-tool-call-policies.md) |
 | Stop a call before it runs | [Stop a tool call that breaks a policy](gate-tool-calls.md) |
 
 GND judges the log you give it. It does not watch the agent, and it cannot tell
@@ -118,6 +118,32 @@ There are four types of rule.
 - `current` says that the flight it looked at must still be the flight of this
   reservation when the cancellation is sent.
 - `invalidated_by` lists the calls after which the check no longer counts.
+
+If one of several reasons is enough, list them under `any_of`. Each reason has
+its own `earlier` and `invalidated_by`:
+
+```yaml
+- id: a_reason_to_cancel
+  type: requires-earlier
+  when: {op: cancel}
+  any_of:
+    - earlier: {op: look_up, match: {reservation: $reservation}, result: {cabin: business}}
+      invalidated_by: []
+    - earlier:
+        op: hours_since_booking
+        match: {reservation: $reservation}
+        result: {hours: {operator: "<=", right: 24}}
+      invalidated_by: []
+```
+
+The rule fails only if every reason fails. If none holds but one is not known,
+the verdict is `unchecked`.
+
+The second reason compares a number. Read it from left to right: *the answer*
+is at most 24. The right side can also be an argument of the call, such as
+`$bags`. You can use `!=`, `<`, `<=`, `>` and `>=`; a plain value means equal.
+GND refuses the model if the two sides are of different kinds. Values without an
+order, such as two texts, can only be compared with `!=`.
 
 **An earlier answer forbids the call** (`forbids-earlier`):
 
@@ -284,9 +310,10 @@ runs those too and gives the same report as the command.
   for that reason. Write decimals the same way everywhere.
 - **Very long logs.** `max_work` in Python limits the work on trace rules; what
   is left over is `unchecked`. It does not limit the state checks.
-- **What the rules cannot say.** They cannot count, add amounts, measure time,
-  accept one of several reasons, or say that a value is more or less than in an
-  earlier answer. Use [recorded facts](check-tool-call-policies.md) for these.
+- **What the rules cannot say.** They cannot count, add amounts, or look at
+  every item of a list. They do not measure time: "within 24 hours" needs a tool
+  that returns the hours. Use [recorded facts](check-tool-call-policies.md) for
+  the rest.
 - **Other tools refuse the model.** Only `gnd validate`, `gnd check`, the
   Python calls above and [the gate](gate-tool-calls.md) read version 7. See
   [what each tool does](../reference/trace-compatibility.md#what-each-tool-does).

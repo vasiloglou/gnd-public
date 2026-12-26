@@ -115,12 +115,16 @@ eight with recorded sessions.
 - **[Build a course planner](docs/tutorials/course-planner.md):** Claude Code models a
   registrar's rules, a small model plans a semester, and GND refuses the plan that
   skips a prerequisite. Every session shown is a real recording.
+- **[Guard an airline agent](docs/tutorials/guard-an-airline-agent.md):** turn four
+  sentences of a service-desk policy into rules, put a gate in front of the agent's
+  tools and audit a log of its calls. No API key needed.
 - **[Build BookRec](docs/bookrec/01-model.md):** a recommender with hard rules,
   advisory warnings and checked output publication.
 - **[Build expense approvals](docs/expense/01-model.md):** a workflow that rejects an
   invalid state and adds currencies through model evolution.
 - **[Verify at scale with PyRel, Soufflé and Lean](docs/runtimes/scenario.md):** audit
-  releases, trace vulnerable dependencies and prove finite approval policies.
+  releases, trace vulnerable dependencies, prove finite approval policies and prove
+  that a decision matches its rule.
 
 After the quickstart copies its inputs, a Python integration can check both candidates:
 
@@ -140,6 +144,9 @@ assert bad["exit_code"] == 1 and good["exit_code"] == 0
   the offending facts, warns (deontic advice) or reports *cannot decide*. Nothing is guessed.
 - **Checks plans, not only states.** An operation walk is checked step by step, and the
   frame check catches side effects no operation declared.
+- **Checks, audits and stops an agent's tool calls.** Rules over the history of calls
+  say what must come first and what may never follow. `gnd check --steps` judges a
+  log, and `gnd.gate` decides before each call and runs the tool only on a clear yes.
 - **Runs agents in a bounded loop.** Session contracts, closed answer-free feedback and
   explicit terminal outcomes (accepted, stagnation, oscillation, budget exhausted).
 - **Finds consolidation candidates within and across models.** Run `gnd consolidate candidates MODEL` for one model or `gnd consolidate candidates A B --inventory` to compare sources. Exit 0 means the search finished. Exit 19 returns partial groups and identifies which limit to increase. The defaults are 20,000,000 work items and 1,000,000 distinct name pairs. [CLI reference](docs/reference/cli.md).

@@ -45,6 +45,12 @@ must happen) and forbid others (no payment without approval). The feedback repor
 `required-op-missing` or `forbidden-op-present`, without revealing private bindings.
 → [Experiment sessions](guides/experiments.md)
 
+**Tool calls.** An agent cancels a reservation without checking whether a flight was
+flown. Rules over the history of calls (`trace_rules`) say what must come first and
+what may never follow. `gnd check --pre STATE --steps LOG` judges a finished log, and
+`gnd.gate` decides before each call. → [Guard an airline agent](tutorials/guard-an-airline-agent.md),
+[audit a log](how-to/audit-tool-calls.md), [the gate](how-to/gate-tool-calls.md)
+
 ## Derive facts instead of trusting the agent's
 
 **Derived fact types.** An agent should not guess which books are eligible; the model

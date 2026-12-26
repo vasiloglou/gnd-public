@@ -52,7 +52,7 @@ These commands build a model from the questions it must answer. See
 | Command form | Result |
 |---|---|
 | `gnd needs check MODEL NEEDS` | Checks a typed needs file against a model |
-| `gnd needs review MODEL NEEDS` | Lists the needs for a reviewer |
+| `gnd needs review MODEL NEEDS` | Reports a value fixed by a need that the closed list of its role does not allow |
 | `gnd catalogue check MODEL` | Checks the catalogue of a model's closed lists |
 | `gnd accept MODEL POPULATION --view VIEW` | Reports mandatory exclusions and writes the accepted view |
 | `gnd rules check MODEL RULES --population VIEW --cases CASES` | Checks question rules against independent cases |

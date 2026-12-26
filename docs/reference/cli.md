@@ -33,7 +33,7 @@ for a process. It is accepted only at the root.
 | `gnd check MODEL COMPOSED --composition RECORD --sources DIR` | Re-derive a composition, then check it with lineage ([composition](composition.md)) |
 | `gnd verbalize population MODEL POPULATION --format jsonl` | Deterministic sentences for supplied facts |
 | `gnd compose MODEL DIR --out COMPOSED --record RECORD` | One population from several anchored sources, with a value-free record |
-| `gnd diff MODEL_A MODEL_B --populations DIR --format json` | Bounded comparisons over a shared vocabulary |
+| `gnd diff MODEL_A MODEL_B --populations DIR --format json` | Bounded comparisons over a shared vocabulary; names each changed operation, precondition and dynamic rule |
 | `gnd coverage MODEL --check REPORT --format json` | Model-element claims and cited evidence; flags select evidence families |
 
 Use `--anchors PATH --document PATH` for snapshot source anchoring; the
@@ -43,6 +43,20 @@ the value-bearing view. The disclosure mode can grant or refuse that request;
 see [what customer mode refuses](disclosure.md#what-customer-mode-refuses).
 `validate --trace` is a text surface: JSON validation
 does not add trace fields.
+
+## Questions and needs
+
+These commands build a model from the questions it must answer. See
+[Build a model from questions](../how-to/build-a-model-from-questions.md).
+
+| Command form | Result |
+|---|---|
+| `gnd needs check MODEL NEEDS` | Checks a typed needs file against a model |
+| `gnd needs review MODEL NEEDS` | Reports a value fixed by a need that the closed list of its role does not allow |
+| `gnd catalogue check MODEL` | Checks the catalogue of a model's closed lists |
+| `gnd accept MODEL POPULATION --view VIEW` | Reports mandatory exclusions and writes the accepted view |
+| `gnd rules check MODEL RULES --population VIEW --cases CASES` | Checks question rules against independent cases |
+| `gnd score MODEL --rules RULES --cases CASES --expected EXPECTED --extracted EXTRACTED --scoring SCORING` | Measures raw extraction and accepted question answers |
 
 ## Project generation and change
 

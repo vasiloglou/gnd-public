@@ -286,7 +286,8 @@ analysis at scale. [Tutorial](runtimes/souffle.md)
 **Lean**
 
 `gnd export lean` writes finite definitions and explicitly unproved obligations;
-prove them, or find a counterexample. [Tutorial](runtimes/lean.md)
+prove them, find a counterexample, or prove that a decision matches its rule.
+[Tutorial](runtimes/lean.md)
 </div>
 <div markdown>
 **PyRel** *(optional)*
@@ -306,7 +307,7 @@ Snowflake execution is not yet supported by gnd export.
 | Build with Claude Code or Codex | [Work with an agent](agents/index.md) |
 | See every feature with an example | [Capabilities tour](tour.md) |
 | Add checks to existing Python code | [Python API](reference/python-api.md) |
-| Check, audit or stop an agent's tool calls | [Audit an agent's tool calls](how-to/audit-tool-calls.md) |
+| Check, audit or stop an agent's tool calls | [Guard an airline agent](tutorials/guard-an-airline-agent.md) |
 | Find out whether a feature fits your problem | [Supported capabilities](reference/capabilities.md) |
 | Improve GND itself | [Contributor guide](development/index.md) |
 

@@ -383,6 +383,22 @@ states; `api.transition` runs everything. `TraceSession.record` raises
 `gnd.errors.TraceLogError` for a refused event and stays as it was.
 [Audit an agent's tool calls](../how-to/audit-tool-calls.md) has a worked example.
 
+### `gnd.gate`: decide before each call
+
+| Call | What it does |
+|---|---|
+| `Gate.open(folder, policy, population, session=..., settings=GateSettings(...))` | Opens a session, or reads it back from its folder |
+| `gate.preview(call)` | Returns a `Decision`: `decision` is `allow`, `block` or `undecided`, with `reason`, `rules` and a `permit` |
+| `gate.dispatch(permit, call, tool)` | Runs the tool once under that permit and records its outcome |
+| `gate.reconcile(call_id, outcome, result=None, source=...)` | Records what happened to a call whose outcome was unknown |
+| `gate.finish(status)` | Ends the session and returns the report of its rules |
+| `gate.log()` | The session as a call log that `gnd check --steps` can judge |
+
+`GateSettings` names the read-only tools (`read_only`) and the limits `max_work`,
+`max_calls`, `max_facts` and `check_deadline`. The gate is experimental and runs on
+macOS and Linux. [Stop a tool call that breaks a policy](../how-to/gate-tool-calls.md)
+explains timeouts, recovery and what the gate cannot see.
+
 ## `witness`: explain one derived fact with a finite proof
 
 The dispatch catalog includes a route from `WH-A` through intermediate

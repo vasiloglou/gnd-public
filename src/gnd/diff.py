@@ -16,6 +16,7 @@ from gnd.extract.anchors import vocabulary_digest
 from gnd.model import Model
 from gnd.model_index import ModelIndex
 from gnd.population import PopulationLoadError, load_population_bytes
+from gnd.values import canonical as canonical_value
 from gnd.verbalize_population import (
     PopulationVerbalizationError,
     render_witness,
@@ -310,7 +311,8 @@ def operation_changes(model_a: Model, model_b: Model) -> list[dict[str, Any]]:
     Empty exactly when the two ``operations`` sections are equal as canonical JSON,
     which is what ``gnd.transition.operations_digest`` compares.
     """
-    before, after = _by_id(_plain_json(model_a.operations or [])), _by_id(_plain_json(model_b.operations or []))
+    # The same canonical form as the digest, so a date or a number is spelled once.
+    before, after = (_by_id(canonical_value(model.operations or [], "$.operations")) for model in (model_a, model_b))
     assert before is not None and after is not None  # a validated model has one id per operation
     blank = {"operation": None, "part": None, "id": None}
     rows = []
@@ -324,12 +326,11 @@ def operation_changes(model_a: Model, model_b: Model) -> list[dict[str, Any]]:
             if canonical_json_bytes(old) == canonical_json_bytes(new):
                 continue
             here = {"operation": name, "part": part, "id": None}
-            old_items, new_items = _by_id(old), _by_id(new)
-            if old_items is None or new_items is None:
-                rows.append({**here, "change": "removed" if part not in after[name]
-                             else "added" if part not in before[name] else "changed"})
-            else:
-                rows.extend(_listed(old_items, new_items, here, "id"))
+            # A part that one side lacks is read as an empty list, so that its items are still named.
+            old_items, new_items = _by_id([] if old is None else old), _by_id([] if new is None else new)
+            named = [] if old_items is None or new_items is None else _listed(old_items, new_items, here, "id")
+            rows.extend(named or [{**here, "change": "removed" if part not in after[name]
+                                   else "added" if part not in before[name] else "changed"}])
     return rows
 
 

@@ -766,8 +766,14 @@ def _second(name: str = "pre_other") -> dict:
     ([_operation(preconditions=[_second(), _second("pre_permitted")])],
      [_operation(preconditions=[_second("pre_permitted"), _second()])],
      [("record", "preconditions", None, "reordered")]),
+    ([_operation(preconditions=[])], [_operation()], [("record", "preconditions", "pre_permitted", "added")]),
+    ([_operation()], [{k: v for k, v in _operation().items() if k != "preconditions"}],
+     [("record", "preconditions", "pre_permitted", "removed")]),
+    ([_operation(preconditions=[])], [{k: v for k, v in _operation().items() if k != "preconditions"}],
+     [("record", "preconditions", None, "removed")]),
 ], ids=["same", "weakened rule", "added", "removed", "order of operations", "part without ids", "new part",
-        "rules added and removed", "order of rules"])
+        "rules added and removed", "order of rules", "first rule of an empty list",
+        "whole list removed", "empty list removed"])
 def test_a_diff_names_what_changed_in_the_operations(tmp_path: Path, before, after, expected) -> None:
     assert _changes(tmp_path, before, after) == expected
 
@@ -776,6 +782,36 @@ def test_a_diff_without_operations_keeps_its_bytes(tmp_path: Path) -> None:
     from gnd import api
 
     assert "operations" not in api.diff(LIBRARY, LIBRARY)
+
+
+def test_a_date_in_an_operation_is_compared_as_the_digest_spells_it(tmp_path: Path) -> None:
+    """YAML reads an unquoted date as a date. The comparison must not depend on that."""
+    document = json.loads(_operating(tmp_path, "a.orm.json", [_operation()]).read_text(encoding="utf-8"))
+    document["operations"][0]["provenance"]["user_quote"] = "DATE"
+    path = tmp_path / "dated.orm.yaml"
+    # JSON is YAML, and without its quotes the value is a YAML date.
+    path.write_text(json.dumps(document).replace('"DATE"', "2026-01-02"), encoding="utf-8")
+    from gnd.diff import operation_changes
+    from gnd.model import load_model
+
+    # The whole command still fails on such a model for another reason, as it did before, so this
+    # asks the comparison itself.
+    model = load_model(path)
+    assert operation_changes(model, model) == []
+
+
+def test_a_population_name_cannot_forge_a_line(tmp_path: Path) -> None:
+    model = _operating(tmp_path, "a.orm.json", [_operation()])
+    folder = tmp_path / "populations"
+    folder.mkdir()
+    name = 'x\nOPERATION "imaginary" removed\nx.json'
+    (folder / name).write_text(json.dumps({
+        "population": {"model": "a.orm.json", "source": "fixture", "covers": ["recorded", "permitted"]},
+        "facts": {"recorded": [], "permitted": []}}), encoding="utf-8")
+    process = subprocess.run([sys.executable, "-m", "gnd", "diff", str(model), str(model), "--populations", str(folder)],
+                             cwd=REPO_ROOT, capture_output=True, text=True, check=False)
+    assert process.returncode == 0, process.stderr
+    assert [line for line in process.stdout.splitlines() if line.startswith("OPERATION")] == []
 
 
 def test_the_text_of_a_diff_shows_the_change(tmp_path: Path) -> None:

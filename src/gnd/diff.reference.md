@@ -84,6 +84,8 @@ otherwise, so every other report keeps its bytes. Each row has `operation`,
 - `reordered` says that the items both sides share come in another order. With a
   null `operation` it is about the operations themselves.
 
-A row says that the text of a rule differs. It does not say which model is
+A part that one side lacks is read as an empty list, so its items are still
+named; a part that is absent on one side and empty on the other gives one row
+for the part. A row says that the text of a rule differs. It does not say which model is
 stricter. The exit code stays 0, as for every other difference. A model with
 `trace_rules` is still refused by `gnd diff`.

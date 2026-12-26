@@ -290,12 +290,12 @@ does not open on Windows.
 - **It cannot see** calls made outside it, changes other people make, or two
   sessions working on the same booking.
 - **Many policy sentences do not fit.** A `trace_rules` entry can say "this
-  call needs that earlier answer about the same thing". It cannot count, add
-  up amounts, accept one of several reasons, or say "never after X". Of the 32
-  airline rules that GND can check
-  [after the fact](check-tool-call-policies.md), 6 fit. In our 33 labelled
-  calls the gate decided 18 as labelled by a rule, allowed 3 correctly because
-  no rule applied, and let 12 through that the policy forbids or leaves open.
+  call needs that earlier answer about the same thing", or "never after that
+  answer". It cannot count, add up amounts, or accept one of several reasons.
+  Of the 32 airline rules that GND can check
+  [after the fact](check-tool-call-policies.md), we wrote 7 for the gate. In our 33 labelled
+  calls the gate decided 20 as labelled by a rule, allowed 3 correctly because
+  no rule applied, and let 10 through that the policy forbids or leaves open.
 - **It guards only programs that use it.** A project made with `gnd codegen`
   does not contain the rules about operations, and nothing there says so.
   `gnd exp run` refuses a model with `trace_rules`.

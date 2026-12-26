@@ -19,6 +19,7 @@ from test_trace_audit import desk, valid, write  # noqa: F401 -- desk is a fixtu
 from gnd import api
 from gnd.cli import main
 from gnd.errors import TraceLogError
+from gnd.model import ModelValidationError
 from gnd.model._trace import trace_rules_digest
 from gnd.trace import TraceSession, check_trace, load_trace_model, load_trace_population
 from gnd.trace_rules import DEFAULT_MAX_WORK
@@ -158,7 +159,15 @@ def more_rules():
              "invalidated_by": [], **said},
             {"id": "dropped_or_cancelled", "type": "requires-later", "when": {"op": "look_up"},
              "later": {"op": "drop", "match": same},
-             "released_by": [{"op": "cancel", "match": same}, {"op": "look_up", "match": same}], **said}]
+             "released_by": [{"op": "cancel", "match": same}, {"op": "look_up", "match": same}], **said},
+            {"id": "never_seen_flown", "type": "forbids-earlier", "when": {"op": "cancel"},
+             "earlier": {"op": "look_up", "match": same, "result": {"flown": True}}, **said},
+            {"id": "cancelled_for_good", "type": "forbids-earlier", "when": {"op": "move"},
+             "earlier": {"op": "cancel", "match": same}, **said},
+            # An argument of the forbidden call inside the earlier answer, and a list.
+            {"id": "not_to_a_flown_one", "type": "forbids-earlier", "when": {"op": "move"},
+             "earlier": {"op": "look_up", "match": same,
+                         "result": {"flight": "$flight", "flown_flights": {"empty": False}}}, **said}]
 
 
 def more_operations():
@@ -276,7 +285,7 @@ def test_against_every_possible_history(wide, block):
             seen[finding["type"], verdict] += 1
             if verdict == "pass":
                 assert truths == {True}, where
-                if finding["type"] != "result-matches-state":
+                if finding["type"] not in ("result-matches-state", "forbids-earlier"):
                     assert set(finding["evidence"]) <= always, where
             elif verdict in ("fail", "warning"):
                 assert truths == {False}, where
@@ -470,6 +479,9 @@ def test_validate_prints_every_rule_in_words(tmp_path, capsys):
     assert said["read_back_each"].endswith("Nothing else ends this duty.")
     assert "an empty flown_flights" in said["no_flown_list"]
     assert "Each 'move' with flight = \"F09\" needs" in said["f09_needs_check"]
+    assert said["never_seen_flown"] == (
+        "  [alethic] never_seen_flown: No 'cancel' may come after a successful 'look_up' with reservation = the reservation "
+        "of that 'cancel' that returned flown = true. No later call lifts this.")
 
 
 # --- repairs of the first review ----------------------------------------------------------- #
@@ -573,6 +585,53 @@ def test_check_trace_refuses_an_unsupported_model_like_the_other_calls():
     assert (alone["exit_code"], alone["issues"][0]["rule_id"]) == (3, "trace:unsupported-section")
     assert (whole["exit_code"], whole["issues"][0]["rule_id"], whole["error"]["type"]) == (
         3, "trace:unsupported-section", "TransitionLoadError")
+
+
+# --- an earlier answer that forbids a call -------------------------------------------------- #
+
+
+def never(**earlier):
+    return {"id": "never", "type": "forbids-earlier", "when": {"op": "put"},
+            "earlier": {"op": "get", "match": {"k": "$k"}, **earlier}}
+
+
+@pytest.mark.parametrize(("one", "other", "verdict"), [("+01.00", "1", "fail"), ("1", "+01.00", "fail"), ("1", "1.01", "pass")])
+def test_a_forbidden_answer_may_be_spelled_differently(tmp_path, one, other, verdict):
+    session, _, _ = session_over(tmp_path, "Decimal", [], [never(result={"v": "$v"}), never(result={"v": one}) | {"id": "literal"}])
+    rows = played(session, ("get", {"k": "x"}, {"v": other}), ("put", {"k": "x", "v": one}, None))
+    assert [row["verdict"] for row in rows] == [verdict] * 2
+
+
+def test_every_doubt_about_a_forbidden_answer_is_named(tmp_path):
+    """All of them must be settled before the call is allowed. A certain answer needs none of them."""
+    session, _, _ = session_over(tmp_path, "String", [], [never(result={"v": "bad"})])
+    calls = [("get", {"k": "x"}, None), ("get", {"k": "x"}, {"v": "good"}), ("get", {"k": "y"}, {"v": "bad"}),
+             ("get", {"k": "x"}, "open")]
+    [row] = played(session, *calls, ("put", {"k": "x", "v": "a"}, None), end=None)
+    assert (row["verdict"], row["reason_code"], row["evidence"]) == ("unchecked", "trace:unsettled-call", ["c1", "c4"])
+    assert row["missing"] == [{"call_id": "c1", "field": "v"}, {"call_id": "c4"}]
+    session, _, _ = session_over(tmp_path, "String", [], [never(result={"v": "bad"})])
+    [row] = played(session, ("get", {"k": "x"}, {"v": "bad"}), *calls, ("put", {"k": "x", "v": "a"}, None), end=None)
+    assert (row["verdict"], row["cause"], row["evidence"]) == ("fail", "forbidden", ["c1"])
+
+
+def test_a_call_does_not_forbid_itself(tmp_path):
+    """"At most once for each key": only the second call breaks the rule."""
+    once = {"id": "once", "type": "forbids-earlier", "when": {"op": "put"}, "earlier": {"op": "put", "match": {"k": "$k"}}}
+    session, _, _ = session_over(tmp_path, "String", [], [once])
+    rows = played(session, ("put", {"k": "x", "v": "a"}, None), ("put", {"k": "y", "v": "a"}, None), ("put", {"k": "x", "v": "b"}, None))
+    assert [(row["about"], row["verdict"], row["evidence"]) for row in rows] == [
+        ("c1", "pass", []), ("c2", "pass", []), ("c3", "fail", ["c1"])]
+
+
+@pytest.mark.parametrize("change", [
+    {"invalidated_by": []}, {"released_by": []}, {"earlier": None},
+    {"earlier": {"op": "get", "match": {"k": "$k"}, "current": [{"fact_type": "has", "bind": {"k": "$k"}}]}}])
+def test_a_forbidding_rule_has_no_other_keys(tmp_path, change):
+    """Nothing lifts such a rule, so a key that seems to do it is refused and not ignored."""
+    rule = {key: value for key, value in {**never(), **change}.items() if value is not None}
+    with pytest.raises(ModelValidationError):
+        session_over(tmp_path, "String", [], [rule])
 
 
 # --- repairs of the second review ---------------------------------------------------------- #

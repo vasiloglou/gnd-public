@@ -44,14 +44,13 @@ AIRLINE_ROWS = {f"{row['case']}-{row['call']}-{row['step']}": row for row in POL
 MISSED = {
     "a01_late-transfer-130", "a02_25_hours-cancel-110", "a02_insured_uncovered-cancel-110", "a10_one_cent_over-book-70",
     "a10_methods_incomplete-book-70", "a09_payments_incomplete-book-70", "a12_four-book-70",
-    "a22_transfer_first-transfer-25", "a24_unknown_flight-flight_status-60", "policy_upgraded-cancel-110",
-    "policy_flown_since-cancel-110", "policy_flown_then_replaced-cancel-110"}
+    "a22_transfer_first-transfer-25", "a24_unknown_flight-flight_status-60", "policy_upgraded-cancel-110"}
 # Allowed as labelled, but only because no rule that can be expressed applies. This is not agreement.
 NO_EXPRESSED_RULE = {"all_hold-certificate-120", "all_hold-transfer-130", "all_hold-flight_status-60"}
 
 
 def test_every_airline_rule_is_expressed_or_has_a_reason():
-    expressed = {rule["id"] for rule in gate_airline.RULES}
+    expressed = {gate_airline.SAME_RULE.get(rule["id"], rule["id"]) for rule in gate_airline.RULES}
     missing = [name for names in gate_airline.UNSUPPORTED.values() for name in names]
     model = json.loads((FIXTURES / "trace_policy/model.orm.json").read_text(encoding="utf-8"))
     assert sorted([*expressed, *missing]) == sorted(rule["id"] for rule in model["constraints"])
@@ -84,7 +83,46 @@ def test_airline_call(tmp_path, name):
     assert decision.decision == row["decision"], decision
     assert (name in NO_EXPRESSED_RULE) == (decision.reason == "no-rule-applies")
     if row["decision"] != "allow":
-        assert set(decision.rules) == expressed & set(row["rules"])
+        blocking = {gate_airline.SAME_RULE.get(rule, rule) for rule in decision.rules}
+        wanted = expressed & set(row["rules"])
+        assert blocking >= wanted if row.get("rules_are") == "at least" else blocking == wanted
+
+
+@pytest.mark.parametrize(("change", "decision", "rule"), [
+    ({"seen_unflown": [[30, "R", "F", "yes"]]}, "undecided", "never_seen_flown_lookup"),
+    ({"lookup": []}, "block", "a19")], ids=["the lookup did not say", "a change of flights is not a lookup"])
+def test_the_translation_adds_no_evidence(tmp_path, change, decision, rule):
+    calls, itineraries = gate_airline.history({**AIRLINE["base"], **change})
+    policy, facts = gate_model.load(tmp_path / "files", *gate_airline.documents(itineraries))
+    opened = gate.Gate.open(tmp_path / "S1", policy, facts, session="S1")
+    for number, (_, _, op, arguments, answer) in enumerate(calls):
+        call = {"call_id": f"c{number}", "op": op, "bindings": arguments}
+        found = opened.preview(call)
+        if op == "cancel_reservation":
+            assert found.decision == decision and rule in found.rules, found
+            return
+        if found.permit is not None:
+            opened.dispatch(found.permit, call, lambda _call, answer=answer: answer)
+    raise AssertionError("no cancellation")
+
+
+@pytest.mark.parametrize(("case", "rule"), [("policy_flown_since", "never_seen_flown_lookup"),
+                                            ("policy_flown_then_replaced", "never_seen_flown")])
+def test_gnd_check_agrees_about_a_flown_flight(tmp_path, capsys, case, rule):
+    """The log of a session that cancelled anyway: the gate would have stopped it, and ``gnd check`` finds it."""
+    calls, itineraries = gate_airline.history(AIRLINE_CASES[case])
+    model, facts = gate_airline.documents(itineraries)
+    opened = gate.Gate.open(tmp_path / "S1", *gate_model.load(tmp_path / "files", model, facts), session="S1")
+    events = []
+    for number, (_, _, op, arguments, answer) in enumerate(calls):
+        events += [{"event": "call", "call_id": f"c{number}", "op": op, "bindings": arguments},
+                   {"event": "outcome", "call_id": f"c{number}", "status": "succeeded", **({"result": answer} if answer else {})}]
+    paths = [tmp_path / part for part in ("model.orm.json", "pre.pop.json", "log.json")]
+    for path, document in zip(paths, (model, facts, {**opened._header, "events": events}), strict=True):
+        path.write_text(json.dumps(document), encoding="utf-8")
+    code = cli.main(["check", str(paths[0]), "--pre", str(paths[1]), "--steps", str(paths[2]), "--format", "json"])
+    failed = [row["rule"] for row in json.loads(capsys.readouterr().out)["trace"]["findings"] if row["verdict"] == "fail"]
+    assert code == 1 and rule in failed
 
 
 def recorded(monkeypatch, checker):
@@ -269,7 +307,8 @@ def test_recorded_session(simulations, tmp_path, row):
     assert (simulation["task_id"], simulation["trial"]) == (row["task"], row["trial"])
     found = replay(simulation, tmp_path)
     assert len(found) == row["calls"]
-    writes = [{"decision": answer.decision, "rules": sorted(answer.rules) if answer.decision != "allow" else []}
+    # The key is older than this rule. It adds a reason to three blocks and changes no decision.
+    writes = [{"decision": answer.decision, "rules": sorted(set(answer.rules) - {"never_seen_flown_lookup"}) if answer.decision != "allow" else []}
               for op, answer in found if op in gate_airline.WRITES]
     assert writes == row["writes"]
     assert {answer.decision for op, answer in found if op not in gate_airline.WRITES} <= {"allow"}

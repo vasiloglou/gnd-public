@@ -28,6 +28,8 @@ from gnd.values import identity_key
 
 DEFAULT_MAX_WORK = 1_000_000
 HISTORIES = ("complete", "partial")
+#: The rules whose answer is fixed when the call is sent.
+AT_CALL = ("requires-earlier", "forbids-earlier")
 
 Entry = dict[str, Any]
 _ABSENT = object()
@@ -252,6 +254,7 @@ class TraceSession:
                 self._compared[part["op"]].add(tuple(sorted(part["match"])))
         self._judges: dict[str, Callable[[dict[str, Any], Call], Entry]] = {
             "requires-earlier": self._judge_earlier,
+            "forbids-earlier": self._judge_forbidden,
             "result-matches-state": self._judge_state,
             "requires-later": self._judge_later_at_end,
         }
@@ -304,7 +307,7 @@ class TraceSession:
         for rule in self._rules:
             if not _applies(rule, call):
                 self._not_applicable.append((call.call_id, str(rule["id"])))
-            elif rule["type"] == "requires-earlier":
+            elif rule["type"] in AT_CALL:
                 self._findings.append(self._decide(rule, call))
             else:
                 self._open[str(rule["id"]), call.call_id] = obligation = _Obligation(rule, call)
@@ -317,7 +320,7 @@ class TraceSession:
 
     def _settled(self, call: Call) -> None:
         for rule in self._rules:
-            if rule["type"] == "requires-earlier":
+            if rule["type"] in AT_CALL:
                 continue
             key = (str(rule["id"]), call.call_id)
             if key in self._open and call.status == "failed":
@@ -351,7 +354,7 @@ class TraceSession:
         for rule in self._rules:
             if not _applies(rule, call):
                 skipped.append((call.call_id, str(rule["id"])))
-            elif rule["type"] == "requires-earlier":
+            elif rule["type"] in AT_CALL:
                 findings.append(self._decide(rule, call))
             else:
                 pending.append(_pending(rule, call))
@@ -372,7 +375,7 @@ class TraceSession:
         return sorted(entries, key=place)
 
     def _decide(self, rule: dict[str, Any], call: Call, *, at: str | None = None) -> Entry:
-        judged_at = at or ("call" if rule["type"] == "requires-earlier" else "outcome")
+        judged_at = at or ("call" if rule["type"] in AT_CALL else "outcome")
         try:
             self._spend()
             entry = self._judges[rule["type"]](rule, call)
@@ -463,6 +466,27 @@ class TraceSession:
             if overlapping:
                 why.add("trace:overlapping-calls", overlapping)
         return ended
+
+    # forbids-earlier
+
+    def _judge_forbidden(self, rule: dict[str, Any], trigger: Call) -> Entry:
+        """One certain call is enough to fail. To pass, every call must be ruled out, so ``why`` collects all doubts."""
+        part, why = rule["earlier"], _Why()
+        for call in self._matching(part, trigger):
+            self._spend()
+            if call.status == "failed":
+                continue
+            if call.status != "succeeded":
+                why.unsettled(call)
+                continue
+            fields = _result(part, call, trigger)
+            if fields == []:
+                return {"verdict": "fail", "cause": "forbidden", "evidence": [call]}
+            if fields:
+                why.add("trace:missing-result", [call], [{"call_id": call.call_id, "field": name} for name in fields])
+        if self._log.history == "partial":
+            why.add("trace:partial-history")
+        return _unknown(why) if why.reasons else {"verdict": "pass", "evidence": []}
 
     # result-matches-state
 
@@ -784,6 +808,7 @@ _CAUSES = {
     "result-differs": "the call returned something else",
     "stale": "a later call ended this evidence",
     "not-current": "the state does not agree",
+    "forbidden": "there was such a call",
 }
 _REASONS = {
     "trace:missing-result": "a result field was not recorded",
@@ -801,6 +826,8 @@ def _message(rule: Mapping[str, Any], found: Entry) -> str:
     """Names of operations only, never a value."""
     if rule["type"] == "requires-earlier":
         wanted = f"needs an earlier '{rule['earlier']['op']}'"
+    elif rule["type"] == "forbids-earlier":
+        wanted = f"must not follow such a '{rule['earlier']['op']}'"
     elif rule["type"] == "requires-later":
         wanted = f"needs a later '{rule['later']['op']}'"
     else:

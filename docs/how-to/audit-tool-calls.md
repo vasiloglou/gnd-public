@@ -95,7 +95,7 @@ lists what its tool returns, and a tool that only reads has `effects: []`:
   effects: []
 ```
 
-There are three types of rule.
+There are four types of rule.
 
 **An earlier call is needed** (`requires-earlier`):
 
@@ -118,6 +118,26 @@ There are three types of rule.
 - `current` says that the flight it looked at must still be the flight of this
   reservation when the cancellation is sent.
 - `invalidated_by` lists the calls after which the check no longer counts.
+
+**An earlier answer forbids the call** (`forbids-earlier`):
+
+```yaml
+- id: never_after_a_flown_answer
+  type: forbids-earlier
+  when: {op: cancel}
+  earlier:
+    op: check_flown
+    match: {reservation: $reservation}
+    result: {flown: true}
+```
+
+- One such answer is enough, also when a newer check says something else. No
+  later call lifts the rule, so it has no `invalidated_by` and no `current`.
+- Without `result`, any earlier successful call counts. With the same tool under
+  `when` and `earlier`, the rule says "at most once".
+- If no such answer is known, but a check has no recorded answer or no known
+  outcome, the verdict is `unchecked`. The report names every check to look up.
+- It does not ask for a check. If one is needed, add a `requires-earlier` rule.
 
 **A later call is needed** (`requires-later`), for example to read a change
 back. `released_by` lists other calls that end this duty:
@@ -265,8 +285,8 @@ runs those too and gives the same report as the command.
 - **Very long logs.** `max_work` in Python limits the work on trace rules; what
   is left over is `unchecked`. It does not limit the state checks.
 - **What the rules cannot say.** They cannot count, add amounts, measure time,
-  accept one of several reasons, or say "never after". Use
-  [recorded facts](check-tool-call-policies.md) for these.
+  accept one of several reasons, or say that a value is more or less than in an
+  earlier answer. Use [recorded facts](check-tool-call-policies.md) for these.
 - **Other tools refuse the model.** Only `gnd validate`, `gnd check`, the
   Python calls above and [the gate](gate-tool-calls.md) read version 7. See
   [what each tool does](../reference/trace-compatibility.md#what-each-tool-does).

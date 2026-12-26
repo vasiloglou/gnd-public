@@ -14,8 +14,8 @@ UNSUPPORTED = {
     "about a reservation that the call does not name": ["a01", "a03", "a16", "a17", "a22", "a23", "a24"],
     "one of several grounds is enough": ["a02", "a04", "a08", "a15", "a18", "covered_eligibility", "seen_unflown_first"],
     "about every element of a list, a sum or a count": ["a07", "a09", "a10", "a11", "a12", "a13", "a14", "payments_known"],
-    "compares numbers from an earlier answer": ["a05", "a06"],
-    "forbids an earlier answer instead of requiring one": ["never_seen_flown"],
+    "compares numbers from an earlier answer": ["a05"],
+    "can be written, but the tools below do not report the number of passengers yet": ["a06"],
     "a duty that starts from an answer, not from a call": ["flown_then_transfer"]}
 
 
@@ -24,6 +24,15 @@ def looked_up(name, op, earlier="get_reservation_details", match=None, **more):
             "earlier": {"op": earlier, "match": match or R, **more}, **said(name)}
 
 
+def seen_flown(name, earlier):
+    """Any earlier answer that a flight of the reservation was flown forbids the cancellation, also after a change
+    of flights (the owner's ruling)."""
+    return {"id": name, "type": "forbids-earlier", "when": {"op": "cancel_reservation"}, "modality": "alethic",
+            "earlier": {"op": earlier, "match": R, "result": {"unflown": False}}, **said(name)}
+
+
+#: One rule of the policy that takes two trace rules, because two tools can show a flown flight.
+SAME_RULE = {"never_seen_flown_lookup": "never_seen_flown"}
 RULES = [
     looked_up("a19", "cancel_reservation"),
     looked_up("a20_flights", "update_reservation_flights"),
@@ -31,7 +40,9 @@ RULES = [
     looked_up("a20_passengers", "update_reservation_passengers"),
     looked_up("a21", "book_reservation", "get_user_details", {"user": "$user"}),
     looked_up("keyed_unflown", "cancel_reservation", "check_no_flown", result={"unflown": True},
-              current=[atom("reservation_has_itinerary", **R, itinerary="$result.itinerary")])]
+              current=[atom("reservation_has_itinerary", **R, itinerary="$result.itinerary")]),
+    seen_flown("never_seen_flown", "check_no_flown"),
+    seen_flown("never_seen_flown_lookup", "get_reservation_details")]
 
 
 def documents(itineraries):
@@ -41,7 +52,7 @@ def documents(itineraries):
     one = {"reservation": "reservation"}
     operations = [
         operation("get_user_details", {"user": "user"}, results=[("tier", "word")]),
-        operation("get_reservation_details", one, results=[("itinerary", "itinerary")]),
+        operation("get_reservation_details", one, results=[("itinerary", "itinerary"), ("unflown", "yes_or_no")]),
         operation("check_no_flown", one, results=[("itinerary", "itinerary"), ("unflown", "yes_or_no")]),
         operation("book_reservation", {"user": "user"}, results=[("note", "word")]),
         operation("get_flight_status", {"flight": "flight"}, results=[("status", "word")]),
@@ -80,7 +91,16 @@ def history(facts):
     lookups = {(row[0], row[1]) for row in facts["lookup"]}
     note = {"note": "done"}
     calls = [(row[0], "profile", "get_user_details", {"user": row[1]}, {"tier": row[2]}) for row in facts["profile"]]
-    calls += [(row[0], "lookup", "get_reservation_details", one(row[1]), {"itinerary": row[2]}) for row in facts["lookup"]]
+    shown = {(row[0], row[1]): (row[2], row[3] == "yes") for row in facts["seen_unflown"]}
+    replaced = {(row[0], row[1]) for row in facts["itinerary_seen"]} - lookups
+    if any(not shown[key][1] for key in replaced & shown.keys()):
+        raise ValueError("here a change of flights cannot also report a flown flight")
+    calls += [(row[0], "lookup", "get_reservation_details", one(row[1]),
+               {"itinerary": row[2], **({"unflown": shown[row[0], row[1]][1]} if (row[0], row[1]) in shown else {})})
+              for row in facts["lookup"]]
+    known = lookups | replaced | {(row[0], row[1]) for row in facts["flown_check"]}
+    calls += [(step, "seen_unflown", "get_reservation_details", one(name), {"itinerary": flights, "unflown": unflown})
+              for (step, name), (flights, unflown) in shown.items() if (step, name) not in known]
     calls += [(step, "itinerary_seen", "update_reservation_flights", {**one(name), "itinerary": flights}, None)
               for step, name, flights in facts["itinerary_seen"] if (step, name) not in lookups]
     calls += [(row[0], "flown_check", "check_no_flown", one(row[1]),
@@ -111,12 +131,11 @@ def recorded_documents(itineraries):
     """The same policy for the tools of the recordings. There a reservation lookup also shows whether a flight has flown."""
     model, population = documents(itineraries)
     tools = {row["id"]: row for row in model["operations"]}
-    tools["get_reservation_details"]["results"].append({"name": "unflown", "object_type": "yes_or_no"})
     del tools["check_no_flown"]
     model["operations"] = [*tools.values(), *(operation(name, {"request": "word"}) for name in OTHER_TOOLS)]
     model["trace_rules"] = [
         *({**rule, "earlier": {**rule["earlier"], "op": "get_reservation_details"}} if rule["id"] == "keyed_unflown" else rule
-          for rule in RULES),
+          for rule in RULES if rule["id"] != "never_seen_flown"),  # its tool is not in the recordings
         looked_up("a15_user", "send_certificate", "get_user_details", {"user": "$user"})]
     return model, population
 

@@ -2128,10 +2128,11 @@ An operation may declare what its tool returns, and may have no effects:
 | `type` | Its own keys | Meaning |
 |---|---|---|
 | `requires-earlier` | `earlier` (`op`, `match`, optional `result` and `current`), `invalidated_by` | The call needs this earlier call about the same thing |
+| `forbids-earlier` | `earlier` (`op`, `match`, optional `result`) | The call is refused after such an earlier call or answer about the same thing. Nothing lifts it: it has no `current` and no `invalidated_by` |
 | `requires-later` | `later` (`op`, `match`, optional `result`), `released_by` | A call that succeeds needs this later call |
 | `result-matches-state` | `current` | What the call returned must agree with the facts before it |
 
-In `match` and `result` a value is a literal or `$parameter` of the call under `when`. `$result.field` is allowed only under `current`. There it names a field of the earlier call, or of the call itself in `result-matches-state`. `invalidated_by` and `released_by` are required and may be `[]`. Ask the user which calls end the evidence; an empty list that should not be empty gives a wrong pass. Trace rules cannot count, add, measure time or accept alternatives.
+In `match` and `result` a value is a literal or `$parameter` of the call under `when`. `$result.field` is allowed only under `current`. There it names a field of the earlier call, or of the call itself in `result-matches-state`. `invalidated_by` and `released_by` are required and may be `[]`. Ask the user which calls end the evidence; an empty list that should not be empty gives a wrong pass. A `forbids-earlier` rule fails on one certain match. Without one, it passes only when every earlier call is ruled out; an answer that was not recorded, or a call without a known outcome, then gives `unchecked`. Trace rules cannot count, add, measure time or accept alternatives.
 
 The rules are judged over a call log (`steps_schema: 2`) with `gnd check MODEL --pre POP --steps LOG`. `gnd validate MODEL --trace` prints the digests that the log needs and every rule as a sentence.
 

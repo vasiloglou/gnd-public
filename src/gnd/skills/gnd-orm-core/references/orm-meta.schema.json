@@ -3018,6 +3018,7 @@
         "type": {
           "enum": [
             "requires-earlier",
+            "forbids-earlier",
             "result-matches-state",
             "requires-later"
           ]
@@ -3046,7 +3047,7 @@
           }
         },
         "earlier": {
-          "description": "The call that must have come before the trigger.",
+          "description": "The call that must, or for forbids-earlier must not, have come before the trigger.",
           "type": "object",
           "required": [
             "op",
@@ -3226,6 +3227,34 @@
               "invalidated_by"
             ],
             "properties": {
+              "current": false,
+              "later": false,
+              "released_by": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "forbids-earlier"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "earlier"
+            ],
+            "properties": {
+              "earlier": {
+                "properties": {
+                  "current": false
+                }
+              },
+              "invalidated_by": false,
               "current": false,
               "later": false,
               "released_by": false

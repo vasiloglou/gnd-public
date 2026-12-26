@@ -12,9 +12,17 @@ tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
+## Unreleased: a tutorial and an example for guarding an agent
+
+[Guard an airline agent](tutorials/guard-an-airline-agent.md) takes four
+sentences of a service-desk policy to rules, to a gate in front of the tools,
+and to an audit of a log. Its example, `airline_desk`, ships with GND and uses
+every rule type that judges earlier calls. Rules over an agent's tool calls
+follow the [Soteria paper](https://arxiv.org/abs/2611.17880).
+
 ## Unreleased: `gnd diff` reports changed operations
 
-`gnd diff` used to compare constraints and derivations only. Two models that
+`gnd diff` did not read the operations of a model. Two models that
 differed in an operation, for example in a precondition weakened from an error
 to a warning, gave a report with two digests and no difference. The report now
 has an `operations` list that names each added, removed or changed operation,

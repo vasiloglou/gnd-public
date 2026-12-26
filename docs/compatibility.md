@@ -11,7 +11,7 @@ package index. Version 0.7.7 is a GitHub tag only and is not published on the
 package index. Version 0.7.8 is a GitHub tag only and is not published on the
 package index. For the next version, confirm service ownership and that the
 version is still free before candidate freeze and again before any upload.
-Milestone numbers are not package versions.
+Milestone numbers are not package versions. Version 0.8.0 is prepared and not published.
 
 Preserve documented schemas, exit bands and deterministic behavior unless an
 explicit reviewed compatibility decision says otherwise. Record breaking changes

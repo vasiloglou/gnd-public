@@ -12,7 +12,17 @@ tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
-## Unreleased: a tutorial and an example for guarding an agent
+## 0.8.0 (prepared, not published)
+
+GND can now check, audit and stop an agent's tool calls against a written
+policy. A model of version 7 holds `trace_rules` over the history of calls,
+`gnd check --steps` judges a log, and `gnd.gate` decides before each call.
+A Lean proof shows that one decision agrees with its exported rule. This work
+follows Mike He, Ankush Desai, Sharad Malik and Aarti Gupta, [Soteria: Formally
+Verified Planning with Runtime Enforcement for Safe LLM
+Agents](https://arxiv.org/abs/2611.17880), 2026.
+
+### A tutorial and an example for guarding an agent
 
 [Guard an airline agent](tutorials/guard-an-airline-agent.md) takes four
 sentences of a service-desk policy to rules, to a gate in front of the tools,
@@ -20,7 +30,7 @@ and to an audit of a log. Its example, `airline_desk`, ships with GND and uses
 every rule type that judges earlier calls. Rules over an agent's tool calls
 follow the [Soteria paper](https://arxiv.org/abs/2611.17880).
 
-## Unreleased: `gnd diff` reports changed operations
+### `gnd diff` reports changed operations
 
 `gnd diff` did not read the operations of a model. Two models that
 differed in an operation, for example in a precondition weakened from an error
@@ -31,7 +41,7 @@ output prints one `OPERATION` line for each. The list is absent when the
 operations are the same, so other reports are unchanged, and the exit code is
 still 0. Rows name what differs, not which model is stricter.
 
-## Unreleased: PyRel export validates the model first
+### PyRel export validates the model first
 
 `gnd export pyrel` in its default mode now refuses every model that
 `gnd validate` rejects, with exit 3, the same message and no output file. It
@@ -46,7 +56,7 @@ beside it, at the relative paths it declares. The error names the missing file
 or folder. A reference file that changed since the model recorded its SHA-256
 is refused too.
 
-## Unreleased: stop a tool call that breaks a policy
+### Stop a tool call that breaks a policy
 
 The new Python module `gnd.gate` asks GND before each tool call of an agent and
 runs the tool only on a clear yes. It is experimental. The guide
@@ -65,7 +75,7 @@ Sharad Malik and Aarti Gupta. The airline policy and the recorded sessions we
 measured on are from [τ²-bench](https://github.com/sierra-research/tau2-bench)
 by Sierra Research.
 
-## Unreleased: audit the order of an agent's tool calls
+### Audit the order of an agent's tool calls
 
 `gnd check` can now judge a log of tool calls. A model with `version: 7` may
 have `trace_rules` of four types: a call needs an earlier one, a call is
@@ -87,7 +97,7 @@ The idea of rules over an agent's tool calls is from the
 Sharad Malik and Aarti Gupta. The airline policy behind the example is from
 [τ²-bench](https://github.com/sierra-research/tau2-bench) by Sierra Research.
 
-## Unreleased: check an agent's tool calls against a policy
+### Check an agent's tool calls against a policy
 
 A new guide shows how to check a recorded agent session against a written
 policy: [Check an agent's tool calls against a policy](how-to/check-tool-call-policies.md).
@@ -98,6 +108,14 @@ The approach and the airline rules come from the
 [Soteria](https://arxiv.org/abs/2611.17880) paper by Mike He, Ankush Desai,
 Sharad Malik and Aarti Gupta. The airline policy is from
 [τ²-bench](https://github.com/sierra-research/tau2-bench) by Sierra Research.
+
+### Prove in Lean that a decision matches its rule
+
+[Lean: policy proofs](runtimes/lean.md) has a new section. It proves that one
+release decision returns the answer of the exported `approved_requested` rule
+for every well-typed input, refutes a decision that always says yes with a
+concrete counterexample, and audits both. The files are in the
+`release_governance` example. The proof covers that one decision.
 
 ## 0.7.8 (tagged 2026-12-22, not published on PyPI)
 

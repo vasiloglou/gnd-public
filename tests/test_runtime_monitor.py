@@ -88,6 +88,24 @@ def test_airline_call(tmp_path, name):
         assert blocking >= wanted if row.get("rules_are") == "at least" else blocking == wanted
 
 
+@pytest.mark.parametrize(("change", "decision", "rule"), [
+    ({"seen_unflown": [[30, "R", "F", "yes"]]}, "undecided", "never_seen_flown_lookup"),
+    ({"lookup": []}, "block", "a19")], ids=["the lookup did not say", "a change of flights is not a lookup"])
+def test_the_translation_adds_no_evidence(tmp_path, change, decision, rule):
+    calls, itineraries = gate_airline.history({**AIRLINE["base"], **change})
+    policy, facts = gate_model.load(tmp_path / "files", *gate_airline.documents(itineraries))
+    opened = gate.Gate.open(tmp_path / "S1", policy, facts, session="S1")
+    for number, (_, _, op, arguments, answer) in enumerate(calls):
+        call = {"call_id": f"c{number}", "op": op, "bindings": arguments}
+        found = opened.preview(call)
+        if op == "cancel_reservation":
+            assert found.decision == decision and rule in found.rules, found
+            return
+        if found.permit is not None:
+            opened.dispatch(found.permit, call, lambda _call, answer=answer: answer)
+    raise AssertionError("no cancellation")
+
+
 @pytest.mark.parametrize(("case", "rule"), [("policy_flown_since", "never_seen_flown_lookup"),
                                             ("policy_flown_then_replaced", "never_seen_flown")])
 def test_gnd_check_agrees_about_a_flown_flight(tmp_path, capsys, case, rule):

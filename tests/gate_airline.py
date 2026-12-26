@@ -14,7 +14,8 @@ UNSUPPORTED = {
     "about a reservation that the call does not name": ["a01", "a03", "a16", "a17", "a22", "a23", "a24"],
     "one of several grounds is enough": ["a02", "a04", "a08", "a15", "a18", "covered_eligibility", "seen_unflown_first"],
     "about every element of a list, a sum or a count": ["a07", "a09", "a10", "a11", "a12", "a13", "a14", "payments_known"],
-    "compares numbers from an earlier answer": ["a05", "a06"],
+    "compares numbers from an earlier answer": ["a05"],
+    "can be written, but the tools below do not report the number of passengers yet": ["a06"],
     "a duty that starts from an answer, not from a call": ["flown_then_transfer"]}
 
 
@@ -51,7 +52,6 @@ def documents(itineraries):
     one = {"reservation": "reservation"}
     operations = [
         operation("get_user_details", {"user": "user"}, results=[("tier", "word")]),
-        # ``unflown`` is null when the case does not say what the lookup showed.
         operation("get_reservation_details", one, results=[("itinerary", "itinerary"), ("unflown", "yes_or_no")]),
         operation("check_no_flown", one, results=[("itinerary", "itinerary"), ("unflown", "yes_or_no")]),
         operation("book_reservation", {"user": "user"}, results=[("note", "word")]),
@@ -63,7 +63,6 @@ def documents(itineraries):
         operation("cancel_reservation", one, results=[("note", "word")]),
         operation("send_certificate", {"user": "user"}, results=[("note", "word")]),
         operation("transfer_to_human_agents", {"summary": "word"}, results=[("note", "word")])]
-    operations[1]["results"][1]["nullable"] = True
     model = {"version": 7, "model_id": MODEL_ID,
              "source": {"kind": "text-conversation", "confidence": "standard", "mode": "one-shot"},
              "object_types": [{"id": key, "name": name, "kind": "value", "primitive": kind}
@@ -93,9 +92,13 @@ def history(facts):
     note = {"note": "done"}
     calls = [(row[0], "profile", "get_user_details", {"user": row[1]}, {"tier": row[2]}) for row in facts["profile"]]
     shown = {(row[0], row[1]): (row[2], row[3] == "yes") for row in facts["seen_unflown"]}
+    replaced = {(row[0], row[1]) for row in facts["itinerary_seen"]} - lookups
+    if any(not shown[key][1] for key in replaced & shown.keys()):
+        raise ValueError("here a change of flights cannot also report a flown flight")
     calls += [(row[0], "lookup", "get_reservation_details", one(row[1]),
-               {"itinerary": row[2], "unflown": shown.get((row[0], row[1]), (None, None))[1]}) for row in facts["lookup"]]
-    known = lookups | {(row[0], row[1]) for row in facts["flown_check"]}
+               {"itinerary": row[2], **({"unflown": shown[row[0], row[1]][1]} if (row[0], row[1]) in shown else {})})
+              for row in facts["lookup"]]
+    known = lookups | replaced | {(row[0], row[1]) for row in facts["flown_check"]}
     calls += [(step, "seen_unflown", "get_reservation_details", one(name), {"itinerary": flights, "unflown": unflown})
               for (step, name), (flights, unflown) in shown.items() if (step, name) not in known]
     calls += [(step, "itinerary_seen", "update_reservation_flights", {**one(name), "itinerary": flights}, None)

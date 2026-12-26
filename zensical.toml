@@ -16,6 +16,7 @@ nav = [
     { "Two teams, one expense form" = "tutorials/shared-expense-policies.md" },
     { "Build a course planner" = "tutorials/course-planner.md" },
     { "Refill prescriptions on a schedule" = "tutorials/clinic-refills.md" },
+    { "Guard an airline agent" = "tutorials/guard-an-airline-agent.md" },
     { "Find the rule your auditors are really using" = "tutorials/learn-rules.md" },
     { "Discover rules with SAT and SMT" = "tutorials/solver-discovery.md" },
     { "PyRel + GND: rules to a checked app" = "pyrel-apps.md" },

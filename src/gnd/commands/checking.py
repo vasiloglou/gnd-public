@@ -510,17 +510,23 @@ def _cmd_diff(
         print(json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
     else:
         payload = payload["report"] if payload.get("schema_version") == 12 else payload
+
+        def shown(text: object) -> str:
+            """A file name or a sentence on one line: a line break in it cannot start a forged line.
+            A text with such a character is printed as a quoted JSON string, so it stays distinct."""
+            return str(text) if str(text).isprintable() else json.dumps(str(text), ensure_ascii=True)
+
         print(f"DIFF {payload['model_a_digest']} {payload['model_b_digest']}")
         print(f"Entailment rows: {len(payload['entailment'])}")
         for row in payload["entailment"]:
             print(f"  {row['from_model']}->{row['to_model']} {row['left_ref']} {row['result']}")
         for row in payload["populations"]:
-            print(f"POPULATION {row['population_ref']}: A={row['a'].get('band')} B={row['b'].get('band')}")
+            print(f"POPULATION {shown(row['population_ref'])}: A={row['a'].get('band')} B={row['b'].get('band')}")
             for direction in ("a_to_b", "b_to_a"):
                 for gap in row[direction]:
-                    print(f"  {direction} {gap['target_ref']} {gap['verdict']} {gap['witness_sentence'] or ''}")
+                    print(f"  {direction} {shown(gap['target_ref'])} {gap['verdict']} {shown(gap['witness_sentence'] or '')}")
         for row in payload["not_derivable"]:
-            print(f"NOT DERIVABLE {row['source']}: {row['reason']}")
+            print(f"NOT DERIVABLE {row['source']}: {shown(row['reason'])}")
         # IK1-Q2: description changes, as escaped canonical JSON so untrusted
         # text cannot forge a line (IK-R5).
         for row in payload.get("annotations", ()):
@@ -528,6 +534,10 @@ def _cmd_diff(
             for side in ("before", "after"):
                 value = json.dumps(row[side], ensure_ascii=True, sort_keys=True, separators=(",", ":"))
                 print(f"  {side} {value}")
+        # Names come from the models, so they are written as JSON strings and cannot forge a line.
+        for row in payload.get("operations", ()):
+            where = [row[key] for key in ("operation", "part", "id") if row[key] is not None]
+            print(" ".join(["OPERATION", *(json.dumps(name, ensure_ascii=True) for name in where), row["change"]]))
     return 0
 
 def _cmd_rai_import(

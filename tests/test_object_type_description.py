@@ -698,3 +698,127 @@ def test_q1_description_cap_applies_only_inside_descriptions(tmp_path: Path) -> 
     assert _layer1_structural(document) == []
     code, out = _validate_yaml(tmp_path, document)
     assert code == 3 and "YAML depth cap exceeded" in out, out
+
+
+# --------------------------------------------------------------------------- #
+# Operations in a diff (issue 490)
+# --------------------------------------------------------------------------- #
+
+_SAID = {"source": "explicit", "status": "confirmed", "provenance": {"csdp_step": 7, "user_quote": "Needs a permit."}}
+
+
+def _operation(name: str = "record", **change: object) -> dict:
+    return {"id": name, "reading": "{Token} is recorded", "parameters": [{"name": "x", "object_type": "token"}],
+            "preconditions": [{"id": "pre_permitted", "modality": "alethic",
+                               "require": [{"fact_type": "permitted", "bind": {"value": "$x"}}], **_SAID}],
+            "effects": [{"assert": {"fact_type": "recorded", "bind": {"value": "$x"}}}],
+            "frame": {"modality": "alethic"}, **_SAID, **change}
+
+
+def _operating(tmp_path: Path, name: str, operations: list[dict]) -> Path:
+    fact = lambda fact_id: {"id": fact_id, "reading": "{Token} is " + fact_id,
+                            "roles": [{"object_type": "token", "role_name": "value"}]}
+    path = tmp_path / name
+    path.write_text(json.dumps({
+        "version": 2, "source": {"kind": "text-conversation", "confidence": "standard", "mode": "one-shot"},
+        "object_types": [{"id": "token", "name": "Token", "kind": "value", "primitive": "String"}],
+        "fact_types": [fact("recorded"), fact("permitted")], "operations": operations}), encoding="utf-8")
+    return path
+
+
+def _changes(tmp_path: Path, before: list[dict], after: list[dict]) -> list[tuple]:
+    from gnd import api
+    from gnd.model import load_model
+    from gnd.transition import operations_digest
+
+    left, right = _operating(tmp_path, "a.orm.json", before), _operating(tmp_path, "b.orm.json", after)
+    report = api.diff(left, right)
+    rows = [(row["operation"], row["part"], row["id"], row["change"]) for row in report.get("operations", ())]
+    # The report is silent exactly when the two sections have one digest.
+    same = operations_digest(load_model(left).operations) == operations_digest(load_model(right).operations)
+    assert same == (not rows)
+    assert ("operations" in report) == bool(rows)
+    return rows
+
+
+def _weaker() -> dict:
+    operation = _operation()
+    operation["preconditions"][0]["modality"] = "deontic"
+    return operation
+
+
+def _second(name: str = "pre_other") -> dict:
+    return {**_operation()["preconditions"][0], "id": name}
+
+
+@pytest.mark.parametrize(("before", "after", "expected"), [
+    ([_operation()], [_operation()], []),
+    ([_operation()], [_weaker()], [("record", "preconditions", "pre_permitted", "changed")]),
+    ([_operation()], [_operation(), _operation("erase")], [("erase", None, None, "added")]),
+    ([_operation(), _operation("erase")], [_operation()], [("erase", None, None, "removed")]),
+    ([_operation(), _operation("erase")], [_operation("erase"), _operation()], [(None, None, None, "reordered")]),
+    ([_operation()], [_operation(effects=[{"retract": {"fact_type": "recorded", "bind": {"value": "$x"}}}])],
+     [("record", "effects", None, "changed")]),
+    ([_operation()], [_operation(rationale="Asked for by audit.")], [("record", "rationale", None, "added")]),
+    ([_operation(preconditions=[_second(), _second("pre_permitted")])],
+     [_operation(preconditions=[_second("pre_permitted"), _second("pre_new")])],
+     [("record", "preconditions", "pre_other", "removed"), ("record", "preconditions", "pre_new", "added")]),
+    ([_operation(preconditions=[_second(), _second("pre_permitted")])],
+     [_operation(preconditions=[_second("pre_permitted"), _second()])],
+     [("record", "preconditions", None, "reordered")]),
+    ([_operation(preconditions=[])], [_operation()], [("record", "preconditions", "pre_permitted", "added")]),
+    ([_operation()], [{k: v for k, v in _operation().items() if k != "preconditions"}],
+     [("record", "preconditions", "pre_permitted", "removed")]),
+    ([_operation(preconditions=[])], [{k: v for k, v in _operation().items() if k != "preconditions"}],
+     [("record", "preconditions", None, "removed")]),
+], ids=["same", "weakened rule", "added", "removed", "order of operations", "part without ids", "new part",
+        "rules added and removed", "order of rules", "first rule of an empty list",
+        "whole list removed", "empty list removed"])
+def test_a_diff_names_what_changed_in_the_operations(tmp_path: Path, before, after, expected) -> None:
+    assert _changes(tmp_path, before, after) == expected
+
+
+def test_a_diff_without_operations_keeps_its_bytes(tmp_path: Path) -> None:
+    from gnd import api
+
+    assert "operations" not in api.diff(LIBRARY, LIBRARY)
+
+
+def test_a_date_in_an_operation_is_compared_as_the_digest_spells_it(tmp_path: Path) -> None:
+    """YAML reads an unquoted date as a date. The comparison must not depend on that."""
+    document = json.loads(_operating(tmp_path, "a.orm.json", [_operation()]).read_text(encoding="utf-8"))
+    document["operations"][0]["provenance"]["user_quote"] = "DATE"
+    path = tmp_path / "dated.orm.yaml"
+    # JSON is YAML, and without its quotes the value is a YAML date.
+    path.write_text(json.dumps(document).replace('"DATE"', "2026-01-02"), encoding="utf-8")
+    from gnd.diff import operation_changes
+    from gnd.model import load_model
+
+    # The whole command still fails on such a model for another reason, as it did before, so this
+    # asks the comparison itself.
+    model = load_model(path)
+    assert operation_changes(model, model) == []
+
+
+def test_a_population_name_cannot_forge_a_line(tmp_path: Path) -> None:
+    model = _operating(tmp_path, "a.orm.json", [_operation()])
+    folder = tmp_path / "populations"
+    folder.mkdir()
+    name = 'x\nOPERATION "imaginary" removed\nx.json'
+    (folder / name).write_text(json.dumps({
+        "population": {"model": "a.orm.json", "source": "fixture", "covers": ["recorded", "permitted"]},
+        "facts": {"recorded": [], "permitted": []}}), encoding="utf-8")
+    process = subprocess.run([sys.executable, "-m", "gnd", "diff", str(model), str(model), "--populations", str(folder)],
+                             cwd=REPO_ROOT, capture_output=True, text=True, check=False)
+    assert process.returncode == 0, process.stderr
+    assert [line for line in process.stdout.splitlines() if line.startswith("OPERATION")] == []
+    # A name that only looks like the escaped one stays distinct.
+    assert sum(line.startswith('POPULATION "x\\nOPERATION') for line in process.stdout.splitlines()) == 1
+
+
+def test_the_text_of_a_diff_shows_the_change(tmp_path: Path) -> None:
+    left, right = _operating(tmp_path, "a.orm.json", [_operation()]), _operating(tmp_path, "b.orm.json", [_weaker()])
+    process = subprocess.run([sys.executable, "-m", "gnd", "diff", str(left), str(right)],
+                             cwd=REPO_ROOT, capture_output=True, text=True, check=False)
+    assert process.returncode == 0
+    assert 'OPERATION "record" "preconditions" "pre_permitted" changed' in process.stdout.splitlines()

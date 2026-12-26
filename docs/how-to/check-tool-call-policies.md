@@ -13,6 +13,12 @@ it happens, see [the gate](gate-tool-calls.md).
 This page checks a record of what happened. It does not watch the agent or block
 a call. The verdict is only as good as the record you give it.
 
+!!! note "Not in a release yet"
+
+    The commands and the example on this page need GND from the `main` branch. Version 0.7.8 and
+    earlier do not have them. Install it with
+    `python -m pip install "get-nick-done @ git+https://github.com/vasiloglou/gnd-public@main"`.
+
 !!! info "Files on GitHub"
 
     - [`tool_policy/model.orm.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/tool_policy/model.orm.yaml): four kinds of recorded fact and three rules

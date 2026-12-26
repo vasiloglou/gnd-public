@@ -221,6 +221,7 @@ def groups(root: Path) -> dict[str, list[Path]]:
         'tool-policy': [root / 'docs/how-to/check-tool-call-policies.md'],
         'tool-audit': [root / 'docs/how-to/audit-tool-calls.md'],
         'tool-gate': [root / 'docs/how-to/gate-tool-calls.md'],
+        'airline-desk': [root / 'docs/tutorials/guard-an-airline-agent.md'],
         'type-judgements': [root / 'docs/how-to/judge-induced-fact-types.md'],
         'agent-install': [root / 'docs/agents/install.md'],
         'agent-plans': [root / 'docs/agents/plans.md'],

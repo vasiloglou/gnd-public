@@ -3610,6 +3610,13 @@
           "items": {
             "$ref": "#/$defs/annotation"
           }
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/operationChange"
+          }
         }
       },
       "if": {
@@ -3635,6 +3642,44 @@
         "modelDigest": {
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "operationChange": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "part",
+            "id",
+            "change"
+          ],
+          "properties": {
+            "operation": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "part": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "change": {
+              "enum": [
+                "added",
+                "removed",
+                "changed",
+                "reordered"
+              ]
+            }
+          }
         },
         "annotation": {
           "type": "object",

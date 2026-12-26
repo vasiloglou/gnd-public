@@ -125,19 +125,19 @@ Operation results and trace rules, model version 7.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `TraceModel` | class | 23 | A loaded model together with its trace rules. Deliberately not a ``Model``: |
-| `TraceModel.model_id(self) -> str \| None` | method | 34 | (no docstring) |
-| `TraceModel.version(self) -> int` | method | 38 | (no docstring) |
-| `TraceModel.trace_rules(self) -> list[dict[str, Any]]` | method | 42 | A copy of the rules, as authored. |
-| `TraceModel.declared_operations(self) -> list[dict[str, Any]]` | method | 47 | ``id`` of every operation, and whether it declares ``effects`` and ``preconditions``. |
-| `trace_rules_digest(rules) -> str` | function | 60 | The digest of exactly the ``trace_rules`` section, like ``operations_digest``. |
-| `refuse_trace_document(document) -> None` | function | 88 | Refuse a parsed model document that needs trace support. For tools that |
-| `untraced_fields(document) -> dict[str, Any]` | function | 96 | (no docstring) |
-| `refuse_traced(document, model) -> Any` | function | 100 | ``model``, unless the document needs trace support. |
-| `rule_sentence(rule) -> str` | function | 108 | One trace rule in words. Names and literals come from the rule as authored. |
-| `result_fields(operation) -> dict[str, dict[str, Any]]` | function | 150 | (no docstring) |
-| `variable(term) -> tuple[str, str] \| None` | function | 154 | ``("result", name)`` for ``$result.name``, ``("parameter", name)`` for |
-| `trace_issues(doc) -> list[ValidationIssue]` | function | 344 | Semantic issues of the version 7 sections; empty for any other document. |
+| `TraceModel` | class | 26 | A loaded model together with its trace rules. Deliberately not a ``Model``: |
+| `TraceModel.model_id(self) -> str \| None` | method | 37 | (no docstring) |
+| `TraceModel.version(self) -> int` | method | 41 | (no docstring) |
+| `TraceModel.trace_rules(self) -> list[dict[str, Any]]` | method | 45 | A copy of the rules, as authored. |
+| `TraceModel.declared_operations(self) -> list[dict[str, Any]]` | method | 50 | ``id`` of every operation, and whether it declares ``effects`` and ``preconditions``. |
+| `trace_rules_digest(rules) -> str` | function | 63 | The digest of exactly the ``trace_rules`` section, like ``operations_digest``. |
+| `refuse_trace_document(document) -> None` | function | 91 | Refuse a parsed model document that needs trace support. For tools that |
+| `untraced_fields(document) -> dict[str, Any]` | function | 99 | (no docstring) |
+| `refuse_traced(document, model) -> Any` | function | 103 | ``model``, unless the document needs trace support. |
+| `rule_sentence(rule) -> str` | function | 111 | One trace rule in words. Names and literals come from the rule as authored. |
+| `result_fields(operation) -> dict[str, dict[str, Any]]` | function | 161 | (no docstring) |
+| `variable(term) -> tuple[str, str] \| None` | function | 165 | ``("result", name)`` for ``$result.name``, ``("parameter", name)`` for |
+| `trace_issues(doc) -> list[ValidationIssue]` | function | 383 | Semantic issues of the version 7 sections; empty for any other document. |
 
 ## gnd.model._unattended — `src/gnd/model/_unattended.py`
 Components: model.validation

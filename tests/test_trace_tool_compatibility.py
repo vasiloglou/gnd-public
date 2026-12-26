@@ -469,7 +469,7 @@ def preview_changed_operation(tmp_path: Path) -> None:
 
 
 def test_diff_and_evolve_treat_a_changed_operation_differently(tmp_path: Path) -> None:
-    """``gnd diff`` is silent; ``gnd evolve`` refuses to publish the change."""
+    """``gnd diff`` names the change; ``gnd evolve`` refuses to publish it."""
     from gnd.evolve import EvolutionOperationsGatedError
 
     row = next(row for row in CONSUMERS if row["id"] == "diff")
@@ -477,9 +477,8 @@ def test_diff_and_evolve_treat_a_changed_operation_differently(tmp_path: Path) -
     result = run_main([*argv, "--format", "json"])
     assert result.returncode == 0
     report = json.loads(result.stdout)
-    # The report is complete for constraints and has no place for an operation.
     assert {entry["result"] for entry in report["entailment"]} == {"implies"}
-    assert "operation" not in json.dumps(report)
+    assert report["operations"] and {entry["change"] for entry in report["operations"]} == {"changed"}
 
     with pytest.raises(EvolutionOperationsGatedError, match="modifies, renames or deletes"):
         preview_changed_operation(tmp_path)
@@ -743,7 +742,7 @@ def test_public_table_agrees_with_the_observed_rows() -> None:
         supported = row["id"] in ("validate", "validate-trace", "check-snapshot", "check-audit", "check-plan")
         assert (unknown == "Refused") is not supported
         assert exits == {3}
-        if row.get("silent") and row["id"] not in ("diff", "conformance"):
+        if row.get("silent") and row["id"] != "conformance":
             assert "without saying so" in today
         if row.get("drops_rules"):
             assert "leave out their preconditions" in today

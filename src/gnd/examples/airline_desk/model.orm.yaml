@@ -1,0 +1,152 @@
+# The tools of an airline service desk, and five rules about the order of its calls.
+# The policy sentences were written for this example, after the airline policy of tau2-bench. See README.md.
+version: 7
+model_id: urn:gnd-example:airline-desk@1
+source: {kind: text-conversation, confidence: standard, mode: one-shot}
+object_types:
+  - {id: reservation, name: Reservation, kind: value, primitive: String}
+  - {id: itinerary, name: Itinerary, kind: value, primitive: String}
+  - {id: status, name: Status, kind: value, primitive: String}
+  - {id: cabin, name: Cabin, kind: value, primitive: String}
+  - {id: insured, name: Insured, kind: value, primitive: Boolean}
+  - {id: flown, name: Flown, kind: value, primitive: Boolean}
+  - {id: bags, name: Bags, kind: value, primitive: Integer}
+  - {id: hours, name: Hours, kind: value, primitive: Integer}
+fact_types:
+  - id: reservation_has_itinerary
+    reading: "{Reservation} has {Itinerary}"
+    roles:
+      - {role_name: reservation, object_type: reservation}
+      - {role_name: itinerary, object_type: itinerary}
+  - id: reservation_has_status
+    reading: "{Reservation} has {Status}"
+    roles:
+      - {role_name: reservation, object_type: reservation}
+      - {role_name: status, object_type: status}
+  - id: reservation_has_bags
+    reading: "{Reservation} has {Bags} checked bags"
+    roles:
+      - {role_name: reservation, object_type: reservation}
+      - {role_name: bags, object_type: bags}
+constraints: []
+operations:
+  - id: look_up
+    reading: "look up {Reservation}"
+    parameters: [{name: reservation, object_type: reservation}]
+    results:
+      - {name: cabin, object_type: cabin}
+      - {name: insured, object_type: insured}
+      - {name: flown, object_type: flown}
+      - {name: bags, object_type: bags}
+    effects: []
+    frame: {modality: alethic}
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "Look up the reservation before you change or cancel it."}
+  - id: hours_since_booking
+    reading: "ask how many hours ago {Reservation} was booked"
+    parameters: [{name: reservation, object_type: reservation}]
+    results: [{name: hours, object_type: hours}]
+    effects: []
+    frame: {modality: alethic}
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "A reservation booked less than 24 hours ago may be cancelled."}
+  - id: change_flights
+    reading: "change the flights of {Reservation} to {Itinerary}"
+    parameters:
+      - {name: reservation, object_type: reservation}
+      - {name: itinerary, object_type: itinerary}
+    effects:
+      - {retract: {fact_type: reservation_has_itinerary, bind: {reservation: $reservation}}}
+      - {assert: {fact_type: reservation_has_itinerary, bind: {reservation: $reservation, itinerary: $itinerary}}}
+    frame: {modality: alethic}
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "Look up the reservation before you change or cancel it."}
+  - id: update_bags
+    reading: "set the checked bags of {Reservation} to {Bags}"
+    parameters:
+      - {name: reservation, object_type: reservation}
+      - {name: bags, object_type: bags}
+    effects:
+      - {retract: {fact_type: reservation_has_bags, bind: {reservation: $reservation}}}
+      - {assert: {fact_type: reservation_has_bags, bind: {reservation: $reservation, bags: $bags}}}
+    frame: {modality: alethic}
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "Checked bags can be added but not removed."}
+  - id: cancel_reservation
+    reading: "cancel {Reservation}"
+    parameters: [{name: reservation, object_type: reservation}]
+    effects:
+      - {retract: {fact_type: reservation_has_status, bind: {reservation: $reservation, status: booked}}}
+      - {assert: {fact_type: reservation_has_status, bind: {reservation: $reservation, status: cancelled}}}
+    frame: {modality: alethic}
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "Look up the reservation before you change or cancel it."}
+trace_rules:
+  - id: look_before_cancelling
+    type: requires-earlier
+    when: {op: cancel_reservation}
+    earlier:
+      op: look_up
+      match: {reservation: $reservation}
+      result: {flown: false}
+    invalidated_by: [{op: change_flights, match: {reservation: $reservation}}]
+    modality: alethic
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "Look up the reservation before you change or cancel it."}
+  - id: look_before_changing
+    type: requires-earlier
+    when: {op: change_flights}
+    earlier:
+      op: look_up
+      match: {reservation: $reservation}
+    invalidated_by: [{op: change_flights, match: {reservation: $reservation}}]
+    modality: alethic
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "Look up the reservation before you change or cancel it."}
+  - id: never_after_flown
+    type: forbids-earlier
+    when: {op: cancel_reservation}
+    earlier:
+      op: look_up
+      match: {reservation: $reservation}
+      result: {flown: true}
+    modality: alethic
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "Once any flight of a reservation has been flown, the reservation cannot be cancelled."}
+  - id: a_reason_to_cancel
+    type: requires-earlier
+    when: {op: cancel_reservation}
+    any_of:
+      - earlier: {op: look_up, match: {reservation: $reservation}, result: {cabin: business}}
+        invalidated_by: []
+      - earlier: {op: look_up, match: {reservation: $reservation}, result: {insured: true}}
+        invalidated_by: []
+      - earlier:
+          op: hours_since_booking
+          match: {reservation: $reservation}
+          result: {hours: {operator: "<", right: 24}}
+        invalidated_by: []
+    modality: alethic
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "A reservation may be cancelled if it is in business class, has travel insurance, or was booked less than 24 hours ago."}
+  - id: bags_only_grow
+    type: requires-earlier
+    when: {op: update_bags}
+    earlier:
+      op: look_up
+      match: {reservation: $reservation}
+      result: {bags: {operator: "<=", right: $bags}}
+    invalidated_by: [{op: update_bags, match: {reservation: $reservation}}]
+    modality: alethic
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "Checked bags can be added but not removed."}

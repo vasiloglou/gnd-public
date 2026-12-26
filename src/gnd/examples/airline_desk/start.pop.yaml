@@ -1,0 +1,22 @@
+# What the airline's system holds when the session starts.
+population:
+  model: model.orm.yaml
+  model_id: urn:gnd-example:airline-desk@1
+  source: fixture
+  covers: [reservation_has_itinerary, reservation_has_status, reservation_has_bags]
+facts:
+  reservation_has_itinerary:
+    - {reservation: R1, itinerary: "F100 06-01"}
+    - {reservation: R2, itinerary: "F200 06-02"}
+    - {reservation: R3, itinerary: "F300 06-03"}
+    - {reservation: R4, itinerary: "F400 05-10, F500 06-09"}
+  reservation_has_status:
+    - {reservation: R1, status: booked}
+    - {reservation: R2, status: booked}
+    - {reservation: R3, status: booked}
+    - {reservation: R4, status: booked}
+  reservation_has_bags:
+    - {reservation: R1, bags: 2}
+    - {reservation: R2, bags: 0}
+    - {reservation: R3, bags: 0}
+    - {reservation: R4, bags: 1}

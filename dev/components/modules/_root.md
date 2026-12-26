@@ -307,14 +307,14 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | --- | --- | --- | --- |
 | `Branch` | class | 81 | (no docstring) |
 | `UnregisteredBranchError` | class(LookupError) | 97 | An internal decision has no matching production branch contract. |
-| `branch(scope_id) -> Branch` | function | 1355 | (no docstring) |
-| `is_registered(scope_id) -> bool` | function | 1362 | (no docstring) |
-| `snapshot_branch(family, variant, event) -> str` | function | 1366 | Resolve a non-violation outcome; this lookup alone records no execution. |
-| `violated_branch(family, variant, modality) -> str` | function | 1371 | (no docstring) |
-| `capture_branches() -> Iterator[set[str]]` | function | 1381 | Collect observed ids in this context, including nested observations. |
-| `record_branch(scope_id, *, outcome) -> str` | function | 1391 | (no docstring) |
-| `time_relative_operand(constraint, fact_type) -> str \| None` | function | 1407 | The first inline clock operand, preserving the evaluator's role precedence. |
-| `constraint_variant(constraint, fact_type) -> str` | function | 1418 | Classify the evaluator's representation variant, without evaluating it. |
+| `branch(scope_id) -> Branch` | function | 1372 | (no docstring) |
+| `is_registered(scope_id) -> bool` | function | 1379 | (no docstring) |
+| `snapshot_branch(family, variant, event) -> str` | function | 1383 | Resolve a non-violation outcome; this lookup alone records no execution. |
+| `violated_branch(family, variant, modality) -> str` | function | 1388 | (no docstring) |
+| `capture_branches() -> Iterator[set[str]]` | function | 1398 | Collect observed ids in this context, including nested observations. |
+| `record_branch(scope_id, *, outcome) -> str` | function | 1408 | (no docstring) |
+| `time_relative_operand(constraint, fact_type) -> str \| None` | function | 1424 | The first inline clock operand, preserving the evaluator's role precedence. |
+| `constraint_variant(constraint, fact_type) -> str` | function | 1435 | Classify the evaluator's representation variant, without evaluating it. |
 
 ## gnd.catalogue — `src/gnd/catalogue.py`
 Components: check.catalogue
@@ -632,11 +632,12 @@ Conservative, read-only comparison of two models over one vocabulary.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DiffError` | class(ValueError) | 26 | A diff input violates its contract. |
-| `compare_constraints(model_a, model_b) -> list[dict[str, Any]]` | function | 133 | Compare ordered constraint pairs within their family and subject. |
-| `compare_population(model_a, model_b, population_bytes, *, source, population_ref, origin) -> dict[s…` | function | 224 | Load the same bytes independently under both models and compare results. |
-| `description_annotations(model_a, model_b) -> list[dict[str, Any]]` | function | 272 | One entry per object type whose description differs, extras included (D12). |
-| `diff_models(model_a, model_b, *, populations, synthesize, seed) -> dict[str, Any]` | function | 292 | Produce a bounded differential report without mutating either model. |
+| `DiffError` | class(ValueError) | 27 | A diff input violates its contract. |
+| `compare_constraints(model_a, model_b) -> list[dict[str, Any]]` | function | 134 | Compare ordered constraint pairs within their family and subject. |
+| `compare_population(model_a, model_b, population_bytes, *, source, population_ref, origin) -> dict[s…` | function | 225 | Load the same bytes independently under both models and compare results. |
+| `description_annotations(model_a, model_b) -> list[dict[str, Any]]` | function | 273 | One entry per object type whose description differs, extras included (D12). |
+| `operation_changes(model_a, model_b) -> list[dict[str, Any]]` | function | 308 | What differs between the operations of two models, by id and without values. |
+| `diff_models(model_a, model_b, *, populations, synthesize, seed) -> dict[str, Any]` | function | 341 | Produce a bounded differential report without mutating either model. |
 
 ## gnd.disclosure — `src/gnd/disclosure.py`
 Components: infra.disclosure
@@ -810,14 +811,14 @@ Ask GND before each tool call, and run the tool only on a clear yes.
 | `Permit` | class | 93 | Permission for one call, once. Only ``Gate.preview`` makes one that works. |
 | `Decision` | class(_NoTruthValue) | 112 | The answer to one proposed call. It names rules, calls and fields, never values. |
 | `Outcome` | class(_NoTruthValue) | 128 | What ``dispatch`` did. ``started`` says whether the tool ran. |
-| `Gate` | class | 493 | One session. Open it with ``Gate.open``; several objects and processes may share a folder. |
-| `Gate.open(cls, folder, policy, population, *, session, settings) -> Gate` | method | 505 | Start a session, or continue one with the same model, facts and settings. |
-| `Gate.preview(self, call) -> Decision` | method | 570 | Judge one call ``{call_id, op, bindings}``. Changes nothing in the history. |
-| `Gate.dispatch(self, permit, call, tool) -> Outcome` | method | 637 | Use the permit: write the call down, run ``tool(bindings)`` once, record the outcome. |
-| `Gate.recover(self, call_id, *, source) -> None` | method | 721 | Record ``unknown`` for a call that a crash left open. This does not settle it. |
-| `Gate.reconcile(self, call_id, outcome, result, *, source) -> None` | method | 729 | Settle an unknown outcome, once. ``source`` says how the host knows. |
-| `Gate.finish(self, status) -> dict[str, Any]` | method | 756 | End the session and report what was broken or left open. A rule about facts has no ``call_id``. |
-| `Gate.log(self) -> dict[str, Any]` | method | 796 | The history as a call log for ``gnd check``. |
+| `Gate` | class | 497 | One session. Open it with ``Gate.open``; several objects and processes may share a folder. |
+| `Gate.open(cls, folder, policy, population, *, session, settings) -> Gate` | method | 509 | Start a session, or continue one with the same model, facts and settings. |
+| `Gate.preview(self, call) -> Decision` | method | 574 | Judge one call ``{call_id, op, bindings}``. Changes nothing in the history. |
+| `Gate.dispatch(self, permit, call, tool) -> Outcome` | method | 642 | Use the permit: write the call down, run ``tool(bindings)`` once, record the outcome. |
+| `Gate.recover(self, call_id, *, source) -> None` | method | 725 | Record ``unknown`` for a call that a crash left open. This does not settle it. |
+| `Gate.reconcile(self, call_id, outcome, result, *, source) -> None` | method | 733 | Settle an unknown outcome, once. ``source`` says how the host knows. |
+| `Gate.finish(self, status) -> dict[str, Any]` | method | 760 | End the session and report what was broken or left open. A rule about facts has no ``call_id``. |
+| `Gate.log(self) -> dict[str, Any]` | method | 800 | The history as a call log for ``gnd check``. |
 
 ## gnd.gate_checker — `src/gnd/gate_checker.py`
 Components: agent.tool_gate
@@ -825,17 +826,18 @@ The one connection between the runtime gate and the checker of trace rules.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Rule` | class | 34 | (no docstring) |
-| `Operation` | class | 40 | (no docstring) |
-| `Checker` | class | 45 | One policy with its starting facts, as the gate needs them. |
-| `Checker.header(self) -> dict[str, str]` | method | 93 | The fields of a call log that name the policy. |
-| `Checker.facts_digest(self) -> str` | method | 100 | Names the starting facts in the journal. A call log cannot carry it: its |
-| `Checker.roster(self) -> tuple[dict[str, Rule], dict[str, Operation]]` | method | 105 | Every trace rule and every operation of the model, by ID. |
-| `Checker.state_rules(self) -> dict[str, str]` | method | 111 | The ID of each rule about facts, by the place that a report names it with. |
-| `Checker.unusable_facts(self) -> tuple[str, str] \| None` | method | 116 | Why the gate cannot start from these facts, as a cause and a message. |
-| `Checker.fact_count(self) -> int` | method | 150 | (no docstring) |
-| `Checker.log_digest(self, events) -> str` | method | 153 | (no docstring) |
-| `Checker.judge(self, log, proposed, max_work) -> dict[str, Any]` | method | 156 | Report 18 for this log and the proposed call. |
+| `log_fits(header, events) -> bool` | function | 39 | Whether the written log can be read again, also after every call is settled and the session has ended. |
+| `Rule` | class | 55 | (no docstring) |
+| `Operation` | class | 61 | (no docstring) |
+| `Checker` | class | 66 | One policy with its starting facts, as the gate needs them. |
+| `Checker.header(self) -> dict[str, str]` | method | 116 | The fields of a call log that name the policy. |
+| `Checker.facts_digest(self) -> str` | method | 123 | Names the starting facts in the journal. A call log cannot carry it: its |
+| `Checker.roster(self) -> tuple[dict[str, Rule], dict[str, Operation]]` | method | 128 | Every trace rule and every operation of the model, by ID. |
+| `Checker.state_rules(self) -> dict[str, str]` | method | 134 | The ID of each rule about facts, by the place that a report names it with. |
+| `Checker.unusable_facts(self) -> tuple[str, str] \| None` | method | 139 | Why the gate cannot start from these facts, as a cause and a message. |
+| `Checker.fact_count(self) -> int` | method | 173 | (no docstring) |
+| `Checker.log_digest(self, events) -> str` | method | 176 | (no docstring) |
+| `Checker.judge(self, log, proposed, max_work) -> dict[str, Any]` | method | 179 | Report 18 for this log and the proposed call. |
 
 ## gnd.graph_snapshot — `src/gnd/graph_snapshot.py`
 Components: api.graph_paths
@@ -1058,9 +1060,9 @@ Shared strict reference traversal with compatibility entry points.
 | `primitive_for(object_type_id, object_types, *, variant, seen) -> str \| None` | function | 125 | Retain both predecessor variant names under the approved strict policy. |
 | `ordered_declared_roles(fact) -> Any` | function | 139 | Read authored role declarations in place, with a fresh empty fallback. |
 | `reference_fact_ids(declaration) -> Any` | function | 144 | Return the required, ordered fact IDs owned by a reference population. |
-| `named_elements(value, section)` | function | 159 | Every element of SECTION that VALUE names, under the keys that name one; descriptive keys are not read. |
-| `named_fact_types(rule) -> set[str]` | function | 177 | The fact types RULE names, under the keys the validator resolves as fact type names. |
-| `named_object_types(rule) -> set[str]` | function | 182 | The object types RULE names, under the keys the validator resolves as object type names. |
+| `named_elements(value, section)` | function | 162 | Every element of SECTION that VALUE names, under the keys that name one; descriptive keys are not read. |
+| `named_fact_types(rule) -> set[str]` | function | 184 | The fact types RULE names, under the keys the validator resolves as fact type names. |
+| `named_object_types(rule) -> set[str]` | function | 189 | The object types RULE names, under the keys the validator resolves as object type names. |
 
 ## gnd.model_verbalization — `src/gnd/model_verbalization.py`
 Components: model.verbalization
@@ -1770,32 +1772,32 @@ Closed exact scalar-term language shared by derivations and guarded rules.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `valid_duration(value) -> bool` | function | 58 | (no docstring) |
-| `valid_date(value) -> bool` | function | 64 | (no docstring) |
-| `temporal_nodes(value)` | function | 83 | Iterate authored syntax without descending into provenance, archived proposals or data. |
-| `is_temporal_node(node) -> bool` | function | 111 | (no docstring) |
-| `uses_temporal(model) -> bool` | function | 117 | (no docstring) |
-| `require_non_temporal(model, consumer) -> None` | function | 134 | Refuse unsupported consumers before they publish artifacts or claims. |
-| `ExactTermLimits` | class | 158 | (no docstring) |
-| `TermAnalysis` | class | 168 | (no docstring) |
-| `ExactTermResult` | class | 177 | (no docstring) |
-| `ExactTermResult.available(self) -> bool` | method | 186 | (no docstring) |
-| `guarded_operand_evaluator(legacy, scalar_factory)` | function | 190 | Build the unpinned exact-term extension of the guarded operand seam. |
-| `is_component_term(term)` | function | 291 | (no docstring) |
-| `variable_name(term) -> str \| None` | function | 295 | (no docstring) |
-| `is_function_term(term) -> bool` | function | 301 | (no docstring) |
-| `term_variables(term) -> tuple[str, ...]` | function | 305 | Return variables without an unbounded recursive walk. |
-| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 344 | Infer one term's primitive and structural budget without evaluating it. |
-| `membership_domain(primitive) -> str \| None` | function | 460 | (no docstring) |
-| `compile_membership(terms) -> MembershipSet \| None` | function | 491 | Compile an authored literal list once for a guarded or derivation filter. |
-| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 509 | Return the membership verdict or unavailable for an incompatible value. |
-| `where_uses_membership(where) -> bool` | function | 523 | (no docstring) |
-| `guard_uses_membership(consequent) -> bool` | function | 530 | (no docstring) |
-| `guarded_clause_refusal(constraint) -> str \| None` | function | 540 | Name the new clause shapes for profiles that cannot represent them. |
-| `prepare_comparisons(comparisons)` | function | 554 | Keep the existing filter rows while compiling any membership lists. |
-| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 567 | Evaluate exactly, returning a named unavailable result instead of raising. |
-| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 848 | (no docstring) |
-| `materialize_scalar(value) -> Any` | function | 959 | Return the existing wire scalar for a head value; fractions never escape. |
+| `valid_duration(value) -> bool` | function | 59 | (no docstring) |
+| `valid_date(value) -> bool` | function | 65 | (no docstring) |
+| `temporal_nodes(value)` | function | 82 | Iterate authored syntax without descending into provenance, archived proposals or data. |
+| `is_temporal_node(node) -> bool` | function | 110 | (no docstring) |
+| `uses_temporal(model) -> bool` | function | 116 | (no docstring) |
+| `require_non_temporal(model, consumer) -> None` | function | 133 | Refuse unsupported consumers before they publish artifacts or claims. |
+| `ExactTermLimits` | class | 157 | (no docstring) |
+| `TermAnalysis` | class | 167 | (no docstring) |
+| `ExactTermResult` | class | 176 | (no docstring) |
+| `ExactTermResult.available(self) -> bool` | method | 185 | (no docstring) |
+| `guarded_operand_evaluator(legacy, scalar_factory)` | function | 189 | Build the unpinned exact-term extension of the guarded operand seam. |
+| `is_component_term(term)` | function | 290 | (no docstring) |
+| `variable_name(term) -> str \| None` | function | 294 | (no docstring) |
+| `is_function_term(term) -> bool` | function | 300 | (no docstring) |
+| `term_variables(term) -> tuple[str, ...]` | function | 304 | Return variables without an unbounded recursive walk. |
+| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 343 | Infer one term's primitive and structural budget without evaluating it. |
+| `membership_domain(primitive) -> str \| None` | function | 459 | (no docstring) |
+| `compile_membership(terms) -> MembershipSet \| None` | function | 490 | Compile an authored literal list once for a guarded or derivation filter. |
+| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 508 | Return the membership verdict or unavailable for an incompatible value. |
+| `where_uses_membership(where) -> bool` | function | 522 | (no docstring) |
+| `guard_uses_membership(consequent) -> bool` | function | 529 | (no docstring) |
+| `guarded_clause_refusal(constraint) -> str \| None` | function | 539 | Name the new clause shapes for profiles that cannot represent them. |
+| `prepare_comparisons(comparisons)` | function | 553 | Keep the existing filter rows while compiling any membership lists. |
+| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 566 | Evaluate exactly, returning a named unavailable result instead of raising. |
+| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 847 | (no docstring) |
+| `materialize_scalar(value) -> Any` | function | 958 | Return the existing wire scalar for a head value; fractions never escape. |
 
 ## gnd.trace — `src/gnd/trace.py`
 Components: semantics.trace
@@ -1814,25 +1816,27 @@ The call log: a steps document with ``steps_schema: 2``.
 | `call_digest(op, bindings) -> str` | function | 46 | ``sha256:`` over the canonical JSON of one operation and its arguments. |
 | `json_copy(value, path) -> Any` | function | 131 | A private copy made of plain JSON values, so later changes by the caller do not reach it. |
 | `Call` | class | 148 | One call and what the log says about it so far. |
-| `Call.writes(self) -> bool` | method | 167 | (no docstring) |
-| `Call.settled(self) -> bool` | method | 171 | (no docstring) |
-| `Call.effects(self) -> str` | method | 175 | (no docstring) |
-| `Call.needs_state(self) -> bool` | method | 185 | (no docstring) |
-| `CallLog` | class | 190 | The calls of one session, built event by event. |
-| `CallLog.one_spelling(self, kind, op_id, values) -> dict[str, Any]` | method | 215 | ``values`` with every decimal and rational written as a loaded population writes it. |
-| `CallLog.state_known(self) -> bool` | method | 222 | Whether a call sent now would start from a known state. |
-| `CallLog.check_order(self, event, path) -> Iterator[TraceIssue]` | method | 228 | (no docstring) |
-| `CallLog.check_arguments(self, event, path) -> list[TraceIssue]` | method | 249 | (no docstring) |
-| `CallLog.check_result(self, event, path) -> Iterator[TraceIssue]` | method | 258 | (no docstring) |
-| `CallLog.apply(self, event) -> Call \| None` | method | 293 | Take one checked event and return the call it is about. |
-| `CallLog.propose(self, proposed) -> Call` | method | 324 | The call this would be if it were sent now. The log does not change. |
-| `CallLog.record(self, event) -> Call \| None` | method | 339 | Check and take one event. A refused event leaves the log unchanged. |
-| `CallLog.session(self) -> str` | method | 354 | (no docstring) |
-| `CallLog.state_summary(self) -> dict[str, Any]` | method | 357 | Whether every logged call was judged and every effect is known. |
-| `refuse_unsupported(model) -> None` | function | 374 | (no docstring) |
-| `read_log(document, model, rules, pre_path) -> CallLog` | function | 381 | A legal log, or ``TraceLogError`` with the first group of issues in full. |
-| `asserted_inputs(model, fact_type) -> set[str]` | function | 426 | The facts that someone must supply before FACT_TYPE is known: itself, or what GND computes it from. |
-| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 436 | Inputs that the state checks would read as absent although nobody claimed so. |
+| `Call.writes(self) -> bool` | method | 168 | (no docstring) |
+| `Call.settled(self) -> bool` | method | 172 | (no docstring) |
+| `Call.effects(self) -> str` | method | 176 | (no docstring) |
+| `Call.needs_state(self) -> bool` | method | 186 | (no docstring) |
+| `CallLog` | class | 191 | The calls of one session, built event by event. |
+| `CallLog.exact(self, kind, op_id) -> dict[str, str]` | method | 216 | The decimals and rationals among the ``parameters`` or ``results`` of an operation. |
+| `CallLog.result_primitives(self, op_id) -> dict[str, str \| None]` | method | 220 | The primitive of every result field of an operation. |
+| `CallLog.one_spelling(self, kind, op_id, values) -> dict[str, Any]` | method | 225 | ``values`` with every decimal and rational written as a loaded population writes it. |
+| `CallLog.state_known(self) -> bool` | method | 232 | Whether a call sent now would start from a known state. |
+| `CallLog.check_order(self, event, path) -> Iterator[TraceIssue]` | method | 238 | (no docstring) |
+| `CallLog.check_arguments(self, event, path) -> list[TraceIssue]` | method | 259 | (no docstring) |
+| `CallLog.check_result(self, event, path) -> Iterator[TraceIssue]` | method | 268 | (no docstring) |
+| `CallLog.apply(self, event) -> Call \| None` | method | 303 | Take one checked event and return the call it is about. |
+| `CallLog.propose(self, proposed) -> Call` | method | 334 | The call this would be if it were sent now. The log does not change. |
+| `CallLog.record(self, event) -> Call \| None` | method | 349 | Check and take one event. A refused event leaves the log unchanged. |
+| `CallLog.session(self) -> str` | method | 364 | (no docstring) |
+| `CallLog.state_summary(self) -> dict[str, Any]` | method | 367 | Whether every logged call was judged and every effect is known. |
+| `refuse_unsupported(model) -> None` | function | 384 | (no docstring) |
+| `read_log(document, model, rules, pre_path) -> CallLog` | function | 391 | A legal log, or ``TraceLogError`` with the first group of issues in full. |
+| `asserted_inputs(model, fact_type) -> set[str]` | function | 436 | The facts that someone must supply before FACT_TYPE is known: itself, or what GND computes it from. |
+| `coverage_issues(model, populations, operations) -> list[TraceIssue]` | function | 446 | Inputs that the state checks would read as absent although nobody claimed so. |
 
 ## gnd.trace_rules — `src/gnd/trace_rules.py`
 Components: semantics.trace
@@ -1840,11 +1844,11 @@ Judge trace rules, one event at a time.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `check_max_work(value) -> None` | function | 215 | (no docstring) |
-| `TraceSession` | class | 220 | The trace rules of one session. It gives answers, not permissions, and it is not thread-safe. |
-| `TraceSession.pending(self) -> list[Entry]` | method | 262 | What is outstanding now. |
-| `TraceSession.preview(self, proposed) -> dict[str, list[Entry]]` | method | 266 | The answers about a call that has not been sent. Nothing is recorded. |
-| `TraceSession.record(self, event) -> dict[str, list[Entry]]` | method | 274 | Take one event and return what it decided. A refused event changes nothing. |
+| `check_max_work(value) -> None` | function | 224 | (no docstring) |
+| `TraceSession` | class | 229 | The trace rules of one session. It gives answers, not permissions, and it is not thread-safe. |
+| `TraceSession.pending(self) -> list[Entry]` | method | 272 | What is outstanding now. |
+| `TraceSession.preview(self, proposed) -> dict[str, list[Entry]]` | method | 276 | The answers about a call that has not been sent. Nothing is recorded. |
+| `TraceSession.record(self, event) -> dict[str, list[Entry]]` | method | 284 | Take one event and return what it decided. A refused event changes nothing. |
 
 ## gnd.trace_service — `src/gnd/trace_service.py`
 Components: semantics.trace
@@ -1866,33 +1870,33 @@ Transition evaluation -- the loader half (Phase 2, lane 1).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `operations_digest(operations) -> str` | function | 97 | The digest of exactly the ``operations`` section, as loaded. |
-| `transition_model_identity(model) -> str` | function | 117 | The same function ``population.py`` uses, called from a second place. |
-| `population_file_digest(path) -> str` | function | 126 | sha256 over the population FILE BYTES as read. |
-| `read_steps_document(path) -> dict[str, Any]` | function | 161 | Read and layer-1 validate a walk. TOTAL over arbitrary bytes. |
-| `parse_steps_file(path) -> Any` | function | 166 | The JSON value in a steps file, bounded and strict, before any layer 1. |
-| `validate_steps_document(document) -> dict[str, Any]` | function | 212 | Copy and validate an already-loaded steps document through layer 1. |
-| `digest_issues(document, model, pre_path) -> Iterator[ValidationIssue]` | function | 255 | Stage 2, one issue per digest that does not match. The walk's |
-| `verify_digests(document, model, pre_path) -> None` | function | 300 | Refuse a walk at its first digest mismatch. Each has its own rule id, so |
-| `operation_binding_issues(model, *, declared, operation_id, bindings, operation_path, bindings_path,…` | function | 316 | Validate one operation plus either exact bindings or a binding subset. |
-| `validate_steps(document, model) -> list[dict[str, Any]]` | function | 391 | Stage 3. Every step names a declared operation and binds exactly its |
-| `touched_fact_types(model, steps) -> set[str]` | function | 424 | Every fact type any step's operation asserts into or retracts from. |
-| `assert_frame_coverage(union, populations, supplied) -> None` | function | 446 | Stage 4. A population whose declared coverage omits a touched fact type |
-| `assert_static_derivation_coverage(model, steps, populations, supplied) -> None` | function | 474 | Require complete asserted inputs for static derivations used by the walk. |
-| `assert_dynamic_derivation_coverage(model, steps, populations, supplied, *, without_effects) -> None` | function | 523 | Require selected/read dynamic heads and every transitive asserted leaf. |
-| `TransitionVerdict` | class(BaseModel) | 593 | One finding about one walk. |
-| `DerivedChange` | class(BaseModel) | 657 | One changed computed extension, observational and never banded. |
-| `StepResult` | class(BaseModel) | 671 | One step: what it was asked to do, what was found, and the state after. |
-| `FrameGrading` | class(BaseModel) | 687 | How one touched fact type is graded, and by whose declaration. |
-| `TransitionReport` | class(BaseModel) | 696 | Four claim families, never merged into an aggregate. |
-| `TransitionReport.all_verdicts(self) -> list[TransitionVerdict]` | method | 735 | (no docstring) |
-| `TransitionReport.embedded_reports(self) -> list[CheckReport]` | method | 742 | (no docstring) |
-| `ComputedTransition` | class | 747 | A transition report paired with the final population it computed. |
-| `band(report) -> int` | function | 755 | Verdicts -> exit band, precedence 1 > 4 > 2 > 0, jointly over all four families. |
-| `UnknownComparisonError` | class(ValueError) | 795 | A dynamic rule named an operator the evaluator does not implement. |
-| `evaluate(model, pre, post, steps, *, pre_receipt, without_effects) -> TransitionReport` | function | 2088 | The whole declared-post walk, in the normative evaluation order. |
-| `evaluate_plan(model, pre, steps, *, pre_receipt, without_effects) -> ComputedTransition` | function | 2133 | Apply a walk and return its computed post without a frame comparison. |
-| `frame_modalities(model) -> dict[str, tuple[str, list[str]]]` | function | 2188 | `{fact_type: (modality, operations)}` over EVERY operation in the model. |
+| `operations_digest(operations) -> str` | function | 104 | The digest of exactly the ``operations`` section, as loaded. |
+| `transition_model_identity(model) -> str` | function | 124 | The same function ``population.py`` uses, called from a second place. |
+| `population_file_digest(path) -> str` | function | 133 | sha256 over the population FILE BYTES as read. |
+| `read_steps_document(path) -> dict[str, Any]` | function | 168 | Read and layer-1 validate a walk. TOTAL over arbitrary bytes. |
+| `parse_steps_file(path) -> Any` | function | 173 | The JSON value in a steps file, bounded and strict, before any layer 1. |
+| `validate_steps_document(document) -> dict[str, Any]` | function | 219 | Copy and validate an already-loaded steps document through layer 1. |
+| `digest_issues(document, model, pre_path) -> Iterator[ValidationIssue]` | function | 262 | Stage 2, one issue per digest that does not match. The walk's |
+| `verify_digests(document, model, pre_path) -> None` | function | 307 | Refuse a walk at its first digest mismatch. Each has its own rule id, so |
+| `operation_binding_issues(model, *, declared, operation_id, bindings, operation_path, bindings_path,…` | function | 323 | Validate one operation plus either exact bindings or a binding subset. |
+| `validate_steps(document, model) -> list[dict[str, Any]]` | function | 398 | Stage 3. Every step names a declared operation and binds exactly its |
+| `touched_fact_types(model, steps) -> set[str]` | function | 431 | Every fact type any step's operation asserts into or retracts from. |
+| `assert_frame_coverage(union, populations, supplied) -> None` | function | 453 | Stage 4. A population whose declared coverage omits a touched fact type |
+| `assert_static_derivation_coverage(model, steps, populations, supplied) -> None` | function | 494 | Require complete asserted inputs for static derivations used by the walk. |
+| `assert_dynamic_derivation_coverage(model, steps, populations, supplied, *, without_effects) -> None` | function | 532 | Require selected/read dynamic heads and every transitive asserted leaf. |
+| `TransitionVerdict` | class(BaseModel) | 594 | One finding about one walk. |
+| `DerivedChange` | class(BaseModel) | 658 | One changed computed extension, observational and never banded. |
+| `StepResult` | class(BaseModel) | 672 | One step: what it was asked to do, what was found, and the state after. |
+| `FrameGrading` | class(BaseModel) | 688 | How one touched fact type is graded, and by whose declaration. |
+| `TransitionReport` | class(BaseModel) | 697 | Four claim families, never merged into an aggregate. |
+| `TransitionReport.all_verdicts(self) -> list[TransitionVerdict]` | method | 736 | (no docstring) |
+| `TransitionReport.embedded_reports(self) -> list[CheckReport]` | method | 743 | (no docstring) |
+| `ComputedTransition` | class | 748 | A transition report paired with the final population it computed. |
+| `band(report) -> int` | function | 756 | Verdicts -> exit band, precedence 1 > 4 > 2 > 0, jointly over all four families. |
+| `UnknownComparisonError` | class(ValueError) | 796 | A dynamic rule named an operator the evaluator does not implement. |
+| `evaluate(model, pre, post, steps, *, pre_receipt, without_effects) -> TransitionReport` | function | 2215 | The whole declared-post walk, in the normative evaluation order. |
+| `evaluate_plan(model, pre, steps, *, pre_receipt, without_effects) -> ComputedTransition` | function | 2260 | Apply a walk and return its computed post without a frame comparison. |
+| `frame_modalities(model) -> dict[str, tuple[str, list[str]]]` | function | 2315 | `{fact_type: (modality, operations)}` over EVERY operation in the model. |
 
 ## gnd.transition_kernel — `src/gnd/transition_kernel.py`
 Components: semantics.transitions

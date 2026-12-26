@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "reason": "gnd diff reported no difference between two models whose operations differ (issue 490).",
+  "predecessor": ".gnd-planning/milestones/compiled-snapshot-obligations/evidence/CI/source-successors.json",
+  "predecessor_sha256": "bc74b5b0b46fcef779c3d7e8b6247013801174f0478db4667f1a8b549411a7fa",
+  "successors": [
+    {
+      "kind": "RF5",
+      "old": "gnd.cli",
+      "name": "_cmd_diff",
+      "home": "gnd.commands.checking",
+      "reason": "Owner-approved trace-closing plan (2026-12-26, issue 490): the text format of gnd diff ends with one OPERATION line per changed operation, part or rule, with names printed as ASCII-escaped JSON strings; a diff of models with equal operations prints the same text, except that a character that is not printable in a population name, a reference, a reason or a witness sentence makes that text print as a quoted JSON string, so that it cannot start a forged line.",
+      "before": {
+        "raw_sha256": "ce4c83ff46b160bcd5775012284d0531f8bd0e755f752cd6b1bf7a0b7a596b11",
+        "algorithm_sha256": "b449574d41a3170f806554129e0fbb9ab2a4758ef005b8049be008220753d114"
+      },
+      "after": {
+        "raw_sha256": "84ccaf03b08c2ecd7310bd23623a872e7ea4bfa42c3a97c0ff9879942197ac30",
+        "algorithm_sha256": "f946cb7a3c017f0f12f51b88e7fd83bb2556db2dbc1c2a3ebebe5c56e2706210"
+      }
+    }
+  ]
+}

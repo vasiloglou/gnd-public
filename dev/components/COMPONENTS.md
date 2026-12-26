@@ -2155,7 +2155,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/atoms.py
 - uses: (none)
-- used_by: check.baseline, check.universe, checker.evaluate, discover.joined, infra.report_redaction, model.operation_obligations, model.trace_rules, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, synth.guarded
+- used_by: check.baseline, check.universe, checker.evaluate, discover.joined, infra.report_redaction, model.operation_obligations, model.trace_rules, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, semantics.transitions, … +1 more (graph.md)
 - tests: tests/test_atom_bind.py
 
 
@@ -2625,7 +2625,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Differential report with entailment rows, population bands, directional separators, derivation differences and synthesis refusals
 - status: canonical
 - modules: src/gnd/diff.py
-- uses: check.service, checker.evaluate, extract.source_anchors, infra.artifacts, model.address, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_terms, synth.assemble, synth.boundary, synth.values
+- uses: check.service, checker.evaluate, extract.source_anchors, infra.artifacts, model.address, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, synth.assemble, synth.boundary, synth.values
 - used_by: cli.api, cli.checking_command
 - tests: tests/test_v70_phase6_corpus.py, tests/test_v70_phase6_adversarial.py, tests/test_v70_phase6_review.py, tests/test_public_semantic_boundaries.py, tests/test_diff_synth_extra.py
 - notes: Undecided entailment is retained explicitly; structured-rule or fixed-reference models refuse synthesis while supplied populations can still be compared. Without the optional synth extra, synthesis is a not-derivable row naming the extra (issue 323).
@@ -3135,7 +3135,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/semantic_ir.py
 - uses: (none)
-- used_by: check.admission, check.branches, check.snapshot_decision, discover.population_view, model.scalar_identity, model.scalar_terms, model.validation, semantics.extensions, semantics.indexed_rows, semantics.snapshot_adapter, semantics.snapshot_spec, semantics.temporal_guards, … +1 more (graph.md)
+- used_by: check.admission, check.branches, check.snapshot_decision, discover.population_view, model.scalar_identity, model.scalar_terms, model.validation, semantics.extensions, semantics.indexed_rows, semantics.snapshot_adapter, semantics.snapshot_spec, semantics.temporal_guards, … +3 more (graph.md)
 - tests: tests/test_v6_phase2_semantic_spec.py, tests/test_m3_origin_index.py
 - notes: Constructing these values establishes no proof or verdict; relation-source and refusal fields retain input meaning.
 
@@ -3181,7 +3181,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/semantic_spec.py
 - uses: check.constraint_families, infra.exact_numbers, infra.graphs, model.scalar_terms, semantics.snapshot_ir
-- used_by: assurance.policy, check.acceptance, check.snapshot_decision, model.validation, semantics.indexed_rows, semantics.snapshot_adapter, semantics.temporal_guards
+- used_by: assurance.policy, check.acceptance, check.snapshot_decision, model.validation, semantics.indexed_rows, semantics.snapshot_adapter, semantics.temporal_guards, semantics.trace, semantics.transitions
 - tests: tests/test_v6_phase2_semantic_spec.py, tests/test_ik4_indexed_set_families.py
 - checked: partial
 - notes: Executable reference semantics are distinct from production correspondence and the indexed row providers; this catalog reading establishes no current proof claim.
@@ -3223,7 +3223,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/values.py
 - uses: infra.artifacts, infra.errors, infra.exact_numbers, infra.input_policy, model.document, semantics.snapshot_ir
-- used_by: agent.tool_gate, check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, … +23 more (graph.md)
+- used_by: agent.tool_gate, check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, … +24 more (graph.md)
 - tests: tests/test_population_load.py, tests/test_checker_families.py, tests/test_transition_report.py, tests/test_rf3_moves.py, tests/test_rof3_model_identity.py
 - notes: Shared defining home for helpers exposed under historical checker, transition, population and references names; these aliases are not duplicate implementations. Population/model validation digests use repr (legacy); the canonical model identity (version 2 for plain models, version 1 for reference-bearing ones, defined in the gnd-orm-core representation format) uses canonical JSON and refuses an unrepresentable model with ModelIdentityError.
 
@@ -3262,7 +3262,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Report 18 with the walk report inside, or the trace block alone, or the findings of one event
 - status: canonical
 - modules: src/gnd/trace.py, src/gnd/trace_log.py, src/gnd/trace_rules.py, src/gnd/trace_service.py
-- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.ground_atoms, semantics.transitions
+- uses: check.branches, check.population_structure, check.service, check.universe, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.verdict_prose, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.ground_atoms, semantics.snapshot_ir, semantics.snapshot_spec, semantics.transitions
 - used_by: agent.tool_gate, cli.api, cli.checking_command
 - tests: tests/test_trace_audit.py, tests/test_trace_rules.py
 - notes: Reuses semantics.transitions for every state check; a call that failed or is unsettled is judged without its effects. gnd.trace is the public module.
@@ -3276,7 +3276,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Validated walk data, digest strings, TransitionReport or ComputedTransition, frame modalities and exit band.
 - status: canonical
 - modules: src/gnd/transition.py, src/gnd/transition_kernel.py
-- uses: check.branches, check.compiled_obligations, check.population_structure, check.universe, checker.evaluate, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, semantics.extensions, semantics.ground_atoms
+- uses: check.branches, check.compiled_obligations, check.population_structure, check.universe, checker.evaluate, infra.artifacts, infra.errors, infra.exact_numbers, infra.input_policy, infra.safe_filesystem, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, semantics.extensions, semantics.ground_atoms, semantics.snapshot_ir, semantics.snapshot_spec
 - used_by: agent.tool_gate, assurance.policy, check.element_coverage, check.prepared_derivations, check.service, cli.api, cli.dispatch, examples.plan_apps, exp.schema, exp.service, exp.session_store, export.pyrel_rules, … +4 more (graph.md)
 - tests: tests/test_transition_report.py, tests/test_public_transition_walks.py, tests/test_public_transition_contract.py, tests/test_v62_phase2_intermediate.py, tests/test_v62_phase3_terms.py, tests/test_public_phase4_transition_support.py
 - checked: partial
@@ -3347,7 +3347,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/exact_numbers.py
 - uses: (none)
-- used_by: check.derivation_duckdb, check.population_structure, check.question_rules, evolve.consolidation, model.growth_row_repair, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, … +3 more (graph.md)
+- used_by: check.derivation_duckdb, check.population_structure, check.question_rules, evolve.consolidation, model.growth_row_repair, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, … +4 more (graph.md)
 - tests: tests/test_exact_numeric_aggregates_phase2.py
 
 ### infra.graphs
@@ -4403,7 +4403,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - in: a policy model, starting facts, host settings and one proposed call at a time
 - out: allow, block or undecided with rule names; the outcome of a dispatched call; the history as a call log
 - status: experimental
-- modules: src/gnd/gate.py, src/gnd/gate_checker.py, src/gnd/examples/gated_agent/airline.py
+- modules: src/gnd/gate.py, src/gnd/gate_checker.py, src/gnd/examples/gated_agent/airline.py, src/gnd/examples/airline_desk/desk.py, src/gnd/examples/airline_desk/agent.py
 - uses: check.universe, cli.api, infra.artifacts, infra.input_policy, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.trace_rules, semantics.trace, semantics.transitions
 - used_by: (none)
 - tests: tests/test_gate_journal.py, tests/test_runtime_monitor.py

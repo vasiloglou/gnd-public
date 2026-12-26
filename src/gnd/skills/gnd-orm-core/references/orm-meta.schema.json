@@ -3000,89 +3000,6 @@
         }
       }
     },
-    "trace_result": {
-      "description": "What an answer must be, field by field: a value, a comparison of the answer (left) with a value (right), or whether a list is empty.",
-      "type": "object",
-      "minProperties": 1,
-      "propertyNames": {
-        "$ref": "#/$defs/identifier"
-      },
-      "additionalProperties": {
-        "oneOf": [
-          {
-            "$ref": "#/$defs/scalar"
-          },
-          {
-            "type": "object",
-            "required": [
-              "empty"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "empty": {
-                "type": "boolean"
-              }
-            }
-          },
-          {
-            "type": "object",
-            "required": [
-              "operator",
-              "right"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "operator": {
-                "enum": [
-                  "!=",
-                  "<",
-                  "<=",
-                  ">",
-                  ">="
-                ]
-              },
-              "right": {
-                "$ref": "#/$defs/scalar"
-              }
-            }
-          }
-        ]
-      }
-    },
-    "trace_earlier": {
-      "description": "The call that must, or for forbids-earlier must not, have come before the trigger.",
-      "type": "object",
-      "required": [
-        "op",
-        "match"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "op": {
-          "$ref": "#/$defs/identifier"
-        },
-        "match": {
-          "type": "object",
-          "minProperties": 1,
-          "propertyNames": {
-            "$ref": "#/$defs/identifier"
-          },
-          "additionalProperties": {
-            "$ref": "#/$defs/scalar"
-          }
-        },
-        "result": {
-          "$ref": "#/$defs/trace_result"
-        },
-        "current": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/atom"
-          }
-        }
-      }
-    },
     "trace_rule": {
       "description": "One rule over several calls. representation-format.md gives the meaning of each type.",
       "type": "object",
@@ -3130,7 +3047,83 @@
           }
         },
         "earlier": {
-          "$ref": "#/$defs/trace_earlier"
+          "description": "The call that must, or for forbids-earlier must not, have come before the trigger.",
+          "type": "object",
+          "required": [
+            "op",
+            "match"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "$ref": "#/$defs/identifier"
+            },
+            "match": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "#/$defs/identifier"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/scalar"
+              }
+            },
+            "result": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "#/$defs/identifier"
+              },
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/scalar"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "empty"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "empty": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "operator",
+                      "right"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "operator": {
+                        "enum": [
+                          "!=",
+                          "<",
+                          "<=",
+                          ">",
+                          ">="
+                        ]
+                      },
+                      "right": {
+                        "$ref": "#/$defs/scalar"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "current": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/atom"
+              }
+            }
+          }
         },
         "invalidated_by": {
           "type": "array",
@@ -3151,13 +3144,10 @@
             "additionalProperties": false,
             "properties": {
               "earlier": {
-                "$ref": "#/$defs/trace_earlier"
+                "$ref": "#/$defs/trace_rule/properties/earlier"
               },
               "invalidated_by": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/trace_call"
-                }
+                "$ref": "#/$defs/trace_rule/properties/invalidated_by"
               }
             }
           }
@@ -3192,7 +3182,7 @@
               }
             },
             "result": {
-              "$ref": "#/$defs/trace_result"
+              "$ref": "#/$defs/trace_rule/properties/earlier/properties/result"
             }
           }
         },

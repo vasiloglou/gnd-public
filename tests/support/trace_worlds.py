@@ -61,6 +61,8 @@ def matches(part, call, trigger):
     for name, term in part.get("result", {}).items():
         given = call["result"][name]
         if isinstance(term, dict) and "operator" in term:
+            if given is None:
+                raise NotImplementedError("a null answer cannot be compared, so no world is simply true or false")
             if not COMPARE[term["operator"]](given, value(term["right"], trigger)):
                 return False
         elif isinstance(term, dict):

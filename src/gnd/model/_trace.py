@@ -242,25 +242,35 @@ class _Checker:
                          f"'{name}' is a list, so only {{empty: true}} or {{empty: false}} applies" if not emptiness
                          else f"'{name}' is a single value and cannot be empty")
             elif isinstance(term, dict) and not emptiness:
-                self.term(f"{where}.right", term["right"], field["object_type"], trigger, None)
-                self.order(where, term, field["object_type"], trigger)
+                self.comparison(where, term, field["object_type"], trigger)
             elif not emptiness:
                 self.term(where, term, field["object_type"], trigger, None)
         if "current" in call:
             self.state(f"{path}.current", call["current"], trigger, operation)
 
-    def order(self, path: str, term: dict[str, Any], given: str, trigger: dict[str, Any] | None) -> None:
-        """Both sides of ``<``, ``<=``, ``>`` and ``>=`` must have the same kind of order."""
-        found, kinds = variable(term["right"]), [given]
-        if term["operator"] == "!=":
-            return
-        if found is not None and trigger is not None and found[1] in _parameters(trigger):
+    def comparison(self, path: str, term: dict[str, Any], given: str, trigger: dict[str, Any] | None) -> None:
+        """Both sides must be of one kind, and that kind must have an order unless the operator is ``!=``."""
+        from gnd.popvalidate import accepts_population_scalar
+
+        right, found, kinds = term["right"], variable(term["right"]), [given]
+        if found is not None:
+            self.term(f"{path}.right", right, given, trigger, None)
+            if found[0] == "result" or trigger is None or found[1] not in _parameters(trigger):
+                return  # reported there
             kinds.append(_parameters(trigger)[found[1]])
-        orders = {ORDERED.get(str(self.primitives.get(kind))) for kind in kinds if kind in self.object_types}
-        if None in orders or len(orders) > 1:
-            self.add(path, "trace:no-order",
-                     f"'{term['operator']}' needs two numbers, decimals, rationals, dates or date-times, not "
-                     + " and ".join(f"'{kind}' ({self.primitives.get(kind) or 'no primitive'})" for kind in kinds))
+        if not self.object_types.issuperset(kinds):
+            return  # reported where the type is declared
+        primitives = [self.primitives.get(kind) for kind in kinds]
+        order = ORDERED.get(str(primitives[0]))
+        if len({ORDERED.get(str(primitive), primitive) for primitive in primitives}) > 1 or (
+                order is None and term["operator"] != "!="):
+            self.add(path, "trace:incomparable-types", f"'{term['operator']}' cannot compare "
+                     + " and ".join(f"'{kind}' ({primitive or 'no primitive'})" for kind, primitive in zip(kinds, primitives, strict=True)))
+        elif found is None and order is None:
+            self.term(f"{path}.right", right, given, trigger, None)
+        elif found is None and not any(accepts_population_scalar(primitive, right)
+                                       for primitive, kind in ORDERED.items() if kind == order):
+            self.add(f"{path}.right", "trace:value-type", f"this literal is not a {order}")
 
     def match(self, path: str, match: dict[str, Any], operation: dict[str, Any] | None,
               trigger: dict[str, Any] | None) -> None:
@@ -294,23 +304,23 @@ class _Checker:
                 if role not in self.roles.get(fact_type, {}):
                     self.add(where, "trace:unknown-fact", f"'{role}' is not a role of '{fact_type}'")
                 else:
-                    self.term(where, term, self.roles[fact_type][role], trigger, source)
+                    self.term(where, term, self.roles[fact_type][role], trigger, source, current=True)
 
     def term(self, path: str, term: Any, wanted: str, trigger: dict[str, Any] | None,
-             source: dict[str, Any] | None) -> None:
+             source: dict[str, Any] | None, *, current: bool = False) -> None:
         """One value in a place played by object type ``wanted``. ``source`` is
-        the operation whose results ``$result.name`` may name here."""
+        the operation whose results ``$result.name`` may name here, under ``current`` only."""
         found = variable(term)
         if found is None:
             from gnd.popvalidate import accepts_population_scalar
 
             primitive = self.primitives.get(wanted)
-            if primitive is not None and not accepts_population_scalar(primitive, term):
+            if primitive is not None and (primitive.startswith("Composite:") or not accepts_population_scalar(primitive, term)):
                 self.add(path, "trace:value-type", f"this literal is not a value of '{wanted}' ({primitive})")
             return
         kind, name = found
         if kind == "result":
-            if not path.rpartition(".bind.")[0]:
+            if not current:
                 self.add(path, "trace:value-place", "$result.name is allowed under current only")
                 return
             if source is None:

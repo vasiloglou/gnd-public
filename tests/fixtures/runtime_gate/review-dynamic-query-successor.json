@@ -110,20 +110,38 @@
   ],
   [
    "src/gnd/trace_rules.py",
-   "_compares",
+   "_agrees",
+   "(part.get('result') or {}).get(name)",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_agrees",
    "Mapping[str, Any]",
    1
   ],
   [
    "src/gnd/trace_rules.py",
-   "_compares",
+   "_agrees",
    "part['primitives'][name]",
    1
   ],
   [
    "src/gnd/trace_rules.py",
-   "_compares",
-   "{1: True, 0: False}.get(comparison_pair_state(pair[0], pair[1], operator))",
+   "_agrees",
+   "{'!=': order != 0, '<': order < 0, '<=': order <= 0, '>': order > 0, '>=': order >= 0}[term['operator']]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_fits",
+   "values[name]",
    1
   ],
   [
@@ -247,6 +265,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10724,
- "result_occurrences": 13250
+ "result_distinct_rows": 10727,
+ "result_occurrences": 13253
 }

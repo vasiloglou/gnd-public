@@ -19,11 +19,11 @@ from gnd import patterns
 from gnd.checking_service import _resolve_population
 from gnd.documents import Model
 from gnd.exact_numbers import normalized
-from gnd.model._trace import TraceModel, variable
+from gnd.model._trace import ORDERED, TraceModel, variable
 from gnd.model_index import ModelIndex
 from gnd.population import Population
 from gnd.semantic_ir import Scalar
-from gnd.semantic_spec import comparison_pair_state
+from gnd.semantic_spec import scalar_order
 from gnd.trace_log import Call, CallLog, refuse_unsupported
 from gnd.universe import resolve_primitive
 from gnd.values import canonical_scalar, identity_key
@@ -456,7 +456,7 @@ class TraceSession:
             return passed, "stale", [call, ended]
         passed += len(why.reasons) == doubts
         if "current" in part and self._current(
-                part["current"], trigger, call, why, part.get("result"))[0] is False:
+                part["current"], trigger, call, why, part)[0] is False:
             return passed, "not-current", [call]
         return None
 
@@ -530,13 +530,13 @@ class TraceSession:
                  wanted: Mapping[str, Any] | None = None) -> tuple[bool | None, list[Call]]:
         """Whether every atom held when ``trigger`` was sent, and the calls that wrote those facts.
 
-        ``$result`` names a field of ``source``. ``wanted`` is what the rule wants that result to be: a field
-        that was not recorded can only have that value."""
+        ``$result`` names a field of ``source``. ``wanted`` is the part of the rule that says what that result
+        must be: a field that was not recorded can only have such a value."""
         answer: bool | None = True
         writers: list[Call] = []
         missing: list[Entry] = []
         unknown = _Why()
-        given = {name: _value(term, trigger, None) for name, term in (wanted or {}).items()
+        given = {name: _value(term, trigger, None) for name, term in ((wanted or {}).get("result") or {}).items()
                  if not isinstance(term, Mapping)}
         before = trigger.event if trigger.event is not None else self._log.events + 1
         unfinished: list[tuple[str, dict[str, Any], dict[str, str]]] = []
@@ -565,7 +565,7 @@ class TraceSession:
                 return False, []
             answer = None if held is None else answer
             writers.extend(calls)
-        if unfinished and not self._fits(unfinished, before, trigger, unknown):
+        if unfinished and not self._fits(unfinished, before, trigger, unknown, wanted or {}):
             return False, []
         if missing:
             why.add("trace:missing-result", missing=missing)
@@ -575,7 +575,7 @@ class TraceSession:
         return answer, writers
 
     def _fits(self, atoms: list[tuple[str, dict[str, Any], dict[str, str]]], before: int, trigger: Call,
-              unknown: _Why) -> bool:
+              unknown: _Why, wanted: Mapping[str, Any]) -> bool:
         """Whether some value for each missing field could make all these atoms hold.
 
         ``unknown`` gets what the first such choice of facts rests on. An atom that only an unlisted fact can
@@ -605,7 +605,7 @@ class TraceSession:
                 values = dict(chosen)
                 if fact is not None and any(
                         identity_key(values.setdefault(name, fact[role])) != identity_key(fact[role])
-                        for role, name in fields.items()):
+                        or _agrees(wanted, name, values[name], trigger) is False for role, name in fields.items()):
                     continue
                 paths.append((done + first, values, (again, atom) if fact is None and first else again,
                               doubts if held else (doubts, (fact_type, calls))))
@@ -786,7 +786,7 @@ def _result(part: Mapping[str, Any], call: Call, trigger: Call) -> _Why | None:
         if given is _ABSENT:
             unrecorded.append({"call_id": call.call_id, "field": name})
         elif isinstance(term, Mapping) and "operator" in term:
-            answer = _compares(part, name, term["operator"], given, _value(term["right"], trigger, None))
+            answer = _agrees(part, name, given, trigger)
             if answer is False:
                 return None
             unordered |= answer is None
@@ -804,16 +804,24 @@ def _result(part: Mapping[str, Any], call: Call, trigger: Call) -> _Why | None:
     return why
 
 
-def _compares(part: Mapping[str, Any], name: str, operator: str, given: Any, right: Any) -> bool | None:
-    """Whether the answer ``given`` stands in this relation to ``right``. None if one is null or they have no order."""
+def _agrees(part: Mapping[str, Any], name: str, given: Any, trigger: Call) -> bool | None:
+    """Whether the answer ``given`` passes the comparison that ``part`` makes for this field, if it makes one.
+    None if a side is null, or if the two have no order, as two date-times of which only one has an offset."""
+    term = (part.get("result") or {}).get(name)
+    if not isinstance(term, Mapping) or "operator" not in term:
+        return True
+    right, primitive = _value(term["right"], trigger, None), part["primitives"][name]
     if given is None or right is None:
         return None
-    if operator == "!=":
-        return bool(_key_at(part, "results", name, given) != _key_at(part, "results", name, right))
-    pair = [canonical_scalar(value, part["primitives"][name]) for value in (given, right)]
+    if primitive not in ORDERED:  # then the operator is !=
+        return bool(identity_key(given) != identity_key(right))
+    pair = [canonical_scalar(value, primitive) for value in (given, right)]
     if not all(isinstance(value, Scalar) for value in pair):
         return None
-    return {1: True, 0: False}.get(comparison_pair_state(pair[0], pair[1], operator))
+    order = scalar_order(pair[0], pair[1])
+    if order == -2:
+        return None
+    return {"!=": order != 0, "<": order < 0, "<=": order <= 0, ">": order > 0, ">=": order >= 0}[term["operator"]]
 
 
 # --- entries ---------------------------------------------------------------------------- #

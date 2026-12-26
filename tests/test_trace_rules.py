@@ -11,6 +11,7 @@ from collections import Counter
 from itertools import product
 from types import SimpleNamespace
 
+import gate_airline
 import pytest
 import test_trace_audit as audit
 from support import trace_worlds
@@ -667,7 +668,7 @@ def seen(operator, right="$v", **rule):
     ("DateTime", "2026-03-01T11:59:00+02:00", "2026-03-01T10:00:00Z", "2026-03-01T09:00:00-02:00")])
 def test_an_answer_is_compared_by_value(tmp_path, primitive, low, same, high):
     """Not as text: 9 is less than 10, and two offsets name moments."""
-    middle = {"Decimal": "10", "Rational": "1/2"}.get(primitive, same)
+    middle = {"Decimal": "10", "Rational": "1/2", "DateTime": "2026-03-01T12:00:00+02:00"}.get(primitive, same)
     holds = {"<": [True, False, False], "<=": [True, True, False], ">": [False, False, True], ">=": [False, True, True],
              "!=": [True, False, True]}
     for operator, wanted in holds.items():
@@ -679,9 +680,10 @@ def test_an_answer_is_compared_by_value(tmp_path, primitive, low, same, high):
             assert {row["cause"] for row in rows} <= {None, "result-differs"}
 
 
+@pytest.mark.parametrize("operator", ["<", "!="])
 @pytest.mark.parametrize("kind", ["requires-earlier", "forbids-earlier"])
-def test_an_answer_that_cannot_be_compared_is_undecided(tmp_path, kind):
-    rule = seen("<")
+def test_an_answer_that_cannot_be_compared_is_undecided(tmp_path, kind, operator):
+    rule = seen(operator)
     if kind == "forbids-earlier":
         rule = {key: value for key, value in rule.items() if key != "invalidated_by"} | {"type": kind}
     session, policy, population = session_over(tmp_path, "DateTime", [{"k": "x", "v": "2026-01-01T10:00:00Z"}], [rule])
@@ -703,7 +705,8 @@ def test_a_null_answer_cannot_be_compared(tmp_path, operator):
 
 
 @pytest.mark.parametrize(("primitive", "rule", "issue"), [
-    ("String", seen("<"), "trace:no-order"), ("Boolean", seen(">=", True), "trace:no-order"),
+    ("String", seen("<"), "trace:incomparable-types"), ("Boolean", seen(">=", True), "trace:incomparable-types"),
+    ("Decimal", seen("!=", "$k"), "trace:value-type"), ("Date", seen("<", 1.5), "trace:value-type"),
     ("Integer", seen("<", "$k"), "trace:value-type"), ("Integer", seen("<", "ten"), "trace:value-type"),
     ("Integer", seen("<", "$nobody"), "trace:unknown-parameter"), ("Integer", seen("<", "$result.v"), "trace:value-place"),
     ("Integer", seen("="), None), ("Integer", {**seen("<"), "any_of": [{}, {}]}, None),
@@ -718,6 +721,52 @@ def test_a_list_is_not_compared(tmp_path):
     with pytest.raises(ModelValidationError) as caught:
         session_over(tmp_path, "Integer", [], [seen("<")], many=True)
     assert "trace:value-type" in {row.rule_id for row in caught.value.issues}
+
+
+def test_a_field_may_have_any_name(tmp_path):
+    """The place of a term is not read off its path: a field called ``bind`` is not ``current``."""
+    for right in ("$result.bind", "$v"):
+        rule = seen("!=", right)
+        rule["earlier"]["result"] = {"bind": rule["earlier"]["result"]["v"]}
+        if right == "$v":
+            session, _, _ = session_over(tmp_path, "Integer", [], [rule], name="bind")
+            [row] = played(session, ("get", {"k": "x"}, {"bind": 5}), ("put", {"k": "x", "v": 5}, None))
+            assert row["verdict"] == "fail"
+        else:
+            with pytest.raises(ModelValidationError, match="under current only"):
+                session_over(tmp_path, "Integer", [], [rule], name="bind")
+
+
+def test_a_whole_number_is_compared_with_a_fraction(tmp_path):
+    session, _, _ = session_over(tmp_path, "Integer", [], [seen("<", 1.5)])
+    rows = played(session, ("get", {"k": "x"}, {"v": 1}), ("put", {"k": "x", "v": 0}, None),
+                  ("get", {"k": "y"}, {"v": 2}), ("put", {"k": "y", "v": 0}, None))
+    assert [row["verdict"] for row in rows] == ["pass", "fail"]
+
+
+@pytest.mark.parametrize(("limit", "verdict"), [(4, "fail"), (10, "unchecked")])
+def test_a_missing_answer_must_fit_the_comparison_and_the_facts(tmp_path, limit, verdict):
+    """The only fact says 9. An unrecorded answer below 4 cannot agree with it."""
+    rule = seen("<", limit)
+    rule["earlier"]["current"] = [{"fact_type": "has", "bind": {"k": "$k", "v": "$result.v"}}]
+    session, _, _ = session_over(tmp_path, "Integer", [{"k": "x", "v": 9}], [rule])
+    [row] = played(session, ("get", {"k": "x"}, None), ("put", {"k": "x", "v": 0}, None))
+    assert row["verdict"] == verdict
+
+
+def test_two_types_of_one_family_with_other_primitives_are_not_compared(tmp_path):
+    """"+01.00" and "1" are one decimal and two texts. Which of the two is meant cannot be known."""
+    model, _ = gate_airline.documents({})
+    model["object_types"] += [
+        {"id": "code", "name": "Code", "kind": "value", "primitive": "String", "inherits_reference": False, "subtype_of": ["word"]},
+        {"id": "price", "name": "Price", "kind": "value", "primitive": "Decimal", "inherits_reference": False, "subtype_of": ["word"]}]
+    operations = {row["id"]: row for row in model["operations"]}
+    operations["search_flights"]["results"][0]["object_type"] = "code"
+    operations["book_reservation"]["parameters"].append({"name": "price", "object_type": "price"})
+    model["trace_rules"] = [gate_airline.looked_up(
+        "other", "book_reservation", "search_flights", {"origin": "$origin"}, result={"note": {"operator": "!=", "right": "$price"}})]
+    with pytest.raises(ModelValidationError, match="cannot compare 'code' .String. and 'price' .Decimal."):
+        load_trace_model(write(tmp_path / "m.orm.json", model))
 
 
 def reasons(*answers):

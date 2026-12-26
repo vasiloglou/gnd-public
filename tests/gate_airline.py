@@ -111,7 +111,15 @@ def history(facts):
         seen.setdefault(reservation, []).append((step, flights))
 
     def now(reservation, step):
-        return next((flights for at, flights in reversed(seen.get(reservation, [])) if at < step), "unknown")
+        return next((flights for at, flights in reversed(seen.get(reservation, [])) if at <= step), "unknown")
+
+    def about(place, value):
+        """The reservations that a lookup showed with this value, and the step from which that is known."""
+        first = {}
+        for row in sorted(facts["lookup"], key=lambda row: row[0]):
+            if row[place] == value:
+                first.setdefault(row[1], row[0])
+        return first.items()
 
     def cabin(reservation, step):
         return next((row[3] for row in reversed(facts["lookup"]) if row[1] == reservation and row[0] < step), "unknown")
@@ -129,12 +137,13 @@ def history(facts):
                {"itinerary": row[2], "cabin": row[3], "insurance": row[4], "bags": row[8], "nonfree": row[9],
                 "passengers": row[10], **({"unflown": shown[row[0], row[1]][1]} if (row[0], row[1]) in shown else {})})
               for row in facts["lookup"]]
+    updated = {(row[0], row[1]) for row in facts["update_flights"]}
     known = lookups | replaced | {(row[0], row[1]) for row in facts["flown_check"]}
     calls += [(step, "seen_unflown", "get_reservation_details", one(name), {"itinerary": flights, "unflown": unflown})
               for (step, name), (flights, unflown) in shown.items() if (step, name) not in known]
     calls += [(step, "itinerary_seen", "update_reservation_flights",
                {**one(name), "itinerary": flights, "cabin": cabin(name, step)}, None)
-              for step, name, flights in facts["itinerary_seen"] if (step, name) not in lookups]
+              for step, name, flights in facts["itinerary_seen"] if (step, name) not in lookups and (step, name) not in updated]
     calls += [(row[0], "flown_check", "check_no_flown", one(row[1]),
                {"itinerary": row[2], **({"unflown": answers[row[0]]} if row[0] in answers else {})})
               for row in facts["flown_check"]]
@@ -144,11 +153,12 @@ def history(facts):
     calls += [(row[0], "update_flights", "update_reservation_flights",
                {**one(row[1]), "itinerary": now(row[1], row[0]), "cabin": row[2]}, None) for row in facts["update_flights"]]
     calls += [(row[0], "search", "search_flights", {"origin": row[1], "destination": row[2]}, note) for row in facts["search"]]
-    calls += [(row[0], "hours_since", "hours_since_booking", one(name), {"hours": row[2]}) for row in facts["hours_since"]
-              for name in sorted({found[1] for found in facts["lookup"] if found[5] == row[1]})]
-    calls += [(row[0], "cancelled_check", "check_still_operating", one(name), {"operating": row[2] == "yes"})
-              for row in facts["cancelled_check"]
-              for name in sorted({found[1] for found in facts["lookup"] if found[2] == row[1]})]
+    # These two are about a booking time and about flights. Only a lookup ties them to a reservation.
+    calls += [(max(row[0], step), "hours_since", "hours_since_booking", one(name), {"hours": row[2]})
+              for row in facts["hours_since"] for name, step in about(5, row[1])]
+    calls += [(max(row[0], step), "cancelled_check", "check_still_operating", one(name),
+               {"operating": row[2] == "yes"} if row[2] in ("yes", "no") else {})
+              for row in facts["cancelled_check"] for name, step in about(2, row[1])]
     calls += [(row[0], "update_bags", "update_reservation_baggages", {**one(row[1]), "bags": row[2], "nonfree": row[3]}, note)
               for row in facts["update_bags"]]
     calls += [(row[0], "update_passengers", "update_reservation_passengers", {**one(row[1]), "passengers": row[2]}, note)

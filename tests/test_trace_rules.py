@@ -19,6 +19,7 @@ from test_trace_audit import desk, valid, write  # noqa: F401 -- desk is a fixtu
 from gnd import api
 from gnd.cli import main
 from gnd.errors import TraceLogError
+from gnd.gate import Gate
 from gnd.model import ModelValidationError
 from gnd.model._trace import trace_rules_digest
 from gnd.trace import TraceSession, check_trace, load_trace_model, load_trace_population
@@ -167,7 +168,22 @@ def more_rules():
             # An argument of the forbidden call inside the earlier answer, and a list.
             {"id": "not_to_a_flown_one", "type": "forbids-earlier", "when": {"op": "move"},
              "earlier": {"op": "look_up", "match": same,
-                         "result": {"flight": "$flight", "flown_flights": {"empty": False}}}, **said}]
+                         "result": {"flight": "$flight", "flown_flights": {"empty": False}}}, **said},
+            {"id": "two_seats_seen", "type": "requires-earlier", "when": {"op": "cancel"},
+             "earlier": {"op": "look_up", "match": same, "result": {"seats": {"operator": ">=", "right": 2}}},
+             "invalidated_by": [{"op": "move", "match": same}], **said},
+            {"id": "never_seen_full", "type": "forbids-earlier", "when": {"op": "move"},
+             "earlier": {"op": "look_up", "match": same, "result": {
+                 "seats": {"operator": "<", "right": 2}, "flown": {"operator": "!=", "right": True}}}, **said},
+            {"id": "seats_read_back", "type": "requires-later", "when": {"op": "move"},
+             "later": {"op": "look_up", "match": same, "result": {"seats": {"operator": "<=", "right": 2}}},
+             "released_by": [], **said},
+            {"id": "one_reason", "type": "requires-earlier", "when": {"op": "cancel"}, "any_of": [
+                {"earlier": {"op": "look_up", "match": same, "result": {"flown": False}, "current": [
+                    {**flight, "bind": {**same, "flight": "$result.flight"}}]}, "invalidated_by": []},
+                {"earlier": {"op": "look_up", "match": same, "result": {"seats": {"operator": ">", "right": 2}}},
+                 "invalidated_by": [{"op": "move", "match": same}]},
+                {"earlier": {"op": "drop", "match": same}, "invalidated_by": [{"op": "add", "match": same}]}], **said}]
 
 
 def more_operations():
@@ -219,7 +235,7 @@ def outcome(rng, unsettled, call_id):
         event["result"] = {"flight": rng.choice((call["bindings"]["flight"], "F02"))}
     if status == "succeeded" and call["op"] == "look_up" and rng.random() < .9:
         result = {"flight": rng.choice(("F01", "F01", "F02", "F02", None)), "flown": rng.random() < .3,
-                  "flown_flights": rng.choice(([], ["F01"]))}
+                  "flown_flights": rng.choice(([], ["F01"])), "seats": rng.randint(1, 3)}
         event["result"] = {key: value for key, value in result.items() if rng.random() < .85}
     return [event]
 
@@ -479,6 +495,8 @@ def test_validate_prints_every_rule_in_words(tmp_path, capsys):
     assert said["read_back_each"].endswith("Nothing else ends this duty.")
     assert "an empty flown_flights" in said["no_flown_list"]
     assert "Each 'move' with flight = \"F09\" needs" in said["f09_needs_check"]
+    assert said["one_reason"].startswith("  [alethic] one_reason: Each 'cancel' needs one of these. (1) an earlier successful 'look_up'")
+    assert "that returned seats > 2. This ends the evidence: a later successful 'move'" in said["one_reason"]
     assert said["never_seen_flown"] == (
         "  [alethic] never_seen_flown: No 'cancel' may come after a successful 'look_up' with reservation = the reservation "
         "of that 'cancel' that returned flown = true. No later call lifts this.")
@@ -487,7 +505,7 @@ def test_validate_prints_every_rule_in_words(tmp_path, capsys):
 # --- repairs of the first review ----------------------------------------------------------- #
 
 
-def session_over(tmp_path, primitive, facts, rules, *, covers=("has",), results=(), literal=None):
+def session_over(tmp_path, primitive, facts, rules, *, covers=("has",), results=(), literal=None, **field):
     """A model with one relation from a text key to ``primitive``, and a session over it."""
     said = {key: KEY["rules"]["clean_check"][key] for key in ("source", "status", "provenance")}
     base = {"frame": {"modality": "alethic"}, **said}
@@ -496,14 +514,14 @@ def session_over(tmp_path, primitive, facts, rules, *, covers=("has",), results=
            {"assert": {"fact_type": "has", "bind": {"k": "$k", "v": "$v"}}}]
     operations = [
         {"id": "put", "reading": "put", "parameters": [key, value], "effects": put, **base},
-        {"id": "get", "reading": "get", "parameters": [key], "results": [value], "effects": [], **base}]
+        {"id": "get", "reading": "get", "parameters": [key], "results": [{**value, **field}], "effects": [], **base}]
     if literal is not None:
         fixed = [put[0], {"assert": {"fact_type": "has", "bind": {"k": "$k", "v": literal}}}]
         operations.append({"id": "fix", "reading": "fix", "parameters": [key], "effects": fixed, **base})
     document = {
         "version": 7, "model_id": "urn:gnd-fixture:exact@1", "source": audit.CASES["model"]["source"],
         "object_types": [{"id": "k", "name": "K", "kind": "value", "primitive": "String"},
-                         {"id": "v", "name": "V", "kind": "value", "primitive": primitive}],
+                         {"id": "v", "name": "V", "kind": "value", **({"primitive": primitive} if primitive else {})}],
         "fact_types": [{"id": "has", "reading": "{K} has {V}", "roles": [
             {"role_name": "k", "object_type": "k"}, {"role_name": "v", "object_type": "v"}]}],
         "operations": operations, "trace_rules": [{"modality": "alethic", **said, **rule} for rule in rules]}
@@ -632,6 +650,99 @@ def test_a_forbidding_rule_has_no_other_keys(tmp_path, change):
     rule = {key: value for key, value in {**never(), **change}.items() if value is not None}
     with pytest.raises(ModelValidationError):
         session_over(tmp_path, "String", [], [rule])
+
+
+# --- comparisons and alternatives ----------------------------------------------------------- #
+
+
+def seen(operator, right="$v", **rule):
+    """A put needs an earlier answer for the same key that stands in this relation to ``right``."""
+    return {"id": "seen", "type": "requires-earlier", "when": {"op": "put"}, "invalidated_by": [],
+            "earlier": {"op": "get", "match": {"k": "$k"}, "result": {"v": {"operator": operator, "right": right}}}, **rule}
+
+
+@pytest.mark.parametrize(("primitive", "low", "same", "high"), [
+    ("Integer", 9, 10, 11), ("Float", 9.5, 10, 10.5), ("Decimal", "9.99", "+010.00", "10.01"), ("Rational", "1/3", "2/4", "2/3"),
+    ("Date", "2026-02-28", "2026-03-01", "2026-10-01"),
+    ("DateTime", "2026-03-01T11:59:00+02:00", "2026-03-01T10:00:00Z", "2026-03-01T09:00:00-02:00")])
+def test_an_answer_is_compared_by_value(tmp_path, primitive, low, same, high):
+    """Not as text: 9 is less than 10, and two offsets name moments."""
+    middle = {"Decimal": "10", "Rational": "1/2"}.get(primitive, same)
+    holds = {"<": [True, False, False], "<=": [True, True, False], ">": [False, False, True], ">=": [False, True, True],
+             "!=": [True, False, True]}
+    for operator, wanted in holds.items():
+        for right in ("$v", middle):
+            session, _, _ = session_over(tmp_path, primitive, [], [seen(operator, right)])
+            rows = played(session, *(call for key, given in zip("abc", (low, same, high), strict=True) for call in (
+                ("get", {"k": key}, {"v": given}), ("put", {"k": key, "v": middle}, None))))
+            assert [row["verdict"] == "pass" for row in rows] == wanted, (operator, right)
+            assert {row["cause"] for row in rows} <= {None, "result-differs"}
+
+
+@pytest.mark.parametrize("kind", ["requires-earlier", "forbids-earlier"])
+def test_an_answer_that_cannot_be_compared_is_undecided(tmp_path, kind):
+    rule = seen("<")
+    if kind == "forbids-earlier":
+        rule = {key: value for key, value in rule.items() if key != "invalidated_by"} | {"type": kind}
+    session, policy, population = session_over(tmp_path, "DateTime", [{"k": "x", "v": "2026-01-01T10:00:00Z"}], [rule])
+    answer, put = {"v": "2026-03-01T10:00:00"}, {"k": "x", "v": "2026-03-02T10:00:00Z"}
+    [row] = played(session, ("get", {"k": "x"}, answer), ("put", put, None))
+    assert (row["verdict"], row["reason_code"], row["evidence"]) == ("unchecked", "trace:not-comparable", ["c1"])
+    opened = Gate.open(tmp_path / "S1", policy, population, session="S1")
+    first = {"call_id": "c1", "op": "get", "bindings": {"k": "x"}}
+    opened.dispatch(opened.preview(first).permit, first, lambda _call: answer)
+    decision = opened.preview({"call_id": "c2", "op": "put", "bindings": put})
+    assert (decision.decision, decision.reason, decision.rules) == ("undecided", "missing-evidence", ("seen",)), decision
+
+
+@pytest.mark.parametrize("operator", ["!=", "<"])
+def test_a_null_answer_cannot_be_compared(tmp_path, operator):
+    session, _, _ = session_over(tmp_path, "Integer", [], [seen(operator)], nullable=True)
+    [row] = played(session, ("get", {"k": "x"}, {"v": None}), ("put", {"k": "x", "v": 5}, None))
+    assert (row["verdict"], row["reason_code"]) == ("unchecked", "trace:not-comparable")
+
+
+@pytest.mark.parametrize(("primitive", "rule", "issue"), [
+    ("String", seen("<"), "trace:no-order"), ("Boolean", seen(">=", True), "trace:no-order"),
+    ("Integer", seen("<", "$k"), "trace:value-type"), ("Integer", seen("<", "ten"), "trace:value-type"),
+    ("Integer", seen("<", "$nobody"), "trace:unknown-parameter"), ("Integer", seen("<", "$result.v"), "trace:value-place"),
+    ("Integer", seen("="), None), ("Integer", {**seen("<"), "any_of": [{}, {}]}, None),
+    ("Integer", {key: value for key, value in seen("<").items() if key != "earlier"} | {"any_of": []}, None)])
+def test_a_comparison_without_meaning_is_refused(tmp_path, primitive, rule, issue):
+    with pytest.raises(ModelValidationError) as caught:
+        session_over(tmp_path, primitive, [], [rule])
+    assert issue is None or issue in {row.rule_id for row in caught.value.issues}
+
+
+def test_a_list_is_not_compared(tmp_path):
+    with pytest.raises(ModelValidationError) as caught:
+        session_over(tmp_path, "Integer", [], [seen("<")], many=True)
+    assert "trace:value-type" in {row.rule_id for row in caught.value.issues}
+
+
+def reasons(*answers):
+    return {"id": "reasons", "type": "requires-earlier", "when": {"op": "put"}, "any_of": [
+        {"earlier": {"op": "get", "match": {"k": "$k"}, "result": {"v": answer}}, "invalidated_by": ends}
+        for answer, ends in answers]}
+
+
+def test_one_reason_is_enough(tmp_path):
+    """Each reason has its own way to end. A failure names what was seen, a doubt names what to look up."""
+    fix = [{"op": "fix", "match": {"k": "$k"}}]
+    rule = reasons(("gold", []), ("silver", fix))
+
+    def verdict(*calls):
+        session, _, _ = session_over(tmp_path, "String", [], [rule], literal="x")
+        [row] = played(session, *calls, ("put", {"k": "a", "v": "x"}, None))
+        return row["verdict"], row["cause"] or row["reason_code"], row["evidence"]
+    gold, silver, none = (("get", {"k": "a"}, answer) for answer in ({"v": "gold"}, {"v": "silver"}, None))
+    done = ("fix", {"k": "a"}, None)
+    assert verdict(gold, done) == ("pass", None, ["c1"])
+    assert verdict(silver) == ("pass", None, ["c1"])
+    assert verdict(silver, done) == ("fail", "no-alternative", ["c1", "c2"])
+    assert verdict(silver, done, none) == ("unchecked", "trace:missing-result", ["c3"])
+    assert verdict(none, silver) == ("pass", None, ["c2"])
+    assert verdict() == ("fail", "no-alternative", [])
 
 
 # --- repairs of the second review ---------------------------------------------------------- #

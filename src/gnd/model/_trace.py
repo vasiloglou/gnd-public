@@ -18,6 +18,9 @@ from gnd.errors import TraceModelUnsupportedError, ValidationIssue
 from gnd.values import canonical
 
 TRACE_VERSION = 7
+#: The primitives whose values have an order, by the values they can be compared with.
+ORDERED = {"Integer": "number", "Float": "number", "Number": "number", "Decimal": "decimal", "Rational": "rational",
+           "Date": "date", "DateTime": "date-time"}
 
 
 class TraceModel:
@@ -120,6 +123,7 @@ def rule_sentence(rule: Mapping[str, Any]) -> str:
         text = f"'{part['op']}' with " + " and ".join(
             f"{name} = {term(value, '')}" for name, value in part["match"].items())
         results = [f"{name} = {term(value, '')}" if not isinstance(value, dict)
+                   else f"{name} {value['operator']} {term(value['right'], '')}" if "operator" in value
                    else f"{'an empty' if value['empty'] else 'a non-empty'} {name}"
                    for name, value in (part.get("result") or {}).items()]
         return text + (f" {returns} " + " and ".join(results) if results else "")
@@ -134,10 +138,15 @@ def rule_sentence(rule: Mapping[str, Any]) -> str:
     chosen = " and ".join(f"{name} = {term(value, '')}" for name, value in (rule["when"].get("match") or {}).items())
     each = trigger + (f" with {chosen}" if chosen else "")
     if rule["type"] == "requires-earlier":
-        part = rule["earlier"]
-        still = f", and this must hold when {trigger} is sent: {facts(part['current'], 'it')}" if "current" in part else ""
-        return (f"Each {each} needs an earlier successful {call(part)}{still}."
-                + ends(rule["invalidated_by"], "No later call ends this evidence.", "This ends the evidence"))
+        def needs(body: Mapping[str, Any]) -> str:
+            part = body["earlier"]
+            still = f", and this must hold when {trigger} is sent: {facts(part['current'], 'it')}" if "current" in part else ""
+            return (f"an earlier successful {call(part)}{still}."
+                    + ends(body["invalidated_by"], "No later call ends this evidence.", "This ends the evidence"))
+        if "any_of" in rule:
+            return f"Each {each} needs one of these. " + " ".join(
+                f"({number}) {needs(body)}" for number, body in enumerate(rule["any_of"], start=1))
+        return f"Each {each} needs {needs(rule)}"
     if rule["type"] == "forbids-earlier":
         return f"No {each} may come after a successful {call(rule['earlier'])}. No later call lifts this."
     if rule["type"] == "requires-later":
@@ -205,12 +214,14 @@ class _Checker:
         when = rule["when"]
         trigger = self.operation(f"{path}.when", when["op"])
         self.match(f"{path}.when.match", when.get("match") or {}, trigger, None)
-        for key in ("earlier", "later"):
-            if key in rule:
-                self.call(f"{path}.{key}", rule[key], trigger)
-        for key in ("invalidated_by", "released_by"):
-            for index, call in enumerate(rule.get(key) or []):
-                self.call(f"{path}.{key}[{index}]", call, trigger)
+        for where, body in [(path, rule), *((f"{path}.any_of[{index}]", body)
+                                            for index, body in enumerate(rule.get("any_of") or []))]:
+            for key in ("earlier", "later"):
+                if key in body:
+                    self.call(f"{where}.{key}", body[key], trigger)
+            for key in ("invalidated_by", "released_by"):
+                for index, call in enumerate(body.get(key) or []):
+                    self.call(f"{where}.{key}[{index}]", call, trigger)
         if "current" in rule:
             self.state(f"{path}.current", rule["current"], trigger, trigger)
 
@@ -225,15 +236,31 @@ class _Checker:
             if name not in fields:
                 self.add(where, "trace:unknown-field", f"'{name}' is not a result field of '{call['op']}'")
                 continue
-            field, emptiness = fields[name], isinstance(term, dict)
+            field, emptiness = fields[name], isinstance(term, dict) and "empty" in term
             if emptiness != bool(field.get("many")):
                 self.add(where, "trace:value-type",
                          f"'{name}' is a list, so only {{empty: true}} or {{empty: false}} applies" if not emptiness
                          else f"'{name}' is a single value and cannot be empty")
+            elif isinstance(term, dict) and not emptiness:
+                self.term(f"{where}.right", term["right"], field["object_type"], trigger, None)
+                self.order(where, term, field["object_type"], trigger)
             elif not emptiness:
                 self.term(where, term, field["object_type"], trigger, None)
         if "current" in call:
             self.state(f"{path}.current", call["current"], trigger, operation)
+
+    def order(self, path: str, term: dict[str, Any], given: str, trigger: dict[str, Any] | None) -> None:
+        """Both sides of ``<``, ``<=``, ``>`` and ``>=`` must have the same kind of order."""
+        found, kinds = variable(term["right"]), [given]
+        if term["operator"] == "!=":
+            return
+        if found is not None and trigger is not None and found[1] in _parameters(trigger):
+            kinds.append(_parameters(trigger)[found[1]])
+        orders = {ORDERED.get(str(self.primitives.get(kind))) for kind in kinds if kind in self.object_types}
+        if None in orders or len(orders) > 1:
+            self.add(path, "trace:no-order",
+                     f"'{term['operator']}' needs two numbers, decimals, rationals, dates or date-times, not "
+                     + " and ".join(f"'{kind}' ({self.primitives.get(kind) or 'no primitive'})" for kind in kinds))
 
     def match(self, path: str, match: dict[str, Any], operation: dict[str, Any] | None,
               trigger: dict[str, Any] | None) -> None:

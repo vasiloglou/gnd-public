@@ -22,9 +22,11 @@ from gnd.exact_numbers import normalized
 from gnd.model._trace import TraceModel, variable
 from gnd.model_index import ModelIndex
 from gnd.population import Population
+from gnd.semantic_ir import Scalar
+from gnd.semantic_spec import comparison_pair_state
 from gnd.trace_log import Call, CallLog, refuse_unsupported
 from gnd.universe import resolve_primitive
-from gnd.values import identity_key
+from gnd.values import canonical_scalar, identity_key
 
 DEFAULT_MAX_WORK = 1_000_000
 HISTORIES = ("complete", "partial")
@@ -51,6 +53,11 @@ class _Why:
         self.reasons.append(reason)
         self.calls.extend(calls)
         self.missing.extend(missing)
+
+    def join(self, other: _Why) -> None:
+        self.reasons.extend(other.reasons)
+        self.calls.extend(other.calls)
+        self.missing.extend(other.missing)
 
     def unsettled(self, call: Call) -> None:
         self.add("trace:unsettled-call", [call], [{"call_id": call.call_id}])
@@ -385,7 +392,22 @@ class TraceSession:
 
     # requires-earlier
 
+    def _judge_any(self, rule: dict[str, Any], trigger: Call) -> Entry:
+        """Each alternative is judged alone. One pass is enough; a failure needs all of them to fail."""
+        why, ruled_out = _Why(), []
+        for alternative in rule["any_of"]:
+            entry = self._judge_earlier(alternative, trigger)
+            if entry["verdict"] == "pass":
+                return entry
+            if entry["verdict"] == "unchecked":
+                why.add(entry["reason_code"], entry["evidence"], entry["missing"])
+            ruled_out += entry["evidence"]
+        return _unknown(why) if why.reasons else {"verdict": "fail", "cause": "no-alternative", "evidence": ruled_out}
+
     def _judge_earlier(self, rule: dict[str, Any], trigger: Call) -> Entry:
+        """``rule`` is the rule or one of its alternatives."""
+        if "any_of" in rule:
+            return self._judge_any(rule, trigger)
         part = rule["earlier"]
         settled_for_good = not rule["invalidated_by"] and "current" not in part
         partial = self._log.history == "partial"
@@ -423,13 +445,11 @@ class TraceSession:
             why.unsettled(call)
         else:
             why.calls.append(call)
-            fields = _result(part, call, trigger)
-            if fields is None:
+            doubt = _result(part, call, trigger)
+            if doubt is None:
                 return passed, "result-differs", [call]
-            if fields:
-                why.add("trace:missing-result", missing=[{"call_id": call.call_id, "field": name} for name in fields])
-            else:
-                passed += 1
+            passed += not doubt.reasons
+            why.join(doubt)
         doubts = len(why.reasons)
         ended = self._invalidated(rule, call, trigger, why)
         if ended is not None:
@@ -479,11 +499,12 @@ class TraceSession:
             if call.status != "succeeded":
                 why.unsettled(call)
                 continue
-            fields = _result(part, call, trigger)
-            if fields == []:
+            doubt = _result(part, call, trigger)
+            if doubt is None:
+                continue
+            if not doubt.reasons:
                 return {"verdict": "fail", "cause": "forbidden", "evidence": [call]}
-            if fields:
-                why.add("trace:missing-result", [call], [{"call_id": call.call_id, "field": name} for name in fields])
+            why.join(doubt)
         if self._log.history == "partial":
             why.add("trace:partial-history")
         return _unknown(why) if why.reasons else {"verdict": "pass", "evidence": []}
@@ -605,7 +626,7 @@ class TraceSession:
                 except _OutOfWorkError:
                     return  # _give_up closes it
                 if (trigger is not call and trigger.status == "succeeded" and _after(call, trigger)
-                        and _result(part, call, trigger) == []):
+                        and (doubt := _result(part, call, trigger)) is not None and not doubt.reasons):
                     self._close(rule, trigger)
                     self._findings.append(_finding(rule, trigger, "outcome", {
                         "verdict": "pass", "evidence": [call],
@@ -626,8 +647,8 @@ class TraceSession:
                     break  # everything older was settled before the trigger was sent
                 if call is trigger or call.status == "failed" or _after(trigger, call):
                     continue
-                fields = _result(part, call, trigger) if call.settled else []
-                if fields is None:
+                doubt = _result(part, call, trigger) if call.settled else _Why()
+                if doubt is None:
                     if part is rule["later"] and _after(call, trigger):
                         differs = differs or call
                     continue
@@ -636,8 +657,7 @@ class TraceSession:
                     why.unsettled(call)
                 elif not _after(call, trigger):
                     why.add("trace:overlapping-calls", [call])
-                if fields:
-                    why.add("trace:missing-result", [call], [{"call_id": call.call_id, "field": n} for n in fields])
+                why.join(doubt)
                 if maybe is None or (call.event or 0) > (maybe[0].event or 0):
                     maybe = call, why
                 break
@@ -686,6 +706,8 @@ def _parts(rule: Mapping[str, Any]) -> Iterator[dict[str, Any]]:
             yield rule[key]
     for key in ("invalidated_by", "released_by"):
         yield from rule.get(key) or []
+    for alternative in rule.get("any_of") or []:
+        yield from _parts(alternative)
 
 
 def _one_spelling(rule: dict[str, Any], log: CallLog, facts: _Facts) -> dict[str, Any]:
@@ -696,19 +718,25 @@ def _one_spelling(rule: dict[str, Any], log: CallLog, facts: _Facts) -> dict[str
             made["exact"] = {kind: log.exact(kind, value["op"]) for kind in ("parameters", "results")}
             made["match"] = log.one_spelling("parameters", value["op"], value.get("match") or {})
             made["result"] = log.one_spelling("results", value["op"], value.get("result") or {})
+            made["primitives"] = log.result_primitives(value["op"])
         if "current" in value:
             made["current"] = [{**atom, "bind": facts.ground(str(atom["fact_type"]), atom["bind"])}
                                for atom in value["current"]]
         return made
 
-    made = part(rule)
-    for key in ("when", "earlier", "later"):
-        if key in rule:
-            made[key] = part(rule[key])
-    for key in ("invalidated_by", "released_by"):
-        if key in rule:
-            made[key] = [part(value) for value in rule[key]]
-    return made
+    def body(value: dict[str, Any]) -> dict[str, Any]:
+        made = part(value)
+        for key in ("when", "earlier", "later"):
+            if key in value:
+                made[key] = part(value[key])
+        for key in ("invalidated_by", "released_by"):
+            if key in value:
+                made[key] = [part(row) for row in value[key]]
+        if "any_of" in value:
+            made["any_of"] = [body(row) for row in value["any_of"]]
+        return made
+
+    return body(rule)
 
 
 def _key_at(part: Mapping[str, Any], kind: str, name: str, value: Any) -> Any:
@@ -750,20 +778,42 @@ def _waits(rule: Mapping[str, Any], trigger: Call) -> list[Any]:
     return [(str(rule["id"]), number, _wanted(part, trigger)) for number, part in enumerate(_parts(rule))]
 
 
-def _result(part: Mapping[str, Any], call: Call, trigger: Call) -> list[str] | None:
-    """None if a recorded field differs from what the rule wants, else the fields not recorded."""
-    unrecorded = []
+def _result(part: Mapping[str, Any], call: Call, trigger: Call) -> _Why | None:
+    """None if a recorded field differs from what the rule wants, else what is not known: nothing if it agrees."""
+    unrecorded, unordered = [], False
     for name, term in (part.get("result") or {}).items():
         given = (call.result or {}).get(name, _ABSENT)
         if given is _ABSENT:
-            unrecorded.append(name)
+            unrecorded.append({"call_id": call.call_id, "field": name})
+        elif isinstance(term, Mapping) and "operator" in term:
+            answer = _compares(part, name, term["operator"], given, _value(term["right"], trigger, None))
+            if answer is False:
+                return None
+            unordered |= answer is None
         elif isinstance(term, Mapping):
             if (len(given) == 0) is not term["empty"]:
                 return None
         elif given is None or _key_at(part, "results", name, given) != _key_at(
                 part, "results", name, _value(term, trigger, None)):
             return None
-    return unrecorded
+    why = _Why()
+    if unrecorded:
+        why.add("trace:missing-result", [call], unrecorded)
+    if unordered:
+        why.add("trace:not-comparable", [call])
+    return why
+
+
+def _compares(part: Mapping[str, Any], name: str, operator: str, given: Any, right: Any) -> bool | None:
+    """Whether the answer ``given`` stands in this relation to ``right``. None if one is null or they have no order."""
+    if given is None or right is None:
+        return None
+    if operator == "!=":
+        return bool(_key_at(part, "results", name, given) != _key_at(part, "results", name, right))
+    pair = [canonical_scalar(value, part["primitives"][name]) for value in (given, right)]
+    if not all(isinstance(value, Scalar) for value in pair):
+        return None
+    return {1: True, 0: False}.get(comparison_pair_state(pair[0], pair[1], operator))
 
 
 # --- entries ---------------------------------------------------------------------------- #
@@ -809,6 +859,7 @@ _CAUSES = {
     "stale": "a later call ended this evidence",
     "not-current": "the state does not agree",
     "forbidden": "there was such a call",
+    "no-alternative": "none of them holds",
 }
 _REASONS = {
     "trace:missing-result": "a result field was not recorded",
@@ -818,6 +869,7 @@ _REASONS = {
     "trace:partial-history": "calls may be missing from the log",
     "trace:session-aborted": "the session was aborted",
     "trace:budget-exhausted": "the session ran out of budget",
+    "trace:not-comparable": "an answer cannot be compared",
     "trace:work-limit": "max_work ran out",
 }
 
@@ -825,7 +877,8 @@ _REASONS = {
 def _message(rule: Mapping[str, Any], found: Entry) -> str:
     """Names of operations only, never a value."""
     if rule["type"] == "requires-earlier":
-        wanted = f"needs an earlier '{rule['earlier']['op']}'"
+        wanted = (f"needs one of {len(rule['any_of'])} earlier calls" if "any_of" in rule
+                  else f"needs an earlier '{rule['earlier']['op']}'")
     elif rule["type"] == "forbids-earlier":
         wanted = f"must not follow such a '{rule['earlier']['op']}'"
     elif rule["type"] == "requires-later":

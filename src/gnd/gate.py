@@ -296,7 +296,7 @@ class _Journal:
 
 _UNDECIDED_REASONS = frozenset({
     "trace:missing-result", "trace:unsettled-call", "trace:overlapping-calls", "trace:state-unknown",
-    "trace:partial-history", "trace:work-limit"})
+    "trace:partial-history", "trace:not-comparable", "trace:work-limit"})
 _UNCOVERED = ("trace:precondition-inputs-uncovered", "trace:helper-inputs-uncovered")
 _STEP_KINDS = frozenset({
     "precondition", "create-freshness", "retract-target", "assert-redundant", "dynamic-rule",

@@ -709,6 +709,7 @@
                           "stale",
                           "not-current",
                           "forbidden",
+                          "no-alternative",
                           null
                         ]
                       },

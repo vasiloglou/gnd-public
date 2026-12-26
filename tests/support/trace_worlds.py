@@ -6,10 +6,12 @@ held or did not, and a partial history may hide one more call. A rule is then si
 Written from ``trace-interface.md``; it shares no code with ``gnd.trace_rules``."""
 from __future__ import annotations
 
+import operator
 from itertools import permutations, product
 
 FLIGHTS = ("F01", "F02", "F09")
-VALUES = {"flight": (*FLIGHTS, None), "flown": (True, False), "flown_flights": ((), ("F01",))}
+VALUES = {"flight": (*FLIGHTS, None), "flown": (True, False), "flown_flights": ((), ("F01",)), "seats": (1, 2, 3)}
+COMPARE = {"!=": operator.ne, "<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge}
 
 
 def calls_until(events, last):
@@ -58,7 +60,10 @@ def matches(part, call, trigger):
         return False
     for name, term in part.get("result", {}).items():
         given = call["result"][name]
-        if isinstance(term, dict):
+        if isinstance(term, dict) and "operator" in term:
+            if not COMPARE[term["operator"]](given, value(term["right"], trigger)):
+                return False
+        elif isinstance(term, dict):
             if (len(given) == 0) != term["empty"]:
                 return False
         elif given is None or given != value(term, trigger):
@@ -90,7 +95,7 @@ def holds(atoms, state, trigger, source):
 
 def fields(rule):
     """The result fields that the rule reads."""
-    names = set()
+    names = set().union(*(fields(alternative) for alternative in rule.get("any_of", [])))
     for part in [rule, *(rule[k] for k in ("earlier", "later") if k in rule)]:
         names |= set(part.get("result", {}))
         names |= {term[len("$result."):] for atom in part.get("current", []) for term in atom["bind"].values()
@@ -113,9 +118,11 @@ def answers(rule, finding, events, start, covered, operations, *, partial):
     if rule["type"] in ("requires-earlier", "forbids-earlier"):
         calls.remove(trigger)
     here = trigger["bindings"]["reservation"]
-    atoms = [atom for part in (rule, rule.get("earlier", {})) for atom in part.get("current", [])]
+    bodies = [rule, *rule.get("any_of", [])]
+    atoms = [atom for body in bodies for part in (body, body.get("earlier", {})) for atom in part.get("current", [])]
     places = (here,)
-    named = [part["match"].get("reservation") for key in ("invalidated_by", "released_by") for part in rule.get(key, [])]
+    named = [part["match"].get("reservation") for body in bodies for key in ("invalidated_by", "released_by")
+             for part in body.get(key, [])]
     if {*(atom["bind"].get("reservation") for atom in atoms), *named} <= {"$reservation"}:
         calls = [call for call in calls if call["bindings"]["reservation"] == here]
     else:
@@ -151,6 +158,9 @@ def answers(rule, finding, events, start, covered, operations, *, partial):
 
 def witnesses(rule, trigger, order, state, operations):
     """The calls that satisfy the rule in one world, empty if it is broken."""
+    if "any_of" in rule:
+        return set().union(*(witnesses({**alternative, "type": rule["type"]}, trigger, order, state, operations)
+                             for alternative in rule["any_of"]))
     if rule["type"] == "result-matches-state":
         for call in order:
             if call is trigger:

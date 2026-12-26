@@ -40,12 +40,15 @@ def log_fits(header: dict[str, Any], events: list[dict[str, Any]]) -> bool:
     """Whether the written log can be read again, also after every call is settled and the session has ended.
 
     ``json.dumps`` escapes most, so no other way of writing the log is longer.
-    An outcome without a result is short. Its room is kept from the start, twice:
-    a call can be unknown first and settled later.
+    A call without an outcome may still get two, unknown first and settled
+    later, and an unknown one may get one. Their room is kept free.
     """
-    kept = [event for event in events if event["event"] == "call" or event.get("result")]
-    settling = sum(2 * len(json.dumps(event["call_id"])) + 200 for event in kept if event["event"] == "call")
-    return len(json.dumps({**header, "events": kept})) + settling + 100 <= MAX_STEPS_BYTES
+    to_come: dict[str, int] = {}
+    for event in events:
+        if event["event"] != "end":
+            to_come[event["call_id"]] = {"call": 2, "unknown": 1}.get(event.get("status", "call"), 0)
+    settling = sum(number * (len(json.dumps(name)) + 100) for name, number in to_come.items())
+    return len(json.dumps({**header, "events": events})) + settling + 100 <= MAX_STEPS_BYTES
 
 
 @dataclass(frozen=True, slots=True)
@@ -196,6 +199,7 @@ class Checker:
                     if places is None or any(state["coverage"][place]["facts"] for place in places):
                         row["verdict"] = "fail" if row["modality"] == "alethic" else "warning"
         for step in walk["steps"]:
+            # A relation that could not be computed is not among the changes; the walk itself says "unchecked".
             same = self._computed - self._written[step["operation"]] - {row["fact_type"] for row in step.get("derived_changes") or []}
             unproved = {rule["id"]: rule["modality"] for rule in self._unproved[step["operation"]]
                         if rule["subject"]["fact_type"] not in same}

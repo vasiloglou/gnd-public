@@ -271,14 +271,15 @@ The agent has no way to call these two. Keep it that way.
 The session folder holds every argument and answer, so it holds your customers'
 data. Only its owner can read it. The gate never deletes it; that is up to you.
 
-An open gate notices a changed or missing file. A gate that opens the folder
-again cannot notice that the *last* file was changed, or that the last files
+An open gate notices a missing file, and a change to a file that it has read.
+A gate that opens the folder again cannot notice that the *last* file was changed, or that the last files
 were deleted. Someone who can write to the folder can also rewrite all of it.
 Keep it where the agent cannot reach it.
 
 All arguments and answers of a session may take 10 MiB together, counted as
 `json.dump` writes them: a letter such as é takes 6 bytes. A call that would go
-beyond that is `undecided`, with the cause `max_log`. An answer that goes beyond
+beyond that is `undecided`, with the cause `max_log`; a single call of more than
+10 MiB is a `block`, `invalid-request`. An answer that goes beyond
 it is recorded as unknown; settle it with `reconcile` and leave out the large
 result. Use a local disk on macOS or Linux.
 Network disks were not tested, and the gate does not open on Windows.

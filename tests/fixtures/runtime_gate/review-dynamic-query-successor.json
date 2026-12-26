@@ -39,20 +39,38 @@
   [
    "src/gnd/gate_checker.py",
    "log_fits",
+   "dict[str, int]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "log_fits",
    "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "log_fits",
+   "{'call': 2, 'unknown': 1}.get(event.get('status', 'call'), 0)",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "_fact_types_read",
+   "Iterator[str]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "_one_spelling",
+   "Mapping[str, Any]",
    1
   ],
   [
    "src/gnd/transition.py",
    "_one_spelling",
    "dict[str, Any]",
-   4
-  ],
-  [
-   "src/gnd/transition.py",
-   "_one_spelling",
-   "kinds.get(name)",
-   1
+   3
   ],
   [
    "src/gnd/transition.py",
@@ -83,8 +101,26 @@
    "atom",
    "roles.get(role)",
    1
+  ],
+  [
+   "src/gnd/transition.py",
+   "effect",
+   "spelled(f\"${item['param']}\", item['object_type'])[1:]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "spelled",
+   "bindings.get(parameter)",
+   2
+  ],
+  [
+   "src/gnd/transition.py",
+   "spelled",
+   "term[1:]",
+   1
   ]
  ],
- "result_distinct_rows": 10707,
- "result_occurrences": 13232
+ "result_distinct_rows": 10713,
+ "result_occurrences": 13238
 }

@@ -890,6 +890,16 @@ def _transition_rows() -> Iterator[Branch]:
         ("dynamic-rule", "no-new", "vacuous", "vacuous", "any", "_evaluate_step", None, "none"),
         ("dynamic-rule", "comparison", "clean", "pass", "any", "_evaluate_step", None, "none"),
         (
+            "dynamic-rule",
+            "comparison",
+            "unchecked-incomparable",
+            "unchecked",
+            "any",
+            "_evaluate_step",
+            "values-not-comparable",
+            "fact-rows",
+        ),
+        (
             "intermediate-unloadable",
             "n-a",
             "unchecked",
@@ -1037,6 +1047,13 @@ def _transition_rows() -> Iterator[Branch]:
         ("derived-unknown", "unchecked", "unchecked", "verdict", "derived-unknown"),
         ("derived-no-new", "vacuous", "vacuous", "verdict", None),
         ("derived-comparison", "clean", "pass", "composition", None),
+        (
+            "derived-comparison",
+            "unchecked-incomparable",
+            "unchecked",
+            "verdict",
+            "values-not-comparable",
+        ),
     ):
         yield _row(
             "transition",

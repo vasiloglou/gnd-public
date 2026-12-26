@@ -427,6 +427,8 @@ def _read(trace: Mapping[str, Any], walk: Mapping[str, Any], call: Mapping[str, 
         if operation.effects or operation.preconditions:
             reading.unchecked.append("state")
         return reading
+    if [other["step"] for other in trace["calls"] if other["step"] is not None] != [step["index"] for step in steps]:
+        raise _NotUnderstood
     step = steps[-1]  # the proposed call is the last one
     if number != len(steps) or step["index"] != number or step["operation"] != call["op"]:
         raise _NotUnderstood

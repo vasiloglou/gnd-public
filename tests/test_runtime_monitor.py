@@ -574,3 +574,71 @@ def test_a_role_may_have_the_name_of_a_key(tmp_path, role):
         "modality": "alethic", **gate_model.said("Only VIP.")}]
     opened = opened_with(tmp_path, model, population)
     assert [opened.preview(proposal("c1", reservation=name)).decision for name in ("R01", "R02")] == ["allow", "block"]
+
+
+# --- the findings of the second Codex review, December 25, 2026 ---------------------- #
+
+
+@pytest.mark.parametrize("proved", [False, True])
+@pytest.mark.parametrize(("old", "new", "claim"), [(0, 2, []), (2, 0, [{"reservation": "R01", "bags": 1}])])
+def test_a_computed_value_that_cannot_be_computed_is_in_question(tmp_path, old, new, claim, proved):
+    model, population = gate_model.documents(("bags_never_drop",))
+    model["fact_types"].append(gate_model.relation(
+        "rest", "{Reservation} leaves {BagCount}", ("reservation", "reservation"), ("bags", "bag_count"),
+        constraints=[gate_model.once("one_rest")] if proved else [], derivation="derived",
+        derivation_rule={"clauses": [{"head": {"reservation": "$r", "bags": {"fn": "mod", "args": [5, "$n"]}},
+                                      "body": [gate_model.atom("reservation_has_bags", reservation="$r", bags="$n")]}]}))
+    population["population"]["covers"].append("rest")
+    population["facts"]["rest"] = claim
+    population["facts"]["reservation_has_bags"] = [{"reservation": "R01", "bags": old}]
+    operation = next(row for row in model["operations"] if row["id"] == "set_bags")
+    operation["dynamic_rules"][0]["subject"]["fact_type"] = "rest"
+    answer = opened_with(tmp_path, model, population).preview(proposal("c1", "set_bags", reservation="R01", bags=new))
+    assert (answer.decision, "bags_never_drop" in answer.rules) == ("undecided", True)
+
+
+def test_a_settled_call_keeps_no_room_in_the_log(tmp_path, capsys):
+    opened = opened_with(tmp_path, *gate_model.documents())
+    ran(opened, proposal("\U0001f600" * 200), {"note": "ok"})
+    log, name = opened.log(), "b"
+    empty = len(json.dumps({**log, "events": [*log["events"], {"event": "call", **proposal(name, reservation="")}]}))
+    longest = 10 * MIB - empty - 2 * len(json.dumps(name)) - 300
+    assert opened.preview(proposal(name, reservation="b" * (longest + 1))).cause == "max_log"
+    ran(opened, proposal(name, reservation="b" * longest))
+    assert opened.finish("completed")["judged"] and replayed(tmp_path, opened) == 0
+
+
+def test_a_report_without_the_step_of_the_call_is_not_understood(tmp_path, monkeypatch):
+    opened = opened_with(tmp_path, *gate_model.documents(("bags_never_drop",)))
+    ran(opened, proposal("c1", "set_bags", reservation="R01", bags=3))
+    real = gate_checker.Checker.judge
+
+    def shortened(self, log, proposed, max_work):
+        report = real(self, log, proposed, max_work)
+        report["trace"]["calls"][-1]["step"] = 1
+        report["report"]["transition"]["steps"].pop()
+        return report
+    monkeypatch.setattr(gate_checker.Checker, "judge", shortened)
+    assert opened.preview(proposal("c2", "set_bags", reservation="R01", bags=1)).cause == "not-understood"
+
+
+@pytest.mark.parametrize("source", ["flight_is_listed_as", "reservation_has_bags"])
+def test_a_role_name_does_not_ask_for_an_unrelated_relation(tmp_path, source):
+    model, population = gate_model.documents(())
+    model["fact_types"].append(gate_model.relation(
+        "labels", "{Reservation} is called {Word}", ("reservation", "reservation"), ("fact_type", "word")))
+    population["population"]["covers"].append("labels")
+    population["facts"]["labels"] = [{"reservation": "R01", "fact_type": "copied"}]
+    if source == "flight_is_listed_as":
+        population["population"]["covers"].remove(source)
+        population["facts"].pop(source, None)
+    original = next(row for row in model["fact_types"] if row["id"] == source)
+    row = {role["role_name"]: f"$v{number}" for number, role in enumerate(original["roles"])}
+    model["fact_types"].append({
+        **original, "id": "copied", "constraints": [], "derivation": "derived",
+        "derivation_rule": {"clauses": [{"head": row, "body": [gate_model.atom(source, **row)]}]}})
+    operation = next(row for row in model["operations"] if row["id"] == "send_notice")
+    operation["preconditions"] = [{
+        "id": "named", "require": [{"fact_type": "labels", "bind": {"reservation": "$reservation", "fact_type": "copied"}}],
+        "modality": "alethic", **gate_model.said("Named.")}]
+    assert opened_with(tmp_path, model, population).preview(proposal("c1")).decision == "allow"

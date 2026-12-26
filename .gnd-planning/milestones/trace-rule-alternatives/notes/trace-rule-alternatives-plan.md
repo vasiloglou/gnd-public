@@ -1,6 +1,6 @@
 # More of a written policy in trace rules
 
-Draft r1 · December 24, 2026 · [Issue #493](https://github.com/vasiloglou/gnd-public/issues/493), part of [#425](https://github.com/vasiloglou/gnd-public/issues/425) · **Scope approved by the owner on December 24, 2026. The plan itself was not reviewed.** The gate review is done and merged (#494). Step 1 is built.
+Draft r1 · December 24, 2026 · [Issue #493](https://github.com/vasiloglou/gnd-public/issues/493), part of [#425](https://github.com/vasiloglou/gnd-public/issues/425) · **Scope approved by the owner on December 24, 2026. The plan itself was not reviewed.** The gate review is done and merged (#494). Step 1 is merged (#495). Step 2 is built. It has no operator `=`, because a plain value already means equal.
 
 **Goal.** The [gate](../../../../docs/how-to/gate-tool-calls.md) can state 6 of the 32 airline rules. It lets through 12 of the 33 labelled calls that the policy forbids or leaves open. After this work it states 12 rules and lets through at most 9 of those calls.
 

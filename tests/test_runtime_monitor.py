@@ -16,7 +16,7 @@ import pytest
 from gate_scenarios import SCENARIOS, Run
 from gate_scenarios import checker as checker_of
 
-from gnd import cli, gate, gate_checker
+from gnd import cli, gate, gate_checker, trace
 
 FIXTURES = Path(__file__).parent / "fixtures"
 POLICY_CALLS = json.loads((FIXTURES / "runtime_gate/scenarios.json").read_text(encoding="utf-8"))["policy_calls"]["rows"]
@@ -42,7 +42,7 @@ AIRLINE_CASES = {row["id"]: {**AIRLINE["base"], **row["facts"]} for row in AIRLI
 AIRLINE_ROWS = {f"{row['case']}-{row['call']}-{row['step']}": row for row in POLICY_CALLS}
 # Rows that the gate lets through, because every rule that decides them is in ``gate_airline.UNSUPPORTED``.
 MISSED = {
-    "a01_late-transfer-130", "a02_25_hours-cancel-110", "a02_insured_uncovered-cancel-110", "a10_one_cent_over-book-70",
+    "a01_late-transfer-130", "a02_insured_uncovered-cancel-110", "a10_one_cent_over-book-70",
     "a10_methods_incomplete-book-70", "a09_payments_incomplete-book-70", "a12_four-book-70",
     "a22_transfer_first-transfer-25", "a24_unknown_flight-flight_status-60", "policy_upgraded-cancel-110"}
 # Allowed as labelled, but only because no rule that can be expressed applies. This is not agreement.
@@ -50,7 +50,7 @@ NO_EXPRESSED_RULE = {"all_hold-certificate-120", "all_hold-transfer-130", "all_h
 
 
 def test_every_airline_rule_is_expressed_or_has_a_reason():
-    expressed = {gate_airline.SAME_RULE.get(rule["id"], rule["id"]) for rule in gate_airline.RULES}
+    expressed = {gate_airline.SAME_RULE.get(rule["id"], rule["id"]) for rule in gate_airline.RULES + gate_airline.MORE_RULES}
     missing = [name for names in gate_airline.UNSUPPORTED.values() for name in names]
     model = json.loads((FIXTURES / "trace_policy/model.orm.json").read_text(encoding="utf-8"))
     assert sorted([*expressed, *missing]) == sorted(rule["id"] for rule in model["constraints"])
@@ -75,7 +75,7 @@ def test_airline_call(tmp_path, name):
         opened.dispatch(decision.permit, call, lambda _call, answer=answer: ran.append(1) or answer)
     assert relation == row["call"]
     decision = opened.preview({"call_id": "last", "op": op, "bindings": arguments})
-    expressed = {rule["id"] for rule in gate_airline.RULES}
+    expressed = {rule["id"] for rule in gate_airline.RULES + gate_airline.MORE_RULES}
     assert (name in MISSED) == (row["decision"] != "allow" and not expressed & set(row["rules"]))
     if name in MISSED:
         assert decision.decision == "allow"
@@ -88,9 +88,31 @@ def test_airline_call(tmp_path, name):
         assert blocking >= wanted if row.get("rules_are") == "at least" else blocking == wanted
 
 
+@pytest.mark.parametrize("case", [row["id"] for row in AIRLINE["cases"]])
+def test_the_newer_rules_fail_where_the_policy_does(tmp_path, case):
+    """Every case of the airline policy, also those without a labelled call for the gate."""
+    calls, itineraries = gate_airline.history(AIRLINE_CASES[case])
+    policy, population = gate_model.load(tmp_path, *gate_airline.documents(itineraries))
+    session = trace.TraceSession(policy, population, session_id="s")
+    found = []
+    for number, (_, _, op, arguments, answer) in enumerate(calls):
+        found += session.record({"event": "call", "call_id": f"c{number}", "op": op, "bindings": arguments})["findings"]
+        session.record({"event": "outcome", "call_id": f"c{number}", "status": "succeeded", **({"result": answer} if answer else {})})
+    newer = {rule["id"] for rule in gate_airline.MORE_RULES}
+    row = next(row for row in AIRLINE["cases"] if row["id"] == case)
+    assert {(entry["rule"], entry["verdict"]) for entry in found if entry["rule"] in newer and entry["verdict"] != "pass"} == {
+        (rule, "fail") for rule in newer & set(row["fails"])}
+
+
 @pytest.mark.parametrize(("change", "decision", "rule"), [
     ({"seen_unflown": [[30, "R", "F", "yes"]]}, "undecided", "never_seen_flown_lookup"),
-    ({"lookup": []}, "block", "a19")], ids=["the lookup did not say", "a change of flights is not a lookup"])
+    ({"lookup": []}, "block", "a19"),
+    ({"hours_since": [[40, "T", 25], [41, "T2", 1]], "lookup": [
+        AIRLINE["base"]["lookup"][0], [115, "R", "F", "economy", "no", "T2", "LAX", "JFK", 1, 0, 2]]}, "block", "a02"),
+    ({"hours_since": [[40, "T", 25]], "cancelled_check": [[45, "F", "unknown"]]}, "undecided", "a02"),
+    ({"hours_since": [[110, "T", 12]]}, "block", "a02")],
+    ids=["the lookup did not say", "a change of flights is not a lookup", "a later lookup proves nothing yet",
+         "an unknown status is not a cancelled flight", "an answer of the same step is not earlier"])
 def test_the_translation_adds_no_evidence(tmp_path, change, decision, rule):
     calls, itineraries = gate_airline.history({**AIRLINE["base"], **change})
     policy, facts = gate_model.load(tmp_path / "files", *gate_airline.documents(itineraries))

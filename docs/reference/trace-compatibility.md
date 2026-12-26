@@ -95,7 +95,7 @@ know that key.
 | `gnd coverage --transition` | Reads the walk reports that `gnd check` writes; refuses the report of a call log | Refused |
 | `gnd verbalize model` | Describes every operation, with its quote if it has one | Refused |
 | `gnd verbalize population`, `gnd why-not`, `gnd verify`, `gnd synth` | Ignore operations without saying so | Refused |
-| `gnd diff` | Does not report a changed operation | Refused |
+| `gnd diff` | Names each changed operation, precondition and dynamic rule | Refused |
 | `gnd compose` | Works on facts only | Refused |
 | `gnd evolve` | Adds operations; refuses to change one (exit 18) | Refused |
 | `gnd extract`, `gnd codegen` | List operations and parameters; leave out their preconditions and effects without saying so | Refused |

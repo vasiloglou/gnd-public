@@ -277,6 +277,8 @@ print("Compared the same unapproved warehouse under hard and advisory rules.")
 references=None, references_b=None)` compares compatible vocabularies. Its
 `gnd-diff/1` report has `entailment`, `populations`, and `not_derivable` rows;
 models with references wrap that report under `report` with binding metadata.
+When the operations of the two models differ, the report also has `operations`,
+which names each change by ID.
 The base diff report does **not** share the check payload's `exit_code` field.
 Bad or incompatible inputs can raise `gnd.diff.DiffError` or model-validation
 exceptions; do not handle this

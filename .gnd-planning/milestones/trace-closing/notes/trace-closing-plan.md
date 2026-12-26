@@ -1,6 +1,6 @@
 # Close the Soteria work: examples, the site and one fault
 
-Draft r1 · December 26, 2026 · closes [#490](https://github.com/vasiloglou/gnd-public/issues/490) and [#425](https://github.com/vasiloglou/gnd-public/issues/425) · **Not approved. Not reviewed.**
+Draft r1 · December 26, 2026 · closes [#490](https://github.com/vasiloglou/gnd-public/issues/490) and [#425](https://github.com/vasiloglou/gnd-public/issues/425) · **Approved by the owner on December 26, 2026, with the three proposals below. Not reviewed.**
 
 **Goal.** A reader of the public site can find, run and trust what was built for #425: checking, auditing and gating an agent's tool calls, and the Lean proof of a decision. Today they cannot. The site was last published on November 30 from commit `bda9ebc3`. It has none of the three tool-call guides, and its Lean page lacks the proof section.
 

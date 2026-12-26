@@ -43,6 +43,78 @@
  ],
  "added": [
   [
+   "src/gnd/commands/checking.py",
+   "_cmd_diff",
+   "row[key]",
+   2
+  ],
+  [
+   "src/gnd/diff.py",
+   "_by_id",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/diff.py",
+   "_listed",
+   "after.get(name)",
+   1
+  ],
+  [
+   "src/gnd/diff.py",
+   "_listed",
+   "before.get(name)",
+   1
+  ],
+  [
+   "src/gnd/diff.py",
+   "_listed",
+   "dict[str, Any]",
+   4
+  ],
+  [
+   "src/gnd/diff.py",
+   "_listed",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/diff.py",
+   "operation_changes",
+   "after[name]",
+   3
+  ],
+  [
+   "src/gnd/diff.py",
+   "operation_changes",
+   "after[name].get(part)",
+   1
+  ],
+  [
+   "src/gnd/diff.py",
+   "operation_changes",
+   "before[name]",
+   3
+  ],
+  [
+   "src/gnd/diff.py",
+   "operation_changes",
+   "before[name].get(part)",
+   1
+  ],
+  [
+   "src/gnd/diff.py",
+   "operation_changes",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/diff.py",
+   "operation_changes",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
    "src/gnd/gate.py",
    "_read",
    "steps[-1]",
@@ -289,6 +361,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10731,
- "result_occurrences": 13257
+ "result_distinct_rows": 10743,
+ "result_occurrences": 13277
 }

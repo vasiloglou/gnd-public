@@ -12,6 +12,17 @@ tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
+## Unreleased: `gnd diff` reports changed operations
+
+`gnd diff` used to compare constraints and derivations only. Two models that
+differed in an operation, for example in a precondition weakened from an error
+to a warning, gave a report with two digests and no difference. The report now
+has an `operations` list that names each added, removed or changed operation,
+and inside a changed one each precondition and dynamic rule by its ID. The text
+output prints one `OPERATION` line for each. The list is absent when the
+operations are the same, so other reports are unchanged, and the exit code is
+still 0. Rows name what differs, not which model is stricter.
+
 ## Unreleased: PyRel export validates the model first
 
 `gnd export pyrel` in its default mode now refuses every model that

@@ -528,6 +528,10 @@ def _cmd_diff(
             for side in ("before", "after"):
                 value = json.dumps(row[side], ensure_ascii=True, sort_keys=True, separators=(",", ":"))
                 print(f"  {side} {value}")
+        # Names come from the models, so they are written as JSON strings and cannot forge a line.
+        for row in payload.get("operations", ()):
+            where = [row[key] for key in ("operation", "part", "id") if row[key] is not None]
+            print(" ".join(["OPERATION", *(json.dumps(name, ensure_ascii=True) for name in where), row["change"]]))
     return 0
 
 def _cmd_rai_import(

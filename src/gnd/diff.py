@@ -285,6 +285,54 @@ def description_annotations(model_a: Model, model_b: Model) -> list[dict[str, An
     return annotations
 
 
+def _by_id(items: Any) -> dict[str, Any] | None:
+    """The items of a list by their ``id``, or None if the list has no such reading."""
+    if not isinstance(items, list) or not all(isinstance(item, Mapping) and isinstance(item.get("id"), str) for item in items):
+        return None
+    named = {item["id"]: item for item in items}
+    return named if len(named) == len(items) else None
+
+
+def _listed(before: dict[str, Any], after: dict[str, Any], row: dict[str, Any], key: str) -> list[dict[str, Any]]:
+    """Rows for two lists read by id: what was added, removed, changed, and a changed order last."""
+    names = [name for name in before if name not in after] + list(after)
+    rows = [{**row, key: name, "change": "removed" if name not in after else "added" if name not in before else "changed"}
+            for name in names if canonical_json_bytes(before.get(name)) != canonical_json_bytes(after.get(name))]
+    kept = [name for name in before if name in after]
+    if kept != [name for name in after if name in before]:
+        rows.append({**row, "change": "reordered"})
+    return rows
+
+
+def operation_changes(model_a: Model, model_b: Model) -> list[dict[str, Any]]:
+    """What differs between the operations of two models, by id and without values.
+
+    Empty exactly when the two ``operations`` sections are equal as canonical JSON,
+    which is what ``gnd.transition.operations_digest`` compares.
+    """
+    before, after = _by_id(_plain_json(model_a.operations or [])), _by_id(_plain_json(model_b.operations or []))
+    assert before is not None and after is not None  # a validated model has one id per operation
+    blank = {"operation": None, "part": None, "id": None}
+    rows = []
+    for row in _listed(before, after, blank, "operation"):
+        name = row["operation"]
+        if row["change"] != "changed":
+            rows.append(row)
+            continue
+        for part in sorted({*before[name], *after[name]}):
+            old, new = before[name].get(part), after[name].get(part)
+            if canonical_json_bytes(old) == canonical_json_bytes(new):
+                continue
+            here = {"operation": name, "part": part, "id": None}
+            old_items, new_items = _by_id(old), _by_id(new)
+            if old_items is None or new_items is None:
+                rows.append({**here, "change": "removed" if part not in after[name]
+                             else "added" if part not in before[name] else "changed"})
+            else:
+                rows.extend(_listed(old_items, new_items, here, "id"))
+    return rows
+
+
 def _structured(model: Model) -> bool:
     return any(fact.get("derivation_rule") for fact in ModelIndex.for_model(model).iter_fact_types_shared())
 
@@ -401,4 +449,8 @@ def diff_models(
     if annotations:
         payload["schema_version"] = DIFF_SCHEMA_V2
         payload["annotations"] = annotations
+    # Present only when operations differ, so every other diff keeps its bytes.
+    operations = operation_changes(model_a, model_b)
+    if operations:
+        payload["operations"] = operations
     return payload

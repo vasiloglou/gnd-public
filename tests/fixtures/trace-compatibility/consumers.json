@@ -179,7 +179,7 @@
   ],
   [
    "`gnd diff`",
-   "Does not report a changed operation",
+   "Names each changed operation, precondition and dynamic rule",
    "Refused"
   ],
   [
@@ -561,8 +561,7 @@
    "B": [
     3,
     "diff:invalid-model:ModelValidationError"
-   ],
-   "silent": true
+   ]
   },
   {
    "id": "export-pyrel",

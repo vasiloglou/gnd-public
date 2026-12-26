@@ -20,7 +20,7 @@ import time
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager, suppress
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from importlib.util import find_spec
 from itertools import count
 from pathlib import Path
@@ -28,7 +28,7 @@ from typing import Any, Literal, NoReturn
 from weakref import WeakKeyDictionary
 
 from gnd import artifacts, input_policy
-from gnd.gate_checker import Checker, Operation, Rule
+from gnd.gate_checker import Checker, Operation, Rule, log_fits
 
 __all__ = ["Decision", "Gate", "GateError", "GateSettings", "Outcome", "Permit", "ToolRefused"]
 
@@ -427,8 +427,10 @@ def _read(trace: Mapping[str, Any], walk: Mapping[str, Any], call: Mapping[str, 
         if operation.effects or operation.preconditions:
             reading.unchecked.append("state")
         return reading
-    step = steps[number - 1]
-    if number < 1 or step["index"] != number or step["operation"] != call["op"]:
+    if [other["step"] for other in trace["calls"] if other["step"] is not None] != [step["index"] for step in steps]:
+        raise _NotUnderstood
+    step = steps[-1]  # the proposed call is the last one
+    if number != len(steps) or step["index"] != number or step["operation"] != call["op"]:
         raise _NotUnderstood
     reading.applied |= operation.preconditions
     for entry in step["verdicts"]:
@@ -454,7 +456,9 @@ def _states(walk: Mapping[str, Any], steps: list[dict[str, Any]], verdict: str) 
     entries = [*walk["pre_snapshot_verdicts"], *(entry for step in steps for entry in step["verdicts"])]
     last = steps[-1]["intermediate"] if steps else walk["pre_snapshot"]
     snapshot = {rule["constraint_ref"]: rule for rule in last["verdicts"]}
-    named = [*((_entry_name(entry), entry) for entry in entries), *snapshot.items()]
+    claims = [(str(row["fact_type"]), row) for row in walk["pre_snapshot"]["derivations"]
+              if row["reason_code"] != "derivation-not-covered"]  # then nobody claimed anything
+    named = [*claims, *((_entry_name(entry), entry) for entry in entries), *snapshot.items()]
     return snapshot, [name for name, row in named if row["modality"] == "alethic" and row["verdict"] == verdict]
 
 
@@ -505,7 +509,7 @@ class Gate:
     def open(cls, folder: str | os.PathLike[str], policy: Any, population: Any, *, session: str,
              settings: GateSettings | None = None) -> Gate:
         """Start a session, or continue one with the same model, facts and settings."""
-        settings = GateSettings() if settings is None else settings
+        settings = GateSettings() if settings is None else replace(settings)  # a copy that the caller cannot change
         if type(session) is not str or not 0 < len(session) <= 200:
             raise GateError("session", "a session needs a name of 1 to 200 characters")
         if not _Journal.supported():
@@ -600,8 +604,9 @@ class Gate:
         writes, reading, failure, detail = self._writes(call["op"]), None, None, None
         if len(statuses) >= self._settings.max_calls:
             failure = "max_calls"  # the check does not start, so nobody looks at the arguments
+        elif not log_fits(self._header, [*(events := journal.events()), {"event": "call", **call}]):
+            failure = "max_log"
         else:
-            events = journal.events()
             try:
                 report, in_time = self._judge(events, call)
                 trace, walk = _checked(report, self._header, self._checker.log_digest(events))
@@ -695,10 +700,9 @@ class Gate:
 
     def _accepted(self, event: dict[str, Any], call_id: str) -> tuple[str, ...]:
         """Check that the log may take this event. Returns the rules that fail for the call."""
-        data = artifacts.canonical_json_bytes(event)
-        if len(data) > _MAX_ENTRY_BYTES // 2 or _thaw(data) != event:
-            raise ValueError("the result is not plain JSON, or it is too large to keep")
         events = [*self._journal.events(), event]
+        if _thaw(artifacts.canonical_json_bytes(event)) != event or not log_fits(self._header, events):
+            raise ValueError("the result is not plain JSON, or it is too large to keep")
         trace, _ = _checked(self._judge(events, None)[0], self._header, self._checker.log_digest(events))
         return tuple(dict.fromkeys(rule for about, rule in _broken(trace) if about == call_id))
 

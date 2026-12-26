@@ -1,0 +1,186 @@
+{
+ "schema_version": 1,
+ "reason": "Fixes after the Codex review of the runtime gate. The step checker reads its own state rows, bindings and an operation's atoms, and the gate reads a checker report. None of them walks a model document by a new route.",
+ "predecessor": "tests/fixtures/runtime_gate/dynamic-query-successor.json",
+ "predecessor_sha256": "da588be1ba9096e93ee87ce132c2ae5fd9d7bdd09b44d7197f7f461faeacbbae",
+ "removed": [
+  [
+   "src/gnd/gate.py",
+   "_read",
+   "steps[number - 1]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "one_spelling",
+   "self._exact.get(f'{kind}:{op_id}', {})",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_index",
+   "call.bindings[name]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_sent",
+   "self._calls[_index(call, names)]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/gate.py",
+   "_read",
+   "steps[-1]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_strict",
+   "self._written[step['operation']]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "_unproved_changes",
+   "self._written[operation['id']]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "log_fits",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "log_fits",
+   "dict[str, int]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "log_fits",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/gate_checker.py",
+   "log_fits",
+   "{'call': 2, 'unknown': 1}.get(event.get('status', 'call'), 0)",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "exact",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "exact",
+   "self._exact.get(f'{kind}:{op_id}', {})",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_index",
+   "bindings[name]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_key_at",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_key_at",
+   "part['exact'][kind]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_key_at",
+   "part['exact'][kind].get(name)",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_sent",
+   "self._calls[_index(call, names, self._log)]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "_fact_types_read",
+   "Iterator[str]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "_one_spelling",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "_one_spelling",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/transition.py",
+   "_one_spelling",
+   "tuple[dict[str, Any], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "_subject_primitive",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "atom",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/transition.py",
+   "atom",
+   "players.get(str(row.get('fact_type')), {})",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "atom",
+   "roles.get(role)",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "effect",
+   "spelled(f\"${item['param']}\", item['object_type'])[1:]",
+   1
+  ],
+  [
+   "src/gnd/transition.py",
+   "spelled",
+   "bindings.get(parameter)",
+   2
+  ],
+  [
+   "src/gnd/transition.py",
+   "spelled",
+   "term[1:]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10717,
+ "result_occurrences": 13242
+}

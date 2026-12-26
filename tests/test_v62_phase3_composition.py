@@ -186,7 +186,7 @@ def test_u05_unavailable_dynamic_rule_is_emitted_by_the_public_walk_path() -> No
         for step in result.report.steps
         for verdict in step.verdicts
         if verdict.kind == "dynamic-rule"
-    ] == [("unchecked", "term:mod-zero")]
+    ] == [("unchecked", "term:mod-zero")] * 2  # the second step removes the zero, but its old value stays unknown
 
 
 def test_u07_declared_final_post_retains_unavailable_derivation_findings() -> None:

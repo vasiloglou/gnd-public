@@ -1,4 +1,7 @@
 """A stand-in for the airline's system. It counts every call that changes something."""
+import json
+from pathlib import Path
+
 from gnd.gate import Gate, GateSettings
 from gnd.trace import load_trace_model, load_trace_population
 
@@ -6,6 +9,16 @@ changes = []
 #: reservation: cabin, insured, a flight was flown, checked bags, hours since booking
 TRIPS = {"R1": ["economy", False, False, 2, 30], "R2": ["economy", True, False, 0, 400],
          "R3": ["economy", False, False, 0, 3], "R4": ["business", False, True, 1, 900]}
+#: The airline remembers its changes between two runs of the agent, as the gate remembers its calls.
+SAVED = Path("sessions/airline.json")
+if SAVED.exists():
+    TRIPS.update(json.loads(SAVED.read_text(encoding="utf-8")))
+
+
+def _changed(tool):
+    changes.append(tool)
+    SAVED.parent.mkdir(parents=True, exist_ok=True)
+    SAVED.write_text(json.dumps(TRIPS), encoding="utf-8")
 
 
 def look_up(arguments):
@@ -18,17 +31,17 @@ def hours_since_booking(arguments):
 
 
 def change_flights(arguments):
-    changes.append("change_flights")
     TRIPS[arguments["reservation"]][2] = False  # the new flights are all in the future
+    _changed("change_flights")
 
 
 def update_bags(arguments):
-    changes.append("update_bags")
     TRIPS[arguments["reservation"]][3] = arguments["bags"]
+    _changed("update_bags")
 
 
 def cancel_reservation(arguments):
-    changes.append("cancel_reservation")
+    _changed("cancel_reservation")
 
 
 def open_session(name):

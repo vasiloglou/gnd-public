@@ -5,6 +5,12 @@ calls, and you want to know whether the calls came in the right order. For
 example: was the flight checked before the reservation was cancelled, and did
 the flight change in between?
 
+!!! note "Not in a release yet"
+
+    Trace rules and call logs need GND from the `main` branch. Version 0.7.8 and
+    earlier do not have them. Install it with
+    `python -m pip install "get-nick-done @ git+https://github.com/vasiloglou/gnd-public@main"`.
+
 !!! info "Files on GitHub"
 
     - [`model.orm.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/tool_audit/model.orm.yaml): the model with its three trace rules

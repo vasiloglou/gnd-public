@@ -512,8 +512,9 @@ def _cmd_diff(
         payload = payload["report"] if payload.get("schema_version") == 12 else payload
 
         def shown(text: object) -> str:
-            """A file name or a sentence on one line: a line break in it cannot start a forged line."""
-            return "".join(ch if ch.isprintable() else ch.encode("unicode_escape").decode() for ch in str(text))
+            """A file name or a sentence on one line: a line break in it cannot start a forged line.
+            A text with such a character is printed as a quoted JSON string, so it stays distinct."""
+            return str(text) if str(text).isprintable() else json.dumps(str(text), ensure_ascii=True)
 
         print(f"DIFF {payload['model_a_digest']} {payload['model_b_digest']}")
         print(f"Entailment rows: {len(payload['entailment'])}")

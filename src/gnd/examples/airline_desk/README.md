@@ -1,6 +1,6 @@
 # Airline desk example
 
-An agent at an airline service desk, five tools and four rules about the order
+An agent at an airline service desk, five tools and five rules about the order
 of its calls. The rules use every rule type that judges earlier calls: one
 that requires an earlier answer, one that forbids one, one that accepts any of
 three reasons, and one that compares an answer with an argument.
@@ -31,5 +31,5 @@ gnd check model.orm.yaml --pre start.pop.yaml --steps ungated.log.json
 - The model, the reservations and the Python code were written for GND and are
   invented. No Soteria code is included.
 
-The authors of these works have not reviewed or endorsed this example. License
-texts are in the `NOTICE` file of GND.
+The authors of these works have not reviewed or endorsed this example. The
+`NOTICE` file of GND names these sources and their licences.

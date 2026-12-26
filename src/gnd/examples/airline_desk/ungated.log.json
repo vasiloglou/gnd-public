@@ -4,7 +4,7 @@
  "session_id": "U1",
  "model_digest": "sha256:e97a4d8066efe32154f0c1d68e40ba60970bfe324eedcb1027765532b9ff72a9",
  "operations_digest": "sha256:05488e2f585ead5cf39763f81e365a45fbce8dc521c616eecfda4a121f69aa00",
- "trace_rules_digest": "sha256:b2c586667d704129e473fc19927ef4a13c923a9ddb4055a5cd104debcc16b744",
+ "trace_rules_digest": "sha256:f9c0eb37f1ca6d905edb806240c523b26ee0282c5c243c4015afb59abed10e8b",
  "history": "complete",
  "events": [
   {"event": "call", "call_id": "c1", "op": "look_up", "bindings": {"reservation": "R1"}},

@@ -1,4 +1,4 @@
-# The tools of an airline service desk, and four rules about the order of its calls.
+# The tools of an airline service desk, and five rules about the order of its calls.
 # The policy sentences were written for this example, after the airline policy of tau2-bench. See README.md.
 version: 7
 model_id: urn:gnd-example:airline-desk@1
@@ -94,6 +94,17 @@ trace_rules:
       op: look_up
       match: {reservation: $reservation}
       result: {flown: false}
+    invalidated_by: [{op: change_flights, match: {reservation: $reservation}}]
+    modality: alethic
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "Look up the reservation before you change or cancel it."}
+  - id: look_before_changing
+    type: requires-earlier
+    when: {op: change_flights}
+    earlier:
+      op: look_up
+      match: {reservation: $reservation}
     invalidated_by: [{op: change_flights, match: {reservation: $reservation}}]
     modality: alethic
     source: explicit

@@ -173,6 +173,12 @@ up when someone writes code that decides: **does this decision give the policy's
 answer for every input, including inputs nobody tested?** This section answers it
 for one small decision and one rule, `approved_requested`.
 
+!!! note "Not in a release yet"
+
+    The files of this section need GND from the `main` branch. Version 0.7.8 and
+    earlier do not have them. Install it with
+    `python -m pip install "get-nick-done @ git+https://github.com/vasiloglou/gnd-public@main"`.
+
 The two sides must be computed differently, or the proof says nothing. The
 exported rule walks the approvals and looks each one up among the requests. The
 decision walks every declared release instead:

@@ -16,13 +16,13 @@ A stand-in for the airline's system. It counts every call that changes something
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `look_up(arguments)` | function | 11 | (no docstring) |
-| `hours_since_booking(arguments)` | function | 16 | (no docstring) |
-| `change_flights(arguments)` | function | 20 | (no docstring) |
-| `update_bags(arguments)` | function | 25 | (no docstring) |
-| `cancel_reservation(arguments)` | function | 30 | (no docstring) |
-| `open_session(name)` | function | 34 | (no docstring) |
-| `attempt(gate, call_id, tool, reservation, **more)` | function | 41 | Preview one call, and run the tool only on a clear yes. |
+| `look_up(arguments)` | function | 24 | (no docstring) |
+| `hours_since_booking(arguments)` | function | 29 | (no docstring) |
+| `change_flights(arguments)` | function | 33 | (no docstring) |
+| `update_bags(arguments)` | function | 38 | (no docstring) |
+| `cancel_reservation(arguments)` | function | 43 | (no docstring) |
+| `open_session(name)` | function | 47 | (no docstring) |
+| `attempt(gate, call_id, tool, reservation, **more)` | function | 54 | Preview one call, and run the tool only on a clear yes. |
 
 ## gnd.examples.approvals.stand_in_agent — `src/gnd/examples/approvals/stand_in_agent.py`
 Components: examples.session_agents

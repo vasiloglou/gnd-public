@@ -812,6 +812,8 @@ def test_a_population_name_cannot_forge_a_line(tmp_path: Path) -> None:
                              cwd=REPO_ROOT, capture_output=True, text=True, check=False)
     assert process.returncode == 0, process.stderr
     assert [line for line in process.stdout.splitlines() if line.startswith("OPERATION")] == []
+    # A name that only looks like the escaped one stays distinct.
+    assert sum(line.startswith('POPULATION "x\\nOPERATION') for line in process.stdout.splitlines()) == 1
 
 
 def test_the_text_of_a_diff_shows_the_change(tmp_path: Path) -> None:

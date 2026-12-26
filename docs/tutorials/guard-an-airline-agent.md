@@ -2,7 +2,7 @@
 
 An agent at an airline service desk can look up, change and cancel
 reservations. A written policy says when it may. In this tutorial you turn four
-sentences of that policy into rules, put a gate in front of the tools, and
+sentences of that policy into five rules, put a gate in front of the tools, and
 audit a log of an agent that ran without one.
 
 It takes about fifteen minutes and needs no API key. The agent is a short
@@ -10,7 +10,7 @@ script without a language model, so every run gives the same result.
 
 !!! info "Files on GitHub"
 
-    - [`model.orm.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/airline_desk/model.orm.yaml): the five tools and the four rules
+    - [`model.orm.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/airline_desk/model.orm.yaml): the five tools and the five rules
     - [`start.pop.yaml`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/airline_desk/start.pop.yaml): four reservations at the start
     - [`desk.py`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/airline_desk/desk.py): a stand-in for the airline's system
     - [`agent.py`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/airline_desk/agent.py): a scripted agent
@@ -19,18 +19,19 @@ script without a language model, so every run gives the same result.
 !!! note "Not in a release yet"
 
     The rules on this page need GND from the `main` branch. Version 0.7.8 and
-    earlier cannot read them.
+    earlier cannot read them. Install it with
+    `python -m pip install "get-nick-done @ git+https://github.com/vasiloglou/gnd-public@main"`.
 
 ## The policy
 
 | Sentence | Rule |
 |---|---|
-| Look up the reservation before you change or cancel it. | `look_before_cancelling` |
+| Look up the reservation before you change or cancel it. | `look_before_cancelling`, `look_before_changing` |
 | Once any flight of a reservation has been flown, the reservation cannot be cancelled. | `never_after_flown` |
 | A reservation may be cancelled if it is in business class, has travel insurance, or was booked less than 24 hours ago. | `a_reason_to_cancel` |
 | Checked bags can be added but not removed. | `bags_only_grow` |
 
-Install GND with the [quickstart](../quickstart.md), then copy the example:
+Install GND from `main` as the note above says, then copy the example:
 
 <!-- gnd-run expect=0 -->
 ```sh
@@ -60,6 +61,10 @@ flights ends that evidence, so the agent must look again:
     result: {flown: false}
   invalidated_by: [{op: change_flights, match: {reservation: $reservation}}]
 ```
+
+`look_before_changing` is the same rule for `change_flights`, without the
+`result`. It matters more than it seems: because the agent must look before it
+changes the flights, a flown flight is on record before the change can hide it.
 
 **"Never after…"** is `forbids-earlier`. One earlier answer of `flown: true`
 is enough, and nothing lifts it:
@@ -113,7 +118,8 @@ bags that the agent now asks for.
 `airline_desk/desk.py` holds the stand-in airline and two helpers.
 `open_session` opens the gate with the model and the starting facts. `attempt`
 asks the gate first and runs the tool only on a clear yes. The list `changes`
-counts the calls that changed something at the airline.
+counts the calls that changed something at the airline in this run. The airline
+keeps its state in `sessions/airline.json`, next to the gate's session.
 
 `airline_desk/agent.py` is the agent. It has no model inside: each scene is a
 fixed list of calls that it tries in order. Every command below is a new Python
@@ -177,7 +183,7 @@ python airline_desk/agent.py flown
 ```text
 look_up R4: allow (no-rule-applies)
 cancel_reservation R4: block (rule-failed) look_before_cancelling never_after_flown
-change_flights R4: allow (no-rule-applies)
+change_flights R4: allow (rules-hold) look_before_changing
 look_up R4: allow (no-rule-applies)
 cancel_reservation R4: block (rule-failed) never_after_flown
 changes at the airline: ['change_flights']
@@ -253,6 +259,10 @@ programs that never used the gate.
 
 - **The gate sees only what you send through it.** A call made around it is
   not stopped. GND cannot tell whether a tool's answer is true.
+- **An answer does not expire.** A trace rule cannot measure time. If
+  `hours_since_booking` answered 3 and answers 30 a day later, the first answer
+  still counts as a reason. Ask such a question right before the call, and
+  keep sessions short.
 - **Rules cannot count or add.** "At most five passengers in total" or "the
   refund equals the sum of the payments" does not fit a trace rule.
 - **The 24 hours need a tool.** No tool of the original airline says how long

@@ -656,6 +656,9 @@ def test_a_forbidding_rule_has_no_other_keys(tmp_path, change):
 # --- comparisons and alternatives ----------------------------------------------------------- #
 
 
+READ_SAID = {key: KEY["rules"]["clean_check"][key] for key in ("modality", "source", "status", "provenance")}
+
+
 def seen(operator, right="$v", **rule):
     """A put needs an earlier answer for the same key that stands in this relation to ``right``."""
     return {"id": "seen", "type": "requires-earlier", "when": {"op": "put"}, "invalidated_by": [],
@@ -752,6 +755,24 @@ def test_a_missing_answer_must_fit_the_comparison_and_the_facts(tmp_path, limit,
     session, _, _ = session_over(tmp_path, "Integer", [{"k": "x", "v": 9}], [rule])
     [row] = played(session, ("get", {"k": "x"}, None), ("put", {"k": "x", "v": 0}, None))
     assert row["verdict"] == verdict
+
+
+def test_a_missing_answer_may_be_spelled_differently_from_the_fact(tmp_path):
+    """The fact is the decimal 1. The answer is a text, so "+01.00" agrees with the fact and is not the text "1"."""
+    session, _, _ = session_over(tmp_path, "Decimal", [{"k": "x", "v": "1"}], [seen("!=")])
+    model = json.loads((tmp_path / "exact.orm.json").read_text(encoding="utf-8"))
+    model["object_types"].append({"id": "code", "name": "Code", "kind": "value", "primitive": "String",
+                                  "inherits_reference": False, "subtype_of": ["v"]})
+    model["operations"][1]["results"][0]["object_type"] = "code"
+    rule = seen("!=", "1")
+    rule["earlier"]["current"] = [{"fact_type": "has", "bind": {"k": "$k", "v": "$result.v"}}]
+    model["trace_rules"] = [{**READ_SAID, **rule}]
+    policy = load_trace_model(write(tmp_path / "code.orm.json", model))
+    population = load_trace_population(policy, tmp_path / "exact.pop.json")
+    for answer, verdict in ((None, "unchecked"), ({"v": "1"}, "fail"), ({"v": "+01.00"}, "pass")):
+        session = TraceSession(policy, population, session_id="s")
+        [row] = played(session, ("get", {"k": "x"}, answer), ("put", {"k": "x", "v": "2"}, None))
+        assert row["verdict"] == verdict, answer
 
 
 def test_two_types_of_one_family_with_other_primitives_are_not_compared(tmp_path):

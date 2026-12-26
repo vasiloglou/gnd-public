@@ -142,8 +142,8 @@ the verdict is `unchecked`.
 The second reason compares a number. Read it from left to right: *the answer*
 is at most 24. The right side can also be an argument of the call, such as
 `$bags`. You can use `!=`, `<`, `<=`, `>` and `>=`; a plain value means equal.
-GND refuses the model if the two sides are of different kinds, or if they have no
-order. Two texts, for example, can only be compared with `!=`.
+GND refuses the model if the two sides are of different kinds. Values without an
+order, such as two texts, can only be compared with `!=`.
 
 **An earlier answer forbids the call** (`forbids-earlier`):
 

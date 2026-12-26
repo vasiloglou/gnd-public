@@ -109,9 +109,10 @@ def test_the_newer_rules_fail_where_the_policy_does(tmp_path, case):
     ({"lookup": []}, "block", "a19"),
     ({"hours_since": [[40, "T", 25], [41, "T2", 1]], "lookup": [
         AIRLINE["base"]["lookup"][0], [115, "R", "F", "economy", "no", "T2", "LAX", "JFK", 1, 0, 2]]}, "block", "a02"),
-    ({"hours_since": [[40, "T", 25]], "cancelled_check": [[45, "F", "unknown"]]}, "undecided", "a02")],
+    ({"hours_since": [[40, "T", 25]], "cancelled_check": [[45, "F", "unknown"]]}, "undecided", "a02"),
+    ({"hours_since": [[110, "T", 12]]}, "block", "a02")],
     ids=["the lookup did not say", "a change of flights is not a lookup", "a later lookup proves nothing yet",
-         "an unknown status is not a cancelled flight"])
+         "an unknown status is not a cancelled flight", "an answer of the same step is not earlier"])
 def test_the_translation_adds_no_evidence(tmp_path, change, decision, rule):
     calls, itineraries = gate_airline.history({**AIRLINE["base"], **change})
     policy, facts = gate_model.load(tmp_path / "files", *gate_airline.documents(itineraries))

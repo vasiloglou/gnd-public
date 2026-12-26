@@ -182,6 +182,30 @@
   ],
   [
    "src/gnd/trace_rules.py",
+   "_rules_out",
+   "(wanted.get('primitives') or {}).get(name)",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_rules_out",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_rules_out",
+   "self._facts.kinds[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_rules_out",
+   "self._facts.kinds[fact_type][role]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
    "_sent",
    "self._calls[_index(call, names, self._log)]",
    1
@@ -265,6 +289,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10727,
- "result_occurrences": 13253
+ "result_distinct_rows": 10731,
+ "result_occurrences": 13257
 }

@@ -605,11 +605,18 @@ class TraceSession:
                 values = dict(chosen)
                 if fact is not None and any(
                         identity_key(values.setdefault(name, fact[role])) != identity_key(fact[role])
-                        or _agrees(wanted, name, values[name], trigger) is False for role, name in fields.items()):
+                        or self._rules_out(wanted, name, fact_type, role, values[name], trigger)
+                        for role, name in fields.items()):
                     continue
                 paths.append((done + first, values, (again, atom) if fact is None and first else again,
                               doubts if held else (doubts, (fact_type, calls))))
         return False
+
+    def _rules_out(self, wanted: Mapping[str, Any], name: str, fact_type: str, role: str, value: Any, trigger: Call) -> bool:
+        """Whether an answer that agrees with this fact would certainly fail the comparison of the rule.
+        If the field has another primitive than the role, one fact has several spellings as an answer."""
+        return (str((wanted.get("primitives") or {}).get(name)) == self._facts.kinds[fact_type][role]
+                and _agrees(wanted, name, value, trigger) is False)
 
     # requires-later
 

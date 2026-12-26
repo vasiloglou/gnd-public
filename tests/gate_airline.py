@@ -166,7 +166,8 @@ def history(facts):
     calls += [(row[0], "cancel", "cancel_reservation", one(row[1]), note) for row in facts["cancel"]]
     calls += [(row[0], "certificate", "send_certificate", {"user": row[1]}, note) for row in facts["certificate"]]
     calls += [(row[0], "transfer", "transfer_to_human_agents", {"summary": "please help"}, note) for row in facts["transfer"]]
-    return sorted(calls, key=lambda call: call[0]), {name: rows[0][1] for name, rows in seen.items()}
+    # Evidence must be strictly earlier, so a change comes before an answer of the same step.
+    return sorted(calls, key=lambda call: (call[0], call[2] not in WRITES)), {name: rows[0][1] for name, rows in seen.items()}
 
 
 # --- recorded sessions of τ²-bench --------------------------------------------- #

@@ -92,6 +92,12 @@
   ],
   [
    "src/gnd/trace_rules.py",
+   "_judge_forbidden",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
    "_key_at",
    "Mapping[str, Any]",
    1
@@ -181,6 +187,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10717,
- "result_occurrences": 13242
+ "result_distinct_rows": 10718,
+ "result_occurrences": 13243
 }

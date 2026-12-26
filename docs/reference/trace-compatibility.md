@@ -8,7 +8,7 @@ GND has two ways to write such a policy:
 
 | Way | Good for | Works in |
 |---|---|---|
-| A **trace rule** in a version 7 model, judged over a log of tool calls | "This call needs that earlier or later call" | `gnd check`, `gnd validate` and Python |
+| A **trace rule** in a version 7 model, judged over a log of tool calls | "This call needs that earlier or later call", or "never after that answer" | `gnd check`, `gnd validate` and Python |
 | A **recorded fact**, required by an ordinary rule | Everything else, and models that other GND tools must read | Every tool |
 
 [Audit an agent's tool calls](../how-to/audit-tool-calls.md) explains trace

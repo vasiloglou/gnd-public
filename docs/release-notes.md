@@ -35,7 +35,7 @@ runs the tool only on a clear yes. It is experimental. The guide
 blocked and one allowed call with a packaged example, `gated_agent`.
 
 **It does not cover a whole policy.** Of the 32 airline rules that GND can
-check, 6 fit the gate. `gnd check` judges the others only after the calls were
+check, 7 fit the gate. `gnd check` judges the others only after the calls were
 made. Rules for the gate cannot count, add up amounts, or accept one of several
 reasons. The gate sees only the calls that your program sends through it, and it
 can block a correct call. It runs on macOS and Linux.
@@ -49,8 +49,9 @@ by Sierra Research.
 ## Unreleased: audit the order of an agent's tool calls
 
 `gnd check` can now judge a log of tool calls. A model with `version: 7` may
-have `trace_rules` of three types: a call needs an earlier one, a call needs a
-later one, or a call's answer must match the current facts. The guide
+have `trace_rules` of four types: a call needs an earlier one, a call is
+forbidden after a certain earlier answer, a call needs a later one, or a call's
+answer must match the current facts. The guide
 [Audit an agent's tool calls](how-to/audit-tool-calls.md) shows a clean, a
 broken and an undecidable session with a packaged example, `tool_audit`. In
 Python, use `api.transition` or `gnd.trace`.

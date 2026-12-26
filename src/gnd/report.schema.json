@@ -665,6 +665,7 @@
                       "type": {
                         "enum": [
                           "requires-earlier",
+                          "forbids-earlier",
                           "result-matches-state",
                           "requires-later"
                         ]
@@ -707,6 +708,7 @@
                           "result-differs",
                           "stale",
                           "not-current",
+                          "forbidden",
                           null
                         ]
                       },

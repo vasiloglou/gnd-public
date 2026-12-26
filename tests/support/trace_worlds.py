@@ -102,7 +102,7 @@ def answers(rule, finding, events, start, covered, operations, *, partial):
     """The set of truth values of one finding over all worlds, and the calls that are a witness in every world."""
     sent = {event["call_id"]: number for number, event in enumerate(events, start=1) if event["event"] == "call"}
     about = finding["about"]
-    if rule["type"] == "requires-earlier":
+    if rule["type"] in ("requires-earlier", "forbids-earlier"):
         last = sent[about]
     elif rule["type"] == "result-matches-state":
         last = max(n for n, event in enumerate(events, start=1) if event.get("call_id") == about)
@@ -110,7 +110,7 @@ def answers(rule, finding, events, start, covered, operations, *, partial):
         last = len(events)
     calls = calls_until(events, last)
     trigger = next(call for call in calls if call["call_id"] == about)
-    if rule["type"] == "requires-earlier":
+    if rule["type"] in ("requires-earlier", "forbids-earlier"):
         calls.remove(trigger)
     here = trigger["bindings"]["reservation"]
     atoms = [atom for part in (rule, rule.get("earlier", {})) for atom in part.get("current", [])]
@@ -161,6 +161,8 @@ def witnesses(rule, trigger, order, state, operations):
         after = order[order.index(trigger) + 1:]
         return {call["call_id"] for call in after
                 if any(matches(part, call, trigger) for part in (rule["later"], *rule["released_by"]))}
+    if rule["type"] == "forbids-earlier":
+        return set() if any(matches(rule["earlier"], call, trigger) for call in order) else {"no such call"}
     for call in order:
         state = step(state, call, operations)
     part = rule["earlier"]

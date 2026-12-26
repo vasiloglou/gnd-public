@@ -151,6 +151,7 @@ class Call:
     call_id: str
     event: int | None
     operation: dict[str, Any]
+    #: As they were sent, like ``result``. The place that a value is compared with decides how it is spelled.
     bindings: dict[str, Any]
     status: str = "running"
     result: dict[str, Any] | None = None
@@ -212,9 +213,13 @@ class CallLog:
                     str(row["name"]): primitive for row in operation.get(kind) or []
                     if (primitive := str(resolve_primitive(str(row["object_type"]), self.model))) in KINDS}
 
+    def exact(self, kind: str, op_id: str) -> dict[str, str]:
+        """The decimals and rationals among the ``parameters`` or ``results`` of an operation."""
+        return self._exact.get(f"{kind}:{op_id}", {})
+
     def one_spelling(self, kind: str, op_id: str, values: Mapping[str, Any]) -> dict[str, Any]:
         """``values`` with every decimal and rational written as a loaded population writes it."""
-        exact = self._exact.get(f"{kind}:{op_id}", {})
+        exact = self.exact(kind, op_id)
         return {name: [normalized(exact.get(name), item) for item in value] if isinstance(value, list)
                 else normalized(exact.get(name), value) for name, value in values.items()}
 
@@ -301,7 +306,7 @@ class CallLog:
         call = self.calls[event["call_id"]]
         call.status = event["status"]
         if "result" in event:
-            call.result = self.one_spelling("results", str(call.operation.get("id")), event["result"])
+            call.result = event["result"]
         if call.settled:
             call.settled_at = self.events
             self._unsettled.discard(call.call_id)
@@ -312,7 +317,7 @@ class CallLog:
 
     def _open(self, event: Mapping[str, Any]) -> Call:
         call = Call(event["call_id"], self.events, self._operations.get(event["op"], {}),
-                    self.one_spelling("parameters", event["op"], event["bindings"]), start_known=self.state_known, quiet=not self._unsettled)
+                    event["bindings"], start_known=self.state_known, quiet=not self._unsettled)
         self._unsettled.add(call.call_id)
         if call.writes:
             self.order_lost = self.order_lost or bool(self._open_writes)
@@ -333,7 +338,7 @@ class CallLog:
         if issues:
             raise TraceLogError(issues)
         return Call(proposed["call_id"], None, self._operations[proposed["op"]],
-                    self.one_spelling("parameters", proposed["op"], proposed["bindings"]),
+                    proposed["bindings"],
                     status="proposed", start_known=self.state_known, order_unknown=self.order_lost)
 
     def record(self, event: Mapping[str, Any]) -> Call | None:

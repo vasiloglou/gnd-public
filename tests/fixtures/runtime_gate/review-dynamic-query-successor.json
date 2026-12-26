@@ -9,6 +9,24 @@
    "_read",
    "steps[number - 1]",
    1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "one_spelling",
+   "self._exact.get(f'{kind}:{op_id}', {})",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_index",
+   "call.bindings[name]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_sent",
+   "self._calls[_index(call, names)]",
+   1
   ]
  ],
  "added": [
@@ -52,6 +70,48 @@
    "src/gnd/gate_checker.py",
    "log_fits",
    "{'call': 2, 'unknown': 1}.get(event.get('status', 'call'), 0)",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "exact",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/trace_log.py",
+   "exact",
+   "self._exact.get(f'{kind}:{op_id}', {})",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_index",
+   "bindings[name]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_key_at",
+   "Mapping[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_key_at",
+   "part['exact'][kind]",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_key_at",
+   "part['exact'][kind].get(name)",
+   1
+  ],
+  [
+   "src/gnd/trace_rules.py",
+   "_sent",
+   "self._calls[_index(call, names, self._log)]",
    1
   ],
   [
@@ -121,6 +181,6 @@
    1
   ]
  ],
- "result_distinct_rows": 10713,
- "result_occurrences": 13238
+ "result_distinct_rows": 10717,
+ "result_occurrences": 13242
 }

@@ -15,3 +15,13 @@ December 25, 2026. Codex CLI, effort `high`, read and ran the change from e5c49b
 | G9 | A report without the step of the call was accepted, with a planted fault in the checker | no | fixed |
 
 Found while fixing: a computed relation outside `covers` made every step `unchecked` (`intermediate-unloadable`), also at e5c49b59. Fixed.
+
+## The corrections, looked at once more
+
+The same day Codex read only the corrections, 3dd619cf to cd41e276. It found no further fault in the plain step checker.
+
+| Id | Finding | New in this change? | Outcome |
+|---|---|---|---|
+| H1 | The call log normalized a number by its parameter before the step checker saw it, so the gate still allowed the call of G1 | no | fixed: a call keeps its values as they were sent, and each comparison spells them for the place that it compares |
+| H2 | An open gate does not notice that files it has not read yet are gone | no | guide corrected |
+| H3 | The size of a single call is counted in UTF-8, not as `json.dump` writes it | no | guide corrected |

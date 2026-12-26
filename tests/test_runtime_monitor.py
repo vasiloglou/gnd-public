@@ -642,3 +642,38 @@ def test_a_role_name_does_not_ask_for_an_unrelated_relation(tmp_path, source):
         "id": "named", "require": [{"fact_type": "labels", "bind": {"reservation": "$reservation", "fact_type": "copied"}}],
         "modality": "alethic", **gate_model.said("Named.")}]
     assert opened_with(tmp_path, model, population).preview(proposal("c1")).decision == "allow"
+
+
+@pytest.mark.parametrize("primitive", ["Decimal", "Rational"])
+def test_the_gate_judges_the_thing_that_the_call_names(tmp_path, primitive):
+    """The parameter is a number and the role a text, so ``+01.00`` is not the reservation ``1``."""
+    model, population = gate_model.documents(("bags_never_drop",))
+    model["object_types"].append({
+        "id": "child", "name": "Child", "kind": "value", "primitive": primitive, "subtype_of": ["reservation"],
+        "inherits_reference": False})
+    operation = next(row for row in model["operations"] if row["id"] == "set_bags")
+    operation["parameters"][0]["object_type"] = "child"
+    name, other = ("+01.00", "1") if primitive == "Decimal" else ("2/4", "1/2")
+    population["facts"]["reservation_has_bags"] = [{"reservation": name, "bags": 10}, {"reservation": other, "bags": 1}]
+    opened = opened_with(tmp_path, model, population)
+    assert opened.preview(proposal("c1", "set_bags", reservation=name, bags=2)).decision == "block"
+    ran(opened, proposal("c2", "set_bags", reservation=name, bags=11))
+    assert opened.preview(proposal("c3", "set_bags", reservation=other, bags=2)).decision == "allow"
+    assert opened.preview(proposal("c4", "set_bags", reservation=name, bags=10)).decision == "block"
+
+
+@pytest.mark.parametrize("first", ["Decimal", "String"])
+def test_two_calls_about_one_thing_match_whatever_their_types(tmp_path, first):
+    """An earlier call counts for the same text, also if one operation takes a number and the other a text."""
+    model, population = gate_model.documents(("notice_should_come_first",))
+    model["object_types"].append({
+        "id": "child", "name": "Child", "kind": "value", "primitive": "Decimal", "subtype_of": ["reservation"],
+        "inherits_reference": False})
+    typed = "send_notice" if first == "Decimal" else "cancel_reservation"
+    operation = next(row for row in model["operations"] if row["id"] == typed)
+    operation["parameters"][0]["object_type"] = "child"
+    opened = opened_with(tmp_path, model, population)
+    cancel = proposal("c2", "cancel_reservation", reservation="+01.00")
+    assert opened.preview(cancel).warnings == ("notice_should_come_first",)
+    ran(opened, proposal("c1", reservation="+01.00"))
+    assert opened.preview(cancel).warnings == ()

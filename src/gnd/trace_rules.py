@@ -313,7 +313,7 @@ class TraceSession:
                         self._waiting[key][call.call_id] = obligation
         self._facts.wrote(call)
         for names in self._compared.get(str(call.operation["id"]), ()):
-            self._calls[_index(call, names)].append(call)
+            self._calls[_index(call, names, self._log)].append(call)
 
     def _settled(self, call: Call) -> None:
         for rule in self._rules:
@@ -573,7 +573,7 @@ class TraceSession:
         for number, part in enumerate(_parts(rule)):
             if part["op"] != str(call.operation["id"]):
                 continue
-            named = tuple(identity_key(call.bindings[name]) for name in sorted(part["match"]))
+            named = tuple(_key_at(part, "parameters", name, call.bindings[name]) for name in sorted(part["match"]))
             for obligation in list(self._waiting.get((str(rule["id"]), number, named), {}).values()):
                 trigger = obligation.trigger
                 try:
@@ -669,6 +669,7 @@ def _one_spelling(rule: dict[str, Any], log: CallLog, facts: _Facts) -> dict[str
     def part(value: dict[str, Any]) -> dict[str, Any]:
         made = dict(value)
         if "op" in value:
+            made["exact"] = {kind: log.exact(kind, value["op"]) for kind in ("parameters", "results")}
             made["match"] = log.one_spelling("parameters", value["op"], value.get("match") or {})
             made["result"] = log.one_spelling("results", value["op"], value.get("result") or {})
         if "current" in value:
@@ -686,14 +687,21 @@ def _one_spelling(rule: dict[str, Any], log: CallLog, facts: _Facts) -> dict[str
     return made
 
 
-def _index(call: Call, names: tuple[str, ...]) -> tuple[Any, ...]:
-    return str(call.operation["id"]), names, tuple(identity_key(call.bindings[name]) for name in names)
+def _key_at(part: Mapping[str, Any], kind: str, name: str, value: Any) -> Any:
+    """The identity of ``value`` as this argument or result field of the part's operation."""
+    return identity_key(normalized(part["exact"][kind].get(name), value))
+
+
+def _index(call: Call, names: tuple[str, ...], log: CallLog) -> tuple[Any, ...]:
+    operation = str(call.operation["id"])
+    bindings = log.one_spelling("parameters", operation, call.bindings)
+    return operation, names, tuple(identity_key(bindings[name]) for name in names)
 
 
 def _applies(rule: Mapping[str, Any], call: Call) -> bool:
     when = rule["when"]
     return when["op"] == str(call.operation["id"]) and all(
-        identity_key(call.bindings[name]) == identity_key(value) for name, value in (when.get("match") or {}).items())
+        _key_at(when, "parameters", name, call.bindings[name]) == identity_key(value) for name, value in (when.get("match") or {}).items())
 
 
 def _value(term: Any, trigger: Call, source: Call | None) -> Any:
@@ -709,7 +717,8 @@ def _value(term: Any, trigger: Call, source: Call | None) -> Any:
 
 def _wanted(part: Mapping[str, Any], trigger: Call) -> tuple[Any, ...]:
     """The object that ``part`` names, for this trigger."""
-    return tuple(identity_key(_value(part["match"][name], trigger, None)) for name in sorted(part["match"]))
+    return tuple(_key_at(part, "parameters", name, _value(part["match"][name], trigger, None))
+                 for name in sorted(part["match"]))
 
 
 def _waits(rule: Mapping[str, Any], trigger: Call) -> list[Any]:
@@ -727,7 +736,8 @@ def _result(part: Mapping[str, Any], call: Call, trigger: Call) -> list[str] | N
         elif isinstance(term, Mapping):
             if (len(given) == 0) is not term["empty"]:
                 return None
-        elif given is None or identity_key(given) != identity_key(_value(term, trigger, None)):
+        elif given is None or _key_at(part, "results", name, given) != _key_at(
+                part, "results", name, _value(term, trigger, None)):
             return None
     return unrecorded
 

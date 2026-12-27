@@ -16,11 +16,10 @@ script without a language model, so every run gives the same result.
     - [`agent.py`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/airline_desk/agent.py): a scripted agent
     - [`ungated.log.json`](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/airline_desk/ungated.log.json): the calls of an agent without a gate
 
-!!! note "Not in a release yet"
+!!! note "Needs GND 0.8.0 or later"
 
-    The rules on this page need GND from the `main` branch. Version 0.7.8 and
-    earlier cannot read them. Install it with
-    `python -m pip install "get-nick-done @ git+https://github.com/vasiloglou/gnd-public@main"`.
+    Earlier versions do not have what this page uses. Upgrade with
+    `python -m pip install --upgrade get-nick-done`.
 
 ## The policy
 

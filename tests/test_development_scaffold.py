@@ -481,7 +481,7 @@ def test_ci_uses_verified_p2_build_profile():
     workflow = YAML(typ='safe').load((ROOT / '.github/workflows/development.yml').read_text())
     for job in ['candidate', 'regression', 'installed']:
         pins = [step.get('with', {}).get('version') for step in workflow['jobs'][job]['steps']
-                if step.get('uses') == 'astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e']
+                if step.get('uses') == 'astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78']
         assert pins == ['0.10.10']
     checkout, = (step for step in workflow['jobs']['regression']['steps']
                  if step.get('uses', '').startswith('actions/checkout@'))

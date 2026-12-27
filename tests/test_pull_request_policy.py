@@ -446,14 +446,14 @@ def test_shard_workflow_preserves_acceptance_and_capture_identity():
     }
     retained = steps['Retain default regression reference']
     assert retained['if'] == condition
-    assert retained['uses'] == 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
+    assert retained['uses'] == 'actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f'
     assert retained['with']['name'] == (
         'ci-collection-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}')
     assert retained['with']['path'] == collection['env']['GND_CI_CAPTURE']
     assert retained['with']['if-no-files-found'] == 'error'
     upload = steps['Retain regression phase capture']
     assert upload['if'] == "always() && github.event_name == 'push' && runner.os == 'Linux'"
-    assert upload['uses'] == 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
+    assert upload['uses'] == 'actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f'
     assert upload['with']['name'] == (
         'ci-phases-${{ github.sha }}-${{ github.run_id }}-'
         '${{ github.run_attempt }}-${{ matrix.shard }}')

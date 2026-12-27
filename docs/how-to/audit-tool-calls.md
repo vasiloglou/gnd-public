@@ -5,11 +5,10 @@ calls, and you want to know whether the calls came in the right order. For
 example: was the flight checked before the reservation was cancelled, and did
 the flight change in between?
 
-!!! note "Not in a release yet"
+!!! note "Needs GND 0.8.0 or later"
 
-    Trace rules and call logs need GND from the `main` branch. Version 0.7.8 and
-    earlier do not have them. Install it with
-    `python -m pip install "get-nick-done @ git+https://github.com/vasiloglou/gnd-public@main"`.
+    Earlier versions do not have what this page uses. Upgrade with
+    `python -m pip install --upgrade get-nick-done`.
 
 !!! info "Files on GitHub"
 

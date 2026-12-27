@@ -13,11 +13,10 @@ it happens, see [the gate](gate-tool-calls.md).
 This page checks a record of what happened. It does not watch the agent or block
 a call. The verdict is only as good as the record you give it.
 
-!!! note "Not in a release yet"
+!!! note "Needs GND 0.8.0 or later"
 
-    The commands and the example on this page need GND from the `main` branch. Version 0.7.8 and
-    earlier do not have them. Install it with
-    `python -m pip install "get-nick-done @ git+https://github.com/vasiloglou/gnd-public@main"`.
+    Earlier versions do not have what this page uses. Upgrade with
+    `python -m pip install --upgrade get-nick-done`.
 
 !!! info "Files on GitHub"
 

@@ -1,18 +1,17 @@
 # Release notes and milestones
 
-Version 0.7.1, published on 2026-12-02, is the latest release; 0.7.0, 0.6.0,
-0.5.0, 0.4.0, 0.3.0, 0.2.0 and 0.1.0 came before it. Version 0.7.2 is a GitHub
-tag only and is not published on the package index. Version 0.7.3 is a GitHub
-tag only and is not published on the package index. Version 0.7.4 is a GitHub
-tag only and is not published on the package index. Version 0.7.5 is a GitHub
-tag only and is not published on the package index. Version 0.7.6 is a GitHub
-tag only and is not published on the package index. Version 0.7.7 is a GitHub
-tag only and is not published on the package index. Version 0.7.8 is a GitHub
-tag only and is not published on the package index. Releases follow the [release
-procedure](releasing.md). Changes on `main` after a release are listed in an
-`Unreleased:` section until the next one.
+Version 0.8.0, published on 2026-12-27, is the latest release; 0.7.1, 0.7.0,
+0.6.0, 0.5.0, 0.4.0, 0.3.0, 0.2.0 and 0.1.0 came before it. Releases follow the
+[release procedure](releasing.md). Changes on `main` after a release are listed
+in an `Unreleased:` section until the next one.
 
-## 0.8.0 (prepared, not published)
+## 0.8.0 (2026-12-27)
+
+The published wheel and source distribution match the artifacts built from
+`cec8cc36`. All 91 acceptance checks passed. A fresh PyPI install reports
+`gnd 0.8.0` and contains the airline desk example.
+[PyPI files](https://pypi.org/project/get-nick-done/0.8.0/#files) ·
+[Preparation run](https://github.com/vasiloglou/gnd-public/actions/runs/52014438279).
 
 GND can now check, audit and stop an agent's tool calls against a written
 policy. A model of version 7 holds `trace_rules` over the history of calls,

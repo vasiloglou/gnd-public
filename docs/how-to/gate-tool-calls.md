@@ -8,11 +8,10 @@ The first half is a tutorial: an airline agent tries to cancel two trips. One
 call is blocked, one is allowed. It takes about ten minutes and needs no API
 key. The second half is for putting the gate into your own program.
 
-!!! note "Not in a release yet"
+!!! note "Needs GND 0.8.0 or later"
 
-    The gate and its example need GND from the `main` branch. Version 0.7.8 and
-    earlier do not have them. Install it with
-    `python -m pip install "get-nick-done @ git+https://github.com/vasiloglou/gnd-public@main"`.
+    Earlier versions do not have what this page uses. Upgrade with
+    `python -m pip install --upgrade get-nick-done`.
 
 !!! info "Files on GitHub"
 

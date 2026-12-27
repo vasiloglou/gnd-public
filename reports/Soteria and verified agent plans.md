@@ -2,6 +2,8 @@
 
 Comparison of gnd with *Soteria: Formally Verified Planning with Runtime Enforcement for Safe LLM Agents* ([arXiv 2611.17880](https://arxiv.org/abs/2611.17880)). Tracking issue: #425.
 
+**This is a snapshot from December 9, 2026.** It describes gnd at `69abaffb`, before any of the work it proposes. GND 0.8.0 has since added trace rules over the history of tool calls, an audit of a call log and a gate that decides before each call, so the "gnd today" and "missing" sections below no longer describe the current release. See the [0.8.0 release notes](../docs/release-notes.md) for what shipped.
+
 **How this was produced (2026-12-09).** The paper's abstract and HTML version were read through Section 6 and the start of Appendix A; Appendix B–C numbers came from summaries. Code read: [TrustedAgents/Soteria](https://github.com/TrustedAgents/Soteria) at `63fa3b3` and [alok/soteria-lean](https://github.com/alok/soteria-lean) at `95d943d`. gnd was read at `69abaffb`. Nothing was run. Key claims were checked against the source: Soteria's `STATUS.md` (specs hand-written, policy-to-spec "Not started"), `verify/spec_guard.py` and `verify/dafny/emitter.py`; gnd's `representation-format.md` (positive conjunctive preconditions, "audits a log") and `src/gnd/exp/session_eval.py` (`required_ops`, `forbidden_ops`).
 
 ## Code

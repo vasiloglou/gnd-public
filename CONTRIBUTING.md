@@ -107,8 +107,16 @@ test paths or node IDs. The default pytest lane exclusions apply.
 
 Pull requests run the selector on Linux and macOS. Each push to main runs the
 full default suite once on Linux, with the platform-sensitive subset on macOS.
-Candidate installation checks run on both platforms. On pull requests and
-main, each wheel job uses two pytest workers from the locked `acceptance`
+These regression checks run even when only dev-tools changes.
+
+The development workflow skips the package build and installation tests when
+every changed path belongs to dev-tools. It checks the previous sync receipt,
+the `.devtools/` directory and sync metadata, and DVT entries in the Claude
+Code and Codex settings. It compares a PR with its merge base and a push with
+the previous tip. Mixed changes, unknown paths and unavailable comparisons
+run distribution checks on both platforms. Release builds are unaffected.
+
+Each wheel job uses two pytest workers from the locked `acceptance`
 group. Each worker verifies the retained candidate and has its own checkout,
 home and virtual environments. An installed test family stays in one process.
 Use the focused command between edits and let the integrated workflow collect

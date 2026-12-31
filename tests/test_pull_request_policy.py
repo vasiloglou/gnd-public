@@ -1,4 +1,4 @@
-"""The required PR check must reject failed, skipped and missing acceptance jobs."""
+"""Only a confirmed dev-tools-only change may skip distribution acceptance."""
 import json
 import os
 import subprocess
@@ -11,22 +11,145 @@ from ruamel.yaml import YAML
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def run_gate(gate, results):
+    return subprocess.run(
+        ['bash', '-e', '-c', gate['steps'][0]['run']], capture_output=True, check=False,
+        env={**os.environ, 'RESULTS': json.dumps(results)}, timeout=10,
+    ).returncode
+
+
+@pytest.mark.parametrize('devtools_only', ['true', 'false'])
 @pytest.mark.parametrize('state', ['success', 'failure', 'cancelled', 'skipped', 'missing'])
 @pytest.mark.parametrize('job', ['candidate', 'regression', 'installed'])
-def test_required_check_fails_closed(job, state):
+def test_required_check_fails_closed(job, state, devtools_only):
     workflow = YAML(typ='safe').load((ROOT / '.github/workflows/development.yml').read_text())
     gate = workflow['jobs']['phase2']
     assert set(gate['needs']) == {'candidate', 'regression', 'installed'}
     assert gate['if'] == 'always()'
     results = {name: {'result': 'success'} for name in gate['needs']}
+    results['candidate']['outputs'] = {'devtools_only': devtools_only}
+    if devtools_only == 'true':
+        results['installed']['result'] = 'skipped'
+    expected = results[job]['result']
     if state == 'missing':
         del results[job]
     else:
         results[job]['result'] = state
-    script = gate['steps'][0]['run'].split("python - <<'PY'\n", 1)[1].rsplit('\nPY', 1)[0]
-    run = subprocess.run([sys.executable, '-c', script], capture_output=True, check=False,
-                         env={**os.environ, 'RESULTS': json.dumps(results)}, timeout=10)
-    assert (run.returncode == 0) == (state == 'success')
+    assert (run_gate(gate, results) == 0) == (state == expected)
+
+
+@pytest.mark.parametrize('outputs', [{}, {'devtools_only': ''}, {'devtools_only': 'yes'}])
+def test_missing_or_invalid_scope_cannot_authorize_a_skip(outputs):
+    workflow = YAML(typ='safe').load((ROOT / '.github/workflows/development.yml').read_text())
+    gate = workflow['jobs']['phase2']
+    results = {name: {'result': 'success'} for name in gate['needs']}
+    results['candidate']['outputs'] = outputs
+    results['installed']['result'] = 'skipped'
+    assert run_gate(gate, results) != 0
+
+
+def test_distribution_scope_controls_only_build_and_installed_jobs():
+    jobs = YAML(typ='safe').load((ROOT / '.github/workflows/development.yml').read_text())['jobs']
+    candidate = jobs['candidate']
+    assert candidate['outputs'] == {'devtools_only': '${{ steps.scope.outputs.devtools_only }}'}
+    checkout, python, scope, uv, build, upload = candidate['steps']
+    assert checkout['with']['fetch-depth'] == 0
+    assert checkout['with']['ref'] == '${{ github.event.pull_request.head.sha || github.sha }}'
+    assert all('if' not in step for step in (checkout, python, scope))
+    assert scope['id'] == 'scope'
+    assert scope['env']['BASE_SHA'] == '${{ github.event.pull_request.base.sha || github.event.before }}'
+    assert scope['run'] == 'python -I -B scripts/ci_distribution.py >> "$GITHUB_OUTPUT"'
+    assert all(step['if'] == "steps.scope.outputs.devtools_only != 'true'"
+               for step in (uv, build, upload))
+    assert jobs['installed']['if'] == "needs.candidate.outputs.devtools_only != 'true'"
+    assert 'if' not in jobs['regression']
+    assert 'needs' not in jobs['regression']
+
+
+@pytest.fixture
+def distribution_repo(tmp_path, monkeypatch):
+    from scripts import ci_distribution
+
+    monkeypatch.chdir(tmp_path)
+
+    def git(*args):
+        return subprocess.check_output(['git', *args], text=True).strip()
+
+    def commit(changes):
+        for name, text in changes.items():
+            path = tmp_path / name
+            if text is None:
+                path.unlink()
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+        git('add', '-A')
+        git('commit', '-qm', 'fixture')
+        return git('rev-parse', 'HEAD')
+
+    git('init', '-q', '-b', 'main')
+    git('config', 'user.name', 'CI fixture')
+    git('config', 'user.email', 'ci@example.invalid')
+    git('config', 'commit.gpgSign', 'false')
+    git('config', 'core.hooksPath', os.devnull)
+    base = commit({
+        '.devtools-receipt.json': json.dumps({'files': {
+            'scripts/components_index.py': {}, '.codex/skills/components/SKILL.md': {},
+        }}),
+        '.claude/settings.json': '{"extraKnownMarketplaces":{"dvt":{"ref":"old"}}}',
+        '.codex/config.toml': '[plugins."dvtm@dvt"]\nenabled = true\n',
+        'src/gnd/api.py': 'product',
+        'scripts/components_index.py': 'index',
+    })
+    return git, commit, base, ci_distribution.devtools_only
+
+
+def test_devtools_changes_and_mixed_renames(distribution_repo):
+    _, commit, base, only = distribution_repo
+    assert not only('push', base)  # empty diff
+    commit({
+        '.claude/settings.json': '{"extraKnownMarketplaces":{"dvt":{"ref":"new"}}}',
+        '.codex/config.toml': '[plugins."dvtm@dvt"]\nenabled = false\n',
+        '.codex/skills/components/SKILL.md': 'updated',
+        '.devtools/project.md': 'guide',
+        'scripts/components_index.py': 'updated',
+    })
+    assert only('pull_request', base)
+    assert only('push', base)
+    assert not only('push', '0' * 40)
+    assert not only('pull_request', '0' * 40)
+    assert not only('unknown', base)
+    commit({'src/gnd/api.py': None, '.devtools/a\nb.py': 'product'})
+    assert not only('pull_request', base)
+    assert not only('push', base)
+
+
+@pytest.mark.parametrize('name, content', [
+    ('src/gnd/skills/gnd/SKILL.md', 'packaged'),
+    ('scripts/ci_distribution.py', 'classifier'),
+    ('.github/workflows/development.yml', 'workflow'),
+    ('.claude/skills/gnd/SKILL.md', 'unmanaged'),
+    ('.claude/settings.json', '{"extraKnownMarketplaces":{"another":{}}}'),
+    ('.codex/config.toml', '[plugins."other"]\nenabled = true\n'),
+    ('.claude/settings.json', '{'),
+    ('pyproject.toml', 'build'),
+])
+def test_proposed_receipt_cannot_expand_scope(distribution_repo, name, content):
+    _, commit, base, only = distribution_repo
+    commit({'.devtools-receipt.json': json.dumps({'files': {name: {}}}), name: content})
+    assert not only('pull_request', base)
+
+
+def test_pr_uses_merge_base_and_push_uses_before(distribution_repo):
+    git, commit, base, only = distribution_repo
+    advanced = commit({'src/gnd/api.py': 'changed upstream'})
+    git('checkout', '-qb', 'topic', base)
+    commit({'.devtools/project.md': 'guide'})
+    assert only('pull_request', advanced)
+    assert not only('push', advanced)
+    commit({'src/gnd/api.py': 'changed on topic'})
+    commit({'.devtools/project.md': 'later tooling change'})
+    assert not only('pull_request', advanced)
 
 
 def test_contribution_policy_requires_pull_requests():

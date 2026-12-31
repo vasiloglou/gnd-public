@@ -10,18 +10,28 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   candidate:
+    outputs:
+      devtools_only: ${{ steps.scope.outputs.devtools_only }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.11'
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+      - name: Check whether only dev-tools changed
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python -I -B scripts/ci_distribution.py >> "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.devtools_only != 'true'
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
         with:
           version: '0.10.10'
       - name: Build retained candidate once
+        if: steps.scope.outputs.devtools_only != 'true'
         run: |
           uv build --out-dir candidate/release
           mkdir -p candidate/source
@@ -33,7 +43,8 @@ jobs:
           cd candidate
           sha256sum release/* comparison/* > SHA256SUMS
           sha256sum -c SHA256SUMS
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - if: steps.scope.outputs.devtools_only != 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: candidate-${{ github.run_id }}
           path: |
@@ -114,6 +125,7 @@ jobs:
         run: uv run pytest -q -raP tests/test_agent_cli.py tests/test_guarded_corpus.py tests/test_public_souffle_successors.py tests/test_v70_phase3_successors.py --tb=short
   installed:
     needs: candidate
+    if: needs.candidate.outputs.devtools_only != 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -152,13 +164,17 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Require every acceptance job
+      - name: Verify acceptance results
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
           python - <<'PY'
           import json, os
           results = json.loads(os.environ['RESULTS'])
-          assert set(results) == {'candidate', 'regression', 'installed'}
-          assert all(value['result'] == 'success' for value in results.values()), results
+          skip = results['candidate']['outputs']['devtools_only']
+          expected = {'candidate': 'success', 'regression': 'success',
+                      'installed': 'skipped' if skip == 'true' else 'success'}
+          actual = {name: job['result'] for name, job in results.items()}
+          if skip not in ('true', 'false') or actual != expected:
+              raise SystemExit(f'Unexpected acceptance results for devtools_only={skip!r}: {actual}')
           PY

@@ -80,7 +80,7 @@ from pathlib import Path
 DEFAULT_SETTINGS = {
     'index_script': 'scripts/components_index.py',
     # The command that runs GND, for example "uvx --from get-nick-done==0.3.0 gnd"; 0.3.1, a git tag, also needs
-    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' gnd".
+    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5' gnd".
     'gnd_command': 'gnd',
     # The phase tool, for `check --phase`: it writes what the plans of a phase say, as facts.
     'phase_script': '.claude/skills/process-phase/scripts/phase_tool.py',
@@ -109,7 +109,7 @@ PLAN_KEYS = ['autonomous', 'gap_closure', 'golden_impact', 'llm_dependency', 'pr
 BANDS = {0, 1, 2, 4}  # exit codes of a check that ran: accepted, violated, vacuous rules, undecided
 USES = ('component_uses', 'component_uses_in_cycle')
 MODEL_ID = 'urn:devtools:component-rules@1'
-GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.7.4
+GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.8.0
 
 STARTER_RULES = {'rules': [
     {'id': 'no_forbidden_area_use', 'level': 'must',
@@ -228,7 +228,7 @@ class SearchFinding(Exception):
     """The facts command reported a mandatory search finding."""
 
 
-GND_REVISION = "a3d23770ee9cff395b18614345e26040d0ffb7bf"
+GND_REVISION = "cec8cc3673df6e32307e6969930f3cd453db62a5"
 
 
 def settings_error(message: str):
@@ -409,8 +409,10 @@ def model(types: dict, rules: list[dict], facts: dict | None = None) -> dict:
     for rule in rules:
         body = {key: value for key, value in rule.items()
                 if key not in ('level', 'about', 'examples') and (key != 'remedy' or value)}
-        body.update(modality='alethic' if rule.get('level', 'must') == 'must' else 'deontic', source='explicit',
-                    status='confirmed', provenance={'user_quote': rule.get('remedy') or rule['id']})
+        quote = body.pop('owner_quote', None)
+        body.update(modality='alethic' if rule.get('level', 'must') == 'must' else 'deontic',
+                    source='user-supplied' if quote is not None else 'explicit', status='confirmed',
+                    provenance={'user_quote': quote if quote is not None else rule.get('remedy') or rule['id']})
         constraints.append(body)
     return {
         'version': 4, 'model_id': MODEL_ID, 'rejected_proposals': [],
@@ -1178,6 +1180,14 @@ def prerequisite_counts(facts, types):
         facts.update(selected_decision=[], application_route=[])
     if isinstance(facts, dict) and not facts.keys() & {'implemented_decision', 'modeled_decision'}:
         facts.update(implemented_decision=[], modeled_decision=[])
+    if isinstance(facts, dict) and not facts.keys() & {'required_evidence', 'planned_evidence'}:
+        facts.update(required_evidence=[], planned_evidence=[])
+    if isinstance(facts, dict) and not facts.keys() & {'expected_observation', 'recorded_observation'}:
+        facts.update(expected_observation=[], recorded_observation=[])
+    if isinstance(facts, dict) and not facts.keys() & {'permitted_dependency', 'observed_dependency'}:
+        facts.update(permitted_dependency=[], observed_dependency=[])
+    if isinstance(facts, dict) and not facts.keys() & {'required_scope_change', 'approved_scope_change'}:
+        facts.update(required_scope_change=[], approved_scope_change=[])
     if not isinstance(facts, dict) or facts.keys() != types['facts'].keys():
         raise Problem('incomplete prerequisite population')
     inventories = {}
@@ -1193,9 +1203,22 @@ def prerequisite_counts(facts, types):
     outcomes = inventories['selected_outcome']
     if not outcomes or any((row['outcome'],) not in outcomes for rows in facts.values() for row in rows):
         raise Problem('missing selected outcome')
+    if not inventories['planned_evidence'] <= inventories['required_evidence']:
+        raise Problem('unexpected objective evidence binding')
+    if not inventories['recorded_observation'] <= inventories['expected_observation']:
+        raise Problem('unexpected objective observation binding')
+    if not inventories['approved_scope_change'] <= inventories['required_scope_change']:
+        raise Problem('unexpected scope change binding')
+    for name in ('permitted_dependency', 'observed_dependency'):
+        if (not inventories[name] <= inventories['expected_observation']
+                or any(row['evidence'] != 'positive-overlap' for row in facts[name])):
+            raise Problem(f'unexpected {name} binding')
     return {'outcome_inventory_complete': len(outcomes), 'prerequisite_supported': len(facts['proposed_edge']),
             'decision_has_application': len(facts['selected_decision']),
-            'decision_uses_model': len(facts['implemented_decision'])}
+            'decision_uses_model': len(facts['implemented_decision']),
+            'objective_covered': len(facts['required_evidence']),
+            'evidence_sufficient': len(facts['expected_observation']),
+            'scope_change_valid': len(facts['required_scope_change'])}
 
 
 def prerequisite_rules(pop_path, *, as_json):
@@ -1210,7 +1233,10 @@ def prerequisite_rules(pop_path, *, as_json):
             raise Problem('incomplete installed prerequisite rules')
         gnd, available = trial_gnd_command()
         if not available:
-            raise Problem(f'prerequisite rules require GND at {GND_REVISION}')
+            install = ('uv tool install --python 3.11 "get-nick-done[synth] @ '
+                       f'git+https://github.com/vasiloglou/gnd-public@{GND_REVISION}"')
+            raise Problem(f'components.rules: prerequisite rules require GND at {GND_REVISION}. '
+                          f'Run {install}')
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             (folder / 'model.json').write_text(json.dumps(model(types, rules)), encoding='utf-8')

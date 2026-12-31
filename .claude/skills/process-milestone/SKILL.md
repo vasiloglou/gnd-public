@@ -9,8 +9,9 @@ SessionStart is disabled. For synced routing run the trusted external source's
 `resolve --project . --harness HARNESS --requested milestone`
 with Python 3.11+ at entry. Use the current client and stop on a conflict.
 Verify the selected provider before work. If monitoring is off or permission
-is missing, ask the developer to confirm enablement without inspecting private
-settings. Stop if unresolved. Silence grants no authority or exemption from fresh evidence.
+is missing, include explicit enablement in auto intake or ask separately in
+manual mode. Do not inspect private settings. Stop if unresolved.
+Silence grants no authority or exemption from fresh evidence.
 
 When `.devtools/governed-completion.json` is committed, require the phase guide's `governed.py enter` on every implementation turn and after takeover. Planning may precede capture. Require the companion and independent protected range replay for every new phase record. A handwritten claim cannot replace the proof.
 
@@ -66,24 +67,15 @@ With `auto=false`, prepare concrete artifacts and stop at outstanding owner
 gates required by the effective plan or process-phase. Honor already recorded
 approval rather than asking again for the same scope and bytes.
 
-With `auto=true`, complete the [auto intake](../process-phase/SKILL.md#auto-intake)
-once for the named milestone and pass that decision to each nested phase.
-Resolve the active provider first. A new delegation may reuse matching signed
-terms through the [external host](https://vasiloglou.github.io/dev-tools/milestone.html#intake).
-Use its installed `milestone_intake.py` from the selected root (Claude Code
-`${CLAUDE_PLUGIN_ROOT}`, Codex resolved absolute root). Use `decide` in
-`fresh` mode only on a new start. Have the host `record` the private choice
-before acting. Repeat `decide` with `nested`, `resume` or verified `handoff`
-as appropriate. Ask only for the returned differences. Keep technical
-diagnostics, each driver's two usage checks and each owner gate separate.
-Carry forward only matched actions. A total decline on a fresh run keeps
-it local-only. A later grant cannot enable omitted actions in that run.
-Standing expiry or revocation blocks reuse. A fresh delegation can still
-ask for separate one-time consent. Recheck its original proof and limits
-on resume. Never switch automatically, spend a standing balance under a
-once marker or treat the receipt as authority to launch.
-If a required action lacks proof, continue local preparation with that gate
-pending. Never repeat a full questionnaire to repair a missing installation.
+With `auto=true`, use [auto intake](../process-phase/SKILL.md#auto-intake)
+once after read-only readiness and before the first action. Include every
+remaining review through close in that question, even on a mid-run switch.
+Pass the decision to each nested phase and close. When covered, continue
+through close without waiting for another owner message. A phase boundary,
+review, repair or delegated ruling is not a reason to end the turn.
+If coverage is incomplete, keep only affected gates pending and continue
+independent authorized work.
+
 Explicit owner delegation covers plan/spec/close approval
 rulings and amendments within this named milestone. Complete each artifact's
 implementability/verification sweep before recording a **delegated approval
@@ -281,7 +273,10 @@ accepted residual, or all three of `deferred`, `owner` and `target`.
 Use one question per line. Record new product work in a phase before
 the close checks. Leave no unanswered question in the close record.
 Give the distinct `close-r1` round `--subject close` and one `--file` for
-the plan, every earlier numbered record and the verification file. Commit
+the plan, every earlier numbered record and the verification file. Ask for
+unique `F1: description` labels. For a single reviewer run
+`review_tool.py status ROUND --finding-ids` on this round before accepting
+the ledger. Use the required panel gate for a panel. Commit
 the finished round under `notes/reviews/`. Run `milestone attest-close`
 with the same selectors and a fresh `--expect TOKEN`. It reads existing
 review evidence. It grants no authority.

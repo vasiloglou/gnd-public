@@ -3235,7 +3235,7 @@ SYNC_SCRIPTS = {
         'disk-cleanup': 'disk_cleanup',
         'milestone/process-phase': 'local_review milestone_grants milestone_intake milestone_permissions review_tool',
         'phase/process-phase': ('coder_pool codex_gate milestone_execution milestone_state milestone_tests '
-                               'phase_tool phase_verification review_tool'),
+                               'objective_witness phase_tool phase_verification review_tool'),
         'workflow-routing': 'hook_setup prompt setup',
     }.items() for script in names.split()
 } | {'skills/phase/pytest/phase_selection.py'}

@@ -32,17 +32,17 @@ moved the catalog finds them there.
    `--allow-vacuous`):
 
    ```bash
-   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
+   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
    ```
 
-   The search requirement is tested with GND 0.7.4. Release 0.3.1
+   The search requirement is tested with GND 0.8.0. Release 0.3.1
    introduced the checks of a rule itself and the suggestion command. The `synth`
    extra is needed only for the cases GND builds from a rule. The script asks each
    command's `--help` whether a check is there and works as before when it is not, so
    0.3.0 from PyPI (`get-nick-done==0.3.0`) can still run the original architecture rules.
    The opt-in search rules use the pin above. A project that would
    rather not install it sets
-   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' gnd"`. The script
+   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5' gnd"`. The script
    stops (exit 2) when GND has no `--rule-ids` (release 0.1.0), and on a report of a
    version it does not know.
 2. Write the starter files (neither is overwritten if it exists):
@@ -703,7 +703,7 @@ facts with the three shipped rules in `handoff-rules.json` beside this file.
 A violation reports the rule and remedy. `rules_check.py test --handoff --require`
 exits 0 when each required rule produces both expected example verdicts.
 The hand-off command uses the installed GND executable. The tested pin is
-`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf`.
+`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5`.
 
 ## Search requirements
 

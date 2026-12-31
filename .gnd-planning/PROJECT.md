@@ -1,5 +1,7 @@
 # GND public framework
 
+[Five draft milestones for trace policies and formal verification](#deferred-work-from-425-and-452) · December 31, 2026
+
 ## Current status — public launch closed, 2026-10-12
 
 This section records the 0.1.0 launch. The current release and the open
@@ -566,3 +568,19 @@ The first goal is to answer many questions after validating a population once. P
 **Start with milestone 26.** In a checkout containing these drafts, use `/dvtm:process-milestone prepared-derivations` to begin at plan review. Each of the six plans awaits review and an owner ruling. Each of the 16 phases has its own approval gate. The [first spec](milestones/prepared-derivations/notes/phase-1-spec.md) covers the Python population byte limit.
 
 **Parallel execution.** Once 27 establishes the interface and comparison cases, branch 28, 29 and 30 from that same revision. Use a separate worktree and pull request for each engine. Integrate edits to the shared registry, dependency metadata, layer map, disclosure rules and documentation one at a time. Rerun the affected comparisons after integration. Phases 1 and 2 of 31 can overlap the remaining PyRel and Soufflé work once DuckDB qualifies. Keep phases within each milestone in order.
+
+## Deferred work from #425 and #452
+
+**December 31, 2026.** Five draft milestones cover 14 phases. Each plan awaits independent review and an owner ruling. Start **Trace collections** and **Verified decision runtime** independently. The two tracks meet at the runtime gate.
+
+| Plan | Phases | First observable result | What must be ready |
+|---|---:|---|---|
+| [Trace collections](milestones/trace-collections/notes/trace-collections-plan.md) | 3 | A booking must use payment methods from one earlier profile. Missing payments leave the decision undecided. | Start from the existing [Airline cases](../tests/fixtures/trace_policy/cases.json) and gate. |
+| [Trace context](milestones/trace-context/notes/trace-context-plan.md) | 3 | A transfer before the required check is blocked even if the check appears later. | The first ordering case uses the existing log. Reuse the collection contract for itinerary matching. |
+| [Verified decision runtime](milestones/verified-decision-runtime/notes/verified-decision-runtime-plan.md) | 2 | Run the proved release decision and see it reject an approved release whose request was removed. | Start from the [closed Lean example](milestones/formal-verification/003-milestone-close.md). |
+| [Policy refinement](milestones/policy-refinement/notes/policy-refinement-plan.md) | 3 | Prove that the selected exported rule preserves the source policy on its declared domain. | The source proof can start from the example. Application checks need the verified decision runtime. |
+| [Verified runtime gate](milestones/verified-runtime-gate/notes/verified-runtime-gate-plan.md) | 3 | Prove when a cancellation can proceed and show that a blocked call never reaches the tool. | Start with the existing cancellation rule. Combine the verified runtime and refinement evidence before claiming end-to-end enforcement. |
+
+[Issue #425](https://github.com/vasiloglou/gnd-public/issues/425) left gaps in the [runtime monitor](milestones/runtime-monitor/notes/phase-1-record.md). After [rule alternatives](milestones/trace-rule-alternatives/notes/trace-rule-alternatives-plan.md), the [current test](../tests/test_runtime_monitor.py) lists nine incorrect allows in 33 labelled calls, down from twelve. Four need collection rules, three need relationships across calls and two need facts the tools do not supply. Keep the three allowed calls with no applicable rule separate from demonstrated coverage. The conditional proposals for [provenance](milestones/trace-value-origin/notes/trace-value-origin-plan.md), [repair feedback](milestones/trace-repair-feedback/notes/trace-repair-feedback-plan.md) and [bounded verification](milestones/bounded-workflow-verification/notes/bounded-workflow-verification-plan.md) keep their original entry conditions.
+
+[Issue #452](https://github.com/vasiloglou/gnd-public/issues/452) established agreement for one Lean definition and one exported predicate. The [proof limits](../docs/runtimes/lean.md#what-this-proof-does-not-cover) separate source meaning, input translation, executed code and reasons. Record the evidence for each claim separately. Extending a gate proof to new collection or context rules requires their settled semantics and new proofs.

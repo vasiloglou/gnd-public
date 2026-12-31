@@ -63,6 +63,7 @@ def test_contributor_controls_reject(tmp_path, mutation):
     for name in ['.codex/skills', '.claude/skills', 'src/gnd/skills', 'docs/development']:
         shutil.copytree(ROOT / name, tmp_path / name, symlinks=True)
     for name in ['AGENTS.md', 'CONTRIBUTING.md', 'SECURITY.md', 'tools/gnd_layers.json', 'docs/agents/skill-migration.md',
+                 '.devtools/project.md',
                  '.gnd-planning/milestones/code-refactoring/notes/shim-inventory.md']:
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, tmp_path / name)

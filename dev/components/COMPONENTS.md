@@ -4195,10 +4195,10 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_prepared_derivations.py
 
 ### development.ci_selection
-- does: Select smoke, changed and affected tests and partition the default CI collection.
+- does: Select affected tests, partition the default CI collection and decide when dev-tools changes can skip distribution tests.
 - verbs: select affected smoke tests, partition CI shards
 - status: canonical
-- modules: scripts/ci_shards.py, scripts/test_affected.py
+- modules: scripts/ci_distribution.py, scripts/ci_shards.py, scripts/test_affected.py
 - uses: (none)
 - used_by: (none)
 - tests: tests/test_pull_request_policy.py

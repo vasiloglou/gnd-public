@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "milestones": [
+    {
+      "slug": "trace-collections",
+      "ref": "refs/heads/roadmap/trace-collections",
+      "base": {
+        "ref": "refs/heads/main"
+      },
+      "writes": {
+        "phase-1": [
+          ".gnd-planning/milestones/trace-collections/",
+          "src/gnd/model/_trace.py",
+          "src/gnd/trace_log.py",
+          "src/gnd/trace_rules.py",
+          "src/gnd/trace_service.py",
+          "src/gnd/gate_checker.py",
+          "src/gnd/schema/orm-meta.schema.json",
+          "src/gnd/schema/call-log.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/call-log.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/representation-format.md",
+          "dev/components/COMPONENTS.md",
+          "dev/components/graph.md",
+          "dev/components/verification.json",
+          "dev/components/modules/model.md",
+          "dev/components/modules/_root.md",
+          "dev/components/modules/skills.md",
+          "tests/gate_airline.py",
+          "tests/fixtures/trace_policy/",
+          "tests/fixtures/runtime_gate/",
+          "tests/test_trace_rules.py",
+          "tests/test_trace_collections.py"
+        ],
+        "phase-2": [
+          ".gnd-planning/milestones/trace-collections/",
+          "src/gnd/model/_trace.py",
+          "src/gnd/trace_log.py",
+          "src/gnd/trace_rules.py",
+          "src/gnd/trace_service.py",
+          "src/gnd/gate_checker.py",
+          "src/gnd/schema/orm-meta.schema.json",
+          "src/gnd/schema/call-log.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/call-log.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/representation-format.md",
+          "dev/components/COMPONENTS.md",
+          "dev/components/graph.md",
+          "dev/components/verification.json",
+          "dev/components/modules/model.md",
+          "dev/components/modules/_root.md",
+          "dev/components/modules/skills.md",
+          "tests/gate_airline.py",
+          "tests/fixtures/trace_policy/",
+          "tests/fixtures/runtime_gate/",
+          "tests/test_trace_rules.py",
+          "tests/test_trace_collections.py"
+        ],
+        "phase-3": [
+          ".gnd-planning/milestones/trace-collections/",
+          "src/gnd/trace_rules.py",
+          "src/gnd/trace_service.py",
+          "src/gnd/gate_checker.py",
+          "dev/components/modules/_root.md",
+          "dev/components/COMPONENTS.md",
+          "dev/components/graph.md",
+          "dev/components/verification.json",
+          "tests/gate_airline.py",
+          "tests/fixtures/trace_policy/",
+          "tests/fixtures/runtime_gate/",
+          "tests/test_runtime_monitor.py",
+          "tests/test_trace_audit.py",
+          "tests/test_trace_policy_inventory.py",
+          "tests/test_trace_tool_compatibility.py",
+          "docs/how-to/gate-tool-calls.md",
+          "docs/how-to/audit-tool-calls.md",
+          "docs/reference/trace-compatibility.md",
+          "tests/test_trace_collections.py"
+        ],
+        "close": [
+          ".gnd-planning/milestones/trace-collections/",
+          ".gnd-planning/open-questions.md"
+        ]
+      }
+    },
+    {
+      "slug": "verified-decision-runtime",
+      "ref": "refs/heads/roadmap/verified-decision-runtime",
+      "base": {
+        "ref": "refs/heads/main"
+      },
+      "writes": {
+        "phase-1": [
+          ".gnd-planning/milestones/verified-decision-runtime/",
+          "src/gnd/examples/release_governance/decision-proof/",
+          "src/gnd/examples/release_governance/check_decision.py",
+          "dev/components/modules/examples.md",
+          "docs/runtimes/lean.md",
+          "tests/test_decision_proof.py",
+          "tests/test_verified_decision_runtime.py"
+        ],
+        "phase-2": [
+          ".gnd-planning/milestones/verified-decision-runtime/",
+          "src/gnd/examples/release_governance/decision-proof/",
+          "src/gnd/examples/release_governance/decision_runtime.py",
+          "src/gnd/examples/release_governance/check_decision.py",
+          "dev/components/COMPONENTS.md",
+          "dev/components/graph.md",
+          "dev/components/verification.json",
+          "dev/components/modules/examples.md",
+          "docs/runtimes/lean.md",
+          "tests/test_decision_proof.py",
+          "tests/test_verified_decision_runtime.py"
+        ],
+        "close": [
+          ".gnd-planning/milestones/verified-decision-runtime/",
+          ".gnd-planning/open-questions.md"
+        ]
+      }
+    },
+    {
+      "slug": "verified-runtime-gate",
+      "ref": "refs/heads/roadmap/verified-runtime-gate",
+      "base": {
+        "ref": "refs/heads/main"
+      },
+      "writes": {
+        "phase-1": [
+          ".gnd-planning/milestones/verified-runtime-gate/",
+          "src/gnd/examples/gated_agent/decision-proof/",
+          "src/gnd/examples/gated_agent/README.md",
+          "docs/how-to/gate-tool-calls.md",
+          "tests/test_verified_runtime_gate.py"
+        ],
+        "phase-2": [
+          ".gnd-planning/milestones/verified-runtime-gate/",
+          "src/gnd/examples/gated_agent/decision-proof/",
+          "tests/test_gate_journal.py",
+          "docs/how-to/audit-tool-calls.md",
+          "tests/test_verified_runtime_gate.py"
+        ],
+        "phase-3": [
+          ".gnd-planning/milestones/verified-runtime-gate/",
+          "src/gnd/examples/gated_agent/",
+          "src/gnd/gate.py",
+          "src/gnd/gate_checker.py",
+          "tests/test_gate_journal.py",
+          "dev/components/COMPONENTS.md",
+          "dev/components/graph.md",
+          "dev/components/verification.json",
+          "dev/components/modules/examples.md",
+          "dev/components/modules/_root.md",
+          "docs/how-to/gate-tool-calls.md",
+          "tests/test_verified_runtime_gate.py"
+        ],
+        "close": [
+          ".gnd-planning/milestones/verified-runtime-gate/",
+          ".gnd-planning/open-questions.md"
+        ]
+      }
+    },
+    {
+      "slug": "trace-context",
+      "ref": "refs/heads/roadmap/trace-context",
+      "base": {
+        "output": "collection-contract"
+      },
+      "writes": {
+        "phase-1": [
+          ".gnd-planning/milestones/trace-context/",
+          "src/gnd/model/_trace.py",
+          "src/gnd/trace_log.py",
+          "src/gnd/trace_rules.py",
+          "src/gnd/trace_service.py",
+          "src/gnd/gate_checker.py",
+          "src/gnd/schema/orm-meta.schema.json",
+          "src/gnd/schema/call-log.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/call-log.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/representation-format.md",
+          "dev/components/COMPONENTS.md",
+          "dev/components/graph.md",
+          "dev/components/verification.json",
+          "dev/components/modules/model.md",
+          "dev/components/modules/_root.md",
+          "dev/components/modules/skills.md",
+          "tests/gate_airline.py",
+          "tests/fixtures/trace_policy/",
+          "tests/fixtures/runtime_gate/",
+          "tests/test_trace_rules.py",
+          "tests/test_trace_context.py"
+        ],
+        "phase-2": [
+          ".gnd-planning/milestones/trace-context/",
+          "src/gnd/model/_trace.py",
+          "src/gnd/trace_log.py",
+          "src/gnd/trace_rules.py",
+          "src/gnd/trace_service.py",
+          "src/gnd/gate_checker.py",
+          "src/gnd/schema/orm-meta.schema.json",
+          "src/gnd/schema/call-log.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/call-log.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/representation-format.md",
+          "dev/components/COMPONENTS.md",
+          "dev/components/graph.md",
+          "dev/components/verification.json",
+          "dev/components/modules/model.md",
+          "dev/components/modules/_root.md",
+          "dev/components/modules/skills.md",
+          "tests/gate_airline.py",
+          "tests/fixtures/trace_policy/",
+          "tests/fixtures/runtime_gate/",
+          "tests/test_runtime_monitor.py",
+          "docs/how-to/gate-tool-calls.md",
+          "tests/test_trace_context.py"
+        ],
+        "phase-3": [
+          ".gnd-planning/milestones/trace-context/",
+          "src/gnd/model/_trace.py",
+          "src/gnd/trace_log.py",
+          "src/gnd/trace_rules.py",
+          "src/gnd/trace_service.py",
+          "src/gnd/gate_checker.py",
+          "src/gnd/schema/orm-meta.schema.json",
+          "src/gnd/schema/call-log.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/call-log.schema.json",
+          "src/gnd/skills/gnd-orm-core/references/representation-format.md",
+          "dev/components/COMPONENTS.md",
+          "dev/components/graph.md",
+          "dev/components/verification.json",
+          "dev/components/modules/model.md",
+          "dev/components/modules/_root.md",
+          "dev/components/modules/skills.md",
+          "tests/gate_airline.py",
+          "tests/fixtures/trace_policy/",
+          "tests/fixtures/runtime_gate/",
+          "tests/test_runtime_monitor.py",
+          "tests/test_gate_journal.py",
+          "tests/test_trace_audit.py",
+          "docs/how-to/gate-tool-calls.md",
+          "docs/how-to/audit-tool-calls.md",
+          "docs/reference/trace-compatibility.md",
+          "tests/test_trace_context.py"
+        ],
+        "close": [
+          ".gnd-planning/milestones/trace-context/",
+          ".gnd-planning/open-questions.md"
+        ]
+      }
+    },
+    {
+      "slug": "policy-refinement",
+      "ref": "refs/heads/roadmap/policy-refinement",
+      "base": {
+        "ref": "refs/heads/main"
+      },
+      "writes": {
+        "phase-1": [
+          ".gnd-planning/milestones/policy-refinement/",
+          "src/gnd/examples/release_governance/decision-proof/",
+          "docs/runtimes/lean.md",
+          "tests/test_policy_refinement.py"
+        ],
+        "phase-2": [
+          ".gnd-planning/milestones/policy-refinement/",
+          "src/gnd/examples/release_governance/decision-proof/",
+          "docs/runtimes/lean.md",
+          "tests/test_policy_refinement.py"
+        ],
+        "phase-3": [
+          ".gnd-planning/milestones/policy-refinement/",
+          "src/gnd/examples/release_governance/decision-proof/",
+          "src/gnd/examples/release_governance/policy_refinement.py",
+          "dev/components/COMPONENTS.md",
+          "dev/components/graph.md",
+          "dev/components/verification.json",
+          "dev/components/modules/examples.md",
+          "docs/runtimes/lean.md",
+          "tests/test_policy_refinement.py"
+        ],
+        "close": [
+          ".gnd-planning/milestones/policy-refinement/",
+          ".gnd-planning/open-questions.md"
+        ]
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "id": "collection-contract",
+      "from": "trace-collections",
+      "unit": "phase-1",
+      "path": ".gnd-planning/milestones/trace-collections/evidence/phase-1/objective-results.json",
+      "proof": "digest"
+    },
+    {
+      "id": "booking-audit",
+      "from": "trace-collections",
+      "unit": "phase-3",
+      "path": ".gnd-planning/milestones/trace-collections/evidence/phase-3/objective-results.json",
+      "proof": "digest"
+    },
+    {
+      "id": "runtime-replay",
+      "from": "verified-decision-runtime",
+      "unit": "phase-2",
+      "path": ".gnd-planning/milestones/verified-decision-runtime/evidence/phase-2/objective-results.json",
+      "proof": "digest"
+    },
+    {
+      "id": "application-refinement",
+      "from": "policy-refinement",
+      "unit": "phase-3",
+      "path": ".gnd-planning/milestones/policy-refinement/evidence/phase-3/objective-results.json",
+      "proof": "digest"
+    }
+  ],
+  "inputs": [
+    {
+      "to": "trace-context",
+      "phase": "phase-1",
+      "output": "collection-contract",
+      "mode": "base"
+    },
+    {
+      "to": "trace-context",
+      "phase": "phase-3",
+      "output": "booking-audit",
+      "mode": "artifact",
+      "dest": ".gnd-planning/milestones/trace-context/evidence/phase-3/inputs/booking-audit.json"
+    },
+    {
+      "to": "policy-refinement",
+      "phase": "phase-3",
+      "output": "runtime-replay",
+      "mode": "artifact",
+      "dest": ".gnd-planning/milestones/policy-refinement/evidence/phase-3/inputs/runtime-replay.json"
+    },
+    {
+      "to": "verified-runtime-gate",
+      "phase": "phase-3",
+      "output": "runtime-replay",
+      "mode": "artifact",
+      "dest": ".gnd-planning/milestones/verified-runtime-gate/evidence/phase-3/inputs/runtime-replay.json"
+    },
+    {
+      "to": "verified-runtime-gate",
+      "phase": "phase-3",
+      "output": "application-refinement",
+      "mode": "artifact",
+      "dest": ".gnd-planning/milestones/verified-runtime-gate/evidence/phase-3/inputs/application-refinement.json"
+    }
+  ]
+}

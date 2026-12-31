@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/nested-includes/evidence",
+  "reason": "Retain the nested-includes evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "5a64237fd6ee871af29209b9659b3b208cf7054c79a473480defd32ffd7b4878"
+}

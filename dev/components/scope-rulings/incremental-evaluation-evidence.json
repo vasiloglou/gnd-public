@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/incremental-evaluation/evidence",
+  "reason": "Retain the incremental-evaluation evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "40c67211cc0e63d72c5760f3b36b95a1c1c559a4b6a7042f7733af1cf00110b4"
+}

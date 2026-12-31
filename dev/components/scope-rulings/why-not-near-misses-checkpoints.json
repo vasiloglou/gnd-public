@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/why-not-near-misses/checkpoints",
+  "reason": "Retain the why-not-near-misses checkpoints scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "a8aaaf4f57e93801af2664107e2562ff1be76ce16d28abd2af10193c7f004be1"
+}

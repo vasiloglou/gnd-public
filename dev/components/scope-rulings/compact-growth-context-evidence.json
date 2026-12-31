@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/compact-growth-context/evidence",
+  "reason": "Retain the compact-growth-context evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "6c634e20ef49503ffab1544b186d21dbfb7707d45af873bfe58db024d97d0cdf"
+}

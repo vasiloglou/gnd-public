@@ -9,8 +9,9 @@ SessionStart is disabled. For synced routing run the trusted external source's
 `resolve --project . --harness HARNESS --requested milestone`
 with Python 3.11+ at entry. Use the current client and stop on a conflict.
 Verify the selected provider before work. If monitoring is off or permission
-is missing, ask the developer to confirm enablement without inspecting private
-settings. Stop if unresolved. Silence grants no authority or exemption from fresh evidence.
+is missing, include explicit enablement in auto intake or ask separately in
+manual mode. Do not inspect private settings. Stop if unresolved.
+Silence grants no authority or exemption from fresh evidence.
 
 In a project with committed `.devtools/governed-completion.json`, leave planning available. Before editing on each prompt, including hand-off, arm and check the driver as below and run the commit-checks skill's `governed.py enter`. For native start, resume, amend and wave entry also pass `--usage-stdin` with the private journal and session. The trusted launcher must supply `DVT_CURRENT_TURN` independently of the journal. Refuse a missing binding. After measured stop, run native attest with the same binding and completed run. Prepare the numbered record, run `governed.py attest --record PATH` with the full scope, then include completion.json in the record commit. Replay the public proof before reporting completion. Procedural projects follow the same entry and record checks using the approved procedural format in commit-checks.
 
@@ -73,8 +74,72 @@ only the pin addition. New approvals bind the current project exactly.
 Use the current contract for amendments. Replay old records at their own
 revisions. Never strip a declaration or rewrite an approval to qualify.
 
+### Bind the planned proof
+
+Even in Legacy mode, objective coverage requires pinned GND on `PATH` for
+milestone setup and every `milestone-phase/3` entry.
+If your release reports a different pin, use the install command in its refusal.
+
+```bash
+uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+```
+
+If setup rejected an invalid declaration, correct the plan and obtain a
+new independently reviewed plan ruling before entry. Preserve the first
+valid approved declaration byte for byte and leave earlier records intact.
+
+Require independent plan review comparing the clauses to the original
+source for both manual and delegated milestone rulings. Never infer a
+change of owner intent from intake, a review exception or a residual.
+For an explicit change, have the owner rule separately on each affected
+outcome. Before the amended plan ruling commit a unique `DEC-NNN` row for
+each in the planning root's `DECISIONS.md`. Replace OLD and NEW with the
+successive whole plan SHA-256 digests. Copy exact behavior text, using
+`absent` before an addition or `removed` after a deletion.
+
+`| DEC-009 | 2026-12-30 | objective-change O1 OLD NEW | old: Read the file and preserve line order -> new: Read only the first line | owner approved |`
+
+Retain every ruling unchanged. Require fresh approval and current proof
+and results for all remaining and revised outcomes. In whole-milestone
+auto intake cover missing permissions once, including retries and every
+plan, phase and independent close review. Within the grant and budget,
+keep a failed gate pending, repair the gap, reverify and repeat required
+reviews on the corrected revision. Continue through verified close
+without another owner prompt or wait.
+
+Before personal or delegated approval compare the spec with the approved
+`dvt-objectives` and the original excerpts. Put one unfenced `dvt-proof`
+line in `notes/phase-N-spec.md` at column one. Use exactly these fields.
+Include one row per assigned outcome and no others. Repeat its ID, phase,
+kind and all observations in any order without duplicates. Put the exact
+command on its own line too. For the reader example exercise a real file
+and assert both lines in order.
+
+```text
+dvt-proof {"version":2,"rows":[{"id":"O1","phase":"phase-1","kind":"live-effect","path":"src/reader.py","entry":"read_lines","requirement":"REQ-1","command":"pytest tests/test_reader.py","observations":["effect","outputs"]}]}
+pytest tests/test_reader.py
+```
+
+Include the repository-relative implementation path in `paths` even if
+the file is planned. Map the outcome ID to the requirement in `obligations`
+and the requirement to the exact command in `requirements`. A dry run
+cannot demonstrate a live effect. For each `live-overlap` stage require
+two distinct nonempty work items, start and finish times on one clock,
+positive overlap and checked outputs.
+
+In [#323](https://github.com/vasiloglou/dev-tools/issues/323) simulated
+comparisons labeled live could satisfy the timer. Set `entry` to the qualified
+name of the Python function in `path` that does the requested work. Never
+choose a wrapper that takes the operation as an argument because it can
+also run a substitute.
+
+Report the outcome and missing proof before approval.
+This check establishes planned assertions only. Execution remains unproven.
+
 Use exactly these fields, replacing example values with the approved inputs.
-Each SHA is lowercase SHA-256 of the committed blob. Use the blob bytes
+For `objectives_sha256` and `proof_sha256` hash the respective UTF-8
+declaration line including its label and spaces, excluding the line ending.
+Use lowercase SHA-256 throughout. For file digests use the committed blob bytes
 when Git checks out LF as CRLF. The check allows that exact text expansion
 under the checkout settings. It does not run clean or smudge filters or
 normalize other edits. Commit the receipt with or after its inputs and
@@ -82,7 +147,8 @@ before starting.
 
 ```json
 {
-  "format": "milestone-phase/2", "project": "root Git commit", "project_sha256": "PROJECT.md SHA",
+  "format": "milestone-phase/3", "project": "root Git commit", "project_sha256": "PROJECT.md SHA",
+  "objectives_sha256": "dvt-objectives line SHA", "proof_sha256": "dvt-proof line SHA",
   "planning_dir": ".planning", "milestone": "reader", "phase": "phase-1",
   "branch": "topic/reader", "base_branch": "main", "paths": ["src/reader.py"],
   "plan_record": "001-plan.md", "plan_record_sha256": "record SHA", "plan_sha256": "plan SHA",
@@ -105,9 +171,11 @@ reachability succeeds. Reuse existing focused results.
 
 The earlier checkpoint proved approval and progress but could reach a record
 without checking the final review or observed driver turn. New native starts
-require version 2. Keep version 1 checkpoints and records on their original
-protocol. To adopt a pending spec explicitly, renew the approval and cite the
-previous receipt. Add one line to the spec matching the receipt exactly.
+require version 3. Replay committed version 1 and 2 starts and records on
+their original protocol. An old approval alone cannot start work. If the plan lacks objectives, obtain a reviewed plan amendment first.
+Keep the original source revision and every usable clause ID and excerpt, even from rejected rulings. The first ruling that meets all of these conditions at its own gate fixes the declaration byte for byte. It has valid approval, full independent plan review and a valid `dvt-close`. Each outcome belongs to a listed phase with no prior start or completion. Every clause maps to an outcome and each outcome specifies the required proof kind and observations.
+Renew a pending spec approval under version 3 and cite the previous receipt.
+Add one line to the spec matching the receipt exactly.
 
 ```text
 dvt-verification {"driver":"codex","slow":{"command":"pytest tests","trigger":"separately selected CI","reason":"phase checks the reader"}}
@@ -119,15 +187,65 @@ in `slow`. This declaration grants no permission to run it. Retain the
 selection across amendments. Commit any numbered SAFETY and REACH start
 files under `notes/` with the checkpoint. Keep their original Git refs.
 
+Before running checks and on resume, follow
+[verification during repairs](references/verification-selection.md#verification-during-repairs).
+Carry the phase budget and convergence stop across rounds. For a single
+reviewer ask for unique `F1: description` labels and run
+`review_tool.py status ROUND --finding-ids` before starting repairs or
+repeating the installed matrix.
+
 1. Commit the tested work, including selected locks and wave evidence.
-   On this clean revision, use the installed review helper's
+   For assigned outcomes run `observe` as described below before writing
+   review files. Save the reply outside the checkout. On this clean revision,
+   use the installed review helper's
    `brief notes/reviews/phase-N-r1 --subject phase --base BASE --file SPEC --question QUESTION`
    with repository-relative paths including the milestone folder, the full
    `review_base` from status and the approved spec. Obtain the independently
    authorized review. Keep the brief, patch, answer and completed ledger.
-2. Follow the [verification contract](references/verification-selection.md#installed-verification).
-   Commit `evidence/phase-N/verification.json` and the round. After the
-   measured driver stops, run the same milestone command with
+2. For assigned v3 outcomes, [record objective results](https://vasiloglou.github.io/dev-tools/milestone.html#objective-results) in `evidence/phase-N/objective-results.json`. Bind each live stage or effect to the clean reviewed commit. Retain actual output for independent comparison.
+   Renew active version 1 proofs with version 2 before collecting evidence.
+   Completed version 1 history replays under its original protocol.
+   On the clean tested commit, run
+   `phase_tool.py observe --phase NN [--milestone NAME] [--timeout SECONDS]`
+   with `--milestone NAME`. Only `observe` runs the approved objective commands.
+   Check `ok`. Write `objective-results.json` version 2 as one UTF-8 JSON object.
+   Set `version` to 2, `witness` to the entire unchanged `data` object and
+   `head` to its tested commit. Set `objectives_sha256` to the digest of the
+   exact approved `dvt-objectives` line including the label, without its line
+   ending. Use lowercase SHA-256 hex for all digests. In the `rows` array include
+   one object per outcome assigned to this phase.
+
+   Copy only `id`, `phase`, `kind`, `path` and `command` from each approved
+   proof row. Add `stage` equal to `id`, `mode` set to `"live"` for real work,
+   integer `exit` 0 for a successful command, `implementation_sha256` of the
+   Git blob bytes at `head` for `path` and an `items` array. Give each item a
+   distinct `work` ID, `input_sha256` for nonempty input, `expected_sha256`,
+   `output_sha256`, `clock` set to `"monotonic_ns"` and integer `start` and
+   `finish` enclosing a distinct completed call to the approved entry.
+   Check nonempty output against independently expected bytes. Omit extra fields.
+
+   For `live-effect` use one item and add `readback_sha256` from the actual
+   effect. It must match both output and expected digests. For `live-overlap`
+   use at least two distinct nonempty inputs. The latest witnessed start must
+   precede the earliest witnessed finish. Only for a serial dependency allowed
+   by the request and marked `dependency-allowed` in both declarations, use
+   exactly two items and add a row `constraint` with `reason`, `producer` and
+   `consumer`. Name both by work ID. The producer call must finish by the
+   consumer's start and its output digest must match the consumer's input digest.
+
+   A committed witness can be edited by hand. A stub inside the entry still
+   counts as a call. Code that forges the entry's file path and qualified name
+   also counts. Only the outermost call to the same entry on a stack counts.
+   If the entry starts a worker that calls it again, both calls count.
+
+   The reporter sets each item's time window. A real call elsewhere in the
+   same command can fall inside that window and back a simulated item.
+   Give each objective command only the work it proves.
+   The independent reviewer checks the entry, item windows, inputs, outputs
+   and readback. They verify that the command runs only the claimed work.
+   They can repeat `observe` on the clean tested commit.
+   Commit `evidence/phase-N/verification.json`, the final round and any required report together. Follow the [verification contract](references/verification-selection.md#installed-verification). For active v3 work run `phase_tool.py check --objective-evidence --phase NN --milestone NAME` before attestation. Keep missing outcomes pending.
+   After the measured driver stops, run the same milestone command with
    `attest --expect TOKEN --usage-stdin` and fresh status. Supply the private
    check on stdin. Use `--safety-python PYTHON` for the project interpreter
    when needed. This reads existing observations and runs configured safety
@@ -139,6 +257,9 @@ files under `notes/` with the checkpoint. Keep their original Git refs.
    Run `complete`. A later status or dependency check replays the public
    evidence without the journal. Inspect an interrupted write before retrying.
    Changed inputs need new evidence and any required new authorization.
+   For a manual implementation in a checkout previously armed for automatic reporting, wait for all final checks, native or governed attestation and record acceptance. If a roadmap worker needs the private proof, let the worker consume it first. Then run `usage_capture.py restore --repo DIR --journal FILE --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID` with the final check’s identity and run ID. Stop on failed or stale proof. Never call restore on a controller journal.
+   Finalize from a terminal outside hooked prompts after all administrative turns stop. Never release with an open implementation turn. In legacy work, start no new prompt after the measured driver stops. In governed work, completed unadmitted administrative prompts preserve the accepted admission and still count as manual implementation rows. A later admission, failure or interruption blocks release with the old proof. Measure reviews in a separate review journal. Never toggle roles in the implementation journal.
+   If a client exits without a stop, pause new prompts. Use `usage_capture.py check --runs` with the lost turn's original milestone, phase, harness and session. This read-only lookup includes older open implementation turns after a change of phase in the same opted-in worktree. `check` never edits the journal. `restore --abandon-open` writes an interruption. Wait for any live driver. Only after the owner confirms that the named turn was abandoned, run `usage_capture.py restore --repo DIR --journal FILE --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --abandon-open RUN_ID` from a terminal. Use the lost turn's identity and the opted-in manual journal. This records an interruption and leaves the assignment in place. Never use this on controller state. Retry normal restoration with valid final proof. If the interrupted turn invalidated that proof, repeat verification in a fresh measured turn first. Re-arming cannot certify completion.
 
 **Decisions.** A refusal can mention the right hash or quote `auto=true`.
 Keep the normal dated ruling and authorization evidence. End
@@ -335,6 +456,10 @@ isolated supervisor loop and the coders skill gives the capture boundaries.
    single combined commit on the same base in another isolated copy. Include
    exactly the primary changes. To propose a trial replacement, substitute
    that track for its primary and add `--adopt TRIAL_ID` below.
+   If the tracks changed indexed source, refresh the component index in that
+   combined commit: its generated pages and its proof, `verification.json`.
+   No track needs to declare them. A change to `COMPONENTS.md` still needs a
+   track that does. A combined commit whose index is not current is refused.
 3. Run `wave-audit --candidate COMBINED_SHA --track ID=SHA`, repeating
    `--track` even for discarded trials. Save its `data.packet` object as
    `packet.json` under `data.folder`. Use the same installed review helper
@@ -464,9 +589,9 @@ If entry refuses, diagnose before proposing setup. Confirm that the event cwd an
 
 After a move, inspect the effective sources with the owner using the coders skill. Distinguish routing from capture. Include inherited Codex hooks across checkouts, both Claude Code settings files, external sources and controllers. Never run a stale command or add a second producer. Resolve incomplete visibility in the client before proposing an edit. One-time setup and synced use need no grant. For an enrolled identical move, the [private owner procedure](https://vasiloglou.github.io/dev-tools/milestone.html#capture-repair) uses the selected verified installation's `milestone_grants.py capture-preview` and a separately signed `capture-apply`. Keep all writers stopped during the edit. Neither a routing receipt nor a grant approves a settings change. Require separate client reload and review, then both measured checks. A repair cannot fill earlier gaps.
 
-**Check existing permission before asking, including in manual mode.** Reuse matching explicit launch permission within its scope. A grant cannot approve setup changes. Get explicit permission for any changed setup. Check the client and version, account, model, worktree, source, commands, private data paths and remaining limits. Keep the same controller state and shared budget across covered phases, resumes and repairs. Re-arm for each phase and verify each turn without repeating the setup question. A missing turn ID calls for the approved controller when available. A journal alone proves no permission.
+**Check existing permission before asking, including in manual mode.** Reuse matching explicit launch permission within its scope. A grant cannot approve setup changes. Get explicit permission for any changed setup. Check the client and version, account, model, worktree, source, commands, private data paths and remaining limits. Reuse the controller state and preserve the shared budget across covered phases, resumes and repairs. Do not ask again for a replacement ledger when standing owner instructions cover the same measured work and private state. Follow the coders skill’s batch procedure. Re-arm for each phase and verify each turn without repeating the setup question. A missing turn ID calls for the approved controller when available. A journal alone proves no permission.
 
-If permission is missing, offer one bounded capture choice for the named milestone, including resumes and repairs, a phase-only choice, or **Skip setup**. Require explicit approval before setup or the first controller launch. Honor narrower choices. Stop on expiry, revocation or exhaustion. When scope changes, explain the difference and ask only for the missing authority. Keep each spec ruling separate.
+If permission is missing, include this in auto intake or ask directly in manual mode. In either case offer one bounded capture choice for the named milestone, including resumes and repairs, a phase-only choice, or **Skip setup**. Include qualification, corrective turns and replacement directories under the named private parent in the initial controller choice through completion. Require explicit approval before setup or the first controller launch. Honor narrower choices. Stop on expiry, revocation or exhaustion of an explicit limit. When scope changes, explain the difference and ask only for the missing authority. Keep each spec ruling separate.
 
 Name the active client and its version, every affected checkout, the settings file and what will be added or replaced, both events and their actual commands with quoted executable, script, journal and trace-root paths, the single producer, and the owner action for reload or trust. Explain that the observer reads the driver's transcript under the authorized local trace root and retains observed token counters, run metadata and coverage issues in the named private journal outside the project's Git worktrees. Explain how you will arm that worktree and journal, require an entry `check` exit 0 in a fresh verification turn, and require the matching `check --completed RUN_ID` exit 0 with observed usage after it ends. Use the coders skill's native setup instructions. An existing supported stream controller may be offered with its actual launch command and the same worktree, data and verification scope. When neither is supported, ask whether to move to a supported client or skip, and keep entry blocked in the current client.
 
@@ -544,6 +669,33 @@ Resolve the named milestone or standalone phase and read the owner’s current
 instructions. An existing intake for that scope, or evidence the scoped run already
 started, makes this a resume. Use the resume rule below even in a new chat.
 
+**Ask once for the remaining work.** Before starting work, including when
+switching to auto mid-milestone, read the plan, project rules, prior stops,
+review history and current permissions. For a milestone, cover everything
+through close. For a direct phase, cover only that phase. Reuse verified
+choices within their limits. Propose concrete terms for all gaps together.
+
+- List any outstanding plan review, each remaining phase review and independent
+  close review. Include other required reviews or panel seats. Name the tool,
+  recipient, model, effort and packet contents. Request explicit permission to
+  send the packets and launch the reviews. Propose rounds per subject,
+  a stop criterion, total calls and spend limits. Count retries and failed launches.
+  Reserve capacity for required reviews after corrections and at close.
+  Apply convergence even with calls left.
+- Include required monitoring, capture and setup, supervisor and controller
+  launches, qualification, implementation, repairs, verification and local
+  commits. Specify checkout, branch, data access, limits and expiry. Resolve
+  conflicts with earlier stops explicitly in the same question. Include
+  project-specific permissions needed for the planned gates. Leave unrelated
+  options off.
+
+Use the applicable route below to ask **one question** covering only missing
+permissions. Offer the proposed terms, narrower limits and a local-only
+option. Include separate explicit choices where required. Ask nothing
+when fully covered. Never reset a prior refusal. Flag known gaps before
+promising unattended execution. Silence and `auto=true` alone grant no
+external permissions.
+
 **Installed milestone permission.** A wider invocation needs its own delegation.
 A missing capture command needs its own diagnosis even when the owner’s
 choices still apply. After the read-only workflow and provider check, use the
@@ -605,12 +757,11 @@ verified independently.
 work without a trusted host. Manual and planning requests gain no automatic
 scope. Never treat a refusal as a reason to switch routes.
 
-For a fresh scope, take intake once. List required external actions and genuinely relevant
-optional ones together (for example the review tool, packet, recipients and budget).
-Use choices the owner already made for this scope. If choices remain, offer one
-bundled intake with a local-only option before any external action. A project default
-suggests an instrument; only explicit owner authorization permits its use. An
-unanswered intake grants nothing. Continue independent local work while waiting.
+For a fresh scope, take intake once. On resume, include any required
+permissions never offered in the original intake in one question before
+continuing. Do not ask again about declined or unanswered choices. A project
+default suggests an instrument. Only explicit owner authorization permits
+its use. Continue independent local work while waiting.
 
 Keep the decision in the milestone's `notes/auto-intake.md`. Append the date,
 scope, owner instruction or verifiable source, selected actions and limits, and
@@ -622,19 +773,15 @@ An agent-written note or a commit alone cannot grant permission. Without a verif
 continue local-only. A milestone intake covers nested phases; a direct phase
 intake ends with that phase. A new, wider invocation gets its own intake.
 
-After intake, resolve authorized workflow rulings under delegation without further
-approval prompts, including prompts in linked references. Capture setup requires
-separate explicit owner consent. Bundle that choice into intake if the concrete
-proposal is already known, or ask when first identified. Honor matching prior
-approval as described in [required phase token recording](#required-phase-token-recording). Use the selected
-reviewer within its limits and work sequentially when optional helpers were
-omitted. If a mandatory external action is unavailable or a required gate still
-fails after in-scope repair, report the unmet prerequisite in a status
-entry in `notes/auto-intake.md` naming the gate, failure and evidence needed
-to resume. Read these entries on takeover. Continue independent work and leave
-the affected completion record pending.
-Only a new owner instruction can expand the grant. Project and host restrictions
-continue to apply.
+**After intake.** Recheck proof and remaining limits silently at each action.
+Use the approved reviewer and [capture setup](#required-phase-token-recording).
+Resolve delegated rulings and in-scope corrections without further prompts,
+including those in linked references. Work sequentially if optional helpers were omitted.
+If a required action remains blocked after authorized recovery, continue
+independent work and leave that gate pending. Record the gate, cause and
+missing evidence once in `notes/auto-intake.md`, preserving active ruling
+bindings. Report unresolved blockers together. Do not repeat an unchanged
+request on resume or takeover. Only the owner can expand permission.
 
 ## Invocation and delegated approval
 
@@ -827,6 +974,8 @@ named consumers before acceptance. Keep the approved scope on resume.
   fixes. Keep the approved scope and required checks.
 - The section 9 row runs as written. Its clauses are the gate, not a summary of
   the gate.
+- Apply [verification during repairs](references/verification-selection.md#verification-during-repairs)
+  before each repeat and on resume. Separate diagnostics from fresh gates.
 - Run the verification-selection ledger from the approved spec. Select tests by
   changed inputs and downstream contracts, not by age or runtime, and apply the
   inheritance, invalidation, cadence, and isolation rules in

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/duckdb-rule-checking/evidence",
+  "reason": "Retain the duckdb-rule-checking evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "431497622056943dcc01744645bcc2d228e55d6bc1ffddeaf2382de16000bd2d"
+}

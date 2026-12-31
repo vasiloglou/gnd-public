@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/report-output-fidelity/evidence",
+  "reason": "Retain the report-output-fidelity evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "e18d9d1a925a0a99de9121dcdcfdff4354933c4717677f9cda8f534ae734e86f"
+}

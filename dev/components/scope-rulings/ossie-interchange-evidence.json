@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/ossie-interchange/evidence",
+  "reason": "Retain the ossie-interchange evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "a0290416f6b770e41d86132fd05f81aa55ec030374da487c6e174b641d673cd3"
+}

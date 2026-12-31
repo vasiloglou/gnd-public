@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/ilp-learners/evidence",
+  "reason": "Retain the ilp-learners evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "f675699578d5effae12e8fd829c1897be18cdd5b121ad051dea4be24b8dc6061"
+}

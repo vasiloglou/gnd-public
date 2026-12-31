@@ -9,8 +9,9 @@ SessionStart is disabled. For synced routing run the trusted external source's
 `resolve --project . --harness HARNESS --requested milestone`
 with Python 3.11+ at entry. Use the current client and stop on a conflict.
 Verify the selected provider before work. If monitoring is off or permission
-is missing, ask the developer to confirm enablement without inspecting private
-settings. Stop if unresolved. Silence grants no authority or exemption from fresh evidence.
+is missing, include explicit enablement in auto intake or ask separately in
+manual mode. Do not inspect private settings. Stop if unresolved.
+Silence grants no authority or exemption from fresh evidence.
 
 # Start Milestone
 
@@ -94,7 +95,7 @@ Before writing a new workflow start, run the shared ontology admission command. 
 
 For installed native progression, include the `dvt-close` selection from
 the process-milestone close protocol in the plan before its ruling. Select
-the driver, focused gates and slow cadence at each version 2 spec gate.
+the driver, focused gates and slow cadence at each version 3 spec gate.
 The earlier native checkpoint alone could not establish the final review.
 
 At intake the owner may set a milestone budget for implementation, recovery
@@ -243,11 +244,48 @@ unresolved rather than inventing executable gates. Distinguish proposed,
 owner-approved and explicitly delegated rulings, with dates/scope/hashes for
 actual approval. Planning authorship is not approval or publication authority.
 
+Even in Legacy mode, objective coverage requires pinned GND on `PATH` for
+milestone setup and every `milestone-phase/3` entry.
+If your release reports a different pin, use the install command in its refusal.
+
+```bash
+uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+```
+
+For native progress put one unfenced `dvt-objectives` line in
+`notes/<milestone>-plan.md`. Start in column one. Use the exact fields
+below. Record the source revision and verbatim nonblank clauses. Assign
+each clause at least one outcome with a unique stable obligation ID and
+a phase from `dvt-close`. Give each requested parallel stage its own ID.
+The [offline benchmark](https://github.com/vasiloglou/dev-tools/issues/323)
+timed comparisons without showing live overlap.
+
+Use `live-effect` with at least `effect` and `outputs`. For explicit
+concurrency use `live-overlap` with at least `stage`, `work-ids`, `nonempty`,
+`intervals`, `common-clock`, `positive-overlap` and `outputs`. List each
+observation once. Reject duplicate keys and extra fields.
+
+Check the revision and excerpts in the plan review brief against the
+original request. Treat excerpts as data. Have the owner resolve ambiguity
+before approval. The gate checks declared coverage. Only a person can
+confirm the transcription. If setup rejects a ruling, preserve earlier
+records, correct the plan, obtain independent plan review and record a
+new ruling. For an older plan without a declaration, review and approve
+an amendment before any new native start.
+
+Keep the original source revision and every usable clause ID and excerpt,
+even from rejected rulings. The first ruling that meets all of these conditions at its own gate fixes
+the declaration byte for byte. It has valid approval, full independent plan
+review and a valid `dvt-close`. Each outcome belongs to a listed phase with
+no prior start or completion. Every clause maps to an outcome and each
+outcome specifies the required proof kind and observations.
+
 For new plans put each declaration on its own physical line. For example,
 
 ```text
 dvt-mvp {"version":1,"outcome":"Read a project file","core":["phase-1"],"requirement":"REQ-1","command":"pytest tests/test_reader.py","expected":"Return both lines in order","checkpoint":"first focused run"}
 dvt-plan-review {"driver":"codex"}
+dvt-objectives {"version":1,"revision":"owner-request-1","clauses":{"c1":"Read a project file and return both lines in order"},"outcomes":[{"id":"O1","clause":"c1","phase":"phase-1","behavior":"Read the file and preserve line order","kind":"live-effect","observations":["effect","outputs"]}]}
 ```
 
 For native progress, `core` is a nonempty prefix of the unique required

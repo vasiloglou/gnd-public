@@ -6,13 +6,30 @@ Read `.claude/skills/process-phase/references/project.md` for this repository’
 
 Claude Code reads the pinned project marketplace and enabled plugin from `.claude/settings.json`. For a fresh Codex installation, add the release marketplace with `codex plugin marketplace add vasiloglou/dev-tools --ref 6771cc1f6f98ed72e0567afa0805c3ffd75a5de5`, install `codex plugin add dvtm@dvt`, then open a trusted session in this repository. Run `/dvtm:process-milestone` for a milestone and `/dvtm:process-phase` for a phase. Keep a newer approved dvt installation. Do not downgrade the shared marketplace to match an older worktree.
 
-## Planning with the existing component catalog
+## Component scope
 
-The installed phase checker reads the real `.gnd-planning` directory and `dev/components/COMPONENTS.md` from [its project settings](phase_tool.settings.json). Keep the tracked `.planning` link for clients using that spelling.
+The installed phase checker reads `.gnd-planning` and the [catalog](../dev/components/COMPONENTS.md) through [phase_tool.settings.json](phase_tool.settings.json). Keep the tracked `.planning` link. The component reader counts the Python package, tools, examples, contributor scripts and maintenance scripts. The [scope](../dev/components/scope.json) binds the separate milestone archives, site JavaScript and typed row declarations to their reviewed contents.
 
-If DVT reports `ambiguous_scope` for a committed workflow script, inspect the named file first. GND has an advisory ownership policy and historical sources outside the package. Until it has an approved source inventory, follow “Planning from an older catalog” in the installed `dvtm:components` build guide for an owner-selected revision.
+### Set up a new clone
 
-Use a clean, single-worktree clone at that exact commit. Set `devtools.componentPlanningBase` locally to its full Git ID and leave the index unchanged. Run the normal component checks, verify all search probes and retry admission for each milestone. Keep the generated proof local and unset the key when planning ends. This selection never carries over to another commit, source change or staged check.
+The approval lives outside the checkout. Worktrees share the clone’s Git configuration. From a trusted checkout of `vasiloglou/gnd-public`, an authorized maintainer can import the owner’s repository variable once per clone. If the variable is unavailable, obtain the approved JSON from the owner. Never derive approval from a proposed scope in a branch.
+
+```sh
+approval=$(gh variable get DEVTOOLS_COMPONENT_SCOPE_APPROVAL --repo vasiloglou/gnd-public) &&
+  git config --local --replace-all devtools.componentScopeApproval "$approval"
+```
+
+### Check a change
+
+Set `DVT` to the installed `dvtm` directory. For example, Codex uses `$HOME/.codex/plugins/cache/dvt/dvtm/0.3.27` for this release. Use the active version if newer. The installed reader supplies workflow routing. The repository copy supports the affected-test selector and standalone catalog generation.
+
+```sh
+reader="$DVT/skills/components/scripts/components_index.py"
+"$DVT/bin/dvt-python" "$reader" --no-cache --check --strict
+"$DVT/bin/dvt-python" "$reader" changed --base main --strict
+```
+
+For `ambiguous_scope`, inspect the reported path and verify that the clone has the correct approval. Reconcile changed managed scripts through the project sync. Assign new executable sources to components. For a changed archive, follow “Scope exclusions and their approval” in the installed `dvtm:components` build guide. Use `scope-refresh` for stale content pins and obtain owner approval for the new digest. Keep both approved digests during a transition. For new or updated scope files, stage the rulings and scope, verify the search probes with `workflow-check --scope-from-index` and commit the resulting `verification.json` with the change.
 
 ## Python for workflow tools
 

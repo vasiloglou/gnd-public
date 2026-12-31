@@ -115,7 +115,7 @@ Do the whole procedure; do not stop at the note.
    workflow in GND's `gnd-populate` skill on the finished “Outside git” prose.
    On GND 0.6.x, use the `gnd-extract` skill for this step. Verify the two
    extraction companions. For v2 extraction evidence, the receiver needs GND
-   0.6.7 or later. Use the pinned GND 0.7.4 on both machines when possible.
+   0.6.7 or later. Use the pinned GND 0.8.0 on both machines when possible.
    The hand-off reference gives the filenames, model directory and commands.
 
    ```bash

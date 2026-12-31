@@ -22,8 +22,8 @@ skill text this repository wrote for itself, before the shared text replaced it.
 - The project's scaffold workflow is the packaged `gnd-new-project`. When
   `.gnd-planning` or a plan is missing, offer it (or `start-milestone` for a
   missing plan); do not invoke planning or model skills automatically.
-- There is no component index in this repository. Skip every component-index
-  step of the shared text.
+- Use the installed `dvtm:components` reader with the GND catalog and scope
+  described under Component index below.
 
 ## Plan-review bar (process-phase steps 2 and 4, start-milestone "Verify and hand off", process-milestone "Resolve readiness")
 
@@ -339,8 +339,7 @@ before the shared one replaced it:
 
 ## Component index
 
-The index lives in `dev/components/` (not `docs/`, which the site publishes), and
-its script is `scripts/components_index.py` with settings beside it. Wherever the
-`components` skill says `docs/components/`, read `dev/components/`. The index
-changes in the same commit as the code; run
-`python3 scripts/components_index.py changed --base main --strict` before a PR.
+Use `dev/components/` for the component catalog. Update the catalog and its
+verification in the same commit as the code. Run the installed reader’s
+`changed --base main --strict` before a PR. The [project instructions](../../../../.devtools/project.md#component-scope)
+give the command and the one-time approval step for a new clone.

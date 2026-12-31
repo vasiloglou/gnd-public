@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/derivation-why-not/evidence",
+  "reason": "Retain the derivation-why-not evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "3faec0dc07e0d2fdc9c88019eeebfdfb86d459a38174687a2b31a148784785eb"
+}

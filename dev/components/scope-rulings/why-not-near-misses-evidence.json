@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/why-not-near-misses/evidence",
+  "reason": "Retain the why-not-near-misses evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "f7623a8fc244fd56450c61c1e690a8010764b8fa8f4a098481f07ea8e1f997e6"
+}

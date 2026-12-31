@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/model-query-migration/evidence",
+  "reason": "Retain the model-query-migration evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "b97c502f6b996a87d8229d804d3643bf61a68ada9c64d8159573412896bb1513"
+}

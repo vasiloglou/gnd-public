@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/analytics-m3-repairs/evidence",
+  "reason": "Retain the analytics-m3-repairs evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "9e9c595509277fd7863730909aec8891d6acb265d953cd54c751175367bec9e4"
+}

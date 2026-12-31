@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/transition-check-performance/evidence",
+  "reason": "Retain the transition-check-performance evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "f386479d229c8903b9a590a191631e0147d74a6c574dd3a2865059c57178b4d5"
+}

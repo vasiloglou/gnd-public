@@ -1,0 +1,404 @@
+{
+  "version": 1,
+  "exclusions": [
+    {
+      "root": ".gnd-planning/milestones/aggregate-count-certificates/evidence",
+      "reason": "Retain the aggregate-count-certificates evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/aggregate-count-certificates-evidence.json",
+      "ruling_sha256": "a71e7990e1884c95a37a68f563d90ce26238b470ed3bf33b7eb978323199b055",
+      "inventory_sha256": "65721182ccda5a1c4ca2293e28dde7bc8f3594ab10cf0f6ee5afca0722569cb9"
+    },
+    {
+      "root": ".gnd-planning/milestones/amie-functional-variables/evidence",
+      "reason": "Retain the amie-functional-variables evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/amie-functional-variables-evidence.json",
+      "ruling_sha256": "29b004042c59c15931a86cf2fb15c6fb415be1c0db4a353ee3c1714e1d7933cc",
+      "inventory_sha256": "6d50a6c4f116021cb13417894ba7a5c4da3b935c56c38d446837d969894db433"
+    },
+    {
+      "root": ".gnd-planning/milestones/analytics-m3-repairs/evidence",
+      "reason": "Retain the analytics-m3-repairs evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/analytics-m3-repairs-evidence.json",
+      "ruling_sha256": "d3d39f7bb4fc2c099f58adea7c6906bd8f17da2cdac52627bdd5be74fe7824fe",
+      "inventory_sha256": "9e9c595509277fd7863730909aec8891d6acb265d953cd54c751175367bec9e4"
+    },
+    {
+      "root": ".gnd-planning/milestones/assurance-check-performance/evidence",
+      "reason": "Retain the assurance-check-performance evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/assurance-check-performance-evidence.json",
+      "ruling_sha256": "958eb2d3f0653442096eb650f4ab74ad5fb85616c2a08efdfce17c669ac8ee38",
+      "inventory_sha256": "6c2e2d88215b9768ded64caee7ec046a2dcd8d1c58d73b2161abc8d5afaefce7"
+    },
+    {
+      "root": ".gnd-planning/milestones/authored-model-consolidation/evidence",
+      "reason": "Retain the authored-model-consolidation evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/authored-model-consolidation-evidence.json",
+      "ruling_sha256": "cc1138014ca22ed8a82ea6bbde0169744308782cf92cb933e19cc5f2bf2729cc",
+      "inventory_sha256": "d4662b89dad234a12f62ab464cee0ae5b2e3a3c07598333fae548cb96cb86efe"
+    },
+    {
+      "root": ".gnd-planning/milestones/bounded-graph-paths/evidence",
+      "reason": "Retain the bounded-graph-paths evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/bounded-graph-paths-evidence.json",
+      "ruling_sha256": "0e867cb0719c8181ae6c3d45e8cbbde5fc015c43dcad512e534bdd65a532bc00",
+      "inventory_sha256": "e92ca405c7fb69ed2bae361f390e9455c655f5cc45dab2cbb52d44df5d9a0b60"
+    },
+    {
+      "root": ".gnd-planning/milestones/code-refactoring/evidence",
+      "reason": "Retain the code-refactoring evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/code-refactoring-evidence.json",
+      "ruling_sha256": "730e41c315faa9094fb10900e7ad65ee938e96988d71da256c55bba32a0f5db3",
+      "inventory_sha256": "c43caa0fed9ad94276f41763f008bc1124edd926ddfdbd2227d952de5f29937b"
+    },
+    {
+      "root": ".gnd-planning/milestones/compact-growth-context/evidence",
+      "reason": "Retain the compact-growth-context evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/compact-growth-context-evidence.json",
+      "ruling_sha256": "f67b4fbd59424695897cdeafbadd42d62ddec991c9bed88817a227ee66ae7572",
+      "inventory_sha256": "6c634e20ef49503ffab1544b186d21dbfb7707d45af873bfe58db024d97d0cdf"
+    },
+    {
+      "root": ".gnd-planning/milestones/compiled-snapshot-obligations/evidence",
+      "reason": "Retain the compiled-snapshot-obligations evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/compiled-snapshot-obligations-evidence.json",
+      "ruling_sha256": "b8983316b206189975aeadd555ca63d58c4d7d92e65ed767ce0f6ae83265980c",
+      "inventory_sha256": "e1eac8779d37f088077762f0a820c3ad2474e069ac8cf91fe58c3395dffef06e"
+    },
+    {
+      "root": ".gnd-planning/milestones/composition-and-type-induction/evidence",
+      "reason": "Retain the composition-and-type-induction evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/composition-and-type-induction-evidence.json",
+      "ruling_sha256": "d680e9aae6e70c1518bff4181d80eb3d169010f5620fbd6bcb8335865c9d69bb",
+      "inventory_sha256": "104bbedfc491c153a2fae68f42df5e5e14b85bc72ef504a700786a00f3011281"
+    },
+    {
+      "root": ".gnd-planning/milestones/consolidation-work-limits/evidence",
+      "reason": "Retain the consolidation-work-limits evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/consolidation-work-limits-evidence.json",
+      "ruling_sha256": "234a973c3ac05da32bb8a298c416ff69574ee7384276418969557183e266b6ff",
+      "inventory_sha256": "3b3f90ad1021ce0f58eeac5a8e9e9f408e36872c3704011d686045618e920c52"
+    },
+    {
+      "root": ".gnd-planning/milestones/derivation-why-not/evidence",
+      "reason": "Retain the derivation-why-not evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/derivation-why-not-evidence.json",
+      "ruling_sha256": "19e1cf11cba81f46131983b98d8c4bb777f7781641f19ecfc0449da0b174079f",
+      "inventory_sha256": "3faec0dc07e0d2fdc9c88019eeebfdfb86d459a38174687a2b31a148784785eb"
+    },
+    {
+      "root": ".gnd-planning/milestones/duckdb-rule-checking/evidence",
+      "reason": "Retain the duckdb-rule-checking evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/duckdb-rule-checking-evidence.json",
+      "ruling_sha256": "9376154fe7e24d941f353896d3519ef884d8d3de743245e336e9b076cc6fce4c",
+      "inventory_sha256": "431497622056943dcc01744645bcc2d228e55d6bc1ffddeaf2382de16000bd2d"
+    },
+    {
+      "root": ".gnd-planning/milestones/exact-numeric-aggregates/evidence",
+      "reason": "Retain the exact-numeric-aggregates evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/exact-numeric-aggregates-evidence.json",
+      "ruling_sha256": "7c151878093b78ff37d65b003949128c837f416c2bab77045ec2d1e29dcaf78a",
+      "inventory_sha256": "980ce32234e8591a005536e233c46f79ebcf8efacdbee5634b11a91e4589bc2b"
+    },
+    {
+      "root": ".gnd-planning/milestones/growth-round-outcomes/evidence",
+      "reason": "Retain the growth-round-outcomes evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/growth-round-outcomes-evidence.json",
+      "ruling_sha256": "2663c517d4d17a85b00c563193cc0116fbbc4b3d9e317bd998e8319a09c80530",
+      "inventory_sha256": "56520bf89568baf70a7d30458735532781e3d0ca3d390bd84787daf0806872a7"
+    },
+    {
+      "root": ".gnd-planning/milestones/guarded-rule-authoring/evidence",
+      "reason": "Retain the guarded-rule-authoring evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/guarded-rule-authoring-evidence.json",
+      "ruling_sha256": "7c1f62558d682b807f4524750c79f000615cc5b32589d202860ceef43d28bf82",
+      "inventory_sha256": "a8a1ee380829230314b0c55d58fe911def558876595fe5e06596f1f14298e329"
+    },
+    {
+      "root": ".gnd-planning/milestones/guarded-rule-clauses/evidence",
+      "reason": "Retain the guarded-rule-clauses evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/guarded-rule-clauses-evidence.json",
+      "ruling_sha256": "fbdb03f876b50851fac8365d79c8ed6f81d91f87dc4d2fe674490091b4c8e0d3",
+      "inventory_sha256": "a5d70d77431baada3186d1ae5399c337ae684d6549dc26d760c7309e40f522f3"
+    },
+    {
+      "root": ".gnd-planning/milestones/ilp-learners/evidence",
+      "reason": "Retain the ilp-learners evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/ilp-learners-evidence.json",
+      "ruling_sha256": "98486f8977586bccd919838b7bb14ae1a8f593078ad60cf6a4b3cadc2d7cdc3d",
+      "inventory_sha256": "f675699578d5effae12e8fd829c1897be18cdd5b121ad051dea4be24b8dc6061"
+    },
+    {
+      "root": ".gnd-planning/milestones/incremental-evaluation/evidence",
+      "reason": "Retain the incremental-evaluation evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/incremental-evaluation-evidence.json",
+      "ruling_sha256": "733448ae842b6159f6309e6b64bc8219bb9e65136d11dea6b6b668be0e20489c",
+      "inventory_sha256": "40c67211cc0e63d72c5760f3b36b95a1c1c559a4b6a7042f7733af1cf00110b4"
+    },
+    {
+      "root": ".gnd-planning/milestones/induced-knowledge/evidence",
+      "reason": "Retain the induced-knowledge evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/induced-knowledge-evidence.json",
+      "ruling_sha256": "31712d52385492c2f8e4070065c70e769065d7c9e5e2c1e486075d35943e3f0a",
+      "inventory_sha256": "fc6ce8b6041c06dfcf5c73f9b1a7f6aa23e9bd1d16cbdb68d7a35581a9d0daef"
+    },
+    {
+      "root": ".gnd-planning/milestones/induction-skill/evidence",
+      "reason": "Retain the induction-skill evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/induction-skill-evidence.json",
+      "ruling_sha256": "734eb7aa354fa985ecd807a7d7fe525ea601918c3535a8d84530e0f58836d5a4",
+      "inventory_sha256": "4f7f6a1ebb97362f104e7b66a7feb1fda015fa9b2dcbf2808dffe490da90b589"
+    },
+    {
+      "root": ".gnd-planning/milestones/input-and-evidence-portability/evidence",
+      "reason": "Retain the input-and-evidence-portability evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/input-and-evidence-portability-evidence.json",
+      "ruling_sha256": "197ce7cba31c8e67cf1ce0cc2288bbb89d91e70302c2133f917800b9b72cf535",
+      "inventory_sha256": "f0c1e1dac7a32f37ad0e6ff2b5bd8138b2ef797d1c40cd5f615b085d733e816e"
+    },
+    {
+      "root": ".gnd-planning/milestones/model-and-population-authoring/evidence",
+      "reason": "Retain the model-and-population-authoring evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/model-and-population-authoring-evidence.json",
+      "ruling_sha256": "3b47ec620a979bde16319579609efea4c61701f11564288f15cfff4df210433a",
+      "inventory_sha256": "927ecae636ea69c2ff9acf5653ab051c7693c46bc23eafcbbd27c0ee4dae75bb"
+    },
+    {
+      "root": ".gnd-planning/milestones/model-composition/evidence",
+      "reason": "Retain the model-composition evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/model-composition-evidence.json",
+      "ruling_sha256": "4222edc1a7f4b2ac31deffea31f8bb0aede93acee32e3cb45972508f70edd0fb",
+      "inventory_sha256": "dd0b12788362400ac7d9fea3d4411a90a7ce171b9b02cda8da1fef5e3d2b0c29"
+    },
+    {
+      "root": ".gnd-planning/milestones/model-growth-guardrails/evidence",
+      "reason": "Retain the model-growth-guardrails evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/model-growth-guardrails-evidence.json",
+      "ruling_sha256": "91b10f15c045b986448f02ca800cbb2774d38655fcae8b03e78f37f22af10baa",
+      "inventory_sha256": "d782945488ab61a2579e8015f9b79c8215bbe11110fd54d4336a9969033d8d81"
+    },
+    {
+      "root": ".gnd-planning/milestones/model-query-migration/evidence",
+      "reason": "Retain the model-query-migration evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/model-query-migration-evidence.json",
+      "ruling_sha256": "93f375a831e5793c56d1176060d0c57e0f87b31b1187f464982c7c40f7a4239f",
+      "inventory_sha256": "b97c502f6b996a87d8229d804d3643bf61a68ada9c64d8159573412896bb1513"
+    },
+    {
+      "root": ".gnd-planning/milestones/nested-includes/evidence",
+      "reason": "Retain the nested-includes evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/nested-includes-evidence.json",
+      "ruling_sha256": "f98dcd99a28ef1bafdfbb30cd9fda1bd475a6f4345b8129506ba3471ece8d91a",
+      "inventory_sha256": "5a64237fd6ee871af29209b9659b3b208cf7054c79a473480defd32ffd7b4878"
+    },
+    {
+      "root": ".gnd-planning/milestones/numeric-join-discovery/evidence",
+      "reason": "Retain the numeric-join-discovery evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/numeric-join-discovery-evidence.json",
+      "ruling_sha256": "b206f25fd27b4fb90ba53f14c2c9b0df91ebbd4b4e5ee1f0efb7632a112ae9a2",
+      "inventory_sha256": "50c31959cb8490b7fd211c231dc415a7f7299403eb6b280406ef361788475628"
+    },
+    {
+      "root": ".gnd-planning/milestones/ossie-interchange/evidence",
+      "reason": "Retain the ossie-interchange evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/ossie-interchange-evidence.json",
+      "ruling_sha256": "928442e0bfdc3a0456969f245a05720332cf7afe5d632e31c91d8de535a3232c",
+      "inventory_sha256": "a0290416f6b770e41d86132fd05f81aa55ec030374da487c6e174b641d673cd3"
+    },
+    {
+      "root": ".gnd-planning/milestones/pins-and-review-check/evidence",
+      "reason": "Retain the pins-and-review-check evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/pins-and-review-check-evidence.json",
+      "ruling_sha256": "6ac509245e93edb46a9a329be437ad8d7a9751c83000c93f1f781ecdffa49f5c",
+      "inventory_sha256": "f5ad55a68de329e6444e1f5e785b1f9c19f0ad1dbd578c814d7cbc4a19d71d85"
+    },
+    {
+      "root": ".gnd-planning/milestones/public-import-retirement/evidence",
+      "reason": "Retain the public-import-retirement evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/public-import-retirement-evidence.json",
+      "ruling_sha256": "1e6914b95d400d2e4065a656e39a9e8751415780ff447b192425f3a478d05c84",
+      "inventory_sha256": "b2fda81ab8d948a401117f2ccbac22521c393c208c85a769d12633a10a68bf9a"
+    },
+    {
+      "root": ".gnd-planning/milestones/pyrel-applications/evidence",
+      "reason": "Retain the pyrel-applications evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/pyrel-applications-evidence.json",
+      "ruling_sha256": "1e4b6e70177d2e299c264b8b2224f09c15f9c3ffd477d04980241cf3270cddb6",
+      "inventory_sha256": "8cb94e062fc169b911fd8d58a2200a87405adc7be57e3400474f2544a86abb30"
+    },
+    {
+      "root": ".gnd-planning/milestones/python-snapshot-evaluation/evidence",
+      "reason": "Retain the python-snapshot-evaluation evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/python-snapshot-evaluation-evidence.json",
+      "ruling_sha256": "591617f2c5182c8e19b6c9ef152e057ee45e27b1a377b084cc7127c4a4e33cee",
+      "inventory_sha256": "b47d7355ad377703db564cee249bc65287db16d9ced472e4fb90fe55b3ecd70d"
+    },
+    {
+      "root": ".gnd-planning/milestones/questions-feedback/evidence",
+      "reason": "Retain the questions-feedback evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/questions-feedback-evidence.json",
+      "ruling_sha256": "3b6b79916f547d4ba2a4415359fefd05328d094cc7cd02e3ccb45a7901617ef9",
+      "inventory_sha256": "2619cab902526f944b4ec87da9e99580525285094f438d185aa9bc4f31658ca4"
+    },
+    {
+      "root": ".gnd-planning/milestones/refactoring-followups/evidence",
+      "reason": "Retain the refactoring-followups evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/refactoring-followups-evidence.json",
+      "ruling_sha256": "0b651571f5323d2315bcb9bcc4a87965e2d348ddbac57c928219c53b37df6a7b",
+      "inventory_sha256": "a7f1b88737ffaa0fcb77a58312d0c74b7005495b551782946fb059945a169d75"
+    },
+    {
+      "root": ".gnd-planning/milestones/release-0.3.0/evidence",
+      "reason": "Retain the release-0.3.0 evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/release-0.3.0-evidence.json",
+      "ruling_sha256": "14bd38ee1d04676c2f548313e406807a73247ce302c1eb78a137511927b5cf83",
+      "inventory_sha256": "1f0e00d9b8e089d41d996a52c4c52a2dc91ca61d224bb91303cd6c72350a1e2a"
+    },
+    {
+      "root": ".gnd-planning/milestones/release-0.4.0/evidence",
+      "reason": "Retain the release-0.4.0 evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/release-0.4.0-evidence.json",
+      "ruling_sha256": "83a4c73508ab0448a277afdddde256897c85eb64e617eb80e2952cbd1b58eeb4",
+      "inventory_sha256": "d192c95b7d91178ebbe7f0310a6f9adfab8f05ce2f08b26124ff50ab344eb3e5"
+    },
+    {
+      "root": ".gnd-planning/milestones/release-0.5.0/evidence",
+      "reason": "Retain the release-0.5.0 evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/release-0.5.0-evidence.json",
+      "ruling_sha256": "31b7af44248b8f832adf8c13ac25361cc67cf840ff7ba06baf1e2d11d362e453",
+      "inventory_sha256": "9d3a5341cefaadf4754594e0febdb3a279c924207da5d78ec9863045a7f571a8"
+    },
+    {
+      "root": ".gnd-planning/milestones/report-output-fidelity/evidence",
+      "reason": "Retain the report-output-fidelity evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/report-output-fidelity-evidence.json",
+      "ruling_sha256": "d1bd4d38aff2f201e7db4d73dd8290b6aa1fabeecf0f5dc2069ae3ecc99c57ee",
+      "inventory_sha256": "e18d9d1a925a0a99de9121dcdcfdff4354933c4717677f9cda8f534ae734e86f"
+    },
+    {
+      "root": ".gnd-planning/milestones/review-panel-updater-semver/notes/close-checks",
+      "reason": "Retain the review-panel-updater-semver notes scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/review-panel-updater-semver-notes.json",
+      "ruling_sha256": "361f536fe4776bdeab9e25850939c62f037a7671a9d08e27fcae86cf328310d2",
+      "inventory_sha256": "ad18b00a32326d486de0bfffd3057e043da22cd0d2c7d46c143c13085083f535"
+    },
+    {
+      "root": ".gnd-planning/milestones/reviewed-vocabulary-growth/evidence",
+      "reason": "Retain the reviewed-vocabulary-growth evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/reviewed-vocabulary-growth-evidence.json",
+      "ruling_sha256": "17f002054e1e65159506a04f9eff731885c16c26903e852dbc37d8087b65000d",
+      "inventory_sha256": "0c61ddf81c9619e41c96f51bbdc3d295403f5a934e0cfa55f46b0468c17367e2"
+    },
+    {
+      "root": ".gnd-planning/milestones/rule-check-release/evidence",
+      "reason": "Retain the rule-check-release evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/rule-check-release-evidence.json",
+      "ruling_sha256": "9ec1bfa2321c6f1e3b99bf2d6ebf0a66f4e6d134ce32d72aca9e425a162d0f0b",
+      "inventory_sha256": "660286e50845d4b679f4606abca9c89419238f15b46d8e507b9f9d88837d47c4"
+    },
+    {
+      "root": ".gnd-planning/milestones/seeded-routes-and-identifiers/evidence",
+      "reason": "Retain the seeded-routes-and-identifiers evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/seeded-routes-and-identifiers-evidence.json",
+      "ruling_sha256": "86e2ed5a3cc9a3fb1fcb6da6d5b7274ec69f907c5a75fb274b6c8c7a9a1dcc4c",
+      "inventory_sha256": "b25140eaa2258fce4e1551284c5a4b28f569feb08d7211345c1e7d5c8d9e599e"
+    },
+    {
+      "root": ".gnd-planning/milestones/souffle-integer-filters/evidence",
+      "reason": "Retain the souffle-integer-filters evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/souffle-integer-filters-evidence.json",
+      "ruling_sha256": "9955860b701140a99c779042a6554f3770a7190e68e1cb4101494fa511a470b9",
+      "inventory_sha256": "0eb372665d8929cefd4339a4b71b49dcde3ed899b65f498b95b7ed1633faddbc"
+    },
+    {
+      "root": ".gnd-planning/milestones/source-to-theory/corpus",
+      "reason": "Retain the source-to-theory corpus scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/source-to-theory-corpus.json",
+      "ruling_sha256": "7806db56bbb5f42b62f203fefeb23b2b80c4c34970738d2bb9e2bab9755e2645",
+      "inventory_sha256": "cad5a4ea683a6b4325256112442a1feb3da7a5651dda1e1f387b8f13c0dd5217"
+    },
+    {
+      "root": ".gnd-planning/milestones/source-to-theory/grading",
+      "reason": "Retain the source-to-theory grading scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/source-to-theory-grading.json",
+      "ruling_sha256": "b33016a44aed5fa912f1b3da8f912ce14346b24957f647b79ab3fb7ff0675704",
+      "inventory_sha256": "56370063aebaceb83d8319e6ca5afc5687a0223881fb14fe81ca7c71c84481e3"
+    },
+    {
+      "root": ".gnd-planning/milestones/source-to-theory/notes/st1-evidence",
+      "reason": "Retain the source-to-theory notes scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/source-to-theory-notes.json",
+      "ruling_sha256": "78d778bc9132f330679f4c5876618f663b658fea9f5bcd27f9f17d65a2dbd286",
+      "inventory_sha256": "ab1d4790b0e77041713cef6b22acd16206252fdefb2bc279d8b5dc520bbf00fb"
+    },
+    {
+      "root": ".gnd-planning/milestones/source-to-theory/st2",
+      "reason": "Retain the source-to-theory st2 scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/source-to-theory-st2.json",
+      "ruling_sha256": "317de6f339d1d4be3882ac39e9e36fb5f44ad9f2b5d93c2c2d2686acf365470a",
+      "inventory_sha256": "be830bf2c37415a48e9f88f0da6fdb2562e1693d08f579cecdb45f7ed5974223"
+    },
+    {
+      "root": ".gnd-planning/milestones/trace-policy-coverage/evidence",
+      "reason": "Retain the trace-policy-coverage evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/trace-policy-coverage-evidence.json",
+      "ruling_sha256": "a5fd7984d884e02d99935ac75260b029c3a5e1fcd0190933ace8ddae8f91f1f7",
+      "inventory_sha256": "64ad4bdca48f62d8be6c1691d04fdf8a35ab88dcf12405a535c8953159bbf7ee"
+    },
+    {
+      "root": ".gnd-planning/milestones/trace-tool-integration/evidence",
+      "reason": "Retain the trace-tool-integration evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/trace-tool-integration-evidence.json",
+      "ruling_sha256": "f3b2011381ea343e2b3fb10371fe03b7ab31eb7133ad23a35272adf7e959cc2c",
+      "inventory_sha256": "55153e54e56d1b17175a5a678580ae1d782dd04c7ddcaaa04fbe30872fa60eec"
+    },
+    {
+      "root": ".gnd-planning/milestones/transition-check-performance/evidence",
+      "reason": "Retain the transition-check-performance evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/transition-check-performance-evidence.json",
+      "ruling_sha256": "efe1aa9ffd6a8d6ee2c6eb811a65040dba7bfc9359331b4efb893655538b3785",
+      "inventory_sha256": "f386479d229c8903b9a590a191631e0147d74a6c574dd3a2865059c57178b4d5"
+    },
+    {
+      "root": ".gnd-planning/milestones/type-induction-skills/evidence",
+      "reason": "Retain the type-induction-skills evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/type-induction-skills-evidence.json",
+      "ruling_sha256": "338f11b9f75c6d542bcfd41b77329748bc645f81621a8d8cee6b5193b1a7b77c",
+      "inventory_sha256": "b617b69e800b1a8edbc7ad43a955c88fb0698289f0bf2c4c68a3ec191c8e8d7d"
+    },
+    {
+      "root": ".gnd-planning/milestones/unattended-model-growth/evidence",
+      "reason": "Retain the unattended-model-growth evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/unattended-model-growth-evidence.json",
+      "ruling_sha256": "927ddf4381213044cd26c9a8b81b6faad3589150f8ed485ea10c0533f11f60ff",
+      "inventory_sha256": "8558d39c3bf2204893f5f6e8432c1d720b44eb7e361e87af5d8f9cb171784ca1"
+    },
+    {
+      "root": ".gnd-planning/milestones/why-not-near-misses/checkpoints",
+      "reason": "Retain the why-not-near-misses checkpoints scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/why-not-near-misses-checkpoints.json",
+      "ruling_sha256": "383e8cd74d6d05b37ded356dd66563add315375c2a5f43e6bec522b9d513eba2",
+      "inventory_sha256": "a8aaaf4f57e93801af2664107e2562ff1be76ce16d28abd2af10193c7f004be1"
+    },
+    {
+      "root": ".gnd-planning/milestones/why-not-near-misses/evidence",
+      "reason": "Retain the why-not-near-misses evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+      "ruling": "dev/components/scope-rulings/why-not-near-misses-evidence.json",
+      "ruling_sha256": "042c869a7b419d1aff000bd587cb336b47819b1be8947fc5639ae085b2d0bf39",
+      "inventory_sha256": "f7623a8fc244fd56450c61c1e690a8010764b8fa8f4a098481f07ea8e1f997e6"
+    },
+    {
+      "root": "docs/assets",
+      "reason": "The documentation site uses this JavaScript to display application diagrams. It runs in the browser outside the Python package.",
+      "ruling": "dev/components/scope-rulings/documentation-assets.json",
+      "ruling_sha256": "90c02ee2e56b3d8de913ee9af5cb6d63286f2d202df37cf73c1ef7e3f1bbf478",
+      "inventory_sha256": "9d0a27d5b53951de53419801aad59b1dbebbdc63c4aa813caf0fb2b245686725"
+    },
+    {
+      "root": "src/gnd/codegen/typed_rows.pyi",
+      "reason": "This file supplies static type declarations. The component catalog indexes the executable typed_rows.py sibling and pins the declarations separately.",
+      "ruling": "dev/components/scope-rulings/typed-rows-stub.json",
+      "ruling_sha256": "6205e74e8589538a7f04843054b1ce405a41348bdf441797bd2f1d23815dfda1",
+      "inventory_sha256": "2d34c655164db347bc081a63e3402de40aab47a84784aab6437faf3a99b55238"
+    }
+  ]
+}

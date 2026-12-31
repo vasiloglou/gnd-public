@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/trace-policy-coverage/evidence",
+  "reason": "Retain the trace-policy-coverage evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "64ad4bdca48f62d8be6c1691d04fdf8a35ab88dcf12405a535c8953159bbf7ee"
+}

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/python-snapshot-evaluation/evidence",
+  "reason": "Retain the python-snapshot-evaluation evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "b47d7355ad377703db564cee249bc65287db16d9ced472e4fb90fe55b3ecd70d"
+}

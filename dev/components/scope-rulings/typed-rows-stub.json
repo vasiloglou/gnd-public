@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": "src/gnd/codegen/typed_rows.pyi",
+  "reason": "This file supplies static type declarations. The component catalog indexes the executable typed_rows.py sibling and pins the declarations separately.",
+  "inventory_sha256": "2d34c655164db347bc081a63e3402de40aab47a84784aab6437faf3a99b55238"
+}

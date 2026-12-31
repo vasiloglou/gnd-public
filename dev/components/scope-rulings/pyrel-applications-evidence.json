@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/pyrel-applications/evidence",
+  "reason": "Retain the pyrel-applications evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "8cb94e062fc169b911fd8d58a2200a87405adc7be57e3400474f2544a86abb30"
+}

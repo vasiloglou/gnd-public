@@ -1,6 +1,6 @@
 {
   "types": {
-    "values": {"outcome": "String", "prerequisite": "String", "decision": "String", "action": "String"},
+    "values": {"outcome": "String", "prerequisite": "String", "decision": "String", "action": "String", "evidence": "String"},
     "facts": {
       "selected_outcome": {"reading": "{Outcome} is selected", "roles": [["outcome", "outcome"]]},
       "edge_scan": {"reading": "{Outcome} has a completed edge scan", "roles": [["outcome", "outcome"]]},
@@ -31,6 +31,38 @@
       "approved_constraint": {
         "reading": "{Outcome} has a scoped ruling for {Prerequisite}",
         "roles": [["outcome", "outcome"], ["requires", "prerequisite"]]
+      },
+      "required_evidence": {
+        "reading": "{Outcome} requires {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "planned_evidence": {
+        "reading": "{Outcome} specifies {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "expected_observation": {
+        "reading": "{Outcome} expects {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "recorded_observation": {
+        "reading": "{Outcome} has recorded {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "permitted_dependency": {
+        "reading": "{Outcome} permits a dependency in place of {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "observed_dependency": {
+        "reading": "{Outcome} has a checked dependency for {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "required_scope_change": {
+        "reading": "{Outcome} needs owner approval for {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "approved_scope_change": {
+        "reading": "{Outcome} retains owner approval for {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
       }
     }
   },
@@ -127,6 +159,84 @@
           "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
           "implemented_decision": [{"outcome": "list", "decision": "include"}],
           "modeled_decision": []
+        }
+      }
+    },
+    {
+      "id": "objective_covered",
+      "owner_quote": "Trace each owner outcome to a phase, implementation evidence and acceptance test. Flag missing or weakened coverage before delegated approval.",
+      "type": "guarded",
+      "remedy": "Bind every required proof item to the same objective in dvt-proof.",
+      "antecedent": [{"fact_type": "required_evidence", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}],
+      "consequent": {"atom": {"fact_type": "planned_evidence", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}},
+      "examples": {
+        "passes": {
+          "selected_outcome": [{"outcome": "compare"}], "edge_scan": [{"outcome": "compare"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "required_evidence": [{"outcome": "compare", "evidence": "observation intervals"}, {"outcome": "compare", "evidence": "observation outputs"}],
+          "planned_evidence": [{"outcome": "compare", "evidence": "observation outputs"}, {"outcome": "compare", "evidence": "observation intervals"}]
+        },
+        "fails": {
+          "selected_outcome": [{"outcome": "compare"}], "edge_scan": [{"outcome": "compare"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "required_evidence": [{"outcome": "compare", "evidence": "observation intervals"}, {"outcome": "compare", "evidence": "observation outputs"}],
+          "planned_evidence": [{"outcome": "compare", "evidence": "observation outputs"}]
+        }
+      }
+    },
+    {
+      "id": "evidence_sufficient",
+      "owner_quote": "Distinguish measurement from implementation and simulated from live evidence. For concurrency, require observed overlap per eligible stage or a documented constraint.",
+      "type": "guarded",
+      "remedy": "Record the missing live observation for the same outcome in objective-results.json.",
+      "antecedent": [{"fact_type": "expected_observation", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}],
+      "consequent": {
+        "any_of": [
+          {"atom": {"fact_type": "recorded_observation", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}},
+          {"exists": {"atoms": [
+            {"fact_type": "permitted_dependency", "bind": {"outcome": "$outcome", "evidence": "$evidence"}},
+            {"fact_type": "observed_dependency", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}
+          ]}}
+        ]
+      },
+      "examples": {
+        "passes": {
+          "selected_outcome": [{"outcome": "compare"}], "edge_scan": [{"outcome": "compare"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "expected_observation": [{"outcome": "compare", "evidence": "positive-overlap"}, {"outcome": "compare", "evidence": "outputs"}],
+          "recorded_observation": [{"outcome": "compare", "evidence": "outputs"}],
+          "permitted_dependency": [{"outcome": "compare", "evidence": "positive-overlap"}],
+          "observed_dependency": [{"outcome": "compare", "evidence": "positive-overlap"}]
+        },
+        "fails": {
+          "selected_outcome": [{"outcome": "compare"}], "edge_scan": [{"outcome": "compare"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "expected_observation": [{"outcome": "compare", "evidence": "positive-overlap"}, {"outcome": "compare", "evidence": "outputs"}],
+          "recorded_observation": [{"outcome": "compare", "evidence": "outputs"}],
+          "permitted_dependency": [],
+          "observed_dependency": [{"outcome": "compare", "evidence": "positive-overlap"}]
+        }
+      }
+    },
+    {
+      "id": "scope_change_valid",
+      "owner_quote": "Keep uncovered outcomes pending unless the owner explicitly changes scope. A review exception alone must not remove obligations.",
+      "type": "guarded",
+      "remedy": "Retain a unique owner-approved DEC-NNN row for this outcome and plan transition.",
+      "antecedent": [{"fact_type": "required_scope_change", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}],
+      "consequent": {"atom": {"fact_type": "approved_scope_change", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}},
+      "examples": {
+        "passes": {
+          "selected_outcome": [{"outcome": "comparisons"}], "edge_scan": [{"outcome": "comparisons"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "required_scope_change": [{"outcome": "comparisons", "evidence": "plan A to B"}],
+          "approved_scope_change": [{"outcome": "comparisons", "evidence": "plan A to B"}]
+        },
+        "fails": {
+          "selected_outcome": [{"outcome": "comparisons"}], "edge_scan": [{"outcome": "comparisons"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "required_scope_change": [{"outcome": "comparisons", "evidence": "plan A to B"}, {"outcome": "comparisons", "evidence": "plan B to C"}],
+          "approved_scope_change": [{"outcome": "comparisons", "evidence": "plan A to B"}]
         }
       }
     }

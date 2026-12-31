@@ -23,7 +23,7 @@
     ".claude/skills/components/references/phase-prerequisite-rules.json": {
       "mode": "0o644",
       "origin": "skills/components/references/phase-prerequisite-rules.json",
-      "sha256": "f4d99ee2a0ace2b7e835b3e50ecb26942b878a2f27c02d722a872f109c1c2051"
+      "sha256": "fd5259d8035fa3d737618cc934ab16aa70a672cf64f9b482ab5cfde820a4cf88"
     },
     ".claude/skills/components/references/phase-trial-rules.json": {
       "mode": "0o644",
@@ -33,7 +33,7 @@
     ".claude/skills/components/references/reach.md": {
       "mode": "0o644",
       "origin": "skills/components/references/reach.md",
-      "sha256": "78f69af6fbf17f488fdb7a5844df0d034798b77573b117fbafac6b46fc000d1b"
+      "sha256": "e73ae795aa1295ed0d2e462de6433eecb68dc6cedd8ff938d8072a10ed46da56"
     },
     ".claude/skills/components/references/reader-brief.md": {
       "mode": "0o644",
@@ -48,7 +48,7 @@
     ".claude/skills/components/references/rules.md": {
       "mode": "0o644",
       "origin": "skills/components/references/rules.md",
-      "sha256": "c2bd8377af1c136efb819165d46cad5322841fdc1e62941084830e05e84537c3"
+      "sha256": "b4f322182212b19654e94010c20a43f1b91bba7ef1a3e3046b0473ba010d72b8"
     },
     ".claude/skills/components/references/search-rules.json": {
       "mode": "0o644",
@@ -78,12 +78,12 @@
     ".claude/skills/components/scripts/rules_check.py": {
       "mode": "0o755",
       "origin": "skills/components/scripts/rules_check.py",
-      "sha256": "08cc40d018e5228c11d5b01d7cda664c9c2b26ea6ac888cd0117040db28db2b6"
+      "sha256": "ed493edc0b9480a9869283c1820daa49898d3d1e82c4d0f65fe401e47457c84a"
     },
     ".claude/skills/dev-handoff/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/dev-handoff/SKILL.md",
-      "sha256": "8d17734d06082dd4bf60e4a93d0a0e6e1fe43a607651cc7444dfb6a5129520d3"
+      "sha256": "c8bdd0ff7cb0d90154da0472ae43ea32d6f72af6bc34bf1e1f8c0e3816111715"
     },
     ".claude/skills/dev-handoff/agents/openai.yaml": {
       "mode": "0o644",
@@ -123,7 +123,7 @@
     ".claude/skills/handle-issue/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/handle-issue/SKILL.md",
-      "sha256": "1f2ee60273d05875013abccdbdf253923b411b78195733d75ecaf9e9dc846c70"
+      "sha256": "b46bcfeb2276652031f1858e87f13f93851a8c99c8a008fc4da4fc63980f61aa"
     },
     ".claude/skills/handle-issue/agents/openai.yaml": {
       "mode": "0o644",
@@ -133,7 +133,7 @@
     ".claude/skills/process-milestone/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-milestone/SKILL.md",
-      "sha256": "7ebac6e4df61a2c23d11016caf8418b50f7e95e7c267b45b37fd905c019de5b3"
+      "sha256": "34b010da384509ad46994b937301331ed796b3818d67d60c6bc216ae269bea34"
     },
     ".claude/skills/process-milestone/agents/openai.yaml": {
       "mode": "0o644",
@@ -143,7 +143,7 @@
     ".claude/skills/process-phase/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/SKILL.md",
-      "sha256": "c619fab92d1ad3a1ba91fa951f19b3f1b7fda90523b5eadb3462fdcae48efe0b"
+      "sha256": "507d8efd86dd9899d6532d0c63b7e7a585333a6c79de74ebd9af69ea1935013a"
     },
     ".claude/skills/process-phase/references/agent-delegation.md": {
       "mode": "0o644",
@@ -158,7 +158,7 @@
     ".claude/skills/process-phase/references/milestone-record-format.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/milestone-record-format.md",
-      "sha256": "bd609a7345e3ea2c3f5ba50c69943502637c4e9d82ecb62e29b0709032b7e6f6"
+      "sha256": "260868f21edd3fad456d157f4b3c921048d3bcbf65e17e2e273be1ac47a9d282"
     },
     ".claude/skills/process-phase/references/review-and-record.md": {
       "mode": "0o644",
@@ -168,12 +168,12 @@
     ".claude/skills/process-phase/references/review-convergence.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/review-convergence.md",
-      "sha256": "89b93ff678ddf1448b5a17cd8f271b0653b8c3b2d47f9c421e7aface265d9978"
+      "sha256": "3b2714e84c4313a6226bd0015d41992ad4b79443e62cdedcd17df1c3c322e488"
     },
     ".claude/skills/process-phase/references/review-tool.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/review-tool.md",
-      "sha256": "b341c7526ace336fe467fa1159e116f896e28d80c0081032411a1eb70a5bc28b"
+      "sha256": "b380c03b492f9d36af69ff6816e8abc6d8ed58506bb6ad01694650eb2d7f5f6a"
     },
     ".claude/skills/process-phase/references/routing-planning-root.md": {
       "mode": "0o644",
@@ -193,7 +193,7 @@
     ".claude/skills/process-phase/references/verification-selection.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/verification-selection.md",
-      "sha256": "13c5917ba25dc577b8853bef59cab569e739341d0a29c789032511d8a03cc84a"
+      "sha256": "320ffd54ae2da553a66511e8fd2ee9792dfffe0ea769b15426ad3d86cc110012"
     },
     ".claude/skills/process-phase/scripts/local_review.py": {
       "mode": "0o644",
@@ -203,7 +203,7 @@
     ".claude/skills/process-phase/scripts/milestone_grants.py": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/scripts/milestone_grants.py",
-      "sha256": "3ef1f9766899310288b761f0abe09a573ac7dc3b5273d262918c2f108518dc3f"
+      "sha256": "b5999b40cab27292e1643ed3f88b91d1ee235d89e5c08a5f3042306f728850e5"
     },
     ".claude/skills/process-phase/scripts/milestone_intake.py": {
       "mode": "0o644",
@@ -218,7 +218,7 @@
     ".claude/skills/process-phase/scripts/review_tool.py": {
       "mode": "0o755",
       "origin": "skills/milestone/process-phase/scripts/review_tool.py",
-      "sha256": "04af992f2711eba992356dd6fa7de2cc6fa611e4ae9a91882f89aa9dcb2db665"
+      "sha256": "f09aeab02cb0117624a997a9dfc1a054a2f5f830849e7d1d2a9d2758af84cc06"
     },
     ".claude/skills/review-pr/SKILL.md": {
       "mode": "0o644",
@@ -233,7 +233,7 @@
     ".claude/skills/start-milestone/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/milestone/start-milestone/SKILL.md",
-      "sha256": "6b20a8c17740e7194d2be33c5cf0a603b24b865b98b4daf4f49d2ca48ade47d3"
+      "sha256": "00248116c1ef81d56c176aef8702d4c19e128c1699c2049b55d144c20264dc79"
     },
     ".claude/skills/start-milestone/agents/openai.yaml": {
       "mode": "0o644",
@@ -263,7 +263,7 @@
     ".codex/skills/components/references/phase-prerequisite-rules.json": {
       "mode": "0o644",
       "origin": "skills/components/references/phase-prerequisite-rules.json",
-      "sha256": "f4d99ee2a0ace2b7e835b3e50ecb26942b878a2f27c02d722a872f109c1c2051"
+      "sha256": "fd5259d8035fa3d737618cc934ab16aa70a672cf64f9b482ab5cfde820a4cf88"
     },
     ".codex/skills/components/references/phase-trial-rules.json": {
       "mode": "0o644",
@@ -273,7 +273,7 @@
     ".codex/skills/components/references/reach.md": {
       "mode": "0o644",
       "origin": "skills/components/references/reach.md",
-      "sha256": "78f69af6fbf17f488fdb7a5844df0d034798b77573b117fbafac6b46fc000d1b"
+      "sha256": "e73ae795aa1295ed0d2e462de6433eecb68dc6cedd8ff938d8072a10ed46da56"
     },
     ".codex/skills/components/references/reader-brief.md": {
       "mode": "0o644",
@@ -288,7 +288,7 @@
     ".codex/skills/components/references/rules.md": {
       "mode": "0o644",
       "origin": "skills/components/references/rules.md",
-      "sha256": "c2bd8377af1c136efb819165d46cad5322841fdc1e62941084830e05e84537c3"
+      "sha256": "b4f322182212b19654e94010c20a43f1b91bba7ef1a3e3046b0473ba010d72b8"
     },
     ".codex/skills/components/references/search-rules.json": {
       "mode": "0o644",
@@ -318,12 +318,12 @@
     ".codex/skills/components/scripts/rules_check.py": {
       "mode": "0o755",
       "origin": "skills/components/scripts/rules_check.py",
-      "sha256": "08cc40d018e5228c11d5b01d7cda664c9c2b26ea6ac888cd0117040db28db2b6"
+      "sha256": "ed493edc0b9480a9869283c1820daa49898d3d1e82c4d0f65fe401e47457c84a"
     },
     ".codex/skills/dev-handoff/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/dev-handoff/SKILL.md",
-      "sha256": "8d17734d06082dd4bf60e4a93d0a0e6e1fe43a607651cc7444dfb6a5129520d3"
+      "sha256": "c8bdd0ff7cb0d90154da0472ae43ea32d6f72af6bc34bf1e1f8c0e3816111715"
     },
     ".codex/skills/dev-handoff/agents/openai.yaml": {
       "mode": "0o644",
@@ -363,7 +363,7 @@
     ".codex/skills/handle-issue/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/handle-issue/SKILL.md",
-      "sha256": "1f2ee60273d05875013abccdbdf253923b411b78195733d75ecaf9e9dc846c70"
+      "sha256": "b46bcfeb2276652031f1858e87f13f93851a8c99c8a008fc4da4fc63980f61aa"
     },
     ".codex/skills/handle-issue/agents/openai.yaml": {
       "mode": "0o644",
@@ -373,7 +373,7 @@
     ".codex/skills/process-milestone/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-milestone/SKILL.md",
-      "sha256": "7ebac6e4df61a2c23d11016caf8418b50f7e95e7c267b45b37fd905c019de5b3"
+      "sha256": "34b010da384509ad46994b937301331ed796b3818d67d60c6bc216ae269bea34"
     },
     ".codex/skills/process-milestone/agents/openai.yaml": {
       "mode": "0o644",
@@ -383,7 +383,7 @@
     ".codex/skills/process-phase/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/SKILL.md",
-      "sha256": "c619fab92d1ad3a1ba91fa951f19b3f1b7fda90523b5eadb3462fdcae48efe0b"
+      "sha256": "507d8efd86dd9899d6532d0c63b7e7a585333a6c79de74ebd9af69ea1935013a"
     },
     ".codex/skills/process-phase/references/agent-delegation.md": {
       "mode": "0o644",
@@ -398,7 +398,7 @@
     ".codex/skills/process-phase/references/milestone-record-format.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/milestone-record-format.md",
-      "sha256": "bd609a7345e3ea2c3f5ba50c69943502637c4e9d82ecb62e29b0709032b7e6f6"
+      "sha256": "260868f21edd3fad456d157f4b3c921048d3bcbf65e17e2e273be1ac47a9d282"
     },
     ".codex/skills/process-phase/references/review-and-record.md": {
       "mode": "0o644",
@@ -408,12 +408,12 @@
     ".codex/skills/process-phase/references/review-convergence.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/review-convergence.md",
-      "sha256": "89b93ff678ddf1448b5a17cd8f271b0653b8c3b2d47f9c421e7aface265d9978"
+      "sha256": "3b2714e84c4313a6226bd0015d41992ad4b79443e62cdedcd17df1c3c322e488"
     },
     ".codex/skills/process-phase/references/review-tool.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/review-tool.md",
-      "sha256": "b341c7526ace336fe467fa1159e116f896e28d80c0081032411a1eb70a5bc28b"
+      "sha256": "b380c03b492f9d36af69ff6816e8abc6d8ed58506bb6ad01694650eb2d7f5f6a"
     },
     ".codex/skills/process-phase/references/routing-planning-root.md": {
       "mode": "0o644",
@@ -433,7 +433,7 @@
     ".codex/skills/process-phase/references/verification-selection.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/verification-selection.md",
-      "sha256": "13c5917ba25dc577b8853bef59cab569e739341d0a29c789032511d8a03cc84a"
+      "sha256": "320ffd54ae2da553a66511e8fd2ee9792dfffe0ea769b15426ad3d86cc110012"
     },
     ".codex/skills/process-phase/scripts/local_review.py": {
       "mode": "0o644",
@@ -443,7 +443,7 @@
     ".codex/skills/process-phase/scripts/milestone_grants.py": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/scripts/milestone_grants.py",
-      "sha256": "3ef1f9766899310288b761f0abe09a573ac7dc3b5273d262918c2f108518dc3f"
+      "sha256": "b5999b40cab27292e1643ed3f88b91d1ee235d89e5c08a5f3042306f728850e5"
     },
     ".codex/skills/process-phase/scripts/milestone_intake.py": {
       "mode": "0o644",
@@ -458,7 +458,7 @@
     ".codex/skills/process-phase/scripts/review_tool.py": {
       "mode": "0o755",
       "origin": "skills/milestone/process-phase/scripts/review_tool.py",
-      "sha256": "04af992f2711eba992356dd6fa7de2cc6fa611e4ae9a91882f89aa9dcb2db665"
+      "sha256": "f09aeab02cb0117624a997a9dfc1a054a2f5f830849e7d1d2a9d2758af84cc06"
     },
     ".codex/skills/review-pr/SKILL.md": {
       "mode": "0o644",
@@ -473,7 +473,7 @@
     ".codex/skills/start-milestone/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/milestone/start-milestone/SKILL.md",
-      "sha256": "6b20a8c17740e7194d2be33c5cf0a603b24b865b98b4daf4f49d2ca48ade47d3"
+      "sha256": "00248116c1ef81d56c176aef8702d4c19e128c1699c2049b55d144c20264dc79"
     },
     ".codex/skills/start-milestone/agents/openai.yaml": {
       "mode": "0o644",
@@ -488,12 +488,12 @@
     "scripts/components_index.py": {
       "mode": "0o644",
       "origin": "skills/components/scripts/components_index.py",
-      "sha256": "4247785d2b92a90b13895509dd82ad4f26acbb02cbe54a54d68471b25d6efe25"
+      "sha256": "7d82365f2e673db0b4da4b0a4d5b2907ed8d3580612d090647200967fea5196b"
     },
     "scripts/components_index.settings.json": {
       "mode": "0o644",
       "origin": "settings",
-      "sha256": "6709d595912c0983dd74f7b0f33f845402e2c885c0e2ad72b18c0e1b2beb8a8a"
+      "sha256": "6c711793fdbe0fd6e9b73a57b8e85f1dd3474f932739708037c5ffdfcb480f90"
     },
     "scripts/python_reach.orm.json": {
       "mode": "0o644",
@@ -531,7 +531,7 @@
     "skills/workflow-routing"
   ],
   "source": {
-    "commit": "c60cd399acbaa38fbc4e90baf12b8ae3aa8e5629",
+    "commit": "6771cc1f6f98ed72e0567afa0805c3ffd75a5de5",
     "dirty": false
   }
 }

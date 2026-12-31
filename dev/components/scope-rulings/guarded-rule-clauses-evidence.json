@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/guarded-rule-clauses/evidence",
+  "reason": "Retain the guarded-rule-clauses evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "a5d70d77431baada3186d1ae5399c337ae684d6549dc26d760c7309e40f522f3"
+}

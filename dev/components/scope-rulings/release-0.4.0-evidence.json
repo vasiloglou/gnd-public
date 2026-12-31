@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/release-0.4.0/evidence",
+  "reason": "Retain the release-0.4.0 evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "d192c95b7d91178ebbe7f0310a6f9adfab8f05ce2f08b26124ff50ab344eb3e5"
+}

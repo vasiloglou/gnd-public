@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/authored-model-consolidation/evidence",
+  "reason": "Retain the authored-model-consolidation evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "d4662b89dad234a12f62ab464cee0ae5b2e3a3c07598333fae548cb96cb86efe"
+}

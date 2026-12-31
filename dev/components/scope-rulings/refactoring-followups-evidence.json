@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/refactoring-followups/evidence",
+  "reason": "Retain the refactoring-followups evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "a7f1b88737ffaa0fcb77a58312d0c74b7005495b551782946fb059945a169d75"
+}

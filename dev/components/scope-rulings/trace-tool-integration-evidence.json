@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/trace-tool-integration/evidence",
+  "reason": "Retain the trace-tool-integration evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "55153e54e56d1b17175a5a678580ae1d782dd04c7ddcaaa04fbe30872fa60eec"
+}

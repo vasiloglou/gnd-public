@@ -573,6 +573,26 @@ The first goal is to answer many questions after validating a population once. P
 
 **December 31, 2026.** Five draft milestones cover 14 phases. Each plan awaits independent review and an owner ruling. Start **Trace collections** and **Verified decision runtime** independently. The two tracks meet at the runtime gate.
 
+Preview [all five milestones](roadmaps/trace-and-verification.json) with
+`/dvtm:process-roadmap trace-and-verification preview`. From a coordinator
+checkout containing the manifest, use
+`/dvtm:process-roadmap trace-and-verification run workers=3` with the qualified
+supervisor. Keep local `main` current with the five plans. The supervisor needs
+permission to create the `roadmap/<slug>` topics. The worker limit leaves the
+plan, phase and close approvals in place.
+
+- Start trace context from the accepted TC1 revision so TX1 inherits the collection
+  representation. TX3 also needs TC3’s booking audit to reconcile the 33 calls.
+- PR1 and PR2 can proceed before VD2. PR3 needs VD2’s replay evidence and access
+  to the actual caller. VG1 and VG2 use the shipped cancellation example. VG3
+  needs both VD2 and PR3 and must establish its own proof for the trace fragment.
+  Collection and context extensions remain outside that proof.
+- Each evidence handoff pins the producing phase’s `objective-results.json`.
+  A copied report carries no implementation. Refresh a topic with the accepted
+  source revision when needed and rerun the affected comparisons. Shared paths
+  such as the Lean guide and the component catalog admit one writer at a time.
+  Check the proposed write scopes against each approved spec before dispatch.
+
 | Plan | Phases | First observable result | What must be ready |
 |---|---:|---|---|
 | [Trace collections](milestones/trace-collections/notes/trace-collections-plan.md) | 3 | A booking must use payment methods from one earlier profile. Missing payments leave the decision undecided. | Start from the existing [Airline cases](../tests/fixtures/trace_policy/cases.json) and gate. |

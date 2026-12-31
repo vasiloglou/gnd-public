@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/reviewed-vocabulary-growth/evidence",
+  "reason": "Retain the reviewed-vocabulary-growth evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "0c61ddf81c9619e41c96f51bbdc3d295403f5a934e0cfa55f46b0468c17367e2"
+}

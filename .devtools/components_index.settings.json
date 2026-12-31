@@ -1,7 +1,11 @@
 {
+  "count_extra_dirs": true,
   "docs_dir": "dev/components",
   "extra_source_dirs": [
-    "tools"
+    "tools",
+    "examples",
+    "scripts",
+    ".gnd-planning/maintenance"
   ],
   "import_prefix": "gnd",
   "package_dir": "src/gnd",

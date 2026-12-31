@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/model-and-population-authoring/evidence",
+  "reason": "Retain the model-and-population-authoring evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "927ecae636ea69c2ff9acf5653ab051c7693c46bc23eafcbbd27c0ee4dae75bb"
+}

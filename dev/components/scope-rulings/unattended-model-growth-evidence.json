@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/unattended-model-growth/evidence",
+  "reason": "Retain the unattended-model-growth evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "8558d39c3bf2204893f5f6e8432c1d720b44eb7e361e87af5d8f9cb171784ca1"
+}

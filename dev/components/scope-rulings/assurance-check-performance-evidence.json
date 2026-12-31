@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/assurance-check-performance/evidence",
+  "reason": "Retain the assurance-check-performance evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "6c2e2d88215b9768ded64caee7ec046a2dcd8d1c58d73b2161abc8d5afaefce7"
+}

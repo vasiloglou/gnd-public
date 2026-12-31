@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/seeded-routes-and-identifiers/evidence",
+  "reason": "Retain the seeded-routes-and-identifiers evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "b25140eaa2258fce4e1551284c5a4b28f569feb08d7211345c1e7d5c8d9e599e"
+}

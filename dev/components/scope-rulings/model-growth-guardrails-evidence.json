@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/model-growth-guardrails/evidence",
+  "reason": "Retain the model-growth-guardrails evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "d782945488ab61a2579e8015f9b79c8215bbe11110fd54d4336a9969033d8d81"
+}

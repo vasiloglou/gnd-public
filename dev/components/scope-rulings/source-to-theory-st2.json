@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/source-to-theory/st2",
+  "reason": "Retain the source-to-theory st2 scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "be830bf2c37415a48e9f88f0da6fdb2562e1693d08f579cecdb45f7ed5974223"
+}

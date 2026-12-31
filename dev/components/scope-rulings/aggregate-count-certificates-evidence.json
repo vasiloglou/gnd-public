@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/aggregate-count-certificates/evidence",
+  "reason": "Retain the aggregate-count-certificates evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "65721182ccda5a1c4ca2293e28dde7bc8f3594ab10cf0f6ee5afca0722569cb9"
+}

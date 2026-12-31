@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/questions-feedback/evidence",
+  "reason": "Retain the questions-feedback evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "2619cab902526f944b4ec87da9e99580525285094f438d185aa9bc4f31658ca4"
+}

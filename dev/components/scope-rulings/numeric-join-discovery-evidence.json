@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/numeric-join-discovery/evidence",
+  "reason": "Retain the numeric-join-discovery evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "50c31959cb8490b7fd211c231dc415a7f7299403eb6b280406ef361788475628"
+}

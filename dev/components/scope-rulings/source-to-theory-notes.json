@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/source-to-theory/notes/st1-evidence",
+  "reason": "Retain the source-to-theory notes scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "ab1d4790b0e77041713cef6b22acd16206252fdefb2bc279d8b5dc520bbf00fb"
+}

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/model-composition/evidence",
+  "reason": "Retain the model-composition evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "dd0b12788362400ac7d9fea3d4411a90a7ce171b9b02cda8da1fef5e3d2b0c29"
+}

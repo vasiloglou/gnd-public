@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/type-induction-skills/evidence",
+  "reason": "Retain the type-induction-skills evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "b617b69e800b1a8edbc7ad43a955c88fb0698289f0bf2c4c68a3ec191c8e8d7d"
+}

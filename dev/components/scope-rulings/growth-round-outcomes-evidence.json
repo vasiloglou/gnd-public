@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/growth-round-outcomes/evidence",
+  "reason": "Retain the growth-round-outcomes evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "56520bf89568baf70a7d30458735532781e3d0ca3d390bd84787daf0806872a7"
+}

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/bounded-graph-paths/evidence",
+  "reason": "Retain the bounded-graph-paths evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "e92ca405c7fb69ed2bae361f390e9455c655f5cc45dab2cbb52d44df5d9a0b60"
+}

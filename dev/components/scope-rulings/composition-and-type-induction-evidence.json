@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/composition-and-type-induction/evidence",
+  "reason": "Retain the composition-and-type-induction evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "104bbedfc491c153a2fae68f42df5e5e14b85bc72ef504a700786a00f3011281"
+}

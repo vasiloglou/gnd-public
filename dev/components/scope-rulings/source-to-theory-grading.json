@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/source-to-theory/grading",
+  "reason": "Retain the source-to-theory grading scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "56370063aebaceb83d8319e6ca5afc5687a0223881fb14fe81ca7c71c84481e3"
+}

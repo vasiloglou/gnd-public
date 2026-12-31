@@ -561,3 +561,39 @@ Developer-owned local PyRel report for the supplied synthetic snapshots.
 | --- | --- | --- | --- |
 | `report(snapshot) -> dict` | function | 11 | (no docstring) |
 | `main()` | function | 51 | (no docstring) |
+
+## examples.drive_session — `examples/drive_session.py`
+Components: examples.session_driver
+Drive GND experiment sessions -- one walk over all of them.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Session` | class | 44 | One experiment directory holding a session contract. |
+| `DriveOutcome` | class | 57 | What the two child processes actually did. |
+| `DriveOutcome.ok(self) -> bool` | method | 71 | (no docstring) |
+| `sessions(root) -> tuple[Session, ...]` | function | 75 | Every experiment directory under ``root`` holding a session contract. |
+| `drive(session, *, adapter, adapter_policy, test_argv, wall_seconds, timeout_seconds, dry_run) -> Dr…` | function | 155 | Run one session, then close it.  Never edits a contract. |
+| `main(argv) -> int` | function | 218 | (no docstring) |
+
+## examples.layered-vocabularies.walkthrough — `examples/layered-vocabularies/walkthrough.py`
+Components: examples.vocabulary_walkthrough
+Run the paper example against an installed GND CLI in a disposable directory.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `digest(path)` | function | 10 | (no docstring) |
+| `read(path)` | function | 14 | (no docstring) |
+| `write(path, doc)` | function | 18 | (no docstring) |
+| `invoke(*args, expected)` | function | 22 | (no docstring) |
+| `gnd(*args)` | function | 30 | (no docstring) |
+| `refusal(model, path, rule, message)` | function | 34 | (no docstring) |
+| `refresh(parent)` | function | 45 | Update only the hashes declared in one file. |
+| `run()` | function | 53 | (no docstring) |
+
+## examples.prepared_derivations — `examples/prepared_derivations.py`
+Components: examples.prepared_batches
+Evaluate requested derived heads in batches of at most 64.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `main(argv)` | function | 13 | (no docstring) |

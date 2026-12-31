@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": "docs/assets",
+  "reason": "The documentation site uses this JavaScript to display application diagrams. It runs in the browser outside the Python package.",
+  "inventory_sha256": "9d0a27d5b53951de53419801aad59b1dbebbdc63c4aa813caf0fb2b245686725"
+}

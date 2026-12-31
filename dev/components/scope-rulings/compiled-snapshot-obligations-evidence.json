@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/compiled-snapshot-obligations/evidence",
+  "reason": "Retain the compiled-snapshot-obligations evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "e1eac8779d37f088077762f0a820c3ad2474e069ac8cf91fe58c3395dffef06e"
+}

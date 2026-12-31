@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/pins-and-review-check/evidence",
+  "reason": "Retain the pins-and-review-check evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "f5ad55a68de329e6444e1f5e785b1f9c19f0ad1dbd578c814d7cbc4a19d71d85"
+}

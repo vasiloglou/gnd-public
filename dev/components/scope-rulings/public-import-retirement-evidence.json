@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/public-import-retirement/evidence",
+  "reason": "Retain the public-import-retirement evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "b2fda81ab8d948a401117f2ccbac22521c393c208c85a769d12633a10a68bf9a"
+}

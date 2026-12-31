@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/exact-numeric-aggregates/evidence",
+  "reason": "Retain the exact-numeric-aggregates evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "980ce32234e8591a005536e233c46f79ebcf8efacdbee5634b11a91e4589bc2b"
+}

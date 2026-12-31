@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/induced-knowledge/evidence",
+  "reason": "Retain the induced-knowledge evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "fc6ce8b6041c06dfcf5c73f9b1a7f6aa23e9bd1d16cbdb68d7a35581a9d0daef"
+}

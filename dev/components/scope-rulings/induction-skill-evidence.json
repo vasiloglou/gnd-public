@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/induction-skill/evidence",
+  "reason": "Retain the induction-skill evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "4f7f6a1ebb97362f104e7b66a7feb1fda015fa9b2dcbf2808dffe490da90b589"
+}

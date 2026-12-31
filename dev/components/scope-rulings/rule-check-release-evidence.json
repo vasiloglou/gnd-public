@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/rule-check-release/evidence",
+  "reason": "Retain the rule-check-release evidence scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "660286e50845d4b679f4606abca9c89419238f15b46d8e507b9f9d88837d47c4"
+}

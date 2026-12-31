@@ -124,7 +124,8 @@ dest = "scripts/components_index.py"
 [sync.settings."components_index.settings.json"]
 package_dir = "src/gnd"
 import_prefix = "gnd"
-extra_source_dirs = ["tools"]
+extra_source_dirs = ["tools", "examples", "scripts", ".gnd-planning/maintenance"]
+count_extra_dirs = true
 docs_dir = "dev/components"
 script_path = "scripts/components_index.py"
 verb_list = "shared"

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "vasiloglou",
+  "root": ".gnd-planning/milestones/review-panel-updater-semver/notes/close-checks",
+  "reason": "Retain the review-panel-updater-semver notes scripts as historical inputs to the recorded milestone. Their source bytes are pinned separately from the live component catalog.",
+  "inventory_sha256": "ad18b00a32326d486de0bfffd3057e043da22cd0d2c7d46c143c13085083f535"
+}

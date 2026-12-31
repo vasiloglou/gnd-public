@@ -1356,7 +1356,8 @@ def inspect_sources(host, router, client, projects, view):
     hooks = router["routing_hooks"]()
     payload = host.pins["installation"]["payload"]
     companion = payload["skills/workflow-routing/scripts/prompt.py"]
-    routing = {hooks["EVENT"]: hooks["group"](client), hooks["GUARD"]: hooks["group"](client, companion)}
+    routing = {hooks["EVENT"]: hooks["group"](client), hooks["GUARD"]: hooks["group"](client, companion),
+               **hooks["observer_groups"](client, companion)}
     sources, loaded, found = {}, {}, []
     identities = set()
     main = host.common.parent / ".codex/hooks.json"

@@ -255,6 +255,10 @@ print the launch recipe without contacting a provider.
 For Antigravity, use the existing CLI OAuth login with stock settings. The
 helper supplies only `HOME`, `PATH` and a private `TMPDIR`. It refuses ambient
 instructions, hooks, agents, plugins and configured MCP servers before launch.
+In `~/.gemini/config/config.json` it accepts only the entries Antigravity writes
+itself: the built-in `swarm` plugin and its board sidecar without permissions,
+the two V2 migration marks, and `useAiCredits` set to `false`. The CLI does not
+run sidecars. Any other entry or value is refused.
 The sandboxed packet agent allows `finish` and denies file, command, URL and MCP
 actions. The helper rejects any observed action and accepts one successful review
 from the expected conversation with `dvt-review` identified in the init event.
@@ -372,6 +376,15 @@ of `review-convergence.md` still decides whether another round pays.
 ```bash
 .devtools/bin/dvt-python <skill>/scripts/review_tool.py status <the reviews folder>
 ```
+
+Use `status ROUND --finding-ids` on the current native phase or close round
+to compare the digest-bound answer with the ledger before attestation.
+It reports ambiguous numbering, duplicate IDs, missing rows and undeclared
+IDs. An unfinished ledger still exits 1. Request one `F1: description` per
+finding, with any style label after the colon. Mention prior IDs in prose.
+The option leaves plan and PR handling unchanged. Plain status retains the
+original ledger checks for historical answers. Native attestation always
+checks IDs regardless of this option.
 
 `status` reports every round under the path: its run (a round not run or
 still running is unfinished), and each ledger row that is incomplete, still

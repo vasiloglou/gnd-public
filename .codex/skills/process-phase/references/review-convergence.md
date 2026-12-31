@@ -59,9 +59,17 @@ Prefer the simpler approach unless a requirement or demonstrated cost
 rules it out. Present the choice to the owner at a manual gate. With
 `auto=true`, decide within the delegation. Give the reason in the existing ruling.
 
-A new milestone plan needs one independent review. Roadmap plans need none
-unless the owner selects one. Keep the existing permissions for the tool,
-packet and cost. A selection records scope. It cannot authorize a launch.
+A new milestone plan needs one independent review. Roadmap approval under
+delegation and legacy migration also require independent review. Only manual
+roadmap approval without a required, selected or prior review may use the
+owner's explicit source confirmation. Commit the exact final `dvt-decision`
+in the discussion log and the unique `objective-source` register row with
+the same DEC ID, phase and objectives digest. Never infer authority from
+prose. Follow the roadmap plan reference for the format.
+Have the independent reviewer compare the brief's verbatim excerpts with the
+original at the recorded revision and trace every requested stage to its
+outcome and proof. Keep the existing permissions for the tool, packet and
+cost. Neither selection nor `auto=true` authorizes a launch or spending.
 
 Commit the draft and any review settings first. A synced helper uses its
 own settings. The project can also require a panel and select the coordinator.
@@ -74,7 +82,7 @@ For example, a Codex driver using the default milestone allowance writes
 dvt-plan-review {"driver":"codex"}
 ```
 
-For an optional roadmap review put the line in the first plan only, with
+For a roadmap review put the line in the first plan only, with
 `"decision":"owner selected","rounds":[1]` alongside the driver. Before a
 second round the owner must explicitly select it, give a total round budget
 and state when to stop. Replace the line in the draft before that review.

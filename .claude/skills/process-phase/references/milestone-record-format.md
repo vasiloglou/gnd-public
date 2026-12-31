@@ -51,6 +51,12 @@ Layout:
 
 The directory is **append-only**. A record is never edited after its commit — a correction is a **new** record, with the next number, citing the record it corrects by path and sha256. Deleting or rewriting a record destroys evidence the same way editing a retained attempt would.
 
+The native checks accept a malformed earlier plan record only when a later,
+valid plan record cites it this way. Questions under any `## Open questions`
+heading of the corrected record still enter the close sweep. Objectives its
+plan declared stay in force, so changing them still needs an owner decision.
+The latest plan record and every phase record must be valid themselves.
+
 ## Record file naming
 
 `NNN-<scope>.md`, where `NNN` is monotonic within the milestone (001, 002, …) and `<scope>` is the same scope token the commit uses (below). The number orders records within a milestone; the scope names the unit of work. Two runs of the same unit produce two records with two numbers — never a second write to the first.
